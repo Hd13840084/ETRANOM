@@ -191,7 +191,7 @@ assert(ops>200,'salt coast5 entities ops='+ops);
 sb.scene='z5_1';
 assert(sb.solidAt(1024,1040)===false,'glass bridge open');
 assert(sb.solidAt(700,1040)===true,'glass canyon solid off bridge');
-assert(sb.solidAt(330,520)===true,'desert palm solid');
+assert(sb.solidAt(620,620)===true,'glass tree solid v1200');
 sb.hero.x=1024;sb.hero.y=1040;ops=0;
 sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
 assert(ops>200,'glass desert1 entities ops='+ops);

@@ -67,7 +67,7 @@ label=function(px,py,text,acc,size,noStack){
         const m=t.match(/name="etranom-build" content="[^"]*-v(\d+)"/);
         const served=m?+m[1]:0;
         if(served>=want){
-          if(busy()){if(checks<60)setTimeout(check,3000);return} /* v1199 wait out auth/panel/battle, never reload mid-entry */
+          if(busy()){if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */;return} /* v1199 wait out auth/panel/battle, never reload mid-entry */
           /* v467 one cache-busted reload per wanted build per 2min:
              inconsistent CDN edges must not loop the login page. */
           try{const k='etranom-reload-v'+want,last=+sessionStorage.getItem(k)||0;
@@ -76,10 +76,10 @@ label=function(px,py,text,acc,size,noStack){
           const u=new URL(location.href);
           u.searchParams.set('cb',String(Date.now()));
           location.replace(u.toString());
-        }else if(checks<60)setTimeout(check,3000); /* v1199 deploy can lag minutes: re-check server, badge stays honest meanwhile */
-      }).catch(()=>{if(checks<60)setTimeout(check,3000)});
+        }else if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */; /* v1199 deploy can lag minutes: re-check server, badge stays honest meanwhile */
+      }).catch(()=>{if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */});
     };
-    setTimeout(check,600);
+    setTimeout(check,300);
   }catch(e){}
 
 })();

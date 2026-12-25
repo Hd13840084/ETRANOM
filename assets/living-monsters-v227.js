@@ -154,6 +154,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
       const home1199=homes1199[i%homes1199.length];
       cx=home1199[0];cy=home1199[1]}
+    if(r===5&&zi===1){/* v1200 Glass Canyon homes on open
+        banks: entrance/bridge aprons/north shore, never canyon,
+        bridge, glass trees, rocks, crystals or landmarks */
+      const homes1200=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
+      const home1200=homes1200[i%homes1200.length];
+      cx=home1200[0];cy=home1200[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

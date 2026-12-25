@@ -78,10 +78,10 @@ function richAshDetail1180(cam){
       x.ellipse(px,py,44,17,h*3,0,7);x.fill();
       for(let k=0;k<5;k++){x.fillStyle=k%2?'#6e5a46':'#857157';
         x.beginPath();x.ellipse(px-24+k*13,py+((k*17)%13)-6,8,5,k,0,7);x.fill()}
-    }else if(h<.70){/* glowing ground crack */
+    }else if(h<.62){/* v1200 live orange zigzag cracks too loud: rarer, thinner, dimmer */
       const f=.55+.45*Math.sin(T*2.1+gx*.01+gy*.02);
-      x.strokeStyle='rgba(255,'+(105+Math.floor(60*f))+',38,'+(.45+.4*f)+')';
-      x.lineWidth=3.4;x.beginPath();x.moveTo(px-34,py);
+      x.strokeStyle='rgba(255,'+(105+Math.floor(60*f))+',38,'+(.16+.18*f)+')';
+      x.lineWidth=1.8;x.beginPath();x.moveTo(px-34,py);
       x.lineTo(px-10,py-8);x.lineTo(px+8,py+5);x.lineTo(px+36,py-6);x.stroke();
       x.strokeStyle='rgba(30,20,12,.8)';x.lineWidth=1.6;
       x.beginPath();x.moveTo(px-10,py-8);x.lineTo(px-18,py+12);x.stroke();
@@ -3666,7 +3666,7 @@ AREAS.z2_5={solids(px,py){
    with foundation stones, contact shadow, exact footprint. No plate. */
 function snowfall(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   x.strokeStyle='rgba(235,248,255,.55)';x.lineCap='round';x.lineWidth=3;
-  for(let k=0;k<34;k++){const px=vx+((hash(k,seed)*1700+T*(120+hash(k,seed+2)*90))%(cam.viewW+180))-90;
+  for(let k=0;k<22;k++){const px=vx+((hash(k,seed)*1700+T*(120+hash(k,seed+2)*90))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+T*74)%(cam.viewH+140))-70;
     x.beginPath();x.moveTo(px,py);x.lineTo(px+16,py+7);x.stroke();
     x.fillStyle='rgba(250,253,255,.9)';x.beginPath();x.arc(px,py,3.2,0,7);x.fill()}}
@@ -6615,14 +6615,14 @@ AREAS.z4_5={solids(px,py){
    footprint. No whole-map plate. */
 function heatHaze(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   x.strokeStyle='rgba(255,226,170,.42)';x.lineCap='round';
-  for(let k=0;k<34;k++){const px=vx+((hash(k,seed)*1700+T*(120+hash(k,seed+2)*90))%(cam.viewW+220))-110;
+  for(let k=0;k<22;k++){const px=vx+((hash(k,seed)*1700+T*(120+hash(k,seed+2)*90))%(cam.viewW+220))-110;
     const py=vy+((hash(k,seed+5)*1200+T*54)%(cam.viewH+160))-80;
     x.lineWidth=3;x.beginPath();x.moveTo(px,py);
     x.quadraticCurveTo(px+22,py-8+Math.sin(T*4+k)*5,px+48,py-2);x.stroke();
     x.fillStyle='rgba(255,244,205,.8)';x.beginPath();x.arc(px,py,2.5,0,7);x.fill()}
   /* sun glints crawling over mirror sand */
   x.strokeStyle='rgba(255,250,220,.75)';x.lineWidth=3.4;
-  for(let k=0;k<14;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<10;k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*3.4+k*2.2);
     const r=6+ph*13;x.beginPath();
     x.moveTo(px-r,py);x.lineTo(px+r,py);x.moveTo(px,py-r*.62);x.lineTo(px,py+r*.62);x.stroke()}}
@@ -6787,25 +6787,246 @@ function glassBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<121
       x.beginPath();x.ellipse(1024+Math.sin(k*9+T*3)*42,hero.y+16+dy*.4,5+dy*.04,3,0,0,7);x.fill()}
     label(1024,800,'🌉 پل شیشه‌ای درهٔ آینه‌ای','#fff3cf',19,true)}
  }}}
+
+/* v1200 Glass Canyon main environment: glass bridge and canyon
+   kept; glass-farers camp, bridge-keepers ruins, mirror shrine
+   and canyon watch hut, dense glass trees, sand rocks, glass
+   crystals and lanterns as separate depth entities with
+   foundation, contact shadow and exact footprint. Bridge centre
+   and branch-path centres stay open; canyon beside bridge,
+   bridge posts and landmarks closed. Detail/particles view only. */
+function glassTree1200(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+12,60*s);
+  x.fillStyle='#8a6a44';x.beginPath();x.ellipse(px,py+8,58*s,20*s,0,0,7);x.fill();
+  x.fillStyle='#d9b878';x.beginPath();x.ellipse(px,py+2,46*s,14*s,0,0,7);x.fill();
+  const sway=Math.sin(T*1.7+seed)*5;
+  x.strokeStyle='#6b4a2c';x.lineCap='round';x.lineWidth=17*s;
+  x.beginPath();x.moveTo(px,py+8);
+  x.quadraticCurveTo(px+12*s,py-80*s,px+sway,py-150*s);x.stroke();
+  x.lineWidth=8*s;
+  for(const dx of[-52,-26,26,52]){x.beginPath();
+    x.moveTo(px+sway*.6,py-118*s);
+    x.quadraticCurveTo(px+dx*s,py-150*s,px+dx*1.35*s+sway,py-196*s+Math.abs(dx)*.5*s);x.stroke()}
+  for(const dx of[-70,-35,0,35,70]){const tx=px+dx*s+sway,ty=py-(196-Math.abs(dx)*.45)*s;
+    const g=x.createLinearGradient(tx,ty-58*s,tx,ty+18*s);
+    g.addColorStop(0,'#fff6da');g.addColorStop(.5,'#bfe3e8');g.addColorStop(1,'#5f93a8');
+    x.fillStyle=g;x.beginPath();x.moveTo(tx-15*s,ty+20*s);
+    x.lineTo(tx,ty-58*s);x.lineTo(tx+15*s,ty+20*s);x.closePath();x.fill();
+    x.fillStyle='rgba(255,255,255,.9)';x.beginPath();
+    x.moveTo(tx-5*s,ty+10*s);x.lineTo(tx,ty-58*s);x.lineTo(tx+5*s,ty+8*s);
+    x.closePath();x.fill()}
+  const f=.5+.5*Math.sin(T*2.7+seed);
+  x.fillStyle='rgba(255,240,190,'+(.5+.4*f)+')';
+  x.beginPath();x.arc(px+sway,py-252*s,5*s,0,7);x.fill();
+}}}
+function richGlassDetail1200(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=176;
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380],[1024,1260]]);
+  ashPathStones(cam,[[1024,800],[1024,620],[1024,440]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1080],[360,1240]]);
+  ashPathStones(cam,[[1690,1080],[1690,1240]]);
+  ashPathStones(cam,[[360,760],[360,620]]);
+  ashPathStones(cam,[[1690,760],[1690,660]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+331,gy/s+337),px=gx+26+h*92,py=gy+28+hash(gy,gx+211)*86;
+    if(py>890&&py<1190)continue; /* canyon owns the band */
+    if(h<.30){x.fillStyle='rgba(232,207,158,.75)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(255,246,218,.8)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.fillStyle='rgba(190,230,240,.9)';
+      for(let k=0;k<5;k++){x.beginPath();
+        x.moveTo(px-30+k*15,py+6);x.lineTo(px-24+k*15,py-10-k%3*5);
+        x.lineTo(px-18+k*15,py+6);x.closePath();x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(122,92,52,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(168,127,82,.45)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#a87f52':'#b9905e';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(191,227,232,.95)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,246,218,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+    else{x.fillStyle='rgba(255,226,170,.5)';x.beginPath();
+      x.ellipse(px,py,58,21,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(201,164,74,.75)';x.lineWidth=2.4;
+      x.beginPath();x.moveTo(px-38,py+4);
+      x.quadraticCurveTo(px,py-12,px+38,py+2);x.stroke()}
+   }
+  for(let k=0;k<24;k++){ /* glass dust and sun motes, view only */
+    const px=vx+((hash(k,347)*cam.viewW+T*(54+k%5*11))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,349)*cam.viewH+Math.sin(T*2+k)*22)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,240,200,.55)':'rgba(210,240,248,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+function glassCamp1200(){return{y:1690,x:430,f:()=>{
+  shadowE(430,1688,244);x.fillStyle='rgba(217,184,120,.55)';
+  x.beginPath();x.ellipse(430,1656,246,86,0,0,7);x.fill();
+  for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+    shadowE(tx,ty+54,102);x.fillStyle='#8a5a26';x.beginPath();
+    x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+    x.closePath();x.fill();x.fillStyle='#6e451c';x.beginPath();
+    x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+    x.closePath();x.fill();x.fillStyle='#e8cf9e';x.beginPath();
+    x.moveTo(tx-58,ty-52);x.lineTo(tx,ty-116);x.lineTo(tx+58,ty-52);
+    x.quadraticCurveTo(tx,ty-34,tx-58,ty-52);x.closePath();x.fill();
+    x.fillStyle='#2c1c10';x.beginPath();x.moveTo(tx-33*flip,ty+54);
+    x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);x.closePath();x.fill();
+    x.strokeStyle='#4c3624';x.lineWidth=6;x.lineCap='round';x.beginPath();
+    x.moveTo(tx,ty-116);x.lineTo(tx,ty-150);x.stroke();
+    const wave=Math.sin(T*4.4+tx)*9;x.fillStyle='#c9a44a';x.beginPath();
+    x.moveTo(tx,ty-150);x.quadraticCurveTo(tx+46*flip,ty-142+wave,tx+66*flip,ty-124+wave);
+    x.quadraticCurveTo(tx+30*flip,ty-118,tx,ty-114);x.closePath();x.fill()}
+  shadowE(430,1674,68);x.fillStyle='#4e3a26';x.beginPath();
+  x.ellipse(430,1666,56,23,0,0,7);x.fill();
+  const f=.5+.5*Math.sin(T*5.2);x.fillStyle='rgba(255,150,60,.95)';
+  x.beginPath();x.ellipse(430+Math.sin(T*3)*5,1642,23,40+12*f,0,0,7);x.fill();
+  x.fillStyle='rgba(255,232,170,.98)';x.beginPath();
+  x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+  x.strokeStyle='#6b4a2c';x.lineWidth=16;x.lineCap='round';x.beginPath();
+  x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+  if(dist(hero.x,hero.y,430,1650)<450)
+    label(430,1438,'⛺ اردوگاه شیشه‌روان','#fff3cf',20,true);
+}}}
+function glassRuins1200(){return{y:1690,x:1620,f:()=>{
+  shadowE(1620,1688,252);x.fillStyle='rgba(217,184,120,.5)';
+  x.beginPath();x.ellipse(1620,1656,254,88,0,0,7);x.fill();
+  for(const[px,h]of[[1430,190],[1560,250],[1690,210],[1810,160]]){
+    shadowE(px,1680,52);x.fillStyle='#7d5f3c';x.fillRect(px-34,1680-h,68,h);
+    x.fillStyle='rgba(255,232,185,.4)';x.fillRect(px-34,1680-h,20,h);
+    x.fillStyle='#5d4630';x.fillRect(px-46,1662-h,92,24);
+    x.fillStyle='rgba(191,227,232,.85)';x.beginPath();
+    x.moveTo(px-16,1662-h);x.lineTo(px,1618-h);x.lineTo(px+16,1662-h);
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(70,50,30,.6)';x.lineWidth=3.4;
+    for(let k=1;k<4;k++){x.beginPath();x.moveTo(px-34,1680-h+k*h/4);
+      x.lineTo(px+34,1680-h+k*h/4);x.stroke()}}
+  x.fillStyle='#8a6a44';x.fillRect(1430,1418,380,26);
+  x.fillStyle='rgba(191,227,232,.75)';x.fillRect(1442,1424,356,8);
+  shadowE(1620,1696,58);x.fillStyle='#a87f52';x.beginPath();
+  x.ellipse(1620,1690,56,22,0,0,7);x.fill();
+  x.fillStyle='#7d5f3c';x.fillRect(1592,1560,56,128);
+  x.fillStyle='#e8cf9e';x.beginPath();x.arc(1620,1536,26,0,7);x.fill();
+  x.strokeStyle='#c9a44a';x.lineWidth=8;x.lineCap='round';x.beginPath();
+  x.moveTo(1644,1580);x.quadraticCurveTo(1706,1510,1688,1448);x.stroke();
+  if(dist(hero.x,hero.y,1620,1650)<450)
+    label(1620,1330,'🏛 ویرانهٔ پل‌بانان شیشه‌ای','#fff3cf',20,true);
+}}}
+function glassShrine1200(){return{y:510,x:430,f:()=>{
+  shadowE(430,508,196);x.fillStyle='rgba(217,184,120,.5)';
+  x.beginPath();x.ellipse(430,480,198,72,0,0,7);x.fill();
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=430+Math.cos(a)*146,
+    py=480+Math.sin(a)*48,h=66+((k*37)%48);
+    shadowE(px,py+8,30);x.fillStyle=k%2?'#a87f52':'#b9905e';x.beginPath();
+    x.moveTo(px-21,py+8);x.lineTo(px-13,py-h);x.lineTo(px+8,py-h-14);
+    x.lineTo(px+21,py+8);x.closePath();x.fill();
+    x.fillStyle='rgba(191,227,232,.9)';x.beginPath();
+    x.moveTo(px-9,py-8);x.lineTo(px+2,py-h+8);x.lineTo(px+11,py-8);
+    x.closePath();x.fill()}
+  shadowE(430,488,68);x.fillStyle='#7d5f3c';x.beginPath();
+  x.ellipse(430,478,72,25,0,0,7);x.fill();
+  x.fillStyle='#8a6a44';x.fillRect(386,410,88,58);
+  x.fillStyle='#e8cf9e';x.fillRect(374,396,112,20);
+  const f=.5+.5*Math.sin(T*2.8);
+  const g=x.createRadialGradient(430,356,4,430,356,104);
+  g.addColorStop(0,'rgba(255,226,150,'+(.4+.26*f)+')');
+  g.addColorStop(1,'rgba(255,205,110,0)');
+  x.fillStyle=g;x.beginPath();x.arc(430,356,104,0,7);x.fill();
+  x.fillStyle='#fff6da';x.beginPath();x.moveTo(406,396);
+  x.lineTo(430,300);x.lineTo(454,396);x.closePath();x.fill();
+  x.fillStyle='rgba(95,147,168,.85)';x.beginPath();
+  x.moveTo(430,300);x.lineTo(454,396);x.lineTo(430,396);x.closePath();x.fill();
+  if(dist(hero.x,hero.y,430,442)<460)
+    label(430,250,'✦ زیارتگاه آینه و خورشید','#fff3cf',20,true);
+}}}
+function glassWatch1200(){return{y:590,x:1720,f:()=>{
+  shadowE(1720,588,150);x.fillStyle='rgba(217,184,120,.5)';
+  x.beginPath();x.ellipse(1720,560,152,52,0,0,7);x.fill();
+  for(const dx of[-86,86]){x.fillStyle='#6b4a2c';
+    x.fillRect(1720+dx-14,380,28,190);
+    x.fillStyle='rgba(255,232,185,.35)';x.fillRect(1720+dx-14,380,10,190)}
+  x.strokeStyle='#4c3624';x.lineWidth=12;x.lineCap='round';
+  x.beginPath();x.moveTo(1634,540);x.lineTo(1806,420);
+  x.moveTo(1806,540);x.lineTo(1634,420);x.stroke();
+  x.fillStyle='#8a5a26';x.fillRect(1604,300,232,96);
+  x.fillStyle='rgba(255,232,185,.35)';x.fillRect(1604,300,64,96);
+  x.fillStyle='#5d3d26';x.beginPath();x.moveTo(1580,306);
+  x.lineTo(1720,214);x.lineTo(1860,306);x.closePath();x.fill();
+  x.fillStyle='#e8cf9e';x.beginPath();x.moveTo(1640,272);
+  x.lineTo(1720,214);x.lineTo(1800,272);
+  x.quadraticCurveTo(1720,254,1640,272);x.closePath();x.fill();
+  x.fillStyle='#2c1c10';x.fillRect(1688,330,64,66);
+  const f=.5+.5*Math.sin(T*3.1);
+  x.fillStyle='rgba(255,240,190,'+(.75+.25*f)+')';
+  x.beginPath();x.arc(1720,356,13,0,7);x.fill();
+  x.strokeStyle='#4c3624';x.lineWidth=7;x.beginPath();
+  x.moveTo(1720,214);x.lineTo(1720,160);x.stroke();
+  const wave=Math.sin(T*4.6)*9;x.fillStyle='#c9a44a';x.beginPath();
+  x.moveTo(1720,160);x.quadraticCurveTo(1770,168+wave,1792,186+wave);
+  x.quadraticCurveTo(1752,192,1720,196);x.closePath();x.fill();
+  if(dist(hero.x,hero.y,1720,480)<460)
+    label(1720,120,'🛖 کلبهٔ دیده‌بانی دره','#fff3cf',20,true);
+}}}
+const TREES1200=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.8],[1808,1320,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const ROCKS1200=[[300,820,.6],[1740,820,.6],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,760,.55],[1630,760,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1200=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,800],[1170,800],[700,1380],[1350,1380],
+ [360,700],[1690,700]];
+const CRYSTALS1200=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[640,820,.8],[1410,820,.8]];
+const CRATE51=[[840,1760],[1210,1760],[620,1500],[1440,1760]];
 const PALM51=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1]];
 const ROCK51=[[620,650,1],[1430,660,.95],[560,1470,.9],[1500,1490,1]];
 const SHARD51=[[760,760,.9],[1300,760,.9]];
 AREAS.z5_1={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
-  for(const t of PALM51)if(dist(px,py,t[0],t[1])<38*t[2])return true;
-  for(const r of ROCK51)if(dist(px,py,r[0],r[1])<52*r[2])return true;
-  for(const c of SHARD51)if(dist(px,py,c[0],c[1])<45*c[2])return true;
+  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true; /* canyon beside bridge */
+  for(const px2 of[918,1130])for(const py2 of[902,1178])
+    if(dist(px,py,px2,py2)<30)return true; /* bridge posts */
+  for(const t of TREES1200)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1200)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const c of CRYSTALS1200)if(dist(px,py,c[0],c[1])<45*c[2])return true;
+  for(const l of LANTERNS1200)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE51)if(dist(px,py,c[0],c[1])<58)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#b9905e','rgba(232,207,158,.6)','rgba(190,150,96,.62)',
     (px,py)=>py>890&&py<1190);
-  glassCanyon(cam);heatHaze(cam,51);
-  ents.push(glassBridge(),signPost(900,1310,'دشت شن‌های آینه‌ای — از پل شیشه‌ای رد شو'),
-    signPost(1270,650,'درهٔ شیشه‌ای ↘'));
-  PALM51.forEach((t,k)=>ents.push(desertPalm(t[0],t[1],t[2],k*2.1)));
-  ROCK51.forEach((r,k)=>ents.push(sandRock(r[0],r[1],r[2],k+3)));
-  SHARD51.forEach((c,k)=>ents.push(glassShard(c[0],c[1],c[2],k*2.5+4)));
+  glassCanyon(cam);richGlassDetail1200(cam);heatHaze(cam,51);
+  ents.push(glassBridge(),
+    signPost(900,1310,'دشت شن‌های آینه‌ای — از پل شیشه‌ای رد شو'),
+    signPost(1270,650,'درهٔ شیشه‌ای ↘'),
+    signPost(760,1760,'اردوگاه شیشه‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ پل‌بانان →'),
+    signPost(360,620,'زیارتگاه آینه و خورشید ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی دره ↑'));
+  TREES1200.forEach((t,k)=>ents.push(glassTree1200(t[0],t[1],t[2],k*1.37+211)));
+  ROCKS1200.forEach((r,k)=>ents.push(sandRock(r[0],r[1],r[2],k+223)));
+  CRYSTALS1200.forEach((c,k)=>ents.push(glassShard(c[0],c[1],c[2],k*2.5+4)));
+  LANTERNS1200.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+61)));
+  CRATE51.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(glassCamp1200(),glassRuins1200(),
+    glassShrine1200(),glassWatch1200());
  }};
 /* mirror maze: three mirror walls, gaps alternate east/west/east */
 const MAZE52=[[220,1290,1400,1360],[648,1010,1828,1080],[220,730,1400,800]];
@@ -9629,33 +9850,14 @@ drawRegionScene=function(cam){
   for(const e of visible1199)e.f();
   if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196();
   else window.__plateQueue1196=null;
-  /* v1196 live hero behind trunk read as a white skeletal
-     A-frame with legs hidden: natural filled gold silhouette
-     with head, torso, arms and two separated legs to the feet,
-     drawn over the occluder. */
-  if(visible1199.some(e=>!e.actor1193&&e.y>hero.y-6&&e.y<hero.y+150&&
-      Math.abs(e.x-hero.x)<92)){
-    x.save();x.globalAlpha=.94;x.fillStyle='rgba(255,215,94,.9)'; /* v1199 ghost was transparent: opaque gold silhouette */
-    x.beginPath();x.ellipse(hero.x,hero.y-78,16,19,0,0,7);x.fill();
-    x.beginPath();x.moveTo(hero.x-19,hero.y-60);
-    x.quadraticCurveTo(hero.x,hero.y-68,hero.x+19,hero.y-60);
-    x.lineTo(hero.x+15,hero.y-26);x.lineTo(hero.x+6,hero.y-26);
-    x.lineTo(hero.x+7,hero.y-2);x.lineTo(hero.x+1,hero.y-2);
-    x.lineTo(hero.x,hero.y-22);x.lineTo(hero.x-1,hero.y-2);
-    x.lineTo(hero.x-7,hero.y-2);x.lineTo(hero.x-6,hero.y-26);
-    x.lineTo(hero.x-15,hero.y-26);x.closePath();x.fill();
-    x.strokeStyle='rgba(120,80,10,.95)';x.lineWidth=3;x.lineJoin='round';x.stroke();
-    x.strokeStyle='rgba(255,215,94,.95)';x.lineWidth=9;x.lineCap='round';
-    x.beginPath();x.moveTo(hero.x-17,hero.y-56);
-    x.quadraticCurveTo(hero.x-27,hero.y-38,hero.x-24,hero.y-18);
-    x.moveTo(hero.x+17,hero.y-56);
-    x.quadraticCurveTo(hero.x+27,hero.y-38,hero.x+24,hero.y-18);x.stroke();
-    x.fillStyle='rgba(255,215,94,.7)';
-    for(const fx of[-6,6]){x.beginPath();
-      x.ellipse(hero.x+fx,hero.y+1,8,4,0,0,7);x.fill()}
-    x.fillStyle='rgba(20,14,4,.55)';x.beginPath();
-    x.ellipse(hero.x,hero.y+3,30,9,0,0,7);x.fill(); /* contact shadow glued to feet */
-    x.restore()} /* v1199 no ring redraw over occluder: ring read detached */
+  /* v1200 live hero became a detail-less golden back silhouette
+     in every direction: the v1196 ghost fired for ANY entity
+     south of the hero and its opaque fill covered the detailed
+     sprite. Hero already depth-sorts at hero.y+120, so only an
+     entity drawn AFTER that can occlude; then redraw the real
+     detailed hero (own class/direction) over it, never gold. */
+  if(visible1199.some(e=>!e.actor1193&&e.y>hero.y+112&&e.y<hero.y+210&&
+      Math.abs(e.x-hero.x)<72))drawHero(1);
   label(1024,790,'🏛️ محدوده '+fa(i.zi)+' — '+R.zones[i.zi-1],'#ffe9a8',21,true); /* v1199 current area numbered, next-area gate stays zi+1 */
 };
 solidAt=function(px,py){
