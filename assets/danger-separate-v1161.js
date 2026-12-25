@@ -100,7 +100,7 @@ function richAshDetail1180(cam){
         x.beginPath();x.arc(mx+3,my-14,1.8,0,7);x.fill()}}
    }
   /* drifting ash + rising embers, view-culled */
-  for(let k=0;k<46;k++){
+  for(let k=0;k<30;k++){
     const px=vx+((hash(k,3)*cam.viewW+T*(18+k%5*4))%(cam.viewW+80))-40;
     const py=vy+((hash(k,9)*cam.viewH+T*(10+k%4*3))%(cam.viewH+60))-30;
     x.fillStyle=k%4?'rgba(225,205,175,.5)':'rgba(255,160,80,.8)';
@@ -709,7 +709,7 @@ function thornPathStones1181(cam,pts){
       x.arc(px+18,py-10,3.2,0,7);x.fill();}}
 }
 function richThornDetail1181(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   thornPathStones1181(cam,[[1024,1660],[1320,1600],[1620,1600]]);
   thornPathStones1181(cam,[[1024,1600],[760,1540],[520,1480],[430,1460]]);
   thornPathStones1181(cam,[[1024,1080],[760,1060],[520,1040],[420,1040]]);
@@ -1094,7 +1094,7 @@ function ashMassif(){
    depth entity, foundation/contact/exact footprint; climb
    switchbacks, summit and main south path stay open. */
 function richAshHillsDetail1182(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1660],[760,1620],[560,1606]]);
   ashPathStones(cam,[[1024,1600],[1280,1620],[1480,1640]]);
   ashPathStones(cam,[[1024,1240],[760,1200],[540,1160]]);
@@ -1377,7 +1377,7 @@ const STONES4=[[690,1196],[782,1118],[700,1038],[792,958],[716,884]];
    stepping stones, boat corridor, dock decks and paths stay open.
    Aquatic monsters live in the water at coordinated scale. */
 function richVardashDetail1183(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1660],[760,1580],[560,1540]]);
   ashPathStones(cam,[[1024,1600],[1300,1560],[1500,1540]]);
   ashPathStones(cam,[[900,1320],[760,1260],[700,1210]]);
@@ -1868,7 +1868,7 @@ AREAS.z1_4={
    is a separate depth entity with foundation/contact/exact footprint;
    gate centre, wall gaps, tower climb and arena paths stay open. */
 function richRootDetail1184(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1660],[760,1600],[560,1560]]);
   ashPathStones(cam,[[1024,1600],[1300,1580],[1520,1560]]);
   ashPathStones(cam,[[1024,1400],[760,1400],[700,1460]]);
@@ -2387,7 +2387,7 @@ function lanternPost(px,py,seed){return{y:py,x:px,f:()=>{
    foundation/contact/exact footprint. Boardwalk and spur centres
    stay open, pools beside them stay closed. */
 function richReedDetail1185(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1720],[1280,1680],[1480,1660]]);
   ashPathStones(cam,[[900,1400],[700,1460],[560,1500]]);
   ashPathStones(cam,[[1080,600],[1300,560],[1460,560]]);
@@ -2431,7 +2431,7 @@ function richReedDetail1185(cam){
         x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
         x.arc(mx+3,my-15,2,0,7);x.fill()}}
    }
-  for(let k=0;k<46;k++){ /* mist motes and fireflies */
+  for(let k=0;k<30;k++){ /* mist motes and fireflies */
     const px=vx+((hash(k,97)*cam.viewW+T*(10+k%5*3))%(cam.viewW+80))-40;
     const py=vy+((hash(k,103)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
     x.fillStyle=k%3?'rgba(190,240,220,.42)':'rgba(220,255,170,.85)';
@@ -2724,7 +2724,7 @@ AREAS.z2_1={solids(px,py){
    sunken walls and landmark footprints stay closed; bridge centre,
    wall gaps and branch-path centres stay open. */
 function richSunkenDetail1186(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1760],[1024,1460],[1024,1260]]);
   ashPathStones(cam,[[1024,820],[1024,620],[1024,420]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -2774,7 +2774,7 @@ function richSunkenDetail1186(cam){
         x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
         x.arc(mx+3,my-15,2,0,7);x.fill()}}
    }
-  for(let k=0;k<46;k++){ /* mist, fireflies and drifting echo motes */
+  for(let k=0;k<30;k++){ /* mist, fireflies and drifting echo motes */
     const px=vx+((hash(k,107)*cam.viewW+T*(9+k%5*3))%(cam.viewW+80))-40;
     const py=vy+((hash(k,113)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
     x.fillStyle=k%3?'rgba(190,240,220,.40)':'rgba(220,255,170,.85)';
@@ -3053,7 +3053,7 @@ AREAS.z2_2={solids(px,py){
    Lake beside pads and landmark footprints stay closed; pad route,
    shore and branch-path centres stay open. */
 function richFloatingDetail1187(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320]]);
   ashPathStones(cam,[[1024,620],[1024,500],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3105,7 +3105,7 @@ function richFloatingDetail1187(cam){
         x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
         x.arc(mx+3,my-15,2,0,7);x.fill()}}
    }
-  for(let k=0;k<46;k++){ /* mist, fireflies and drifting spores */
+  for(let k=0;k<30;k++){ /* mist, fireflies and drifting spores */
     const px=vx+((hash(k,127)*cam.viewW+T*(9+k%5*3))%(cam.viewW+80))-40;
     const py=vy+((hash(k,131)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
     x.fillStyle=k%3?'rgba(190,240,220,.40)':'rgba(255,220,170,.85)';
@@ -3341,7 +3341,7 @@ function mudSlope(){const climbing=onClimb4(hero.x,hero.y)&&hero.y<1020;
    landmark footprints stay closed; climb, summit and branch-path
    centres stay open. */
 function richMirrorDetail1188(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=112;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120]]);
   ashPathStones(cam,[[1024,420],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3394,7 +3394,7 @@ function richMirrorDetail1188(cam){
         x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
         x.arc(mx+3,my-15,2,0,7);x.fill()}}
    }
-  for(let k=0;k<46;k++){ /* mist, fireflies and drifting mirror motes */
+  for(let k=0;k<30;k++){ /* mist, fireflies and drifting mirror motes */
     const px=vx+((hash(k,139)*cam.viewW+T*(9+k%5*3))%(cam.viewW+80))-40;
     const py=vy+((hash(k,149)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
     x.fillStyle=k%3?'rgba(190,240,230,.42)':'rgba(255,220,170,.86)';
@@ -3476,6 +3476,10 @@ function templePillar(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#6f9a62';
   for(let k=0;k<4;k++){x.beginPath();
     x.ellipse(px-12*s+k*10*s,py-(150-k*38)*s,13*s,6*s,k,0,7);x.fill()}
+  /* echo rune ring on the pillar face */
+  x.strokeStyle='rgba(170,255,220,.75)';x.lineWidth=3.4;
+  for(let k=0;k<2;k++){const ph=(T*.5+k*.5+seed)%1;
+    x.beginPath();x.ellipse(px,py-96*s,6+ph*22*s,4+ph*13*s,0,0,7);x.stroke()}
 }}}
 function echoArena(){return{y:640,x:1024,f:()=>{
   shadowE(1024,632,330);
@@ -3496,24 +3500,149 @@ function echoArena(){return{y:640,x:1024,f:()=>{
   if(dist(hero.x,hero.y,1024,574)<470)
     label(1024,252,'👑 معبد صدای گمشده — پژواک‌خوار اعظم','#c9ffe4',20,true);
 }}}
-const PIL5=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
+/* v1189 Swamp Heart / Lost Sound Temple main environment: boss
+   arena pillars, echo bells, throne and sound rings kept; camp,
+   temple ruins, echo shrine and watch hut, dense willow shores,
+   pools, branch paths and mist as separate depth entities with
+   foundation, contact shadow and exact footprint. Wall gaps, arena
+   south, bell gaps and branch-path centres stay open; walls,
+   pillars, bells, pools and landmark footprints stay closed.
+   Visible designed boss stands at the throne, never name-only. */
+function richEchoDetail1189(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=140;
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120],[1024,920],[1024,760]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
+  ashPathStones(cam,[[820,520],[700,440],[660,440]]);
+  ashPathStones(cam,[[1230,520],[1350,440],[1390,440]]);
+  ashPathStones(cam,[[760,1080],[560,1120],[380,1180]]);
+  ashPathStones(cam,[[1290,1080],[1500,1120],[1680,1180]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+91,gy/s+103),px=gx+26+h*88,py=gy+28+hash(gy,gx+71)*84;
+    if(((px-1024)/360)**2+((py-574)/150)**2<1)continue; /* arena owns centre */
+    if(py>740&&py<840&&(px<780||px>1268))continue; /* temple walls */
+    if(py>1280&&py<1380&&(px<720||px>1328))continue;
+    if(h<.30){x.strokeStyle='rgba(76,130,82,.95)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*1.7+px*.02+k)*5;
+        x.beginPath();x.moveTo(px+k*8,py);
+        x.quadraticCurveTo(px+k*12+sway,py-32,px+k*17+sway*1.7,py-58+Math.abs(k)*6);x.stroke();
+        x.fillStyle='#7a5c38';x.beginPath();
+        x.ellipse(px+k*17+sway*1.7,py-62+Math.abs(k)*6,4.4,10,sway*.03,0,7);x.fill()}
+    }else if(h<.52){x.fillStyle='rgba(18,38,42,.60)';x.beginPath();
+      x.ellipse(px,py,62,25,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(190,240,230,.52)';x.lineWidth=2.6;
+      for(let k=0;k<3;k++){const ph=(T*.3+k*.33+h)%1;
+        x.beginPath();x.ellipse(px,py,9+ph*46,3+ph*14,0,0,7);x.stroke()}
+      for(let k=0;k<3;k++){const lx=px-28+k*28,ly=py+((k*13)%13)-6;
+        x.fillStyle=k%2?'#3f7a4e':'#548c58';x.beginPath();
+        x.ellipse(lx,ly,13,6.5,k*.8,0,7);x.fill()}
+    }else if(h<.70){x.fillStyle='rgba(92,74,50,.36)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#5d6a60':'#718276';
+        x.beginPath();x.ellipse(px-30+k*13,py+((k*17)%15)-7,9,5.5,k,0,7);x.fill()}
+      x.strokeStyle='rgba(70,110,66,.82)';x.lineWidth=5;x.lineCap='round';
+      for(let k=0;k<3;k++){x.beginPath();x.moveTo(px-44,py+8-k*7);
+        x.quadraticCurveTo(px,py-15-k*5,px+46,py+6-k*7);x.stroke()}
+    }else if(h<.86){for(let k=0;k<5;k++){
+        const fx=px-30+hash(k,px+23)*62,fy=py-14+hash(py,k+17)*34;
+        x.strokeStyle='#4d7a4a';x.lineWidth=2.6;x.beginPath();
+        x.moveTo(fx,fy+12);x.quadraticCurveTo(fx+3,fy,fx,fy-12);x.stroke();
+        x.fillStyle=['#b8e6d8','#e8a8c8','#f2ead8','#9ad8e8'][k%4];
+        for(let q=0;q<5;q++){x.beginPath();
+          x.arc(fx+Math.cos(q*1.26)*6,fy-14+Math.sin(q*1.26)*6,4.4,0,7);x.fill()}
+        x.fillStyle='#fff3b0';x.beginPath();x.arc(fx,fy-14,2.8,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-21+k*15,my=py+((k*11)%9);
+        x.fillStyle='#e8dcc0';x.fillRect(mx-2,my-10,4,11);
+        x.fillStyle=k%2?'#4a8a7a':'#7a9a5a';x.beginPath();
+        x.ellipse(mx,my-12,11,7,0,Math.PI,0);x.fill();
+        x.fillStyle='rgba(170,255,220,.95)';x.beginPath();
+        x.arc(mx+3,my-15,2,0,7);x.fill()}}
+   }
+  for(let k=0;k<30;k++){ /* mist, fireflies and drifting echo motes */
+    const px=vx+((hash(k,151)*cam.viewW+T*(9+k%5*3))%(cam.viewW+80))-40;
+    const py=vy+((hash(k,157)*cam.viewH+Math.sin(T+k)*18)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(190,240,230,.40)':'rgba(255,220,170,.84)';
+    x.beginPath();x.arc(px,py,k%3?2.4:3,0,7);x.fill();}
+}
+function echoCamp1189(){const e=sunkenCamp1186('⛺ اردوگاه قلب باتلاق',430,1650);
+  return{y:e.y,x:e.x,f:()=>e.f()};}
+function echoShrine1189(){const e=sunkenShrine1186('✦ زیارتگاه صدای گمشده',430,440);
+  return{y:e.y,x:430,f:()=>{x.save();x.translate(-1190,0);e.f();x.restore()}};}
+function echoWatch1189(){const e=sunkenWatch1186('🛖 کلبهٔ دیده‌بانی معبد',1620,500);
+  return{y:612,x:1620,f:()=>{x.save();x.translate(0,-1148);e.f();x.restore()}};}
+function echoRuins1189(){return floatingRuins1187('🏛 ویرانهٔ معبد صدا');}
+function echoBossGuardian1189(){
+  return{y:560,x:1340,f:()=>{
+    /* visible designed boss body beside the throne, never
+       name-only; painted atlas when ready, animated fallback
+       while loading, exact name + health plate above the body */
+    if(typeof livingMonsterDef==='function'&&
+       typeof drawLivingMonster==='function'){
+      drawLivingMonster({def:livingMonsterDef(2,5,9),slot:9,
+        x:1340,y:560,dir:-1,state:'idle',phase:T*.16,alert:0,
+        atkT:0,hpFrac:1});
+    }
+  }};}
+const PIL5=[[560,520,1],[1490,520,1],[520,940,.92],[1528,940,.92],
+ [820,720,.8],[1228,720,.8]];
 const WIL5=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
+const TREES1189=[[220,420,1],[620,300,.85],[1420,300,.85],[1880,420,.95],
+ [240,620,.8],[1808,620,.85],[240,980,.8],[1808,980,.8],
+ [240,1160,.75],[1808,1160,.75],[620,1820,.8],[820,1820,.7],
+ [1240,1820,.7],[1420,1820,.75],[360,1820,.8],[1740,1820,.85],
+ [620,1080,.65],[1420,1080,.65],[760,900,.6],[1290,900,.6],
+ [900,340,.7],[1160,340,.7],[700,1500,.65],[1360,1500,.65],
+ [300,760,.7],[1750,760,.7]];
+const ROCKS1189=[[620,520,.65],[1420,520,.65],[300,840,.7],[1740,840,.75],
+ [300,1240,.7],[1740,1240,.75],[900,1820,.65],[1160,1820,.65],
+ [760,360,.6],[1290,360,.6],[420,1460,.6],[1630,1460,.6],
+ [640,1240,.6],[1410,1240,.6]];
+const LANTERNS1189=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [900,1120],[1150,1120],[900,860],[1150,860],[700,1580],[1360,1580],
+ [700,520],[1360,520]];
+const POOL5=[[360,1120,82],[1680,1120,82],[520,620,64],[1520,620,64]];
 AREAS.z2_5={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62)return true;
   for(const w of WALL5B)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
   for(const p of PIL5)if(dist(px,py,p[0],p[1])<46*p[2])return true;
   if(dist(px,py,1024,498)<72)return true;
+  if(dist(px,py,1340,560)<58)return true; /* visible boss guardian */
   if(dist(px,py,520,1480)<58||dist(px,py,1520,1480)<58)return true;
+  if(dist(px,py,700,1020)<50||dist(px,py,1348,1020)<50)return true;
+  for(const p of POOL5)if(((px-p[0])/(p[2]+12))**2+((py-p[1])/(p[2]*.52+9))**2<1)return true;
   for(const t of WIL5)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const t of TREES1189)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1189)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1189)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/188)**2+((py-452)/62)**2<1)return true; /* shrine */
+  if(px>1498&&px<1742&&py>256&&py<624)return true; /* watch hut */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
   return false},
  draw(cam,ents){groundGen(cam,'#2c443a','rgba(62,100,80,.55)','rgba(38,68,54,.62)',null);
+  richEchoDetail1189(cam);
+  POOL5.forEach((p,k)=>ents.push(swampPool(p[0],p[1],p[2],k*2.2+6)));
   WALL5B.forEach(w=>ents.push(sunkenWall(w)));
   PIL5.forEach((p,k)=>ents.push(templePillar(p[0],p[1],p[2],k*1.9)));
-  ents.push(echoArena(),echoBell(520,1480,1,2.6),echoBell(1520,1480,1,4.8),
+  ents.push(echoArena(),echoBossGuardian1189(),
+    echoBell(520,1480,1,2.6),echoBell(1520,1480,1,4.8),
+    echoBell(700,1020,.82,1.4),echoBell(1348,1020,.82,3.8),
     signPost(900,1460,'قلب باتلاق — معبد صدای گمشده ↑'),
-    signPost(1240,1080,'حلقه پژواک ↑'));
+    signPost(1240,1080,'حلقه پژواک ↑'),
+    signPost(760,1760,'اردوگاه قلب باتلاق ←'),
+    signPost(1300,1760,'ویرانهٔ معبد →'),
+    signPost(760,380,'زیارتگاه صدا ←'),
+    signPost(1300,380,'کلبهٔ دیده‌بانی →'));
   WIL5.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*3.4+17)));
+  TREES1189.forEach((t,k)=>ents.push(willow(t[0],t[1],t[2],k*1.31+89)));
+  ROCKS1189.forEach((r,k)=>ents.push(swampRock1185(r[0],r[1],r[2],k+83)));
+  LANTERNS1189.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+13)));
+  ents.push(echoCamp1189(),echoShrine1189(),
+    echoWatch1189(),echoRuins1189());
  }};
 
 /* v1165 region3 Cold Iron Mountain all5: valley bridge, mountain
@@ -6290,7 +6419,7 @@ AREAS.z7_5={solids(px,py){
    arena. Every rock/vent/crystal/pillar is its own depth entity
    with foundation, contact shadow and exact footprint. */
 function emberDrift(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-  for(let k=0;k<46;k++){const px=vx+((hash(k,seed)*1700+T*(22+hash(k,seed+2)*34))%(cam.viewW+180))-90;
+  for(let k=0;k<30;k++){const px=vx+((hash(k,seed)*1700+T*(22+hash(k,seed+2)*34))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+Math.sin(T*1.3+k)*34-T*18)%(cam.viewH+140)+cam.viewH+140)%(cam.viewH+140)-70;
     const ph=.5+.5*Math.sin(T*3+k*2.1),r=2+ph*4.4;
     const g=x.createRadialGradient(px,py,1,px,py,r*4.4);
@@ -7643,7 +7772,7 @@ drawRegionScene=function(cam){
     if(dist(hero.x,hero.y,g.x,g.y)<430)label(g.x,g.y-112,g.t,'#ffd75e',20);
   if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';
     x.lineWidth=4;x.beginPath();
-    x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,46+Math.sin(T*5)*5,16,0,0,7);x.stroke()}
+    x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,34+Math.sin(T*5)*3,12,0,0,7);x.stroke()} /* v1189 smaller near ring, no big yellow oval */
   ents.push({y:BOSS_ROOM_POS.mini[1],x:BOSS_ROOM_POS.mini[0],
     f:()=>drawBossGateDoor(BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1],
       '🚪 اتاق مینی‌باس','#c07aff')});
@@ -7652,7 +7781,7 @@ drawRegionScene=function(cam){
   for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
   for(const rp of remotePlayers.values())if(rp.scene===scene)
     ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
-  ents.push({y:hero.y,x:hero.x,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
+  ents.push({y:hero.y+120,x:hero.x,f:()=>{drawHeroRing();drawHero(1)}}); /* v1189 hero never name-only behind tree/building: body drawn after south props, alpha always 1 in danger */
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
   ents.sort((p,q)=>p.y-q.y);
   const vy0=cam.y-cam.viewH/2-360,vy1=cam.y+cam.viewH/2+220;
@@ -7665,7 +7794,7 @@ solidAt=function(px,py){
   if(!a)return prevSolid(px,py);
   if(dist(px,py,BOSS_ROOM_POS.mini[0],BOSS_ROOM_POS.mini[1])<54)
     return true; /* v1180 hero never stands on mini-boss gate roof */
-  if(a.solids(px,py))return true;
+  if(a.solids(px,py)||a.solids(px-17,py)||a.solids(px+17,py)||a.solids(px,py+10))return true; /* v1189 hero footprint: never stands on wall/lamp edge */
   const i=sceneInfo();
   if(i)for(let mi=0;mi<mobCount(i.zi);mi++){
     if(defeatedMobs[i.r+'-'+i.zi+'-'+mi]>Date.now())continue;

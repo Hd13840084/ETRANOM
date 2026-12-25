@@ -74,6 +74,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1360,1760],[700,360],[1360,360],[300,1460],[1780,1460]];
       const home1188=homes1188[i%homes1188.length];
       cx=home1188[0];cy=home1188[1]}
+    if(r===2&&zi===5){/* v1189 Swamp Heart homes on open ground:
+        entrance/wall gaps/bell banks, never arena, walls, bells,
+        pools or landmark footprints */
+      const homes1189=[[850,1620],[1200,1620],[760,1180],[1290,1180],
+        [1024,1120],[700,640],[1350,640],[700,1420],[1350,1420]];
+      const home1189=homes1189[i%homes1189.length];
+      cx=home1189[0];cy=home1189[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
@@ -106,6 +113,11 @@ function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldo
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
+  for(let a1189=0;a1189<list.length;a1189++)for(let b1189=a1189+1;b1189<list.length;b1189++){
+    const ea=list[a1189],eb=list[b1189];if(ea.deadUntil||eb.deadUntil)continue;
+    const dd=dist(ea.x,ea.y,eb.x,eb.y);
+    if(dd>0&&dd<92){const push=(92-dd)/2,ux=(eb.x-ea.x)/dd,uy=(eb.y-ea.y)/dd;
+      ea.x-=ux*push;ea.y-=uy*push;eb.x+=ux*push;eb.y+=uy*push}} /* v1189 monsters never huge-overlap: bodies keep spacing */
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
     const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?215:390;

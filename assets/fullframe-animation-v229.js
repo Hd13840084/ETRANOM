@@ -73,7 +73,7 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     drawBodyBandsCore1180(img,sx,sy,sw,sh,pad,5,dw,dh,ph16/16,
       moving,run,lean,style,g,groundDrop||0);
-    while(_bodyBandCache1180.size>=192)
+    while(_bodyBandCache1180.size>=768) /* v1189 cache held 192: 13 monsters x 16 phases thrashed it every frame, danger FPS 5-14; 768 keeps every visible body cached */
       _bodyBandCache1180.delete(_bodyBandCache1180.keys().next().value);
     _bodyBandCache1180.set(key,cv)}
   x.drawImage(cv,dx-cv._pad,dy-5);
@@ -97,8 +97,8 @@ function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   const squash=1+(moving?-Math.cos(phase*Math.PI*4)*.016:Math.sin(T*2+phase)*.006);
   x.save();x.translate(px,py);x.scale(dir||1,1);
   x.fillStyle='rgba(0,0,0,'+(.58-Math.min(.2,bob/size*2.2))+')';x.beginPath();
-  x.ellipse(0,5,size*.38*(2-squash)*(1-bob/size*.5),size*.105,0,0,7);x.fill(); /* v1122 contact shadow shrinks/lightens as the body rises between footfalls, never detached */
-  for(const f of[gait1160.left,gait1160.right]){x.fillStyle='rgba(0,0,0,'+(f.planted?.5:.26)+')';x.beginPath();x.ellipse(f.dx,6,size*.13,size*.038,0,0,7);x.fill()} /* v1160 planted foot dark contact, swinging foot light */
+  x.ellipse(0,5,size*.30*(2-squash)*(1-bob/size*.5),size*.085,0,0,7);x.fill(); /* v1189 tighter contact shadow under the feet, never a detached oval */
+  for(const[k1189,f]of[gait1160.left,gait1160.right].entries()){x.fillStyle='rgba(0,0,0,'+(f.planted?.5:.26)+')';x.beginPath();x.ellipse(moving?f.dx:(k1189?size*.10:-size*.10),6,size*.11,size*.034,0,0,7);x.fill()} /* v1189 idle foot shadows sit under each foot, not one centre oval */
   x.scale(1,squash);
   drawMonsterBands1160(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
     phase,moving,(state==='chase'?size*.05:0),
@@ -189,10 +189,31 @@ function visibleMonsterFallback1183(e,size,moving){
       x.arc(gait.head+sgn*size*.08,-size*1.00,size*.032,0,7);x.fill()}
   }
   x.restore();return true}
+function monsterPlate1189(e,size,boss){
+  /* v1189 live: only 2 of 13 entrance names showed, displaced.
+     Root: shared label() dedupes same-name plates near each other
+     and viewport-clamps plates up to 72px off the body. Every
+     visible monster/boss now gets its own exact plate glued
+     above its body, plus a health bar for boss/damaged. */
+  const name=(e.def&&e.def.name)||'هیولا',fs=boss?18:16;
+  x.save();x.font='800 '+fs+'px Vazirmatn,Tahoma';
+  const w=x.measureText(name).width+fs*1.1,px=e.x,py=e.y-size-14;
+  x.fillStyle='rgba(26,18,48,.92)';
+  x.beginPath();x.roundRect(px-w/2,py-fs*.72,w,fs*1.34,9);x.fill();
+  x.strokeStyle=boss?'#ffd75e':'#ff9a9a';x.lineWidth=2.2;x.stroke();
+  x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';
+  x.fillText(name,px,py-fs*.05);
+  const hp=e.hpFrac===undefined?1:Math.max(0,Math.min(1,e.hpFrac));
+  if(boss||hp<1){const bw=Math.max(64,w*.72),bx=px-bw/2,by=py+fs*.72;
+    x.fillStyle='rgba(10,8,20,.88)';x.fillRect(bx-2,by-2,bw+4,11);
+    x.fillStyle='#3a1420';x.fillRect(bx,by,bw,7);
+    x.fillStyle=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a';
+    x.fillRect(bx,by,bw*hp,7)}
+  x.restore()}
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;
-  const size=boss?166:aquatic1183?108+(e.slot%3)*7:112+(e.slot%4)*6;
+  const size=boss?138:aquatic1183?92+(e.slot%3)*6:96+(e.slot%4)*5; /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
   let ok=false;
@@ -209,7 +230,7 @@ drawLivingMonster=function(e){
   else if(e.alert>=1)label(e.x,e.y-size-16,'⚔️','#ff5a5a',24,true);
   else if(e.state==='sleep')label(e.x,e.y-size-12,'💤','#cbb8ff',20,true);
   else if(e.state==='eat')label(e.x,e.y-size-12,'🌿','#9fe8a8',18,true);
-  if(dist(e.x,e.y,hero.x,hero.y)<460)label(e.x,e.y-size+6,e.def.name,'#ffb3b3',17)};
+  monsterPlate1189(e,size,boss)};
 /* Hero/NPC: 16 sub-phases per gait cycle, band in-between, feet stay planted */
 const _drawFrame229=drawFrame;
 drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){

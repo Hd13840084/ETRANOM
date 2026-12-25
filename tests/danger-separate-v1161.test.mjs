@@ -95,7 +95,7 @@ assert(ops>200,'echo swamp4 entities ops='+ops);
 sb.scene='z2_5';
 assert(sb.solidAt(500,790)===true,'temple wall solid');
 assert(sb.solidAt(1024,850)===false,'temple gate centre open');
-assert(sb.solidAt(620,560)===true,'temple pillar solid');
+assert(sb.solidAt(560,520)===true,'temple pillar solid');
 assert(sb.solidAt(1024,498)===true,'echo throne solid');
 assert(sb.solidAt(1024,620)===false,'echo arena open');
 sb.hero.x=1024;sb.hero.y=850;ops=0;
