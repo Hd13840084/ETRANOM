@@ -1431,33 +1431,38 @@ v1022 Eron bridges still warped/unnatural, too few,
         const rowOff=((gy/stepY)%2)?47:0;
         const cx=gx+rowOff+((h%37)-18),cy=gy+((h>>7)%23)-11;
         const rx=34+((h>>11)%17),ry=19+((h>>17)%9);
-        g.globalAlpha=((h>>5)%2)?.24:.19; /* v1112 live v1111 cobbles visible but contrast low, surface still pale */
-        g.fillStyle=((h>>5)%2)?'#e8d8ae':'#9a8460';
+        /* v1113 live v1112 road STILL pale flat cream: root was
+           the pale stone texture (mean 193,146,103) at alpha .86
+           over pale #b3a284 washing every cobble out; alpha
+           raises alone could not fix it. Base is warm mid-brown
+           now, texture alpha .55, cobbles near-opaque two-tone. */
+        g.globalAlpha=((h>>5)%2)?.58:.52;
+        g.fillStyle=((h>>5)%2)?'#e2cf9e':'#8a6f47';
         g.beginPath();
         [[-1,.12],[-.64,-.7],[-.1,-1],[.56,-.68],[1,.02],
          [.64,.74],[.02,1],[-.7,.64]].forEach((pt,i)=>{
           const qx=cx+pt[0]*rx,qy=cy+pt[1]*ry;
           i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
         g.closePath();g.fill();
-        g.globalAlpha=.50;g.strokeStyle='#5f4a2e';
-        g.lineWidth=3.6;g.lineJoin='round';g.stroke();
+        g.globalAlpha=.85;g.strokeStyle='#4f3a22';
+        g.lineWidth=5;g.lineJoin='round';g.stroke();
         g.globalAlpha=.52;g.strokeStyle='#fff3d0';
         g.lineWidth=2.6;g.beginPath();
         g.moveTo(cx-rx*.55,cy-ry*.42);
         g.lineTo(cx+rx*.3,cy-ry*.62);g.stroke();
         if(h%100<64){
-          g.globalAlpha=.72;g.fillStyle='#7a6440';
+          g.globalAlpha=.85;g.fillStyle='#6b5233';
           for(let i=0;i<3;i++){
             const sx=cx+((h>>(i*3+2))%49)-24;
             const sy=cy+((h>>(i*4+1))%25)-12;
-            g.beginPath();g.moveTo(sx-6,sy);
-            g.lineTo(sx,sy-4);g.lineTo(sx+6,sy);
-            g.lineTo(sx,sy+4);g.closePath();g.fill();
-            g.globalAlpha=.45;g.fillStyle='#e8d8ae';
+            g.beginPath();g.moveTo(sx-8,sy);
+            g.lineTo(sx,sy-5.5);g.lineTo(sx+8,sy);
+            g.lineTo(sx,sy+5.5);g.closePath();g.fill();
+            g.globalAlpha=.5;g.fillStyle='#e2cf9e';
             g.beginPath();g.moveTo(sx-3,sy-1);
             g.lineTo(sx,sy-3);g.lineTo(sx+3,sy-1);
             g.lineTo(sx,sy+1);g.closePath();g.fill();
-            g.globalAlpha=.72;g.fillStyle='#7a6440';
+            g.globalAlpha=.85;g.fillStyle='#6b5233';
           }
         }
       }
@@ -1467,9 +1472,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     const ax0=Math.min(x0,x1),ax1=Math.max(x0,x1);
     const ay0=Math.min(y0,y1),ay1=Math.max(y0,y1);
     g.save();g.beginPath();g.rect(ax0,ay0,ax1-ax0,ay1-ay0);
-    g.clip();g.fillStyle='#b3a284';
+    g.clip();g.fillStyle='#9c8464';
     g.fillRect(ax0,ay0,ax1-ax0,ay1-ay0);
-    g.globalAlpha=.86;
+    g.globalAlpha=.55; /* v1113 pale texture no longer washes road */
     fillTex996(g,texture996('stone'),ax0-60,ay0-60,ax1+60,ay1+60);
     roadDetail1111(g,ax0,ay0,ax1,ay1);
     g.globalAlpha=1;g.restore();
@@ -1499,10 +1504,10 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.save();g.beginPath();
     g.moveTo(cx-half0,y0);g.lineTo(cx+half0,y0);
     g.lineTo(cx+half1,y1);g.lineTo(cx-half1,y1);
-    g.closePath();g.clip();g.fillStyle='#b3a284';
+    g.closePath();g.clip();g.fillStyle='#9c8464';
     g.fillRect(cx-Math.max(half0,half1),Math.min(y0,y1),
       Math.max(half0,half1)*2,Math.abs(y1-y0));
-    g.globalAlpha=.86;
+    g.globalAlpha=.55; /* v1113 pale texture no longer washes road */
     fillTex996(g,texture996('stone'),
       cx-Math.max(half0,half1)-60,Math.min(y0,y1)-60,
       cx+Math.max(half0,half1)+60,Math.max(y0,y1)+60);
@@ -1526,10 +1531,10 @@ v1022 Eron bridges still warped/unnatural, too few,
     g.save();g.beginPath();
     g.moveTo(x0,cy-half0);g.lineTo(x1,cy-half1);
     g.lineTo(x1,cy+half1);g.lineTo(x0,cy+half0);
-    g.closePath();g.clip();g.fillStyle='#b3a284';
+    g.closePath();g.clip();g.fillStyle='#9c8464';
     g.fillRect(Math.min(x0,x1),cy-Math.max(half0,half1),
       Math.abs(x1-x0),Math.max(half0,half1)*2);
-    g.globalAlpha=.86;
+    g.globalAlpha=.55; /* v1113 pale texture no longer washes road */
     fillTex996(g,texture996('stone'),
       Math.min(x0,x1)-60,cy-Math.max(half0,half1)-60,
       Math.max(x0,x1)+60,cy+Math.max(half0,half1)+60);
@@ -1562,9 +1567,9 @@ v1022 Eron bridges still warped/unnatural, too few,
        texture-only fill left flat grass where the court and
        its street joins should be */
     g.save();plazaPath1008(g,cx,cy,rx,ry);g.clip();
-    g.fillStyle='#b3a284';
+    g.fillStyle='#9c8464';
     g.fillRect(cx-rx,cy-ry,rx*2,ry*2);
-    g.globalAlpha=.86;
+    g.globalAlpha=.55; /* v1113 pale texture no longer washes road */
     fillTex996(g,texture996('stone'),
       Math.max(cx-rx,vx0),Math.max(cy-ry,vy0),
       Math.min(cx+rx,vx1),Math.min(cy+ry,vy1));
@@ -9768,7 +9773,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
