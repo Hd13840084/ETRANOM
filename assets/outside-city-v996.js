@@ -12424,3 +12424,197 @@ window.__v1088={
   coinsOnce1088:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1088:true};
+
+/* v1175 Dara carpenter + Mehra architect exact dialogue/panels.
+   Audit roots: Dara list was titled generic carpenter and showed
+   only stage-1 materials for the 20 houses; Mehra showed stage
+   materials but no delivered/bag amounts, timer, builder or
+   cancel refund, and called a completed house "no active plan";
+   Dara with an active build jumped straight to the stage panel
+   with no dialogue; far-plot route panel was generic workshop
+   text. Now both speak in their own voice with the exact plot,
+   all five stages' own materials + stage timer for every one
+   of the 20 houses (collapsed details, no extra button), live
+   delivered/bag/timer/builder/cancel-refund state, completed
+   house + exact next upgrade, and compass direction/distance
+   to the physical workshop east of the return gate. Choose /
+   deliver / build / cancel already apply locally on the tap
+   (v1045 instant layer) and confirm behind it; preserved. */
+(function(){
+  if(window.__v1175)return;
+  const WX1175=OUT_W/2+820,WY1175=OUT_H-1080;
+  const SEC1175=[60,120,180,300,420];
+  const sec1175=(t,s)=>Math.round(SEC1175[s-1]*(1+(Math.max(1,t)-1)*.25));
+  const clock1175=v=>{const m=Math.floor(v/60),s=v%60;
+    return fa(m)+':'+(s<10?'۰':'')+fa(s)};
+  const mats1175=(t,s)=>houseStageMats(t,s)
+    .map(m=>m.name+' '+fa(m.n)).join('، ');
+  function route1175(){
+    if(typeof hero==='undefined'||scene!=='outside')
+      return 'کارگاه شرق دروازهٔ برگشت به شهر خاکستر است، روبه‌روی برج تغییر شغل؛ دارا و مهرا کنار همان کارگاه‌اند.';
+    const dx=WX1175-hero.x,dy=WY1175-hero.y;
+    const dist1175=Math.round(Math.hypot(dx,dy)/62);
+    if(dist1175<=3)return 'همین‌جا کنار کارگاهی؛ دارا سمت چپ ورودی و مهرا سمت راست ورودی ایستاده‌اند.';
+    const ns=dy<-180?'شمال':dy>180?'جنوب':'';
+    const ew=dx<-180?'غرب':dx>180?'شرق':'';
+    const dir1175=(ns&&ew)?ns+'‌'+ew:(ns||ew||'همین نزدیکی');
+    return 'کارگاه از اینجا حدود '+fa(dist1175)+' قدم به سمت '+dir1175+
+      ' است؛ شرق دروازهٔ برگشت به شهر خاکستر، روبه‌روی برج تغییر شغل. روی نقشهٔ کوچک با برچسب «کارگاه» هم دیده می‌شود.';
+  }
+  function state1175(){
+    const m=typeof myPlot==='function'?myPlot():null;
+    const b=m&&typeof houseBuildState253==='function'?
+      houseBuildState253():null;
+    return{m,b,active:!!(b&&!b.complete&&b.type),
+      doneType:m?(m.type||0):0};
+  }
+  function stageLines1175(t,b){
+    let h='';
+    for(let s=1;s<=5;s++){
+      const st=!b||b.complete?'':s<=b.stage?' — ساخته‌شده':
+        s===b.stage+1?' — مرحلهٔ جاری':' — مرحلهٔ بعد';
+      h+='<br>مرحلهٔ '+fa(s)+' '+houseStageName253(s)+st+
+        ': '+mats1175(t,s)+' — زمان ساخت '+clock1175(sec1175(t,s));
+      if(b&&!b.complete&&s===b.stage+1){
+        h+='<br>تحویل‌شده و در کوله: '+houseStageMats(t,s).map(mm=>
+          mm.name+' '+fa(Math.min(mm.n,(b.delivered||{})[mm.key]||0))+
+          '/'+fa(mm.n)+' (کوله '+fa(matHave(mm.key))+')').join('، ');
+      }
+    }
+    return h;
+  }
+  function live1175(b){
+    if(!b||b.complete||!b.type)return'';
+    const s=b.stage+1;
+    const rem=b.readyAt?Math.max(0,Math.ceil((b.readyAt-Date.now())/1000)):0;
+    const refund=houseStageMats(b.type,s).map(mm=>{
+      const got=Math.min(mm.n,(b.delivered||{})[mm.key]||0);
+      return got>0?mm.name+' '+fa(got):null}).filter(Boolean);
+    return IT+'🔨 <b>سازنده:</b> داران، سازندهٔ خانه‌ات، روی قطعه کار می‌کند؛ '+
+      (b.readyAt?(rem>0?'مرحلهٔ '+fa(s)+' در حال ساخت است و '+
+        clock1175(rem)+' مانده؛ می‌توانی بروی و برگردی.':
+        'زمان مرحلهٔ '+fa(s)+' تمام شده و آمادهٔ ثبت روی قطعه است.'):
+        'هنوز مواد مرحلهٔ '+fa(s)+' کامل تحویل نشده؛ با تحویل آخرین ماده، سازنده همان لحظه شروع می‌کند.')+
+      '<br>🛑 <b>لغو ساخت:</b> از پنل ساخت روی قطعه، با دو ضربهٔ جدا؛ '+
+      (refund.length?'مواد تحویل‌شدهٔ همین مرحله کامل برمی‌گردد: '+
+        refund.join('، ')+'.':'هنوز ماده‌ای از این مرحله تحویل نشده که برگردد.')+
+      ' خانهٔ ساخته‌شدهٔ قبلی سر جایش می‌ماند و سازنده آزاد می‌شود.</div>';
+  }
+  function catalogue1175(){
+    let h=IT+'📐 <b>هر ۲۰ ساختمان، هر پنج مرحله:</b> نام هر ساختمان را باز کن تا مواد دقیق و زمان ساخت هر مرحله‌اش را ببینی.</div>';
+    for(let t=1;t<=20;t++){
+      h+='<div class="item"><details><summary><b>'+fa(t)+'. '+
+        HOUSE_TYPES[t-1]+'</b> — سطح '+fa(houseLevel(t))+
+        ' — 🪙 '+fa(houseCost(t))+'</summary>'+
+        stageLines1175(t,null)+'</details></div>';
+    }
+    return h;
+  }
+  function next1175(doneType){
+    if(doneType>=20)return IT+'👑 قصر تاج خاکستر ساخته شده؛ بالاتر از این ساختمان نیست.</div>';
+    const t=doneType+1;
+    const cost=Math.max(0,houseCost(t)-houseCost(Math.max(doneType,1)));
+    return IT+'⬆️ <b>ارتقای بعدی پیش دارا:</b> '+HOUSE_TYPES[t-1]+
+      ' — سطح '+fa(houseLevel(t))+' — هزینهٔ ارتقا 🪙 '+fa(cost)+
+      stageLines1175(t,null)+'</div>';
+  }
+  function daraNoPlot1175(){
+    openPanel('<h2>🪚 دارا — نجار بیرون شهر</h2>'+
+      '<div class="sub">«سلام! من دارا هستم؛ نقشهٔ هر ۲۰ ساختمان پیش من انتخاب می‌شود. اول در یکی از ۱۰ منطقهٔ مسکن، یکی از ۱۰ زمین فعال آن منطقه را بخر؛ بعد برگرد همین‌جا تا نقشه را روی قطعه‌ات ثبت کنم. مواد هر پنج مرحله جداست و تحویل و ساخت روی خود قطعه انجام می‌شود.»</div>'+
+      IT+route1175()+'</div>'+catalogue1175()+closeBtn);
+  }
+  function mehra1175(){
+    const{m,b,active,doneType}=state1175();
+    let h='<h2>📐 مهرا — معمار بیرون شهر</h2>'+
+      '<div class="sub">«من مهرا هستم؛ پنج مرحلهٔ ساخت، مواد جدا و زمان هر مرحله را دقیق بررسی می‌کنم. دارا نقشه را ثبت می‌کند، تو مواد را به قطعه‌ات می‌بری و داران سازنده همان‌جا می‌سازد.»</div>';
+    if(!m){
+      h+=IT+'هنوز قطعه‌ای نداری؛ اول در یکی از ۱۰ منطقهٔ مسکن قطعه بخر، بعد دارا نقشه را ثبت می‌کند و من مرحله‌ها را بررسی می‌کنم.<br>'+
+        route1175()+'</div>'+catalogue1175();
+    }else if(active){
+      h+=IT+'ساخت <b>'+HOUSE_TYPES[b.type-1]+'</b> در '+
+        DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+        '؛ جای ساختمان: <b>'+((b.place||0)<0?'غرب زمین':
+          (b.place||0)>0?'شرق زمین':'وسط زمین')+
+        '</b>؛ مرحلهٔ ساخته‌شده '+fa(b.stage)+' از ۵.'+
+        stageLines1175(b.type,b)+'</div>'+live1175(b);
+    }else if(doneType>0){
+      h+=IT+'خانهٔ ساخته‌شده‌ات <b>'+HOUSE_TYPES[doneType-1]+
+        '</b> در '+DISTRICTS[m.district-1][0]+' — قطعه '+fa(m.plot)+
+        ' است و هر پنج مرحله‌اش کامل شده.</div>'+next1175(doneType);
+    }else{
+      h+=IT+'قطعه‌ات <b>'+DISTRICTS[m.district-1][0]+' — قطعه '+
+        fa(m.plot)+'</b> است و هنوز نقشه‌ای ثبت نشده؛ کنار همین کارگاه پیش دارا یکی از ۲۰ ساختمان را انتخاب کن.</div>'+
+        catalogue1175();
+    }
+    openPanel(h+closeBtn);
+  }
+  function dara1175(){
+    const{m,b,active}=state1175();
+    if(!m)return daraNoPlot1175();
+    if(active){
+      showHouseBuild253(m.district,m.plot);
+      const el=document.getElementById('panel');
+      if(el&&!el.innerHTML.includes('دارا — نجار')){
+        el.innerHTML=el.innerHTML.replace('</h2>',
+          '</h2><div class="sub">🪚 دارا: «نقشهٔ <b>'+
+          HOUSE_TYPES[b.type-1]+'</b> ثبت شده؛ مرحلهٔ '+fa(b.stage)+
+          ' از ۵ ساخته شده. مواد مرحلهٔ '+fa(b.stage+1)+
+          ' را به قطعه‌ات در '+DISTRICTS[m.district-1][0]+
+          ' — قطعه '+fa(m.plot)+' ببر؛ تحویل همان لحظه ذخیره می‌شود و با کامل‌شدن مواد، داران سازنده خودکار شروع می‌کند.»</div>'+
+          live1175(b));
+      }
+      return;
+    }
+    return showCarpenter(m.district,m.plot);
+  }
+  if(typeof showCarpenter==='function'){
+    const prevCarpenter1175=showCarpenter;
+    showCarpenter=function(d,p){
+      const r=prevCarpenter1175(d,p);
+      const el=document.getElementById('panel');
+      if(!el)return r;
+      if(el.innerHTML.includes('۲۰ ساختمان')&&
+         !el.innerHTML.includes('هر ۲۰ ساختمان، هر پنج مرحله')){
+        el.innerHTML=el.innerHTML
+          .replace('🪚 نجار بیرون شهر','🪚 دارا — نجار بیرون شهر')
+          .replace('</h2>','</h2><div class="sub">«یکی از ۲۰ ساختمان را انتخاب کن؛ انتخاب همان لحظه روی قطعه‌ات ثبت می‌شود. مواد و زمان دقیق هر پنج مرحله زیر نام هر ساختمان آمده و مهرا کنار کارگاه همه را بررسی می‌کند.»<br>'+
+            route1175()+'</div>'+catalogue1175());
+      }else if(el.innerHTML.includes('کارگاه نجار و معمار')&&
+         !el.innerHTML.includes('دارا — نجار')){
+        const{m}=state1175();
+        if(!m)daraNoPlot1175();
+        else el.innerHTML=el.innerHTML.replace('</h2>',
+          '</h2><div class="sub">🪚 دارا: «برای انتخاب نقشه باید همین‌جا کنار کارگاه باشی.»<br>'+
+          route1175()+'</div>');
+      }
+      return r;
+    };
+  }
+  if(typeof npcPanel==='function'){
+    const prevNpc1175=npcPanel;
+    npcPanel=function(b,...rest){
+      if(b&&b.id==='outside-carpenter')return dara1175();
+      if(b&&b.id==='outside-architect')return mehra1175();
+      return prevNpc1175(b,...rest);
+    };
+  }
+  if(typeof interact==='function'&&typeof findNear==='function'){
+    const prevInteract1175=interact;
+    interact=function(){
+      if(scene==='outside'){
+        const n=findNear();
+        if(n&&n.type==='outsideWorkshop891'){
+          if(typeof hero!=='undefined')hero.actionT=.45;
+          return dara1175();
+        }
+      }
+      return prevInteract1175();
+    };
+  }
+  window.__v1175={daraDialogue1175:true,mehraDialogue1175:true,
+    exact20x5MaterialsTimer1175:true,liveDeliveredBagTimerBuilderCancel1175:true,
+    completedHouseNextUpgrade1175:true,workshopRouteCompass1175:true,
+    instantChooseDeliverBuildCancelPreserved1175:true,
+    extraButton:false,newSql:false,richCityV291Applied:false,
+    skyIslandApplied:false,v1175:true};
+})();
