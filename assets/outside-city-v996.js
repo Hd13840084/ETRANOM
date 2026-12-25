@@ -1,3 +1,15 @@
+/* v1105 label/banner overlap root: stack search ran before
+   the viewport clamp and the clamp had no vertical limit, so
+   district/quarter banners above the screen were dragged to
+   top+54 over minimap/place pill, colliding after the search;
+   NPC plates bypassed the stack entirely. Safe band below top
+   HUD / above joystick is now inside the search, collision is
+   checked at final clamped x, no free safe row hides the
+   label that frame, NPC/cat/remote plates share the stack.
+   Preserve instant purchases/actions, carpenter 20, instant
+   permanent save, 50 bridges, approved NEW 20x5, 10
+   plots/district, no extra button, resources untouched,
+   rich-city v291 not applied. */
 /* v1064 cross-tab single sender: live v1055 entry still
    incomplete on the busy server, form FPS63 avg59, so the
    form was smooth and the gateway was the fault. Every open
@@ -725,31 +737,48 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(labelSprite1012.size>160)
         labelSprite1012.delete(labelSprite1012.keys().next().value);
     }
-    /* v1020 labels search up and down for a free row: the old
-       four upward steps still overlapped in the crowded canal
-       quarter, and a shrunk long label drew at the unshrunk
-       offset, detached from its sign/body */
-    let ly=py,free1028=false;
-    for(const off1020 of[0,-44,-88,44,-132,88,-176,132,-220]){
-      ly=py+off1020;
-      if(!labelBoxes1018.some(b=>
-        Math.abs(b[0]-px)<(b[2]+spr.c.width)/2+8&&
-        Math.abs(b[1]-ly)<42)){free1028=true;break}
-    }
-    /* v1028 a label with no free row hides this frame instead
-       of overlapping; the hero name never hides */
+    /* v1105 live v1104: district/quarter banners still drew
+       over the minimap, place pill and buildings, and labels
+       overlapped. Root: the stack search ran BEFORE the
+       viewport clamp, and the clamp had no vertical limit, so
+       a banner whose body was above the screen was dragged
+       down to top+54, detached, under the HUD, colliding with
+       rows the search had already cleared. Now the safe band
+       (below the top HUD, above joystick/buttons) is part of
+       the search itself, collision is checked at the final
+       clamped x, and a label with no free safe row hides this
+       frame instead of covering HUD or another label; it
+       returns as the hero walks it into the safe band. The
+       hero name never hides. */
     const heroName1028=(typeof profileName!=='undefined'&&
       profileName)||(typeof S!=='undefined'&&S.heroName);
-    if(!free1028&&text!==heroName1028)return false;
+    const isHero1105=text===heroName1028;
     let lx1028=px;
     if(viewBox1028){
       lx1028=Math.max(viewBox1028[0]+spr.c.width/2+6,
         Math.min(viewBox1028[1]-spr.c.width/2-6,px));
-      ly=Math.max(viewBox1028[2]+54,
-        Math.min(viewBox1028[3]-8,ly));
-      if(Math.abs(lx1028-px)>110&&text!==heroName1028)
+      if(Math.abs(lx1028-px)>72&&!isHero1105)
         return false; /* edge label never clipped/detached */
     }
+    const safeTop1105=viewBox1028?viewBox1028[2]+150:-1e9;
+    const safeBot1105=viewBox1028?viewBox1028[3]-132:1e9;
+    let ly=py,free1028=false;
+    for(const off1020 of[0,-44,-88,44,-132,88,-176,132,-220]){
+      const cand1105=py+off1020;
+      if(!isHero1105&&(cand1105<safeTop1105||
+        cand1105>safeBot1105))continue;
+      /* a body far outside the safe band hides rather than
+         dragging its banner in detached over buildings */
+      if(!isHero1105&&((py<safeTop1105&&cand1105-py>64)||
+        (py>safeBot1105&&py-cand1105>64)))continue;
+      if(!labelBoxes1018.some(b=>
+        Math.abs(b[0]-lx1028)<(b[2]+spr.c.width)/2+8&&
+        Math.abs(b[1]-cand1105)<42)){
+        ly=cand1105;free1028=true;break}
+    }
+    if(!free1028&&!isHero1105)return false;
+    if(!free1028&&viewBox1028)ly=Math.max(viewBox1028[2]+54,
+      Math.min(viewBox1028[3]-8,ly));
     pushLabelBox1041(lx1028,ly,spr.c.width);
     const alpha1034=x.globalAlpha;x.globalAlpha=1;
     x.drawImage(spr.c,lx1028-spr.c.width/2,
@@ -768,6 +797,44 @@ v1022 Eron bridges still warped/unnatural, too few,
         py-=bridgeLift1025(px,py+((text===heroName1028||
           (typeof hero!=='undefined'&&px===hero.x&&
            Math.abs(py-(hero.y-104))<2))?104:110));
+        /* v1105 NPC/cat/remote plates bypassed the label999
+           stack, so a quarter/district banner and an NPC name
+           drew over each other live. They now share the same
+           boxes and safe band: shift to a free row or hide
+           this frame; the hero name is already reserved at
+           frame start and never hides. */
+        if(text!==heroName1028){
+          const fs1105=size||25;
+          let w1105=Math.min(560,text.length*fs1105*.62+
+            fs1105);
+          try{
+            if(typeof x!=='undefined'&&x.measureText){
+              const oldFont1105=x.font;
+              x.font='800 '+fs1105+'px Vazirmatn,Tahoma';
+              w1105=Math.min(560,x.measureText(text).width+
+                fs1105*1.05);
+              x.font=oldFont1105;
+            }
+          }catch(e){}
+          const safeTop1105=viewBox1028?
+            viewBox1028[2]+150:-1e9;
+          const safeBot1105=viewBox1028?
+            viewBox1028[3]-132:1e9;
+          let placed1105=false;
+          for(const off1105 of[0,-44,44,-88,88]){
+            const cand1105=py+off1105;
+            if(cand1105<safeTop1105||cand1105>safeBot1105)
+              continue;
+            if((py<safeTop1105&&cand1105-py>64)||
+              (py>safeBot1105&&py-cand1105>64))continue;
+            if(!labelBoxes1018.some(b=>
+              Math.abs(b[0]-px)<(b[2]+w1105)/2+8&&
+              Math.abs(b[1]-cand1105)<42)){
+              py=cand1105;placed1105=true;break}
+          }
+          if(!placed1105)return false;
+          pushLabelBox1041(px,py,w1105);
+        }
       }
       return prevLabel1028(px,py,text,acc,size,noStack);
     };
@@ -9559,6 +9626,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
+window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
 window.__v1104={propSpriteFullBody1104:true,propFeetOnGround1104:true,blackOvalRootFixed1104:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1104:true};
 window.__v1103={actDispatchNeverPresetsTapKey1103:true,wrappedInteractOwnsTapKey1103:true,pointerClickInlineExactlyOnce1103:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1103:true};
 window.__v1102={actClickCaptureDispatchesInteract1102:true,potClickCaptureDispatchesDrink1102:true,actInlineOnclick1102:true,pointerAndClickShareOneTap1102:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1102:true};
