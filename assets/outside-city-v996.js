@@ -7919,13 +7919,27 @@ v1022 Eron bridges still warped/unnatural, too few,
         houseBuildState253():null;
       if(!b||b.complete||!b.type)
         return toast('ساخت فعالی برای لغو نیست.');
+      /* v1093 the cancel confirm itself must never be
+         blown through by one fast double tap: the first
+         tap arms, the second half of that same double
+         tap (inside 700ms) is silent and keeps the arm,
+         only a deliberate tap after the window cancels.
+         The arm time is exposed so the build panel button
+         can really switch to its confirm label (it read
+         the old v962 arm, which nothing sets any more). */
+      if(cancelArm1045&&Date.now()-cancelArm1045<700)
+        return Promise.resolve();
       if(!cancelArm1045||Date.now()-cancelArm1045>15000){
         cancelArm1045=Date.now();
+        if(typeof window!=='undefined')
+          window.__cancelArm1093=cancelArm1045;
         toast('⚠️ برای لغو ساخت، دوباره دکمهٔ لغو را بزن؛ مواد تحویل‌شدهٔ این مرحله کامل به کوله‌ات برمی‌گردد.');
         showHouseBuild253(d,p);
         return Promise.resolve();
       }
       cancelArm1045=0;
+      if(typeof window!=='undefined')
+        window.__cancelArm1093=0;
       const before=snap1045();
       const keep=(typeof myPlot==='function'&&myPlot())?
         myPlot().type||0:0;
@@ -9411,6 +9425,14 @@ window.__v1092={
   coinsOnce1092:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1092:true};
+window.__v1093={
+  cancelBuildConfirmNeverBlownThrough1093:true,
+  cancelSecondTapDeliberateOnly1093:true,
+  cancelArmLabelReallyShows1093:true,
+  cancelRefundKept1093:true,
+  coinsOnce1093:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1093:true};
 window.__v1088={
   exactDoubleTapJoinsOneInstantAction1088:true,
   homeGuildMailBossHouseDoubleTapOnce1088:true,

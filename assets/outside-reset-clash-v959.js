@@ -453,7 +453,10 @@
       ' جاری کامل به کوله‌ات برمی‌گردد، زمان‌سنج و سازنده'+
       ' آزاد می‌شوند و خانهٔ ساخته‌شدهٔ قبلی سر جایش می‌ماند.'+
       '<br><button class="btn" onclick="cancelHouseBuild962('+
-      d+','+p+')">'+(cancelArm962&&Date.now()-cancelArm962<=15000?
+      d+','+p+')">'+(((typeof window!=='undefined'&&
+        window.__cancelArm1093)||cancelArm962)&&
+        Date.now()-((typeof window!=='undefined'&&
+        window.__cancelArm1093)||cancelArm962)<=15000?
         '⚠️ مطمئنم، ساخت را لغو کن':'لغو ساخت')+
       '</button></div>');
   };
