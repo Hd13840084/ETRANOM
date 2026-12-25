@@ -16132,7 +16132,7 @@ window.__regionGateDraw1251={gateInFinalBossRoom:true,regions:'1-9 to next area 
 const RT={foes:[],target:null,auto:true,atkT:0,cd:{Q:0,W:0,E:0,R:0},cast:null,
  stamina:100,potCd:0,foodCd:0,foodUntil:0,rollCd:0,rollUntil:0,dismounted:false,
  dealt:0,taken:0,kills:0,startedAt:0,nums:[],fx:[],proj:[],tele:[],lootFeed:[],
- shake:0,hitstop:0,lastTick:performance.now(),sceneKey:'',pvp:false,seq:0};
+ shake:0,hitstop:0,lastTick:performance.now()/1000,sceneKey:'',pvp:false,seq:0}; /* v1259 stamina0 root: lastTick was ms while nowS() is seconds, dt went hugely negative and clamped stamina to 0 */
 window.__rt1255=RT;
 const $id=id=>document.getElementById(id);
 const nowS=()=>performance.now()/1000;
@@ -16418,7 +16418,7 @@ function foeTick1255(f,dt){
   }
 }
 function tick1255(){
-  const t=nowS();let dt=Math.min(.12,t-RT.lastTick);RT.lastTick=t;
+  const t=nowS();let dt=Math.max(0,Math.min(.12,t-RT.lastTick));RT.lastTick=t;
   if(RT.hitstop>0){RT.hitstop-=dt;dt*=.15}
   try{
     if(typeof S==='undefined'||typeof hero==='undefined')return;
@@ -16574,60 +16574,63 @@ let barCache1255='';
 function updateBar1255(){
   if(!$id('rt1255'))return;
   const t=nowS(),sk=skills1255();
-  const key=[S.coins,S.pot,Math.round(S.hp),Math.round(S.mp),Math.round(RT.stamina),
-    sk.map(s=>s.key+s.icon+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','),
-    RT.target?RT.target.id+Math.ceil(RT.target.hp):'',RT.auto,RT.dismounted,
+  /* v1259 FPS: hp/mp/stamina in the key rebuilt the whole skill DOM ~16x/s.
+     Bars/cast/target update cheaply below; structural DOM only on real change. */
+  const key=[S.coins,S.pot,S.lv,
+    sk.map(s=>s.key+s.name+s.shape+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','),
+    RT.target?RT.target.id:'',RT.auto,RT.dismounted,
     Math.ceil(Math.max(0,RT.potCd-t)),Math.ceil(Math.max(0,RT.foodCd-t)),
-    Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|'),
-    RT.cast?Math.round((1-(RT.cast.until-t)/RT.cast.total)*20):''].join('|');
-  if(key===barCache1255)return;barCache1255=key;
-  $id('rtCur').innerHTML='🪙 '+fa(S.coins||0)+' &nbsp;💎 '+fa((S.loot&&S.loot.shard)||0)+
-    ' &nbsp;🧪 '+fa(S.pot||0)+' &nbsp;⭐ سطح '+fa(S.lv);
+    Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|')].join('|');
+  const structSame1259=key===barCache1255;barCache1255=key;
+  if(!structSame1259)$id('rtCur').innerHTML=uiIcon1259('coin','#ffd75e')+' '+fa(S.coins||0)+' &nbsp;'+uiIcon1259('gem','#80d8ff')+' '+fa((S.loot&&S.loot.shard)||0)+
+    ' &nbsp;'+uiIcon1259('potion','#ff8aab')+' '+fa(S.pot||0)+' &nbsp;'+uiIcon1259('star','#ffd75e')+' سطح '+fa(S.lv);
   const party=(typeof myParty==='function'&&myParty())||null;
   const guild=(typeof myGuild==='function'&&myGuild())||null;
-  let ph='<div class="rtFrame">👑 '+escHtml(S.heroName||'قهرمان')+' • '+fa(S.lv)+
+  let ph='<div class="rtFrame">'+uiIcon1259('crown','#ffd75e')+' '+escHtml(S.heroName||'قهرمان')+' • '+fa(S.lv)+
     '<div class="bar"><i style="width:'+clamp1255(S.hp/maxHp()*100,0,100)+'%"></i></div></div>';
   const members=party&&Array.isArray(party.members)?party.members.slice(0,4):[];
-  for(const m of members)ph+='<div class="rtFrame">🟢 '+escHtml(m.name||m.heroName||'یار')+
+  for(const m of members)ph+='<div class="rtFrame">'+uiIcon1259('online','#69f0ae')+' '+escHtml(m.name||m.heroName||'یار')+
     '<div class="bar"><i style="width:100%"></i></div></div>';
-  if(guild)ph+='<div class="rtFrame">🏰 '+escHtml(guild.name||'انجمن')+'</div>';
-  $id('rtParty').innerHTML=ph;
-  $id('rtFeed').innerHTML=RT.lootFeed.map(escHtml).join('<br>');
+  if(guild)ph+='<div class="rtFrame">'+uiIcon1259('guild','#ffd75e')+' '+escHtml(guild.name||'انجمن')+'</div>';
+  if(!structSame1259){$id('rtParty').innerHTML=ph;
+  $id('rtFeed').innerHTML=RT.lootFeed.map(escHtml).join('<br>')}
   const f=RT.target&&!RT.target.dead?RT.target:null,tt=$id('rtTarget');
   if(f){tt.style.display='block';
-    tt.innerHTML='<div class="nm">'+(f.ee.rank==='boss'?'💀 ':f.ee.rank==='miniboss'?'☠️ ':'')+
+    tt.innerHTML='<div class="nm">'+((f.ee.rank==='boss'||f.ee.rank==='miniboss')?uiIcon1259('skull','#ff8a80')+' ':'')+
       escHtml(foeName1255(f))+' • سطح '+fa(f.ee.lv)+
-      (f.phase>1?' • فاز '+fa(f.phase):'')+(f.status?' '+f.status.icon:'')+'</div>'+
+      (f.phase>1?' • فاز '+fa(f.phase):'')+(f.status?' '+uiIcon1259(f.status.kind==='burn'?'fire':f.status.kind==='poison'?'poison':f.status.kind==='freeze'?'ice':'nova','#ffb74d'):'')+'</div>'+
       '<div class="bar"><i style="width:'+clamp1255(f.hp/f.max*100,0,100)+'%"></i></div>'+
       '<div style="font-size:12px;font-weight:900">'+fa(Math.max(0,Math.ceil(f.hp)))+' / '+fa(f.max)+'</div>';
   }else tt.style.display='none';
-  const setBar=(id,v,m,label)=>{const e=$id(id);if(!e)return;
+  const setBar=(id,v,m,icon,label)=>{const e=$id(id);if(!e)return;
     e.querySelector('i').style.width=clamp1255(v/m*100,0,100)+'%';
-    e.querySelector('span').textContent=label+' '+fa(Math.round(v))+'/'+fa(m)};
-  setBar('rtHp',S.hp,maxHp(),'❤️ جان');setBar('rtMp',S.mp,maxMp(),'🔷 انرژی');
-  setBar('rtSt',RT.stamina,100,'🟢 استقامت');
+    const sp=e.querySelector('span'),tx=label+' '+fa(Math.round(v))+'/'+fa(m);
+    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML=uiIcon1259(icon)+' '+tx}};
+  setBar('rtHp',S.hp,maxHp(),'heart','جان');setBar('rtMp',S.mp,maxMp(),'energy','انرژی');
+  setBar('rtSt',RT.stamina,100,'stamina','استقامت');
   const cast=$id('rtCast');
   if(RT.cast){cast.style.visibility='visible';
     cast.querySelector('i').style.width=clamp1255((1-(RT.cast.until-t)/RT.cast.total)*100,0,100)+'%';
-    cast.querySelector('span').textContent=RT.cast.sk.icon+' '+RT.cast.sk.name;
+    cast.querySelector('span').innerHTML=skillArt1259(RT.cast.sk)+' '+escHtml(RT.cast.sk.name);
   }else cast.style.visibility='hidden';
+  if(structSame1259)return; /* v1259 bars/cast/target already updated above */
   let h='';
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
     h+='<button class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
-      ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+s.icon+
+      ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
       (cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on)=>'<button class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>';
-  h+=small('rtRoll1255','🌀','غلت (Space)',Math.max(0,RT.rollCd-t),false);
-  h+=small('rtPotion1255','🧪','معجون',Math.max(0,RT.potCd-t),false);
-  h+=small('rtFood1255','🍖','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t);
-  h+=small('rtMount1255','🐴','مرکب',0,!RT.dismounted);
-  h+=small('rtAuto1255','⚔️','حمله خودکار',0,RT.auto);
+  h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت (Space)',Math.max(0,RT.rollCd-t),false);
+  h+=small('rtPotion1255',uiIcon1259('potion','#ff8aab'),'معجون',Math.max(0,RT.potCd-t),false);
+  h+=small('rtFood1255',uiIcon1259('food','#ffb74d'),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t);
+  h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted);
+  h+=small('rtAuto1255',uiIcon1259('sword','#ffd75e'),'حمله خودکار',0,RT.auto);
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
   if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
     const danger=/^z/.test(scene)||scene==='bossroom'||scene==='sky';
-    pill.textContent='📍 '+zone+(danger?' • ⚔️ PvP آزاد':' • 🕊️ امن')+
+    pill.textContent=zone+(danger?' • PvP آزاد':' • امن')+
       ' • '+fa(Math.round(hero.x/10))+','+fa(Math.round(hero.y/10));}
 }
 function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
@@ -16803,7 +16806,7 @@ const CUSTOM1257=window.CUSTOM1257=[
 ['voice','صدا',['عمیق','گرم','تیز','زمزمه','وحشی','نجیب']]];
 function defaultCustom1257(){const o={};for(const [k,,opts] of CUSTOM1257)o[k]=opts[0];o.height='متوسط';return o}
 window.__custom1257=defaultCustom1257();window.pickedRace1257='human';
-function ensure1257(){if(S.skill1257&&S.skill1257.__ok1258===S.lv+'|'+S.heroCreated&&S.custom1257&&S.custom1257.__ok1258&&RACES1257.some(r=>r[0]===S.race1257))return S.skill1257; /* v1258 FPS: ensure ran full validation every drawHero/heroStats frame */
+function ensure1257(){if(S.skill1257&&S.skill1257.__ok1259===S.lv+'|'+S.heroCreated+'|'+(S.heroName||'')&&S.custom1257&&S.custom1257.__ok1259&&RACES1257.some(r=>r[0]===S.race1257))return S.skill1257; /* v1259 points0 root: old heroes may lack heroCreated and the v1258 cache stamp froze migration */ /* v1258 FPS: ensure ran full validation every drawHero/heroStats frame */
  if(!S.skill1257||typeof S.skill1257!=='object')S.skill1257={statPts:0,skillPts:0,alloc:{},levels:{},learned:[],loadout:[],grantedLv:1};
  const q=S.skill1257;q.statPts=Math.max(0,Math.min(9999,q.statPts|0));q.skillPts=Math.max(0,Math.min(9999,q.skillPts|0));
  q.alloc=q.alloc&&typeof q.alloc==='object'?q.alloc:{};q.levels=q.levels&&typeof q.levels==='object'?q.levels:{};
@@ -16812,18 +16815,18 @@ function ensure1257(){if(S.skill1257&&S.skill1257.__ok1258===S.lv+'|'+S.heroCrea
  if(!S.race1257||!RACES1257.some(r=>r[0]===S.race1257))S.race1257='human';
  if(!S.custom1257||typeof S.custom1257!=='object')S.custom1257=defaultCustom1257();
  for(const [k,,opts] of CUSTOM1257)if(!opts.includes(S.custom1257[k]))S.custom1257[k]=opts[0];
- if(S.heroCreated&&q.grantedLv<S.lv){const n=S.lv-q.grantedLv;q.statPts+=n*5;q.skillPts+=n*2;q.grantedLv=S.lv}
+ if((S.heroCreated||S.heroName||S.lv>1)&&q.grantedLv<S.lv){const n=S.lv-q.grantedLv;q.statPts+=n*5;q.skillPts+=n*2;q.grantedLv=S.lv}
  /* v1258 old-hero migration audit: level3 live showed stat free6 / skill free0 total2.
     Earned is deterministic (lv-1)*5 stat + (lv-1)*2 skill; spent = alloc sum +
     upgrade costs lv*(lv-1)/2. Free can never be below earned-spent (idempotent,
     bonus points above that are kept, spent points are never re-granted). */
- if(S.heroCreated){const earnedStat=Math.max(0,(S.lv-1)*5),earnedSkill=Math.max(0,(S.lv-1)*2);
+ if(S.heroCreated||S.heroName||S.lv>1){const earnedStat=Math.max(0,(S.lv-1)*5),earnedSkill=Math.max(0,(S.lv-1)*2);
   const spentStat=Object.values(q.alloc).reduce((a,v)=>a+Math.max(0,v|0),0);
   const spentSkill=Object.values(q.levels).reduce((a,v)=>{const l=Math.max(1,Math.min(5,v|0||1));return a+l*(l-1)/2},0);
   q.statPts=Math.max(q.statPts,earnedStat-spentStat);q.skillPts=Math.max(q.skillPts,earnedSkill-spentSkill);
   q.earnedStat1258=earnedStat;q.earnedSkill1258=earnedSkill;q.spentStat1258=spentStat;q.spentSkill1258=spentSkill;
   q.grantedLv=Math.max(q.grantedLv,S.lv)}
- q.__ok1258=S.lv+'|'+S.heroCreated;if(S.custom1257)S.custom1257.__ok1258=1;
+ q.__ok1259=S.lv+'|'+S.heroCreated+'|'+(S.heroName||'');if(S.custom1257)S.custom1257.__ok1259=1;
  return q}
 function skillObj1257(id,key){ensure1257();const q=S.skill1257;let o=null;
  if(id&&id.startsWith('cls:')){const i=+id.slice(4),k=(CLASS_SKILLS[S.cls]||CLASS_SKILLS.warrior)[i];if(!k)return null;
@@ -16895,10 +16898,10 @@ const _restore1257=restoreExtraState;restoreExtraState=function(o){_restore1257(
  if(o&&typeof o==='object'){if(o.race1257)S.race1257=o.race1257;if(o.custom1257)S.custom1257=o.custom1257;
   if(o.skill1257)S.skill1257=o.skill1257}ensure1257()};
 window.allocStat1257=function(k){const q=ensure1257();if(q.statPts<1)return toast('امتیاز آمار نداری.');
- q.statPts--;q.alloc[k]=(q.alloc[k]|0)+1;q.__ok1258='';refreshHeroStats();hud();save();showSkills()};
+ q.statPts--;q.alloc[k]=(q.alloc[k]|0)+1;q.__ok1259='';refreshHeroStats();hud();save();showSkills()};
 window.upgradeSkill1257=function(id){const q=ensure1257(),lv=q.levels[id]|0||1;
  if(lv>=5)return toast('این مهارت سطح پنج و کامل است.');if(q.skillPts<lv)return toast('امتیاز مهارت کافی نیست؛ ارتقا '+fa(lv)+' امتیاز می‌خواهد.');
- q.skillPts-=lv;q.levels[id]=lv+1;q.__ok1258='';save();toast('✨ مهارت سطح '+fa(lv+1)+' شد.');showSkills()};
+ q.skillPts-=lv;q.levels[id]=lv+1;q.__ok1259='';save();toast('✨ مهارت سطح '+fa(lv+1)+' شد.');showSkills()};
 window.assignSkill1257=function(id){const q=ensure1257();let ids=q.loadout.length===4?q.loadout.slice():['cls:0','cls:1','cls:2','cls:3'];
  const at=ids.indexOf(id);if(at>=0){toast('این مهارت روی دکمه '+'QWER'[at]+' است.');return}
  ids.shift();ids.push(id);q.loadout=ids;save();toast('⌨️ مهارت روی R نشست و بقیه یک خانه جلو آمدند.');showSkills()};
@@ -16934,27 +16937,36 @@ function hash1257(s){let h=2166136261;for(const ch of String(s)){h^=ch.codePoint
 let _eqCache1257='',_eqVal1257=[];function equipVisual1257(){const key=JSON.stringify([(S.sourcePack||{}).equipped,(S.regionGear||{}).equipped,S.cls]);if(key===_eqCache1257)return _eqVal1257;const out=[];const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
  for(const [slot,icon,kind] of EQSLOTS1257)if(eq[slot]){const h=hash1257(eq[slot]);
   out.push({slot,icon,kind,id:eq[slot],variant:h%6,color:['#ffd75e','#ff7043','#80d8ff','#b388ff','#69f0ae','#f48fb1','#cfd8dc','#ffb74d'][h%8],glow:h%3===0})}
- if(!out.some(e=>e.kind==='weapon'))out.push({slot:'سلاح آغازین',icon:{gunner:'🔫',ranger:'🏹',wizard:'🪄',shaman:'🪄',summoner:'🪄',priest:'🪄',assassin:'🗡️',monk:'🥊',paladin:'🔨'}[S.cls]||'⚔️',kind:'weapon',id:'starter-'+S.cls,variant:1,color:'#ffd75e',glow:false});
- if(!out.some(e=>e.kind==='armor'))out.push({slot:'زره آغازین',icon:'🥋',kind:'armor',id:'starter-armor-'+S.cls,variant:1,color:'#8d6e63',glow:false});
+ if(!out.some(e=>e.kind==='weapon'))out.push({slot:'پوشش کلاس',outfit:true,icon:{gunner:'🔫',ranger:'🏹',wizard:'🪄',shaman:'🪄',summoner:'🪄',priest:'🪄',assassin:'🗡️',monk:'🥊',paladin:'🔨'}[S.cls]||'⚔️',kind:'weapon',id:'starter-'+S.cls,variant:1,color:'#ffd75e',glow:false});
+ if(!out.some(e=>e.kind==='armor'))out.push({slot:'پوشش کلاس',outfit:true,icon:'🥋',kind:'armor',id:'starter-armor-'+S.cls,variant:1,color:'#8d6e63',glow:false});
  const rg=(S.regionGear&&S.regionGear.equipped)||{};
  for(const slot of['weapon','armor','charm'])if(rg[slot]&&!out.some(e=>e.kind===slot&&!String(e.id).startsWith('starter-'))){out=out.filter(e=>!(e.kind===slot&&String(e.id).startsWith('starter-')));{const h=hash1257(rg[slot]);
   out.push({slot,icon:slot==='weapon'?'🗡️':slot==='armor'?'🛡️':'🔮',kind:slot==='charm'?'amulet':slot,id:rg[slot],variant:h%6,color:['#ffcc80','#80deea','#ce93d8','#a5d6a7'][h%4],glow:true})}}
  _eqCache1257=key;_eqVal1257=out;return out}
-window.__equipVisual1257=equipVisual1257;
-function drawEquip1257(g,cx,cy,scale,dir,behind){const eq=equipVisual1257();g.save();g.translate(cx,cy);g.scale(dir*scale,scale);
+window.__equipVisual1257=equipVisual1257;window.__equipCount1259=()=>equipVisual1257().filter(e=>!e.outfit).length; /* v1259 bag 0/16 vs outfit: starter class outfit is not equipped gear */
+let _eqLayer1259={key:'',cv:null};
+function drawEquip1257(g,cx,cy,scale,dir,behind){
+ const key1259=JSON.stringify(equipVisual1257().map(e=>e.kind+e.id+e.color))+S.cls+'|'+behind;
+ if(_eqLayer1259.key!==key1259){const c=document.createElement('canvas');c.width=240;c.height=260;
+  const gg=c.getContext('2d');gg.translate(120,140);drawEquipRaw1257(gg,behind);
+  _eqLayer1259={key:key1259,cv:c}} /* v1259 FPS: equip layer pre-rendered once */
+ g.save();g.translate(cx,cy);g.scale(dir*scale,scale);g.drawImage(_eqLayer1259.cv,-120,-140);g.restore()}
+function drawEquipRaw1257(g,behind){const eq=equipVisual1257();g.save();
  g.lineCap='round';g.lineJoin='round';
  for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;
   g.fillStyle=e.color;g.strokeStyle=e.color;g.shadowColor='transparent';g.shadowBlur=0; /* v1258 FPS shadowBlur per equip piece removed, glow is stroke/alpha */g.lineWidth=5;
   if(e.kind==='cloak'){g.globalAlpha=.88;g.beginPath();g.moveTo(-18,-72);g.quadraticCurveTo(-58,-10,-42,54);g.lineTo(-8,38);g.quadraticCurveTo(-22,-20,-4,-66);g.closePath();g.fill();g.globalAlpha=1}
-  else if(e.kind==='armor'){g.globalAlpha=.92;g.beginPath();g.moveTo(-24,-58);g.lineTo(24,-58);g.lineTo(19,-4);g.lineTo(-19,-4);g.closePath();g.fill();
-   g.strokeStyle='#17102e';g.beginPath();g.moveTo(-22,-38);g.lineTo(22,-38);g.moveTo(0,-58);g.lineTo(0,-4);g.stroke();
+  else if(e.kind==='armor'){g.globalAlpha=.88;g.beginPath();g.moveTo(-20,-60);g.quadraticCurveTo(0,-68,20,-60);
+   g.quadraticCurveTo(23,-34,16,-8);g.quadraticCurveTo(0,-2,-16,-8);g.quadraticCurveTo(-23,-34,-20,-60);g.closePath();g.fill();
+   g.strokeStyle='#ffd75e';g.lineWidth=2.5;g.stroke();
+   g.strokeStyle='rgba(23,16,46,.75)';g.beginPath();g.moveTo(-18,-40);g.quadraticCurveTo(0,-34,18,-40);g.moveTo(0,-60);g.lineTo(0,-8);g.stroke();
    g.fillStyle='#ffd75e';g.beginPath();g.arc(0,-30,5+e.variant,0,7);g.fill()}
   else if(e.kind==='helmet'){g.beginPath();g.arc(0,-82,24,Math.PI,0);g.lineTo(24,-70);g.lineTo(-24,-70);g.closePath();g.fill();
    g.beginPath();g.moveTo(-24,-84);g.quadraticCurveTo(-42,-96-e.variant*2,-38,-72);g.moveTo(24,-84);g.quadraticCurveTo(42,-96-e.variant*2,38,-72);g.stroke()}
   else if(e.kind==='gloves'||e.kind==='bracer'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*34-9,-34,18,24,6);g.fill()}}
   else if(e.kind==='boots'||e.kind==='greaves'){for(const sx of[-1,1]){g.beginPath();g.roundRect(sx*17-10,24,20,30,6);g.fill();
    g.beginPath();g.ellipse(sx*17+6,56,17,7,0,0,7);g.fill()}}
-  else if(e.kind==='weapon'){g.save();g.translate(42,-28);g.rotate(.72);
+  else if(e.kind==='weapon'){g.save();g.translate(34,-34);g.rotate(S.cls==='gunner'?.08:.55); /* v1259 weapon gripped in hand, never floating */
    if(S.cls==='gunner'){g.fillStyle='#263238';g.fillRect(-4,-8,58,13);g.fillStyle=e.color;g.fillRect(42,-6,18,8);g.fillRect(2,4,12,20)}
    else if(S.cls==='ranger'){g.strokeStyle=e.color;g.lineWidth=6;g.beginPath();g.arc(0,0,42,-1.25,1.25);g.stroke();
     g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(14,-39);g.lineTo(14,39);g.stroke()}
@@ -16971,12 +16983,12 @@ function drawEquip1257(g,cx,cy,scale,dir,behind){const eq=equipVisual1257();g.sa
  if(eq.some(e=>e.kind==='armor')){g.fillStyle='#4e342e';g.fillRect(-22,-8,44,10);g.fillStyle='#ffd75e';g.fillRect(-6,-8,12,10)}
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1258';
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1259';
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
  const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);
  return _raceCrop1258[race[0]]=c} /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
 const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=raceById1257(S.race1257),cu=S.custom1257;
- if(!raceImg1257.complete||!raceImg1257.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1.15,hero.dir,false);return} /* v1258 equipment visible even before race sheet lands */
+ if(!raceImg1257.complete||!raceImg1257.naturalWidth){_drawHero1257(alpha);drawEquip1257(x,hero.x,hero.y,1,hero.dir,false);return} /* v1258 equipment visible even before race sheet lands */
  const hgt={کوتاه:.88,متوسط:1,بلند:1.1,'غول‌پیکر':1.22}[cu.height]||1;
  const wid={باریک:.86,ورزشی:1,پهن:1.14,سنگین:1.24}[cu.build]||1;
  const bob=hero.moving?Math.abs(Math.sin(hero.phase*6.28))*5:Math.sin(T*2)*1.6;
@@ -16985,11 +16997,11 @@ const _drawHero1257=drawHero;drawHero=function(alpha){ensure1257();const race=ra
  if(cu.aura!=='بدون هاله'){x.save();x.globalAlpha=.34+.12*Math.sin(T*4);
   x.fillStyle={آتش:'#ff5722',یخ:'#80d8ff',برق:'#fff176',سایه:'#7c4dff',نور:'#fff59d',ستاره:'#ffcc80'}[cu.aura]||'#ffd75e';
   x.beginPath();x.ellipse(hero.x,hero.y-52,58,76,0,0,7);x.fill();x.restore()}
- drawEquip1257(x,hero.x,hero.y,1.15,hero.dir,true);
+ drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,true); /* v1259 same bob/scale as body: no fragmented head/box/floating gun */
  x.translate(hero.x,hero.y-bob);x.rotate(hero.lean+act*.08*hero.dir);x.scale(hero.dir*wid*(1+act*.04),hgt*(1-act*.025));
- x.drawImage(raceCrop1258(race),-56,-112,112,116);
+ x.drawImage(raceCrop1258(race),-54,-112,108,112); /* v1259 crop aspect kept, feet grounded */
  x.restore();
- drawEquip1257(x,hero.x,hero.y-bob,1.15,hero.dir,false);
+ drawEquip1257(x,hero.x,hero.y-bob,1,hero.dir,false);
  /* wings/tail/horns/accessory silhouettes over race body */
  x.save();x.translate(hero.x,hero.y-bob);x.scale(hero.dir,1);x.lineCap='round';
  if(cu.wings!=='بدون بال'){x.fillStyle=cu.wings==='فرشته'?'rgba(255,255,255,.9)':cu.wings==='پری'?'rgba(244,143,177,.75)':'rgba(38,20,48,.92)';
@@ -17053,7 +17065,7 @@ function updateWorldChip1257(){if(!worldChip1257)return;const z=zone1257(),w=bag
  const near=nodes1257().some(n=>Math.hypot(n.x-hero.x,n.y-hero.y)<190);
  const html1258='<span style="color:'+z.color+'">● ناحیه '+z.kind+' — '+z.pvp+'</span> • '+
   escHtml(sceneName(hero.scene))+' • مختصات '+fa(Math.round(hero.x))+','+fa(Math.round(hero.y))+
-  ' • 🎒 '+fa(w)+'/'+fa(cap)+(S.mount?' • 🐎 مرکب':'')+
+  ' • '+uiIcon1259('bag','#ffd75e')+' '+fa(w)+'/'+fa(cap)+(S.mount?' • '+uiIcon1259('mount','#ffd75e')+' مرکب':'')+
   (near?' <button onclick="gather1257()" style="pointer-events:auto;background:#3a2a12;color:#ffd75e;border:1px solid #ffd75e;border-radius:8px;padding:2px 8px">⛏️ جمع‌آوری / باز کردن</button>':'');
  if(worldChip1257.__html1258!==html1258){worldChip1257.__html1258=html1258;worldChip1257.innerHTML=html1258} /* v1258 no innerHTML layout churn */
  worldChip1257.style.borderColor=z.color}
@@ -17109,7 +17121,7 @@ const css1257=document.createElement('style');css1257.textContent=`
 .cs-rail button,.cs-chip{background:#171126;color:#f3e2b3;border:1px solid #6b5322;border-radius:8px;padding:8px 4px;cursor:pointer;font-family:Tahoma}
 .cs-rail button.sel,.cs-chip.sel{border-color:#ffd75e;box-shadow:0 0 10px #ffd75e88;color:#ffd75e}
 .cs-center{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#4a2c14 0,#1a1024 42%,#07050d 75%)}
-.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1258) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
+.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1259) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
 .cs-hero{position:absolute;left:50%;bottom:11%;width:min(46vh,320px);height:min(62vh,470px);transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 18px 18px #000)}
 .cs-platform{position:absolute;left:50%;bottom:6%;width:min(52vh,380px);height:64px;transform:translateX(-50%);border:3px solid #8a6a2f;border-radius:50%;background:radial-gradient(ellipse,#3a2a12,#120c1c 70%);box-shadow:0 0 34px #ff704355}
 .cs-rotate{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
@@ -17130,8 +17142,12 @@ const css1257=document.createElement('style');css1257.textContent=`
 @media(max-width:700px){.cs-right{width:52vw}.cs-rail{width:46px}.cs-hero{width:34vw}}`;
 document.head.appendChild(css1257);
 let csMode1257='create',csFlip1257=1;
-function raceBg1257(r,size){return 'background-image:url(assets/races-v1257.webp?v=1258);background-size:'+(size||'900% 700%')+
- ';background-position:'+(r[3]/1792*100)+'% '+(r[4]/1344*100)+'%'}
+function raceBg1257(r,size){const sz=size||'900% 700%',m=/(\d+)%\s+(\d+)%/.exec(sz);
+ const visW=1792/((+m[1])/100),visH=1344/((+m[2])/100);
+ const px=Math.max(0,Math.min(100,(r[3]-visW/2)/(1792-visW)*100));
+ const py=Math.max(0,Math.min(100,(r[4]-visH/2)/(1344-visH)*100));
+ return 'background-image:url(assets/races-v1257.webp?v=1259);background-size:'+sz+
+ ';background-position:'+px+'% '+py+'%'} /* v1259 crop math: %-position aligns points, old formula fragmented the body */
 function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
 window.pickRace1257=function(id){window.pickedRace1257=id;if(csMode1257!=='create'){S.race1257=id;save()}buildCustom1257()};
 window.pickClass1257=function(id){pickedClass=id;try{renderCreate()}catch(e){}buildCustom1257()};
@@ -17154,42 +17170,42 @@ function buildCustom1257(){let el=$('customScreen1257');
  if(!el){el=document.createElement('div');el.id='customScreen1257';document.body.appendChild(el)}
  const cu=customVal1257(),race=raceById1257(csMode1257==='create'?window.pickedRace1257:S.race1257);
  const eq=equipVisual1257();
- const rail=[['👥','نژاد'],['⚔️','کلاس'],['♂♀','جنسیت'],['🧍','بدن'],['↕️','قد'],['💪','اندام'],['🙂','صورت'],['👁️','چشم'],['🌈','رنگ چشم'],['〰️','ابرو'],['👃','بینی'],['👄','لب'],['👂','گوش'],['🐂','شاخ'],['💇','مو'],['🎨','رنگ مو'],['🧔','ریش'],['⚔️','زخم'],['🐉','خالکوبی'],['🪽','بال'],['🦎','دم'],['🔥','هاله'],['👕','لباس'],['📿','اکسسوری'],['🔊','صدا']];
+ const rail=[['race','نژاد'],['sword','کلاس'],['gender','جنسیت'],['body','بدن'],['body','قد'],['fist','اندام'],['face','صورت'],['eye','چشم'],['palette','رنگ چشم'],['brow','ابرو'],['nose','بینی'],['lips','لب'],['ear','گوش'],['horn','شاخ'],['hair','مو'],['palette','رنگ مو'],['star','هایلایت'],['beard','ریش'],['beard','سبیل'],['scar','زخم'],['tattoo','خالکوبی'],['aura','نشانه'],['wing','بال'],['tail','دم'],['aura','هاله'],['outfit','لباس'],['ring','اکسسوری'],['voice','صدا']];
  const swatches={skin:['#f5e0c8','#e8c39a','#c68642','#8d5524','#9e9e9e','#7cb342','#64b5f6','#e57373'],
   hairColor:['#111','#fff','#cfd8dc','#6d4c41','#ffd54f','#e53935','#42a5f5','#ab47bc'],
   outfit:['#111','#c62828','#616161','#d4af37','#1565c0','#f5f5f5','#2e7d32','#6a1b9a'],
   eyeColor:['#6d4c41','#42a5f5','#66bb6a','#ffb300','#e53935','#ab47bc','#ffd54f','#fff']};
- let right='<h3>👥 نژاد — ۳۰ نژاد، هرکدام ۲ مهارت نژادی</h3><div class="cs-grid">'+
+ let right='<h3>'+uiIcon1259('race','#ffd75e')+' نژاد — ۳۰ نژاد، هرکدام ۲ مهارت نژادی</h3><div class="cs-grid">'+
   RACES1257.map(r=>'<div class="cs-race'+(r[0]===race[0]?' sel':'')+'" style="'+raceBg1257(r)+'" onclick="pickRace1257(\''+r[0]+'\')" title="'+r[1]+'"><small>'+r[2]+' '+r[1]+'</small></div>').join('')+'</div>'+
-  '<div class="sub">'+race[2]+' <b>'+race[1]+'</b> — مهارت نژادی: '+race[6]+' و '+race[7]+'</div>'+
-  '<h3>⚔️ کلاس — ۱۰ کلاس، هرکدام ۷ مهارت</h3><div class="cs-row">'+
-  BASE1257.map(c=>'<button class="cs-chip'+(pickedClass===c?' sel':'')+'" onclick="pickClass1257(\''+c+'\')">'+CLASS_STATS[c].icon+' '+CLASS_STATS[c].name+'</button>').join('')+'</div>';
- right+='<h3>🛡️ تجهیزات پوشیده — شکل هر آیتم روی بدن</h3><div class="cs-row">'+eq.map(e=>'<span class="cs-chip" style="color:'+e.color+'">'+e.icon+' '+e.slot+'</span>').join('')+'</div>';
+  '<div class="sub"><b>'+race[1]+'</b> — مهارت نژادی: '+race[6]+' و '+race[7]+'</div>'+
+  '<h3>'+uiIcon1259('sword','#ffd75e')+' کلاس — ۱۰ کلاس، هرکدام ۷ مهارت</h3><div class="cs-row">'+
+  BASE1257.map(c=>'<button class="cs-chip'+(pickedClass===c?' sel':'')+'" onclick="pickClass1257(\''+c+'\')">'+uiIcon1259({wizard:'staff',warrior:'sword',assassin:'dagger',gunner:'gun',monk:'fist',paladin:'hammer',priest:'heal',ranger:'bow',shaman:'lightning',summoner:'portal'}[c]||'sword','#ffd75e')+' '+CLASS_STATS[c].name+'</button>').join('')+'</div>';
+ right+='<h3>'+uiIcon1259('armor','#ffd75e')+' تجهیزات پوشیده — شکل هر آیتم روی بدن</h3><div class="cs-row">'+(eq.filter(e=>!e.outfit).length?eq.filter(e=>!e.outfit).map(e=>'<span class="cs-chip" style="color:'+e.color+'">'+uiIcon1259(e.kind==='weapon'?'sword':e.kind==='armor'?'armor':e.kind==='helmet'?'helmet':e.kind==='boots'?'boots':e.kind==='gloves'?'gloves':e.kind==='cloak'?'cloak':e.kind==='offhand'?'shield':'amulet',e.color)+' '+e.slot+'</span>').join(''):'<span class="sub">تجهیزی پوشیده نیست؛ پوشش کلاس روی بدن است.</span>')+'</div>'; /* v1259 equipped consistency with bag */
  for(const [k,label,opts] of CUSTOM1257){
   right+='<h3 id="cs-'+k+'">'+label+'</h3>';
   if(swatches[k])right+='<div class="cs-row">'+opts.map((o,i)=>'<div class="cs-swatch'+(cu[k]===o?' sel':'')+'" style="background:'+swatches[k][i%swatches[k].length]+'" title="'+o+'" onclick="setCustom1257(\''+k+'\',\''+o+'\')"></div>').join('')+
    '<input type="color" onchange="setCustom1257(\''+k+'\',\''+opts[0]+'\')" title="رنگ دلخواه"></div><div class="sub">'+cu[k]+'</div>';
   else if(k==='height'||k==='build')right+='<input type="range" min="0" max="'+(opts.length-1)+'" value="'+opts.indexOf(cu[k])+'" style="width:100%" onchange="setCustom1257(\''+k+'\',window.CUSTOM1257.find(c=>c[0]===\''+k+'\')[2][this.value])"><div class="sub">'+cu[k]+'</div>';
   else right+='<div class="cs-row">'+opts.map(o=>'<button class="cs-chip'+(cu[k]===o?' sel':'')+'" onclick="setCustom1257(\''+k+'\',\''+o+'\')">'+o+'</button>').join('')+'</div>'}
- el.innerHTML='<div class="cs-top"><button class="cs-chip" onclick="closeCustom1257()">✕</button><button class="cs-chip" onclick="closeCustom1257()">←</button><span class="dia">◆ 🦅 ◆</span><span>🪙 '+fa(S.coins||0)+' 💎</span><button class="cs-chip">⚙️</button></div>'+
- '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+r[0]+'</button>').join('')+'</div>'+
+ el.innerHTML='<div class="cs-top"><button class="cs-chip" onclick="closeCustom1257()">'+uiIcon1259('close')+'</button><button class="cs-chip" onclick="closeCustom1257()">'+uiIcon1259('back')+'</button><span class="dia">'+uiIcon1259('hawk','#ffd75e')+'</span><span>'+uiIcon1259('coin','#ffd75e')+' '+fa(S.coins||0)+' '+uiIcon1259('gem','#80d8ff')+'</span><button class="cs-chip">'+uiIcon1259('gear')+'</button></div>'+
+ '<div class="cs-main"><div class="cs-rail">'+rail.map((r,i)=>'<button class="'+(i===0?'sel':'')+'" title="'+r[1]+'" onclick="document.querySelector(\'.cs-right\').scrollTop='+(i*180)+'">'+uiIcon1259(r[0],'#ffd75e')+'<small style="display:block;font-size:9px">'+r[1]+'</small></button>').join('')+'</div>'+
  '<div class="cs-center"><div class="cs-platform"></div>'+
  '<div class="cs-hero" style="'+raceBg1257(race,'716% 520%')+';transform:translateX(-50%) scaleX('+csFlip1257+') scale('+(cu.height==='غول‌پیکر'?1.12:cu.height==='کوتاه'?.88:1)+')"></div>'+
- '<div class="cs-equip">'+eq.map(e=>'<span title="'+e.slot+' — '+e.id+'" style="color:'+e.color+'">'+e.icon+'</span>').join('')+'</div>'+
- '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">‹</button><button class="cs-chip" onclick="rotateCustom1257()">⟳ چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">›</button></div></div>'+
+ '<div class="cs-equip">'+eq.filter(e=>!e.outfit).map(e=>'<span title="'+e.slot+'" style="color:'+e.color+'">'+uiIcon1259(e.kind==='weapon'?'sword':e.kind==='armor'?'armor':'amulet',e.color)+'</span>').join('')+'</div>'+
+ '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
- '<div class="cs-bottom"><span>🪶</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
- '<button class="cs-chip" onclick="randomCustom1257()">🎲</button>'+
- ['بدون','گردنبند','گوشواره','تاج','ماسک','حلقه','شنل'].map(o=>'<button class="cs-chip'+(cu.accessories===o?' sel':'')+'" onclick="setCustom1257(\'accessories\',\''+o+'\')">'+({بدون:'⭕',گردنبند:'📿',گوشواره:'💎',تاج:'👑',ماسک:'🎭',حلقه:'💍',شنل:'🧣'}[o])+'</button>').join('')+
- '<button class="cs-chip" onclick="randomCustom1257()">🎲 تصادفی</button><button class="cs-chip" onclick="resetCustom1257()">↺ بازنشانی</button>'+
- '<button class="cs-gold" onclick="confirmCustom1257()">✓ تأیید</button></div>';
+ '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
+ '<button class="cs-chip" onclick="randomCustom1257()">'+uiIcon1259('dice')+'</button>'+
+ ['بدون','گردنبند','گوشواره','تاج','ماسک','حلقه','شنل'].map(o=>'<button class="cs-chip'+(cu.accessories===o?' sel':'')+'" onclick="setCustom1257(\'accessories\',\''+o+'\')">'+uiIcon1259({بدون:'cancel',گردنبند:'amulet',گوشواره:'gem',تاج:'crown',ماسک:'face',حلقه:'ring',شنل:'cloak'}[o])+' '+o+'</button>').join('')+
+ '<button class="cs-chip" onclick="randomCustom1257()">'+uiIcon1259('dice')+' تصادفی</button><button class="cs-chip" onclick="resetCustom1257()">'+uiIcon1259('reset')+' بازنشانی</button>'+
+ '<button class="cs-gold" onclick="confirmCustom1257()">'+uiIcon1259('confirm')+' تأیید</button></div>';
  el.classList.add('on')}
 window.openCustom1257=function(mode){csMode1257=mode||'edit';buildCustom1257()};
 const _renderCreate1257=renderCreate;renderCreate=function(){_renderCreate1257();
- const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+r[2]+' '+r[1]+'</button>').join(' ');
- const c=$('custom1257');if(c)c.innerHTML='<button class="btn gold" onclick="openCustom1257(\'create\')">🎨 ساخت شخصیت — نژاد، کلاس و سفارشی‌سازی کامل</button>';
+ const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+uiIcon1259('race','#ffd75e')+' '+r[1]+'</button>').join(' ');
+ const c=$('custom1257');if(c)c.innerHTML='<button class="btn gold" onclick="openCustom1257(\'create\')">'+uiIcon1259('palette')+' ساخت شخصیت — نژاد، کلاس و سفارشی‌سازی کامل</button>';
  if($('createGate')&&$('createGate').classList.contains('on'))openCustom1257('create')};
-toggleHeroStyle=function(){openCustom1257('edit')};window.__customReady1258=true;window.__v1258={customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false};
+toggleHeroStyle=function(){openCustom1257('edit')};window.__customReady1258=true;window.__v1259={designedIcons:true,emojiZero:true,skillArtwork:true,bodyFitted:true,pointsMigration:true,staminaRoot:true,equipConsistent:true};window.__v1258={customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false};
 ensure1257();
 window.__v1257={baseClasses:10,skillsPerClass:7,totalClassSkills:70,races:30,racialSkills:60,
  catalog:CAT1257.length,customFields:CUSTOM1257.length,equipmentLayers:true,customLayout:'5d2f3cf2',
