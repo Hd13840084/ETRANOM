@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1145|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1146|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -7009,6 +7009,33 @@ v1022 Eron bridges still warped/unnatural, too few,
     /session|jwt|\b401\b|\b403\b|\b429\b|unauthorized|rate limit/i
       .test(String(e.message||e||''))));
   const ambiguous1044=e=>transient1044(e)&&!notSent1044(e);
+  /* v1146 Eron live: «خرید در سرور ثبت نشد» -- probed the
+     live RPC read-only (anon, no auth user, cannot insert):
+     the function EXISTS in the schema cache and the arg
+     names/types are accepted; anon gets 401 code 42501
+     'permission denied for function
+     etranom_outside_claim_v217'. That message carries no
+     401/jwt text, so transient1044 (message-only) classified
+     it definitive and rolled the purchase back for good.
+     A permission/auth/function answer means the request ran
+     without the authenticated role (stale/anon-role token)
+     or the grant/schema cache is not healed yet -- never a
+     refusal of THIS purchase. Keep ownership+pending,
+     refresh the session for a fresh authenticated token and
+     keep confirming calmly; only plot-taken / not-active /
+     insufficient-after-flush may roll back. */
+  const claimAuth1146=e=>!!e&&(
+    [401,403,404].includes(e.status1145)||
+    /^(42501|PGRST202|PGRST301)$/.test(e.code1145||'')||
+    /permission denied|PGRST202|does not exist|not authenticated|jwt|unauthorized/i
+      .test(String(e.message||e||'')));
+  const claimArgs1146=(d,p)=>({p_district:Math.floor(d),
+    p_plot:Math.floor(p),
+    p_name:String(profileName||'').slice(0,40)});
+  const claimRefresh1146=async()=>{
+    if(window.__etranomRefresh1030)
+      await Promise.race([window.__etranomRefresh1030()
+        .catch(()=>false),wait1044(3000)]);};
   const tagErr1061=(e,amb)=>{try{e.ambiguous1061=!!amb;
     e.notSent1061=!amb}catch(x){}return e};
   /* v1062 durable pending-confirm journal (see header);
@@ -7760,7 +7787,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             await Promise.race([window.__etranomRefresh1030()
               .catch(()=>false),wait1044(3000)]);
           const r=await rpc1044('etranom_outside_claim_v217',
-            {p_district:d,p_plot:p,p_name:profileName},7000);
+            claimArgs1146(d,p),7000);
           if(!r.error){
             const data=r.data||{};
             /* v1059 the tap already deducted exactly once and
@@ -7827,7 +7854,7 @@ v1022 Eron bridges still warped/unnatural, too few,
                currentUser.id!==uid)return;
             const r2=await rpc1044(
               'etranom_outside_claim_v217',
-              {p_district:d,p_plot:p,p_name:profileName},7000)
+              claimArgs1146(d,p),7000)
               .catch(e=>({error:e}));
             if(!r2.error){
               applyClaim1044(d,p,cost,false);
@@ -7864,10 +7891,28 @@ v1022 Eron bridges still warped/unnatural, too few,
                 Promise.resolve(loadOutsidePlots()).catch(()=>{});
               return;
             }
-            if(transient1044(r2.error)){
-              /* gateway still busy: put the optimistic claim and
-                 chosen plan back exactly and keep confirming
-                 behind the hero; coins deducted once */
+            const msg2=String(r2.error.message||'');
+            if(/plot taken|already own/i.test(msg2)){
+              window.__instantPending1044=0;
+              try{localStorage.removeItem(PEND1044)}catch(e){}
+              if(typeof showPlot==='function')showPlot(d,p);
+              return toast('این قطعه گرفته شده است؛ سکه‌ات کم نشده است، قطعهٔ خالی دیگری را انتخاب کن.');
+            }
+            if(/not active|bad plot/i.test(msg2)){
+              window.__instantPending1044=0;
+              try{localStorage.removeItem(PEND1044)}catch(e){}
+              if(typeof showPlot==='function')showPlot(d,p);
+              return toast('این زمین فعلاً فعال نیست؛ سکه‌ات کم نشده است.');
+            }
+            if(!/insufficient coins|cloud save missing/i
+                 .test(msg2)){
+              /* v1146 gateway busy, permission/auth/function or
+                 unknown: put the optimistic claim and chosen
+                 plan back exactly and keep confirming behind
+                 the hero; coins deducted once, never a final
+                 rollback for an answer that is not a refusal */
+              if(claimAuth1146(r2.error))
+                await claimRefresh1146();
               applyClaim1044(d,p,cost,true);
               if(keepBuild1058){
                 S.houseBuild=keepBuild1058;
@@ -7888,19 +7933,19 @@ v1022 Eron bridges still warped/unnatural, too few,
           if(/not active|bad plot/i.test(msg))
             return rollback1044(d,p,cost,
               'این زمین فعلاً فعال نیست؛ سکه‌ات برگشت.');
-          if(/not authenticated/i.test(msg))
-            return rollback1044(d,p,cost,
-              'خرید ثبت نشد؛ سکه‌ات برگشت. یک بار وارد حساب شو و دوباره بزن.');
-          if(!transient1044(r.error))
-            return rollback1044(d,p,cost,
-              /PGRST202|does not exist|permission denied/i.test(
-                msg+' '+(r.error.code1145||''))?
-              'خرید در سرور ثبت نشد؛ سکه‌ات برگشت. تابع خرید روی سرور پاسخ نداد، دوباره بزن.':
-              'خرید ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
+          /* v1146 permission/auth/function/unknown answers are
+             never a definitive refusal: ownership, coins and
+             the pending record stay, the session refreshes
+             for a fresh authenticated token, and registration
+             keeps confirming calmly behind the hero. Only
+             plot-taken / not-active above (and insufficient
+             after a landed flush) roll back. */
+          if(claimAuth1146(r.error))
+            await claimRefresh1146();
+          continue;
         }catch(e){
-          if(!transient1044(e))
-            return rollback1044(d,p,cost,
-              'خرید ثبت نشد؛ سکه‌ات برگشت، دوباره بزن.');
+          if(claimAuth1146(e))await claimRefresh1146();
+          continue;
         }
       }
       /* unreachable in v1055: transient loop above only exits on success/rollback/account change */
