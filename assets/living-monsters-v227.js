@@ -27,6 +27,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
       if(dist(cx,cy,gp[0],gp[1])<300)cy+=cy<gp[1]?-260:260;
     cx=Math.max(300,Math.min(1748,cx));cy=Math.max(560,Math.min(1610,cy));
     const slot=i%8,def=livingMonsterDef(r,zi,slot);
+    if(r===1&&zi===1){/* v1185 Burnt Forest homes on open ground:
+        entrance/camp/ruins/shrine/root-gate/plateau, never ravine
+        or inside landmarks (generic homes put ~half in solids,
+        stuck and hidden behind landmark depth entities) */
+      const homes1185b=[[1024,1620],[1400,1620],[960,1240],[1100,1240],
+        [900,1600],[1560,1720],[760,1400],[1024,760],[1680,470]];
+      const home1185b=homes1185b[i%homes1185b.length];
+      cx=home1185b[0];cy=home1185b[1]}
     if(r===1&&zi===4){/* v1183 fish/eel/crab live in Vardash water,
         reed bird on the bank, the rest on plain/north ground */
       if(slot<3){cx=360+((i*337)%1250);cy=950+((i*173)%210);
@@ -39,6 +47,12 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1040],[1350,1040],[700,600],[1024,1040],[1600,900]];
       const home1184=homes1184[i%homes1184.length];
       cx=home1184[0];cy=home1184[1]}
+    if(r===2&&zi===1){/* v1185 Reedbed homes on boardwalk/open banks,
+        entrance pack visible, never inside pools/landmarks */
+      const homes1185=[[1024,1620],[960,1300],[1080,1220],[1024,820],
+        [1080,720],[760,1760],[1280,1780],[1024,430],[1160,400]];
+      const home1185=homes1185[i%homes1185.length];
+      cx=home1185[0];cy=home1185[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
@@ -82,7 +96,12 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
     if(e.state==='chase'){if(d>640||now<livingCooldownUntil){e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*2.15,dt);continue}}
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
-      e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<8&&livingSolid(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(livingSolid(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v686 roam target is open ground, never centre/door/prop */
+      const area1185=window.__dangerSeparate1161&&
+        window.__dangerSeparate1161.areas[scene];
+      const bad1185=(px,py)=>livingSolid(px,py)||
+        (area1185&&area1185.solids(px,py)&&
+         !(scene==='z1_4'&&e.slot<3&&py>880&&py<1220));
+      e.tx=e.homeX+(Math.random()-.5)*520;e.ty=e.homeY+(Math.random()-.5)*380;for(let k=0;k<12&&bad1185(e.tx,e.ty);k++){e.tx=e.homeX+(Math.random()-.5)*360;e.ty=e.homeY+(Math.random()-.5)*260}if(bad1185(e.tx,e.ty)){e.tx=e.homeX;e.ty=e.homeY}} /* v1185 roam target open vs area solids too: ravine/pools/landmarks never swallow monsters */
     if(e.state==='roam'&&e.tx!==undefined)moveLiving(e,e.tx,e.ty,e.speed,dt)}}
 /* Boss rooms */
 const BOSS_ROOM_POS={mini:[1024,410],boss:[420,470]}; /* v859 mini door ring on the plate north arch, boss hall on NW structure */
