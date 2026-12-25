@@ -2354,7 +2354,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1154|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1155|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5317,6 +5317,116 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.fillText('ساحل و اسکله',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
       x.fillText('قایق‌ها در آب می‌رقصند',bx,by-74);x.fillText('فانوس راه را نشان می‌دهد',bx,by-56);
       x.restore();},210,190,24);
+
+    /* v1155 region 7 (river & watermill) deep identity, north
+       bank: mill house, living rotating waterwheel at the canal
+       edge with foam, flour sacks, grain cart, ducks, sign;
+       separate depth entities, foundation/contact/exact
+       collision, existing interact, no extra button */
+    const millT1155=()=>Date.now()/1000;
+    /* millrace foam where the wheel meets the river, walkable edge */
+    push(26216,2304,()=>{const t=millT1155();x.save();
+      for(let i=0;i<9;i++){const px=26136+i*20+Math.sin(t*2.6+i*1.4)*6,
+          py=2296+((i*23)%30);
+        x.strokeStyle='rgba(220,242,255,.8)';x.lineWidth=3;x.lineCap='round';
+        x.beginPath();x.moveTo(px,py);x.lineTo(px+15,py);x.stroke();}
+      x.restore();},260,90,18);
+    /* flour sacks by the mill door, solid */
+    for(const sk of[[26084,2136],[26124,2152],[26330,2144]])
+      push(sk[0],sk[1],()=>{const px=sk[0],py=sk[1];x.save();
+        x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+22,36,10,0,0,7);x.fill();
+        x.fillStyle='#e2d4b4';x.beginPath();
+        x.moveTo(px-26,py+20);x.quadraticCurveTo(px-30,py-22,px-10,py-30);
+        x.lineTo(px+10,py-30);x.quadraticCurveTo(px+30,py-22,px+26,py+20);
+        x.closePath();x.fill();
+        x.strokeStyle='rgba(120,96,60,.6)';x.lineWidth=2.4;x.stroke();
+        x.strokeStyle='#a8743c';x.beginPath();x.moveTo(px-12,py-28);
+        x.quadraticCurveTo(px,py-20,px+12,py-28);x.stroke();
+        x.fillStyle='#8a6236';x.font='800 13px Vazirmatn,Tahoma';x.textAlign='center';
+        x.fillText('آرد',px,py+8);
+        x.restore();},110,110,26);
+    /* grain cart with big wheels, solid */
+    push(25892,2092,()=>{const px=25892,py=2092;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(px,py+34,84,13,0,0,7);x.fill();
+      x.fillStyle='#96683a';x.fillRect(px-72,py-30,144,44);
+      x.strokeStyle='#5d4022';x.lineWidth=3;x.strokeRect(px-72,py-30,144,44);
+      x.fillStyle='#eac258';x.beginPath();x.ellipse(px,py-34,66,17,0,Math.PI,0);x.fill();
+      x.strokeStyle='#d8a83c';x.lineWidth=2.4;
+      for(let i=0;i<8;i++){x.beginPath();x.moveTo(px-52+i*15,py-40);
+        x.lineTo(px-46+i*15,py-56);x.stroke();}
+      for(const wx of[px-46,px+46]){x.strokeStyle='#5d4022';x.lineWidth=5;
+        x.beginPath();x.arc(wx,py+26,21,0,7);x.stroke();
+        x.lineWidth=3;for(let i=0;i<4;i++){const a=i*Math.PI/4;
+          x.beginPath();x.moveTo(wx-Math.cos(a)*19,py+26-Math.sin(a)*19);
+          x.lineTo(wx+Math.cos(a)*19,py+26+Math.sin(a)*19);x.stroke();}}
+      x.strokeStyle='#6e4c28';x.lineWidth=6;x.lineCap='round';
+      x.beginPath();x.moveTo(px+72,py-8);x.lineTo(px+116,py+16);x.stroke();
+      x.restore();},280,150,28);
+    /* watermill house + living rotating waterwheel at river edge */
+    push(26216,2104,()=>{const sx=26216,sy=2104,t=millT1155();x.save();
+      x.fillStyle='rgba(20,16,10,.34)';x.beginPath();x.ellipse(sx,sy+24,132,20,0,0,7);x.fill();
+      x.fillStyle='#9a8a6c';x.fillRect(sx-104,sy-150,208,170);
+      x.fillStyle='#877757';x.fillRect(sx-104,sy-150,52,170);
+      x.strokeStyle='rgba(43,30,16,.35)';x.lineWidth=2;
+      for(let i=0;i<5;i++){x.beginPath();x.moveTo(sx-104,sy-116+i*34);
+        x.lineTo(sx+104,sy-116+i*34);x.stroke();}
+      x.fillStyle='#7a4e2a';x.beginPath();
+      x.moveTo(sx-124,sy-146);x.lineTo(sx,sy-238);x.lineTo(sx+124,sy-146);
+      x.closePath();x.fill();
+      x.strokeStyle='rgba(43,30,16,.45)';x.lineWidth=2.6;
+      for(let i=0;i<5;i++){x.beginPath();
+        x.moveTo(sx-104+i*12,sy-158-i*15);x.lineTo(sx+104-i*12,sy-158-i*15);x.stroke();}
+      x.fillStyle='#5d4022';x.beginPath();
+      x.moveTo(sx-27,sy+20);x.lineTo(sx-27,sy-56);x.quadraticCurveTo(sx,sy-82,sx+27,sy-56);
+      x.lineTo(sx+27,sy+20);x.closePath();x.fill();
+      x.fillStyle='rgba(255,196,96,.92)';
+      x.fillRect(sx-82,sy-118,34,40);x.fillRect(sx+48,sy-118,34,40);
+      x.strokeStyle='#5d4022';x.lineWidth=3;
+      x.strokeRect(sx-82,sy-118,34,40);x.strokeRect(sx+48,sy-118,34,40);
+      x.beginPath();x.moveTo(sx-65,sy-118);x.lineTo(sx-65,sy-78);
+      x.moveTo(sx+65,sy-118);x.lineTo(sx+65,sy-78);x.stroke();
+      /* waterwheel: rim, spokes, paddles, turning with the river */
+      const wx=sx+150,wy=sy+96,a=t*.7;
+      x.strokeStyle='#5d4022';x.lineWidth=9;
+      x.beginPath();x.moveTo(wx-58,sy+20);x.lineTo(wx,wy);x.stroke();
+      x.save();x.translate(wx,wy);x.rotate(a);
+      x.strokeStyle='#6e4c28';x.lineWidth=8;
+      x.beginPath();x.arc(0,0,74,0,7);x.stroke();
+      x.lineWidth=5;x.beginPath();x.arc(0,0,44,0,7);x.stroke();
+      for(let i=0;i<8;i++){const pa=i*Math.PI/4;
+        x.beginPath();x.moveTo(0,0);
+        x.lineTo(Math.cos(pa)*74,Math.sin(pa)*74);x.stroke();
+        x.save();x.translate(Math.cos(pa)*74,Math.sin(pa)*74);x.rotate(pa);
+        x.fillStyle='#96683a';x.fillRect(-6,-24,12,48);x.restore();}
+      x.restore();
+      x.fillStyle='#3a2c1c';x.beginPath();x.arc(wx,wy,12,0,7);x.fill();
+      x.restore();
+      if(dist(hero.x,hero.y,sx,sy)<420)label999(sx,sy-282,'⚙️ آسیاب آبی رود','#ffe9a8',18,true);
+    },560,470,40);
+    /* living ducks paddling near the millrace */
+    push(25996,2332,()=>{const t=millT1155();x.save();
+      for(let i=0;i<4;i++){const px=25936+i*44+Math.sin(t*.5+i*1.9)*14,
+          py=2324+((i*17)%26)+Math.sin(t*1.8+i)*2.4,dir=Math.cos(t*.5+i*1.9)>=0?1:-1;
+        x.strokeStyle='rgba(200,235,255,.6)';x.lineWidth=2.2;
+        x.beginPath();x.ellipse(px,py+9,24,5,0,0,7);x.stroke();
+        x.fillStyle=i%2?'#e8e2d4':'#b8a888';x.beginPath();
+        x.ellipse(px,py,17,10,0,0,7);x.fill();
+        x.beginPath();x.arc(px+dir*15,py-9,7,0,7);x.fill();
+        x.fillStyle='#e8a83c';x.beginPath();
+        x.moveTo(px+dir*21,py-10);x.lineTo(px+dir*30,py-7);x.lineTo(px+dir*21,py-5);
+        x.closePath();x.fill();
+        x.fillStyle='#2c2114';x.beginPath();x.arc(px+dir*17,py-11,1.8,0,7);x.fill();}
+      x.restore();},300,110,20);
+    /* river-mill sign, carved text, solid posts */
+    push(25576,2126,()=>{const bx=25576,by=2126;x.save();
+      x.fillStyle='rgba(20,16,10,.30)';x.beginPath();x.ellipse(bx,by+16,58,12,0,0,7);x.fill();
+      x.fillStyle='#6e4c28';x.fillRect(bx-54,by-58,11,72);x.fillRect(bx+43,by-58,11,72);
+      x.fillStyle='#8a6236';x.fillRect(bx-74,by-128,148,78);
+      x.strokeStyle='rgba(43,30,16,.85)';x.lineWidth=3;x.strokeRect(bx-74,by-128,148,78);
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.font='800 18px Vazirmatn,Tahoma';
+      x.fillText('رود و آسیاب',bx,by-98);x.font='700 14px Vazirmatn,Tahoma';
+      x.fillText('چرخ آسیاب با رود می‌چرخد',bx,by-74);x.fillText('آرد تازه هر بامداد',bx,by-56);
+      x.restore();},210,190,24);
     push(W/2,H-518,()=>{
       drawHouse996(16,W/2,H-400,null,null,'ground');
     },360,400,118);
@@ -6093,6 +6203,16 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(Math.abs(px-21928)<40&&py>2044&&py<2108)return true;
     if(Math.abs(px-21776)<40&&py>2052&&py<2116)return true;
     if(dist(px,py,21936,2236)<14||dist(px,py,22072,2236)<14)return true;
+    /* v1155 mill pieces solid exactly where drawn: mill house
+       walls (door step open), waterwheel, sign posts, flour
+       sacks, grain cart; millrace foam edge walkable */
+    if(Math.abs(px-26216)<106&&Math.abs(px-26216)>30&&py>1968&&py<2128)return true;
+    if(dist(px,py,26366,2200)<80)return true;
+    if(dist(px,py,25527,2126)<15||dist(px,py,25625,2126)<15)return true;
+    if(Math.abs(px-26084)<30&&py>2108&&py<2162)return true;
+    if(Math.abs(px-26124)<30&&py>2124&&py<2178)return true;
+    if(Math.abs(px-26330)<30&&py>2116&&py<2170)return true;
+    if(Math.abs(px-25892)<76&&py>2058&&py<2132)return true;
     if(dist(px,py,W/2+181,H-1404)<15||
        dist(px,py,W/2+241,H-1404)<15)return true;
     if(Math.abs(px-W/2)<900&&Math.abs(py-H/2)<700){
@@ -6473,6 +6593,9 @@ v1022 Eron bridges still warped/unnatural, too few,
     consider({type:'outsideShore1154',x:21384,y:2126,
       label:'⚓ ساحل و اسکله و فانوس دریایی'},
       dist(hero.x,hero.y,21384,2126),200,15);
+    consider({type:'outsideMill1155',x:25576,y:2126,
+      label:'⚙️ رود و آسیاب و چرخ آبی'},
+      dist(hero.x,hero.y,25576,2126),200,15);
     consider({type:'jobTower844',x:TX-34,y:TY+14,
       label:'🗼 ورود به برج تغییر شغل'},
       dist(hero.x,hero.y,TX-34,TY+14),200,0);
@@ -6711,6 +6834,17 @@ v1022 Eron bridges still warped/unnatural, too few,
       '<br>تور ماهیگیری: '+compass996(22004,2244)+'</div>'+
       closeBtn);
   }
+  function panelMill1155(){
+    openPanel('<h2>⚙️ رود و آسیاب</h2><div class="sub">'+
+      'آسیاب آبی با چرخ چرخان کنار رود، کیسه‌های آرد، گاری '+
+      'غله و اردک‌های رودخانه کنار آسیاب است.</div>'+IT+
+      'مأموریت نگهبان محله: دو کیسه غله از گاری به در آسیاب '+
+      'برسان؛ چرخ را از نزدیک ببین.'+
+      '<br>آسیاب آبی: '+compass996(26216,2104)+
+      '<br>گاری غله: '+compass996(25892,2092)+
+      '<br>اردک‌ها: '+compass996(25996,2332)+'</div>'+
+      closeBtn);
+  }
   if(typeof findNear==='function'){
     const prevNear996=findNear;
     findNear=function(){
@@ -6750,6 +6884,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(near.type==='outsideShore1154'){
         hero.actionT=.45;panelShore1154();return;
+      }
+      if(near.type==='outsideMill1155'){
+        hero.actionT=.45;panelMill1155();return;
       }
       if(near.type==='outsideQuarterKeeper996'){
         hero.actionT=.45;panelKeeper996(near.keeper);return;
