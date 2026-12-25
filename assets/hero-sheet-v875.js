@@ -183,7 +183,7 @@
       '</div>';
   }
   const prevOpenPanel875=typeof openPanel==='function'?openPanel:null;
-  if(prevOpenPanel875)openPanel=function(html,kind){
+  if(false)openPanel=function /* v1247 atlas/ledger duplicate removed */(html,kind){
     prevOpenPanel875(html,kind);
     if(!String(html).includes('<h2>☰ منو</h2>'))return;
     const pn=$('panel');if(!pn||pn.innerHTML.includes(

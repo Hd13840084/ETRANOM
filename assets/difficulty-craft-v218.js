@@ -25,8 +25,8 @@ function cheapestNamedLoot(){const opts=Object.entries((S.loot&&S.loot.named)||{
 function namedEnchantChance(v){return v>=150?.95:v>=50?.85:.75}
 function showCraft(){if(!S.loot||typeof S.loot!=='object')S.loot={};let h='<h2>🔥 کورهٔ خاکستر — ساخت‌وساز و افسون</h2><div class="sub">مواد منطقه‌ها را در کورهٔ خاکستر به تجهیزات تبدیل کن. افسون با ماه‌سرا شانس دارد و شکستش ماده را می‌سوزاند.</div>';
 const _known841=typeof sourcePackState828==='function'?Object.keys(sourcePackState828().recipes).filter(id=>/^recipe_\d+_\d+_\d+$/.test(id)).length:0; /* v841 locked recipes visible at forge top, not buried below enchant rows */
-h+=IT+'🧺 <b>پک جنگل سوخته</b> — ۲۶۰ آیتم و ۲۶۰ دستور منبع با ۴۲ ماده منطقه ۱؛ دستور باز: '+fa(_known841)+' — 🔒 قفل: '+fa(260-_known841)+'. دستور قفل با برچسب منبعش داخل پک دیده می‌شود و ساختش بسته است.'+
-'<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 باز کردن پک منبع و دستورهای قفل</button></div></div>';
+h+=IT+'🧺 <b>دستورهای جنگل سوخته</b> — باز: '+fa(_known841)+' از ۲۶۰.'+
+'<div class="row"><button class="btn gold" onclick="showSourcePack828(0)">🧺 دیدن دستورها</button></div></div>';
 for(let i=0;i<RECIPES.length;i++){const r=RECIPES[i],have=S.loot['r'+r[2]]||0;
 h+=IT+r[1]+' <b>'+r[0]+'</b> — '+r[6]+'<br>مواد: '+fa(have)+' از '+fa(r[3])+' '+(REGION_LOOT[r[2]-1][1]+' '+REGION_LOOT[r[2]-1][0])+' (منطقه '+fa(r[2])+' — '+REGIONS[r[2]-1].name+')'+
 '<div class="row"><button class="btn gold" onclick="craftItem('+i+')">🔥 ساختن</button></div></div>'}

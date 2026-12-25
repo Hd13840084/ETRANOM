@@ -1,6 +1,6 @@
 /* v210 خانه خاکستر: ash hearth home. The ember must be fed ash skin;
    soul storage moves real items server-side; ash garden + hearth rest daily. */
-function ashHomeErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'خانه خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v210 و v357 و v359 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
+function ashHomeErr(e){return'خانه خاکستر موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.'}
 async function ashHomeRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای خانه خاکستر باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args||{});if(error)throw error;return data}
 function ashHomeApply(r){if(r&&r.home){restoreExtraState({ashHome:r.home});save()} /* v383 server home sanitized */if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}

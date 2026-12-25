@@ -186,7 +186,7 @@
       '</div>';
   }
   const prevShowMap876=typeof showMap==='function'?showMap:null;
-  if(prevShowMap876)showMap=function(){
+  if(false)showMap=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowMap876();
     const pn=$('panel');
     if(!pn||pn.innerHTML.includes('data-world-atlas-v876'))return;

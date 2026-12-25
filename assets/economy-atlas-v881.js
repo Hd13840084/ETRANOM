@@ -121,7 +121,7 @@ stay in existing market/auction/trade rows. No button, state or SQL. */
     'رن، کای، سنا و آهنگر',places881(),false)+'</div>';
  }
  const prevShowMarket881=typeof showMarket==='function'?showMarket:null;
- if(prevShowMarket881)showMarket=async function(...args){
+ if(false)showMarket=async function /* v1247 atlas/ledger duplicate removed */(...args){
   const result=await prevShowMarket881.apply(this,args);
   const pn=$('panel');
   if(pn&&pn.innerHTML.includes('بازار خاکستر رن')&&

@@ -31,7 +31,7 @@
     return out;
   };
   const prevShowBag872=typeof showBag==='function'?showBag:null;
-  if(prevShowBag872)showBag=function(){
+  if(false)showBag=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowBag872();
     const pn=$('panel');if(!pn)return;
     let total=0;for(let r=1;r<=10;r++)total+=seals872(r);

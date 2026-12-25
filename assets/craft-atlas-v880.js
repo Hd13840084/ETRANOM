@@ -211,7 +211,7 @@ in existing forge rows. No button, state or SQL. */
     'شانس، سقف و آب‌دادن',enchant880(),false)+'</div>';
  }
  const prevShowCraft880=typeof showCraft==='function'?showCraft:null;
- if(prevShowCraft880)showCraft=function(){
+ if(false)showCraft=function /* v1247 atlas/ledger duplicate removed */(){
   prevShowCraft880();
   const pn=$('panel');
   if(!pn||pn.innerHTML.includes('data-craft-atlas-v880'))return;

@@ -237,7 +237,7 @@
       regions+'</div>';
   }
   const prevShowMap879=typeof showMap==='function'?showMap:null;
-  if(prevShowMap879)showMap=function(){
+  if(false)showMap=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowMap879();
     const pn=$('panel');
     if(!pn||pn.innerHTML.includes('data-monster-atlas-v879'))return;

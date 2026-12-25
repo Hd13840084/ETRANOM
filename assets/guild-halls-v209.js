@@ -8,7 +8,7 @@ soul:{icon:'💎',name:'تالار روح',desc:'هر سطح: قدرت دفاع 
 function guildRaidDef(){const r=tehranDay()%10+1;return typeof livingMonsterDef==='function'?livingMonsterDef(r,5,8):null}
 function guildRaidHtml(){const d=guildRaidDef();if(!d)return'';const sp=typeof battleSpriteHtml==='function'?battleSpriteHtml({mob:d.name,mobIcon:'🌋',def:d},'idle'):'🌋';
 return IT+sp+'<b>موج خاکستر امروز</b> از '+REGIONS[d.region-1].name+' می‌آید و پیشتازش <b>'+d.name+'</b> است؛ سربازهای پژواکی باید پیش از رسیدن او به تالارها راهش را ببندند.</div>'}
-function guildHallErr(e){const m=(e&&e.message)||'';return /function|relation|does not exist|schema cache/i.test(m)?'تالارهای خاکستر هنوز روی سرور فعال نشده؛ SQL نسخه v209 و v357 باید در Supabase اجرا شود.':(m||'خطای ناشناخته')}
+function guildHallErr(e){return'تالار انجمن موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.'}
 async function guildHallRpc(fn,args){if(!supabase||!currentUser)throw new Error('برای تالارهای انجمن باید وارد حساب آنلاین باشی.');
 const{data,error}=await supabase.rpc(fn,args);if(error)throw error;return data}
 function guildHallApply(r){if(r&&r.hall){restoreExtraState({guildHall:r.hall});save()} /* v383 server hall sanitized */if(r&&r.state&&typeof mktApply==='function')mktApply({state:r.state})}

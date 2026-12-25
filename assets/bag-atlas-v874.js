@@ -344,7 +344,7 @@
       '</div>';
   }
   const prevOpenPanel874=typeof openPanel==='function'?openPanel:null;
-  if(prevOpenPanel874)openPanel=function(html,kind){
+  if(false)openPanel=function /* v1247 atlas/ledger duplicate removed */(html,kind){
     prevOpenPanel874(html,kind);
     if(kind!=='bag')return;
     const pn=$('panel');if(!pn||pn.innerHTML.includes(

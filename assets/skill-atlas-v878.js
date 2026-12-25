@@ -228,7 +228,7 @@
       '</div>';
   }
   const prevShowSkills878=typeof showSkills==='function'?showSkills:null;
-  if(prevShowSkills878)showSkills=function(){
+  if(false)showSkills=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowSkills878();
     const pn=$('panel');
     if(!pn||pn.innerHTML.includes('data-skill-atlas-v878'))return;

@@ -266,7 +266,7 @@ existing rows and physical places. No button, state or SQL. */
     'الا، تورن، میرا، نیما، رن، سنا و کای',places882(),false)+'</div>';
  }
  const prevShowOnline882=typeof showOnline==='function'?showOnline:null;
- if(prevShowOnline882)showOnline=function(...args){
+ if(false)showOnline=function /* v1247 atlas/ledger duplicate removed */(...args){
   const result=prevShowOnline882.apply(this,args);
   const pn=$('panel');
   if(pn&&pn.innerHTML.includes('اجتماع و گفتگوی جهانی')&&

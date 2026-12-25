@@ -90,7 +90,7 @@
   /* v1176 physical-system directory inside the EXISTING menu panel:
      every former menu system names its real place, so nothing is
      menu-only or lost. No extra button; viewing changes nothing. */
-  document.addEventListener('click',e=>{
+  if(false)document.addEventListener('click',e=>{ /* v1247 28-system directory removed from menu */
     const btn=e.target&&e.target.closest?
       e.target.closest('[data-p="menu"]'):null;
     if(!btn)return;

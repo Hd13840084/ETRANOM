@@ -251,11 +251,11 @@
       if(!c._ent1039)c._ent1039={y:c.y,x:c.x,f:()=>drawCat(c)};
       c._ent1039.x=c.x;c._ent1039.y=c.y;ents.push(c._ent1039)}
     for(const rp of remotePlayers.values())if(rp.scene===sceneId){
-      if(!rp._ent1039)rp._ent1039={y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)};
+      if(!rp._ent1039)rp._ent1039={y:rp.y,x:rp.x,player1247:true,f:()=>drawRemotePlayer(rp)};
       rp._ent1039.x=rp.x;rp._ent1039.y=rp.y;ents.push(rp._ent1039)}
-    heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;ents.push(heroEnt1039);
+    heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;heroEnt1039.player1247=true;ents.push(heroEnt1039);
     compEnt1039.x=hero.x;
-    compEnt1039.y=(compPos?compPos.y:hero.y+16);
+    compEnt1039.y=(compPos?compPos.y:hero.y+16);compEnt1039.player1247=true;
     ents.push(compEnt1039);return ents}
   const staticEnts1039={};
   function cachedStatic1039(key,build){
@@ -324,10 +324,11 @@
        their footprint redraw over it (depth + hero fade) */
     let front1245=0;
     for(const e of ents){
+      if(!e.front1247)continue; /* v1247 FPS root: every NPC/cat near a piece re-blitted full buildings over the static layer each frame (city e165); front redraw only for player bodies behind real building pieces */
       const hw=(e.w||0)/2,hh=e.h||0;
       if(!(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1))continue;
       for(const l of living){
-        if(e.y>l.y&&l.y>e.y-hh&&Math.abs(l.x-e.x)<hw+40){
+        if(l.player1247&&e.y>l.y&&l.y>e.y-hh&&Math.abs(l.x-e.x)<hw){
           e.f();front1245++;break}}
     }
     if(window.__staticLayer1245)
@@ -410,7 +411,7 @@
    {k:'anvil',x:430,y:410,r:30},{k:'logs',x:400,y:320,r:34},
    {k:'bed',x:430,y:1640,r:56},{k:'bed',x:640,y:1640,r:56},
    {k:'tree',x:330,y:330,r:30},{k:'tree',x:1720,y:430,r:30},
-   {k:'tree',x:330,y:1620,r:30},{k:'tree',x:1720,y:1620,r:30}];
+   ]; /* v1247 south tree canopies covered controls, removed */
   function richSolid291(px,py){
     for(const e of RICH291){if(!e.r)continue;
       const rr2=e.k==='stall'||e.k==='bed'?e.r:e.r*.72;
@@ -543,7 +544,7 @@
       const out=[];
       for(const key in CITY.boxes){
         const box=CITY.boxes[key];
-        out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+        out.push({front1247:true,y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
           f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;if(key==='fountain')box.fountain1180=true;drawPiece(plate,box,sx,sy)};
             if(key==='fountain')drawFountain()}})}
       for(const e of RICH291) /* v1237 rich v291 separate entities */
@@ -573,7 +574,7 @@
       const out=[];
       for(const key in d.boxes){
         const box=d.boxes[key];
-        out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
+        out.push({front1247:true,y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
           f:()=>{if(bothReady)drawPiece(plate,box,sx,sy)}})}
       if(bothReady&&BAKED902[scene])
         for(const box of BAKED902[scene].depth){

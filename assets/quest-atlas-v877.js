@@ -272,7 +272,7 @@
       '</div>';
   }
   const prevShowQuests877=typeof showQuests==='function'?showQuests:null;
-  if(prevShowQuests877)showQuests=function(){
+  if(false)showQuests=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowQuests877();
     const pn=$('panel');
     if(!pn||pn.innerHTML.includes('data-quest-atlas-v877'))return;

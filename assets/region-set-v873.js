@@ -32,7 +32,7 @@
     return out;
   };
   const prevShowBag873=typeof showBag==='function'?showBag:null;
-  if(prevShowBag873)showBag=function(){
+  if(false)showBag=function /* v1247 atlas/ledger duplicate removed */(){
     prevShowBag873();
     const pn=$('panel');if(!pn)return;
     const own=owned873(),eq=equipped873(),active=regionSet873(),

@@ -1,7 +1,7 @@
 /* v224 پنل مدیریت خاکستر: server-checked role, double confirm for
    dangerous actions, every action written to the audit log server-side. */
 const adminErr=e=>/v224|schema cache|Could not find/.test(String(e&&e.message||e))?
-'پنل مدیریت هنوز روی سرور فعال نشده است.':String(e&&e.message||e).slice(0,140);
+'پنل مدیریت موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.':'پنل مدیریت موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کن.';
 let adminCache=null,adminPending=null,adminBusy441=false; /* v441 admin double-tap lock */ /* v387 confirm actions keep hero/reason in memory, never inside onclick */
 const admCap=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));
 async function showAdmin(){openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
@@ -12,7 +12,7 @@ try{const{data,error}=await supabase.rpc('etranom_v224_admin_status');
 if(error)throw error;if(!accountCurrent502(tok486.user))return;adminCache=data; /* v509 stale admin cache dropped */
 if(!panelCurrent486(tok486))return; /* v489 stale admin reply dropped */
 if(!data||!data.is_admin)return openPanel('<h2>🛡️ پنل مدیریت خاکستر</h2>'+
-'<div class="item">🔒 این حساب مجوز مدیریت ندارد. مجوز فقط از پایگاه داده داده می‌شود و از داخل بازی قابل گرفتن نیست.</div>'+closeBtn,'admin');
+'<div class="item">🔒 این حساب مجوز مدیریت ندارد.</div>'+closeBtn,'admin');
 let h='<h2>🛡️ پنل مدیریت خاکستر</h2><div class="sub">مدیر: <b>'+
 escHtml(profileName)+'</b> — نقش: '+escHtml(String(data.role||'admin').slice(0,24))+
 '<br>هر عمل خطرناک تأیید دوباره می‌خواهد و در گزارش حسابرسی سرور ثبت می‌شود.</div>';
