@@ -6889,6 +6889,31 @@ v1022 Eron bridges still warped/unnatural, too few,
       return false;
     if(typeof toast==='function')toast(msg);
     return true};
+  /* v1088 exact double tap joins one instant action
+     everywhere, not only market/echo (v1086): ash home
+     upgrade/feed/move, guild contribute/upgrade/train,
+     mail send, world-boss strike and house choose/deliver/
+     build applied optimistically on EVERY tap, so a fast
+     double tap deducted coins/skin/treasury/materials
+     twice, journalled two confirms and could land twice
+     on the server. The same tap inside 700ms is one tap:
+     silent, no second deduction, journal or send. A real
+     repeat after the window still works instantly, so
+     feeding/contributing/training again is never blocked
+     behind a busy-server confirm. Cancel is exempt: its
+     second tap is the confirmation itself. */
+  const recentTaps1088=new Map();
+  const doubleTap1088=key=>{
+    const now=Date.now();
+    if(now-(recentTaps1088.get(key)||0)<700)return true;
+    recentTaps1088.set(key,now);
+    if(recentTaps1088.size>64)
+      for(const [k,t] of recentTaps1088)
+        if(now-t>=700)recentTaps1088.delete(k);
+    return false};
+  const tapKey1088=(fn,args)=>{
+    try{return fn+JSON.stringify(args||{})}
+    catch(e){return fn}};
   const owned1087=item=>{
     if(typeof S==='undefined'||!item)return 0;
     if(item==='skin')return S.skin||0;
@@ -6937,6 +6962,8 @@ v1022 Eron bridges still warped/unnatural, too few,
            ((h.storage||{})[args.p_item]||0)<qty1087)
           return toast('این تعداد کالا در انبار روح نیست.');
       }
+      if(doubleTap1088('ashhome:'+tapKey1088(fn,args)))
+        return Promise.resolve(null); /* v1088 */
       const tok=typeof panelToken486==='function'?
         panelToken486('ashhome'):null;
       const before=snap1045();
@@ -7058,6 +7085,8 @@ v1022 Eron bridges still warped/unnatural, too few,
             return toast('خزانهٔ انجمن برای ساخت سرباز کافی نیست.');
         }
       }
+      if(doubleTap1088('guildhall:'+tapKey1088(fn,args)))
+        return Promise.resolve(null); /* v1088 */
       const tok=typeof panelToken486==='function'?
         panelToken486('guildhalls'):null;
       const before=snap1045();
@@ -7151,6 +7180,9 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(namedName&&(((S.loot&&S.loot.named&&
          S.loot.named[namedName])||0)<namedQty))
         return toast('🎁 از «'+namedName+'» این‌قدر در کوله نداری.');
+      if(doubleTap1088('mail:'+hero+'|'+body+'|'+coins+
+          '|'+(namedName||'')+'|'+namedQty))
+        return Promise.resolve(); /* v1088 */
       const before=snap1045();
       S.coins-=coins;
       if(namedName)bagAdd1045('named:'+namedName,namedQty,-1);
@@ -7235,6 +7267,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(noSession1087(
         'برای باس جهانی باید آنلاین و وارد حساب باشی.'))
         return Promise.resolve();
+      if(doubleTap1088('worldboss:strike'))
+        return Promise.resolve(); /* v1088 */
       const he=typeof heroStats==='function'?heroStats():null;
       const dmg=he?Math.max(1,Math.round(
         (he.derived.physAtk+he.derived.magAtk)*
@@ -7547,6 +7581,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         houseCoinCost256(t):0;
       if(S.coins<cost)
         return toast('سکه کافی نیست؛ هزینه ارتقای این ساختمان 🪙 '+fa(cost)+' است.');
+      if(doubleTap1088('house:choose:'+d+':'+p+':'+t))
+        return Promise.resolve(); /* v1088 */
       const before=snap1045();
       const keepPlace=b&&[-1,0,1].includes(b.place)?
         b.place:0;
@@ -7587,6 +7623,8 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       if(!moves.length)
         return toast('ماده‌ای برای تحویل نداری.');
+      if(doubleTap1088('house:deliver:'+d+':'+p))
+        return Promise.resolve(); /* v1088 */
       const before=snap1045();
       for(const mv of moves){
         matTake(mv.key,mv.take);
@@ -7638,6 +7676,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         showHouseBuild253(d,p);
         return Promise.resolve();
       }
+      if(doubleTap1088('house:build:'+d+':'+p))
+        return Promise.resolve(); /* v1088 */
       const before=snap1045();
       b.stage=stage;b.delivered={};b.readyAt=0;
       b.builtAt=Date.now();
@@ -9126,3 +9166,11 @@ window.__v1087={
   coinsOnce1087:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1087:true};
+window.__v1088={
+  exactDoubleTapJoinsOneInstantAction1088:true,
+  homeGuildMailBossHouseDoubleTapOnce1088:true,
+  realRepeatAfterWindowStillInstant1088:true,
+  cancelSecondTapKept1088:true,
+  coinsOnce1088:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1088:true};
