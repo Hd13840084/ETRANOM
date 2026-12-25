@@ -1,0 +1,38 @@
+import assert from 'node:assert';import fs from 'node:fs';import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+globalThis.__animCombos1270=require('../assets/animation-combos-v1270.js');
+globalThis.__precomposed1271=require('../assets/animation-precomposed-v1271.js');
+for(const v of [1272,1273,1274,1275,1276,1277,1278,1279,1280,1281,1282,1283,1284,1285,1286,1287])globalThis['__animFrames'+v]=require('../assets/animation-frames-v'+v+'.js');
+const api=require('../assets/animation-frames-v1288.js');
+const idx=fs.readFileSync('index.html','utf8'),danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+assert(idx.includes('2026-12-26-etranom-v1288'));assert(!idx.includes('?v=1287'));
+assert(idx.includes('assets/animation-frames-v1288.js?v=1288'));
+assert(idx.includes('v1272 black-page root guard'));
+assert(idx.indexOf('۱) نژادت را انتخاب کن')<idx.indexOf('۲) کلاست را انتخاب کن'));
+assert(idx.indexOf('۲) کلاست را انتخاب کن')<idx.indexOf('۳) سفارشی‌سازی شخصیت'));
+assert(idx.includes('v1286 live market/danger environment disappears seconds later root'));
+assert(idx.includes('v1286 fresh-start failure shows the exact error'));
+assert(idx.includes('v1282 live v1280 minimap black root'));
+assert(danger.includes('offhand stripped on every path'));assert(danger.includes('whole character always opaque'));
+assert(danger.includes('__animFrames1288.pose18'));
+assert(danger.includes('v1288 live v1286 semi-transparent fragmented upper/legs root'));
+assert(danger.includes('v1288 alpha repair'));
+assert(danger.includes('v1288 live v1286 floating gun root'));
+assert(danger.includes('v1288 FPS2'));
+const gun=api.arcFor('gunner','e',8/18,'hero');assert.equal(gun.piece,'bullet');assert.equal(gun.released,true);assert(gun.recoil>0);
+assert.equal(api.arcFor('gunner','w',.5,'hero').muzzleX<0,true);
+assert.equal(api.arcFor('ranger','se',.6,'hero').piece,'arrow');
+assert.equal(api.arcFor('wizard','n',.6,'hero').piece,'magic');
+assert.equal(api.arcFor('warrior','e',.6,'hero','spear-throw').piece,'spear');
+assert.equal(api.arcFor('boss','e',.5,'boss').arcRadius>api.arcFor('hero','e',.5,'hero').arcRadius,true);
+assert.equal(api.telegraphFor('boss','e',.8,90).locked,true);
+assert.equal(api.contactFor('hero',0,'e').grounded,true);
+assert(api.contactFor('hero',40,'e').shadowScale<api.contactFor('hero',0,'e').shadowScale);
+const p=api.pose18('boss',{hp:20,max:100,alert:1,moving:true,running:true,cls:'gunner',dir:'se',slot:'e',combo:3,hit:true,roll:true,telegraph:true},.5,.62,18);
+assert.equal(p.alpha,1);assert.equal(p.frameBudget,'essential');assert(p.arc&&p.telegraph&&p.contact&&p.gait);
+for(const cls of['gunner','wizard','ranger','assassin','monk','priest','shaman','summoner']){
+ const d=api.design18({race:'orc',cls,entity:'hero',dir:'w',phase:.5,fps:18,slot:'w',combo:2,attackProgress:.52,hit:true,roll:true,moving:true,running:true,alert:1,telegraph:true,live:{attacking:true,combo:2,moving:true,hit:true,roll:true},items:{weapon:'rifle-9',offhand:'shield-1'},status:['shield','burn']});
+ assert.equal(d.shield,false,cls);assert.equal(d.offhand,null,cls);assert.equal(d.opaque,true);assert(d.arc&&d.telegraph);assert.equal(d.labelAnchor.dx,0)}
+const audit=api.audit({itemCount:1181});console.log('AUDIT',JSON.stringify(audit));
+assert.equal(audit.duplicates,0);assert.equal(audit.shieldLeaks,0);assert.equal(audit.labelDrift,0);assert.equal(audit.gunnerShield,false);
+console.log('v1288 animation frames PASS');
