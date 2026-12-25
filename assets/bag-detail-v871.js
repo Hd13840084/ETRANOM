@@ -301,6 +301,13 @@
         '<br>منبع: دراپ هیولا و خرید از درمانگاه نارا'+
         '<div class="row"><button class="btn gold" '+
         'onclick="drink()">🧪 خوردن معجون</button></div></div>';}
+    const skyScrolls=(S.sky1233&&Math.floor(S.sky1233.scrolls))||0;
+    if(skyScrolls>0){types++;totalQty+=skyScrolls;
+      html+=IT+'📜 <b>طومار انتقال آسمانی</b> ×'+fa(skyScrolls)+
+        '<br>مصرفی — هنگام پیداشدن جزیرهٔ آسمانی، از هرجا به جزیره صعود می‌کنی؛ هر بار استفاده دقیقاً یکی مصرف می‌شود. بیرون از زمان پیداشدن مصرف نمی‌شود.'+
+        '<br>منبع: هم‌نوا شدن با حلقه‌های سنگی و گرفتن از حلقهٔ بیدار در هر پیداشدن'+
+        '<div class="row"><button class="btn gold" '+
+        'onclick="useSkyScroll1237()">📜 استفاده از طومار</button></div></div>';}
     const e=S.regionElixirs||{};
     for(let r=1;r<=10;r++){
       const qty=q871(e['re'+r]);if(!qty)continue;

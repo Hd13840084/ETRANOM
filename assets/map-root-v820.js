@@ -221,8 +221,8 @@
     if(dist(hero.x,hero.y,p[0],p[1])>=340)return;
     /* v1033 live: yellow ellipse floated separate at the north
        entrance; irregular stone ring seated on the ground */
-    const pts1033=[[-34,0],[-23,-7],[-8,-10],[11,-9],[27,-5],
-      [34,1],[23,7],[7,10],[-14,9],[-28,5]];
+    const pts1033=[[-25,0],[-17,-5],[-6,-7],[8,-7],[20,-4],
+      [25,1],[17,5],[5,7],[-10,7],[-21,4]]; /* v1237 smaller near ring */
     const path1033=()=>{x.beginPath();pts1033.forEach((pt,i)=>{
       const qx=p[0]+pt[0],qy=p[1]+pt[1];
       i?x.lineTo(qx,qy):x.moveTo(qx,qy)});x.closePath()};
@@ -230,7 +230,7 @@
     x.fillStyle='rgba(10,16,6,.34)';path1033();x.fill();
     x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6;
     path1033();x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=3.4;
+    x.strokeStyle='#ffd75e';x.lineWidth=2.6;
     path1033();x.stroke();x.restore()}
   const heroEnt1039={y:0,x:0,f:()=>{drawHeroRing();drawHero(heroAlpha)}};
   const compEnt1039={y:0,x:0,f:()=>drawCompanion()};
@@ -333,6 +333,160 @@
         ((qx-g[0])*dx+(qy-g[1])*dy)/L));
       if(Math.hypot(qx-(g[0]+dx*t),qy-(g[1]+dy*t))<11)return true}
     return false}
+  /* ===== v1237 rich-city v291 (Eron approved 2026-12-25): the
+     approved design composed as separate framed entities merged
+     into the city depth list -- plaza cobble medallion, benches,
+     paired lanterns, flower planters, market stalls with crates
+     and barrels, garden beds, anvil and logs, hedges and trees.
+     Buildings/interiors/NPCs/services/gates/fountain untouched.
+     Exact small footprint collision only; paths, entrances, NPC
+     spots and gate corridors stay open. */
+  const RICH291=[
+   {k:'medal',x:1024,y:988,r:0,depth:120},
+   {k:'planter',x:812,y:812,r:30},{k:'planter',x:1236,y:812,r:30},
+   {k:'planter',x:812,y:1164,r:30},{k:'planter',x:1236,y:1164,r:30},
+   {k:'bench',x:724,y:790,r:34,rot:-.6},{k:'bench',x:1324,y:790,r:34,rot:.6},
+   {k:'bench',x:724,y:1160,r:34,rot:.6},{k:'bench',x:1324,y:1160,r:34,rot:-.6},
+   {k:'lantern',x:925,y:640,r:16},{k:'lantern',x:1125,y:640,r:16},
+   {k:'lantern',x:940,y:1240,r:16},{k:'lantern',x:1110,y:1240,r:16},
+   {k:'lantern',x:574,y:760,r:16},{k:'lantern',x:1474,y:760,r:16},
+   {k:'lantern',x:574,y:1130,r:16},{k:'lantern',x:1474,y:1130,r:16},
+   {k:'lantern',x:860,y:640,r:16},{k:'lantern',x:1188,y:640,r:16},
+   {k:'lantern',x:940,y:1600,r:16},{k:'lantern',x:1110,y:1600,r:16},
+   {k:'stall',x:1640,y:1160,r:64,c:'#c94f4f'},
+   {k:'stall',x:700,y:700,r:58,c:'#e8dcc0'},
+   {k:'crate',x:1560,y:1240,r:24},{k:'crate',x:1605,y:1270,r:24},
+   {k:'barrel',x:1710,y:1250,r:22},{k:'barrel',x:640,y:790,r:22},
+   {k:'anvil',x:430,y:410,r:30},{k:'logs',x:400,y:320,r:34},
+   {k:'bed',x:430,y:1640,r:56},{k:'bed',x:640,y:1640,r:56},
+   {k:'hedge',x:812,y:630,r:30},{k:'hedge',x:1236,y:560,r:30},
+   {k:'hedge',x:812,y:1440,r:30},{k:'hedge',x:1300,y:1620,r:30},
+   {k:'hedge',x:660,y:812,r:30},{k:'hedge',x:1560,y:1030,r:30},
+   {k:'tree',x:330,y:330,r:30},{k:'tree',x:1720,y:430,r:30},
+   {k:'tree',x:330,y:1620,r:30},{k:'tree',x:1720,y:1620,r:30}];
+  function richSolid291(px,py){
+    for(const e of RICH291){if(!e.r)continue;
+      const rr2=e.k==='stall'||e.k==='bed'?e.r:e.r*.72;
+      if(Math.hypot(px-e.x,py-e.y)<rr2)return true}
+    return false}
+  function drawRich291(e){
+    const bob=Math.sin(T*1.6+e.x*.02)*1.5;
+    if(e.k==='medal'){
+      x.save();x.globalAlpha=.5;x.strokeStyle='#e8dcc0';x.lineWidth=10;
+      x.beginPath();x.ellipse(e.x,e.y,300,212,0,0,7);x.stroke();
+      x.globalAlpha=.35;x.lineWidth=5;
+      x.beginPath();x.ellipse(e.x,e.y,252,176,0,0,7);x.stroke();
+      x.restore();return}
+    shadow(e.x,e.y+e.r*.32,e.r*.95);
+    if(e.k==='planter'){
+      x.fillStyle='#8a6a4a';rr(e.x-34,e.y-12,68,26,6);x.fill();
+      x.fillStyle='#6e5238';rr(e.x-34,e.y-12,68,8,4);x.fill();
+      x.fillStyle='#4a8a3a';
+      for(let i=0;i<5;i++){x.beginPath();
+        x.ellipse(e.x-24+i*12,e.y-16,11,9,0,0,7);x.fill()}
+      const cols=['#ffffff','#e85a7a','#ffb3c8','#e83a3a','#ffd94d'];
+      for(let i=0;i<7;i++){x.fillStyle=cols[(i+e.x)%5];
+        x.beginPath();x.arc(e.x-26+i*9,e.y-20-((i*7)%9),4.5,0,7);x.fill()}
+    }else if(e.k==='bench'){
+      x.save();x.translate(e.x,e.y);x.rotate(e.rot||0);
+      x.fillStyle='#7a5a38';rr(-40,-16,80,10,4);x.fill();
+      x.fillStyle='#9a7448';rr(-40,-4,80,12,4);x.fill();
+      x.fillStyle='#6e5238';rr(-40,10,80,7,3);x.fill();
+      x.fillStyle='#4a3a28';rr(-34,14,8,12,2);x.fill();
+      rr(26,14,8,12,2);x.fill();x.restore();
+    }else if(e.k==='lantern'){
+      x.fillStyle='#2c2c34';rr(e.x-4,e.y-78,8,80,3);x.fill();
+      x.fillStyle='#c9a23a';rr(e.x-9,e.y-84,18,7,3);x.fill();
+      const g=x.createRadialGradient(e.x,e.y-62,2,e.x,e.y-62,30);
+      g.addColorStop(0,'rgba(255,230,160,.95)');
+      g.addColorStop(1,'rgba(255,210,110,0)');
+      x.fillStyle=g;x.beginPath();x.arc(e.x,e.y-62,30,0,7);x.fill();
+      x.fillStyle='#ffe9a8';rr(e.x-8,e.y-74,16,24,4);x.fill();
+      x.strokeStyle='#2c2c34';x.lineWidth=2.5;
+      x.strokeRect(e.x-8,e.y-74,16,24);
+      x.fillStyle='#2c2c34';x.beginPath();
+      x.moveTo(e.x-13,e.y-74);x.lineTo(e.x,e.y-90);
+      x.lineTo(e.x+13,e.y-74);x.closePath();x.fill();
+    }else if(e.k==='stall'){
+      x.fillStyle='#8a6a4a';rr(e.x-58,e.y-6,116,34,5);x.fill();
+      x.fillStyle='#6e5238';rr(e.x-58,e.y-6,116,9,4);x.fill();
+      const goods=['#e85a3a','#f2c94d','#7ac74f','#e88ab0','#f28c3a'];
+      for(let i=0;i<6;i++){x.fillStyle=goods[i%5];
+        x.beginPath();x.arc(e.x-42+i*17,e.y-14,8,0,7);x.fill()}
+      x.fillStyle='#5a4630';rr(e.x-56,e.y-74,7,70,3);x.fill();
+      rr(e.x+49,e.y-74,7,70,3);x.fill();
+      for(let i=0;i<6;i++){x.fillStyle=i%2?'#fff6e8':e.c;
+        x.beginPath();x.moveTo(e.x-66+i*22,e.y-72);
+        x.lineTo(e.x-55+i*22,e.y-96);x.lineTo(e.x-33+i*22,e.y-96);
+        x.lineTo(e.x-44+i*22,e.y-72);x.closePath();x.fill()}
+    }else if(e.k==='crate'){
+      x.fillStyle='#a87f52';rr(e.x-22,e.y-30,44,42,4);x.fill();
+      x.strokeStyle='#7a5a38';x.lineWidth=4;
+      x.strokeRect(e.x-22,e.y-30,44,42);
+      x.beginPath();x.moveTo(e.x-22,e.y-30);x.lineTo(e.x+22,e.y+12);
+      x.moveTo(e.x+22,e.y-30);x.lineTo(e.x-22,e.y+12);x.stroke();
+    }else if(e.k==='barrel'){
+      x.fillStyle='#8a6238';x.beginPath();
+      x.ellipse(e.x,e.y-16,20,26,0,0,7);x.fill();
+      x.fillStyle='#a87f52';x.beginPath();
+      x.ellipse(e.x,e.y-40,17,7,0,0,7);x.fill();
+      x.strokeStyle='#5a4630';x.lineWidth=4;
+      for(const yy of[-30,-16,-2]){x.beginPath();
+        x.ellipse(e.x,e.y+yy,20,6,0,0,Math.PI);x.stroke()}
+    }else if(e.k==='anvil'){
+      x.fillStyle='#6e5238';rr(e.x-24,e.y-8,48,20,4);x.fill();
+      x.fillStyle='#4a4a55';rr(e.x-30,e.y-34,60,20,6);x.fill();
+      x.beginPath();x.moveTo(e.x+28,e.y-32);x.lineTo(e.x+52,e.y-24);
+      x.lineTo(e.x+28,e.y-16);x.closePath();x.fill();
+      x.fillStyle='#8d94a6';rr(e.x-30,e.y-38,60,7,3);x.fill();
+      x.fillStyle='rgba(255,220,140,'+(.6+.4*Math.sin(T*5))+')';
+      x.beginPath();x.arc(e.x-6,e.y-44+bob,4,0,7);x.fill();
+    }else if(e.k==='logs'){
+      for(let i=0;i<3;i++){const ly=e.y-8-i*17;
+        x.fillStyle='#8a6238';rr(e.x-42,ly-9,84,18,9);x.fill();
+        x.fillStyle='#d8b98a';x.beginPath();
+        x.ellipse(e.x+42,ly,8,9,0,0,7);x.fill();
+        x.strokeStyle='#a87f52';x.lineWidth=2;x.beginPath();
+        x.ellipse(e.x+42,ly,4.5,5,0,0,7);x.stroke()}
+    }else if(e.k==='bed'){
+      x.fillStyle='#5a4630';rr(e.x-58,e.y-26,116,52,8);x.fill();
+      x.fillStyle='#6e5638';rr(e.x-52,e.y-20,104,40,6);x.fill();
+      for(let r2=0;r2<3;r2++)for(let i=0;i<6;i++){
+        x.fillStyle='#5aa84a';x.beginPath();
+        x.ellipse(e.x-42+i*17,e.y-12+r2*13,8,6,0,0,7);x.fill();
+        if((i+r2)%2){x.fillStyle='#e85a3a';x.beginPath();
+          x.arc(e.x-42+i*17,e.y-14+r2*13,3.5,0,7);x.fill()}}
+      x.strokeStyle='#8a6a4a';x.lineWidth=5;
+      x.strokeRect(e.x-58,e.y-26,116,52);
+    }else if(e.k==='hedge'){
+      x.fillStyle='#3f7d33';
+      for(let i=0;i<4;i++){x.beginPath();
+        x.ellipse(e.x-30+i*20,e.y-12,20,17,0,0,7);x.fill()}
+      x.fillStyle='#57a047';
+      for(let i=0;i<4;i++){x.beginPath();
+        x.ellipse(e.x-34+i*20,e.y-20,14,11,0,0,7);x.fill()}
+      x.fillStyle='#ffb3c8';
+      for(let i=0;i<5;i++){x.beginPath();
+        x.arc(e.x-36+i*18,e.y-24-((i*11)%10),3.5,0,7);x.fill()}
+    }else if(e.k==='tree'){
+      x.fillStyle='#6e4a2c';rr(e.x-7,e.y-52,14,56,5);x.fill();
+      x.fillStyle='#3f7d33';
+      x.beginPath();x.ellipse(e.x,e.y-92,52,46,0,0,7);x.fill();
+      x.fillStyle='#57a047';
+      x.beginPath();x.ellipse(e.x-24,e.y-72,34,30,0,0,7);x.fill();
+      x.beginPath();x.ellipse(e.x+26,e.y-76,32,28,0,0,7);x.fill();
+      x.fillStyle='#7ac74f';
+      x.beginPath();x.ellipse(e.x-8,e.y-108,30,24,0,0,7);x.fill();
+      x.fillStyle='#e85a7a';
+      for(let i=0;i<6;i++){x.beginPath();
+        x.arc(e.x-36+((i*29)%72),e.y-120+((i*17)%52),4,0,7);x.fill()}
+    }
+  }
+  window.__richCity291={applied:true,design:'v291',
+    separateEntities:RICH291.length,benches:4,lanterns:12,
+    planters:4,stalls:2,trees:4,pastedWholeImage:false,
+    extraButton:false,buildingsPreserved:11,
+    fountainPreserved:true,solidAt:richSolid291};
   drawCity=function(cam){
     const sx=WORLD.w/CITY.pw,sy=WORLD.h/CITY.ph;
     const empty=img(CITY.empty),plate=img(CITY.plate);
@@ -348,6 +502,9 @@
         out.push({y:box[3]*sy,x:(box[0]+box[2])/2*sx,w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
           f:()=>{if(bothReady){if(key.startsWith('gate'))box.gate903=true;if(key==='fountain')box.fountain1180=true;drawPiece(plate,box,sx,sy)};
             if(key==='fountain')drawFountain()}})}
+      for(const e of RICH291) /* v1237 rich v291 separate entities */
+        out.push({y:e.depth!==undefined?e.depth:e.y+e.r*.4,x:e.x,
+          w:160,h:170,f:()=>drawRich291(e)});
       return out});
     runEnts(ents,livingEnts('city'),cam);
     for(const b of B)
@@ -450,6 +607,7 @@
       for(const lp of[[574,760],[1474,760],[574,1130],[1474,1130],
           [860,640],[1188,640]])
         if(dist(px,py,lp[0],lp[1])<16)return true;
+      if(richSolid291(px,py))return true; /* v1237 rich v291 footprints */
       for(const n of placeNpcs())
         if(dist(px,py,n.x,n.y)<34)return true;
       return false}
@@ -621,8 +779,8 @@
      the feet and the ring read as a floating yellow oval.
      Directional polygon contact shadow + irregular stone ring
      glued to the feet, back half before body, front after. */
-  const heroPts1033=[[-36,1],[-25,-6],[-9,-10],[12,-9],
-    [28,-4],[36,2],[24,8],[7,11],[-15,10],[-29,6]];
+  const heroPts1033=[[-27,1],[-19,-5],[-7,-8],[9,-7],
+    [21,-3],[27,2],[18,6],[5,8],[-11,8],[-22,5]]; /* v1237 smaller hero ring */
   const heroPath1033=(front1033)=>{
     const pts=front1033?heroPts1033.slice(4).concat([heroPts1033[0]]):
       heroPts1033.slice(0,6);
@@ -638,7 +796,7 @@
     x.closePath();x.fill();
     x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
     heroPath1033(false);x.stroke();
-    x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=3.6;
+    x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=2.8;
     heroPath1033(false);x.stroke();
     x.restore()};
   const prevDrawHero=drawHero;
@@ -647,7 +805,7 @@
     x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
     x.strokeStyle='rgba(20,12,0,.85)';x.lineWidth=6.4;
     heroPath1033(true);x.stroke();
-    x.strokeStyle='#ffd75e';x.lineWidth=4;
+    x.strokeStyle='#ffd75e';x.lineWidth=3;
     heroPath1033(true);x.stroke();
     x.restore()};
   /* FPS display: stable p10 instead of one-frame worst */
@@ -677,6 +835,6 @@
     templeReal:true,enchanterReal:true,duplicateDraw:false,
     invisibleEnvCollision:false,labelAntiOverlap:true,
     nearestCatOnly:true,heroRingFrontBack:true,badgeUrlMatch:true,
-    fpsP10:true,labelPool1041:true,stallSolid1041:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,frontStrips903:true,gateFade903:.22,wallCorridor903:true,scale903:true,richCityV291Applied:false,
+    fpsP10:true,labelPool1041:true,stallSolid1041:true,lazySettlements:true,bakedBodies902:true,roofGateFade902:.42,frontStrips903:true,gateFade903:.22,wallCorridor903:true,scale903:true,richCityV291Applied:true,
     interiorV721Applied:true,newSql:false,extraButton:false};
 })();

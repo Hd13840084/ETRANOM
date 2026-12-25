@@ -13246,10 +13246,13 @@ function fmt1233(ms){const m=Math.max(0,Math.ceil(ms/60000));
 function st1233(){
   if(!S.sky1233||typeof S.sky1233!=='object')
     S.sky1233={stones:[],teleport:0,flight:0,visits:0,
-      lanterns:[],rewardCycle:-1,chestCycle:-1,returnSide:0};
+      lanterns:[],rewardCycle:-1,chestCycle:-1,returnSide:0,
+      scrolls:0,scrollCycle:-1};
   const q=S.sky1233;
   if(!Array.isArray(q.stones))q.stones=[];
   if(!Array.isArray(q.lanterns))q.lanterns=[];
+  q.scrolls=Math.max(0,Math.min(99,Math.floor(q.scrolls)||0));
+  if(!isFinite(q.scrollCycle))q.scrollCycle=-1;
   return q;
 }
 function learnCheck1233(){
@@ -13315,11 +13318,46 @@ function ascentDraw1233(cam){
   x.restore();
 }
 /* ---- circle panel / access gating ---- */
+
+/* ===== v1237 sky teleport scroll (Eron): a bag item. Earnable:
+   first attune of each stone circle grants one, and during an
+   appearance the awake circle's keeper route grants one per
+   cycle. Grantable to a test account via grantSkyScroll1237
+   (mail/admin route) without touching any other hero. Using it
+   from the bag during an appearance ascends from anywhere and
+   consumes exactly one; outside the window nothing is consumed. */
+window.grantSkyScroll1237=function(n){
+  const q=st1233();
+  q.scrolls=Math.min(99,q.scrolls+Math.max(1,Math.floor(n)||1));
+  save();beep(990);
+  toast('📜 طومار انتقال آسمانی به کیفت رسید ('+fa(q.scrolls)+' عدد). '+
+    'هنگام پیداشدن جزیره از کیف استفاده‌اش کن؛ هر بار یکی مصرف می‌شود.');
+  return q.scrolls};
+window.claimSkyScroll1237=function(side){
+  const o=orbit1233(),q=st1233();
+  if(!o.active||o.side!==side)
+    return toast('جزیره حالا سمت این حلقه پیدا نیست؛ طومار داده نمی‌شود.');
+  if(q.scrollCycle===o.cycle)
+    return toast('طومار این پیداشدن را گرفته‌ای؛ پیداشدن بعدی دوباره می‌گیری.');
+  q.scrollCycle=o.cycle;save();
+  grantSkyScroll1237(1);skyCirclePanel1233(side)};
+window.useSkyScroll1237=function(){
+  const o=orbit1233(),q=st1233();
+  if(typeof scene!=='undefined'&&scene==='sky')
+    return toast('همین حالا روی جزیرهٔ آسمانی هستی؛ طومار مصرف نشد.');
+  if(q.scrolls<1)return toast('طومار انتقال آسمانی نداری.');
+  if(!o.active)return toast('جزیرهٔ آسمانی حالا پیدا نیست؛ طومار مصرف نشد. '+
+    'دفعهٔ بعد سمت '+SIDES1233[o.nextSide]+'، حدود '+
+    fmt1233(o.remain)+' دیگر، پیدا می‌شود.');
+  q.scrolls--;save();
+  toast('📜 طومار سوخت و راه آسمان باز شد ('+fa(q.scrolls)+' طومار ماند).');
+  startAscent1233('up',o.side)};
 window.skyAttune1233=function(side){
   const q=st1233();
-  if(!q.stones.includes(side)){q.stones.push(side);save();beep(880);
+  if(!q.stones.includes(side)){q.stones.push(side);
+    q.scrolls=Math.min(99,q.scrolls+1);save();beep(880);
     toast('✦ حلقهٔ '+SIDES1233[side]+' با تو هم‌نوا شد ('+
-      fa(q.stones.length)+' از ۳).')}
+      fa(q.stones.length)+' از ۳) و یک 📜 طومار انتقال آسمانی گرفتی.')}
   learnCheck1233();skyCirclePanel1233(side);
 };
 window.skyAscend1233=function(side,byFlight){
@@ -13346,9 +13384,13 @@ function skyCirclePanel1233(side){
     (q.teleport?'<br>✨ طلسم تلپورت را داری.':
       '<br>برای طلسم تلپورت: سه حلقهٔ متفاوت + سطح ۱۰ (سطح تو '+fa(S.lv)+').')+
     (q.flight?'<br>🪽 پرواز را داری؛ هنگام پیداشدن جزیره از هر حلقه‌ای می‌توانی پرواز کنی.':
-      '<br>🪽 پرواز: سطح ۴۰ + یک بار رسیدن به جزیره، نزد نگهبان جزیره.')+'</div>';
+      '<br>🪽 پرواز: سطح ۴۰ + یک بار رسیدن به جزیره، نزد نگهبان جزیره.')+
+    '<br>📜 طومار انتقال آسمانی در کیف: <b>'+fa(q.scrolls)+
+    '</b> — هنگام پیداشدن جزیره از کیف، از هرجا، صعود می‌کند و هر بار یکی مصرف می‌شود.</div>';
   if(!q.stones.includes(side))
     h+=BTN+'skyAttune1233('+side+')">✦ هم‌نوا شدن با این حلقه</button>';
+  if(awake&&q.scrollCycle!==o.cycle)
+    h+=BTN+'claimSkyScroll1237('+side+')">📜 گرفتن طومار انتقال آسمانی این پیداشدن</button>';
   if(awake&&q.teleport)
     h+=BTN+'skyAscend1233('+side+',0)">✨ ایستادن در حلقه و صعود به جزیره</button>';
   if(o.active&&q.flight)
@@ -13771,6 +13813,7 @@ window.__sky1233={orbit1233,EPOCH1233,ORBIT1233,WINDOW1233,
   appearanceWindow:true,teleportEarned:true,flightEarned:true,
   physicalSpellCircle:true,ascentThroughClouds:true,
   returnAlwaysSafe:true,noTravelButton:true,extraButton:false,
+  scrollItem:true,scrollConsumedPerUse:true,scrollEarnable:true,
   outsideRegionsPreserved:10,newSql:false};
 })();
 
