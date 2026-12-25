@@ -790,15 +790,15 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   /* v1107 one anchor for body/ring/name in the same frame:
      the hero plate is snapped to the exact anchor drawHero
-     and the frame-start reserve box use (hero.x, hero.y-104,
+     and the frame-start reserve box use (hero.x, hero.y-100,
      same bridge lift), so a stale or second caller can never
      queue the plate beside an entrance ring NE of the body.
      A far same-name remote plate is left alone. */
   function heroPlateAnchor1108(px,py){
     if(typeof hero==='undefined')return[px,py];
     if(Math.abs(px-hero.x)<=160&&
-       Math.abs(py-(hero.y-104))<=160)
-      return[hero.x,hero.y-104];
+       Math.abs(py-(hero.y-100))<=160)
+      return[hero.x,hero.y-100]; /* v1110 seated on the head, see index drawHero */
     return[px,py];
   }
   if(typeof label==='function'){
@@ -814,7 +814,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           [px,py]=heroPlateAnchor1108(px,py);
         py-=bridgeLift1025(px,py+((text===heroName1028||
           (typeof hero!=='undefined'&&px===hero.x&&
-           Math.abs(py-(hero.y-104))<2))?104:110));
+           Math.abs(py-(hero.y-100))<2))?100:110));
         /* v1105 NPC/cat/remote plates bypassed the label999
            stack, so a quarter/district banner and an NPC name
            drew over each other live. They now share the same
@@ -1556,9 +1556,17 @@ v1022 Eron bridges still warped/unnatural, too few,
         const rowOff=((gy/step)%2)?88:0;
         const px=gx+rowOff+((h%173)-52),
           py=gy+((h>>7)%157)-18;
-        if(h%100<38){
-          g.globalAlpha=.006+((h>>11)%2)/200; /* v1041 black pit patches fainter still */ /* v1033 live black/brown pits: patch tint barely-there */
-          g.fillStyle=GROUND_TINT1010[d-1];
+        if(h%100<52){
+          /* v1110 live v1109: south ground read flat uniform
+             green/beige -- the v1041 anti-pit fix had faded
+             patches to alpha .006, invisible. Patches are
+             two-tone now (sunlit pale / district tint) at a
+             readable alpha, irregular polygon, never a dark
+             oval pit; baked in the cached chunk, zero frame
+             cost, and roads/plaza drawn after cover them. */
+          const sunlit1110=((h>>11)%2)===0;
+          g.globalAlpha=sunlit1110?.13:.10;
+          g.fillStyle=sunlit1110?'#cfe89a':GROUND_TINT1010[d-1];
           const prx=42+((h>>13)%62),pry=17+((h>>19)%24);
           g.beginPath();
           [[-1,.1],[-.62,-.72],[-.08,-1],[.58,-.66],[1,.04],
@@ -1566,16 +1574,16 @@ v1022 Eron bridges still warped/unnatural, too few,
             const qx=px+pt[0]*prx,qy=py+pt[1]*pry;
             i?g.lineTo(qx,qy):g.moveTo(qx,qy)});
           g.closePath();g.fill();
-          g.globalAlpha=.18;g.strokeStyle=GROUND_TINT1010[d-1];
-          g.lineWidth=2.4;g.lineCap='round';
-          for(let i=0;i<4;i++){
+          g.globalAlpha=.38;g.strokeStyle=GROUND_TINT1010[d-1];
+          g.lineWidth=2.6;g.lineCap='round';
+          for(let i=0;i<7;i++){
             const tx=px+((h>>(i*4+3))%73)-36;
             const ty=py+((h>>(i*5+1))%31)-15;
             g.beginPath();g.moveTo(tx,ty+6);
             g.lineTo(tx+((h>>i)%9)-4,ty-8);g.stroke();}
         }
-        if(h%100<20){
-          g.globalAlpha=.55;
+        if(h%100<34){
+          g.globalAlpha=.75;
           g.fillStyle=GROUND_SPECK1010[d-1];
           for(let i=0;i<5;i++){
             const sx=px+((h>>(i*3))%61)-30;
@@ -2166,7 +2174,7 @@ v1022 Eron bridges still warped/unnatural, too few,
      after reload. Audit: no code path splits body/ring/name
      -- hero entity draws foot ring + body at hero.x/hero.y in
      one rideBridge1026 lift, drawHero queues the plate at
-     hero.x/hero.y-104, flushLabels converts with the same
+     hero.x/hero.y-100, flushLabels converts with the same
      per-frame cached camera() the body transform used. The
      provable remainder is ring geometry: v1106 still drew a
      threshold ring whose CENTRE was rad+58 from the feet
@@ -4037,7 +4045,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(scene!=='outside')return prevDraw996(cam);
       fixHero996();labelSeen999.clear();labelBoxes1018.length=0;
       /* v1031 hero name plate bypassed label999, so quarter label drew over it: reserve its row first */
-      pushLabelBox1041(hero.x,hero.y-104-bridgeLift1025(hero.x,hero.y),190);
+      pushLabelBox1041(hero.x,hero.y-100-bridgeLift1025(hero.x,hero.y),190);
       if(typeof entranceAnim!=='undefined'&&!entranceAnim&&
          typeof heroAlpha!=='undefined')heroAlpha=1;
       /* v1009 pill/minimap never disagree across a seam: sync
@@ -9705,7 +9713,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
