@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1148|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1149|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -5374,6 +5374,35 @@ v1022 Eron bridges still warped/unnatural, too few,
     x.globalAlpha=1;
   }
 
+  let restoredCache1149=null;
+  function drawRestoredCached1149(vx0,vy0,vx1,vy1){
+    const vw=Math.ceil(vx1-vx0),vh=Math.ceil(vy1-vy0);
+    const texReady=!!(texture996('stone')&&texture996('water'));
+    const c=restoredCache1149;
+    if(!c||c.vw!==vw||c.vh!==vh||
+       vx0<c.ox+64||vy0<c.oy+64||
+       vx1>c.ox+c.w-64||vy1>c.oy+c.h-64||
+       (!c.texReady&&texReady)){
+      const ox=Math.floor((vx0-448)/384)*384,
+        oy=Math.floor((vy0-448)/384)*384;
+      const w=vw+896+384,h=vh+896+384;
+      const cv2=c&&c.cv?c.cv:document.createElement('canvas');
+      if(cv2.width!==w)cv2.width=w;
+      if(cv2.height!==h)cv2.height=h;
+      const g=cv2.getContext('2d');
+      g.setTransform(1,0,0,1,-ox,-oy);
+      g.clearRect(ox,oy,w,h);
+      const mainX1149=x;x=g;
+      try{drawRestored1144(ox,oy,ox+w,oy+h)}finally{x=mainX1149}
+      restoredCache1149={cv:cv2,ox,oy,w,h,vw,vh,texReady};
+    }
+    const k=restoredCache1149;
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality=pieceSmoothing1120();
+    x.drawImage(k.cv,k.ox,k.oy);
+    x.restore();
+  }
+
   if(typeof drawOutside==='function'){
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
@@ -5410,7 +5439,19 @@ v1022 Eron bridges still warped/unnatural, too few,
       x.restore();x.globalAlpha=1;
       /* v1144 restored river/cobble network over the chunks,
          under every entity: live v1143 bridges stood on grass */
-      try{drawRestored1144(vx0,vy0,vx1,vy1)}catch(e){}
+      /* v1149 Eron 18:55 FPS/smoothness dropped a lot outside:
+         the restored river/cobble network repainted every
+         frame (wavy paths, pattern fills, joints, reeds,
+         garden detail). It is static, so it now renders once
+         into a camera-cell cache canvas with 448px margin and
+         blits per frame; rebuild only when the view leaves
+         the cached bounds, the view size changes, or textures
+         arrive. Cache bounds always cover the full view plus
+         margin, so no rectangular cut or green cover can open
+         during movement (the v1140 margin bug), and the first
+         frame builds synchronously complete. */
+      try{drawRestoredCached1149(vx0,vy0,vx1,vy1)}catch(e){
+        try{drawRestored1144(vx0,vy0,vx1,vy1)}catch(_e){}}
       x.globalAlpha=1;
       viewBox1028=[vx0+96,vx1-96,vy0+128,vy1-128];
       const ents=entities996({x:camX,y:camY,
