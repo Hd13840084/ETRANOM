@@ -116,15 +116,28 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,640],[1280,660],[760,1420],[1290,1420]];
       const home1194=homes1194[i%homes1194.length];
       cx=home1194[0];cy=home1194[1]}
+    if(r===4&&zi===1){/* v1195 Salt Shore homes: shore snake
+        lives in the sea away from pier and boat, the rest on
+        open south/north banks, never sea, pier, boat, palms,
+        salt crystals or landmark footprints */
+      if(slot===2){const sea1195=[[420,1040],[1620,1040],[620,980],[1450,1120]];
+        const homeSea1195=sea1195[i%sea1195.length];
+        cx=homeSea1195[0];cy=homeSea1195[1]}
+      else{const homes1195=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [700,760],[1350,760],[760,620],[1290,620]];
+        const home1195=homes1195[i%homes1195.length];
+        cx=home1195[0];cy=home1195[1]}}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*90,y:cy+(rnd()-.5)*70 /* v1193 spawn spacing */,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
   livingByScene[key]=list;return list}
 function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/95)**2+((py-940)/48)**2<1||dist(px,py,1024,300)<120||dist(px,py,1024,1780)<120||dist(px,py,1024,470)<104||dist(px,py,420,470)<104} /* v829 monster pathing: real centre fire + doors only, no undrawn props */
 function moveLiving(e,tx,ty,sp,dt){
-  const aquatic1183=scene==='z1_4'&&e.slot<3;
+  const aquatic1183=(scene==='z1_4'&&e.slot<3)||
+    (scene==='z4_1'&&e.slot===2); /* v1195 shore snake in the sea */
   if(aquatic1183){ty=Math.max(925,Math.min(1175,ty));
-    tx=Math.max(240,Math.min(1808,tx))}
+    tx=Math.max(240,Math.min(1808,tx));
+    if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150)}
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:
