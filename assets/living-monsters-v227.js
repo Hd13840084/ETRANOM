@@ -127,6 +127,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [700,760],[1350,760],[760,620],[1290,620]];
         const home1195=homes1195[i%homes1195.length];
         cx=home1195[0];cy=home1195[1]}}
+    if(r===4&&zi===2){/* v1196 Shipwreck homes on open ground:
+        entrance/climb apron/west-east banks/summit sides, never
+        cliff beside climb, ship, palms, salt crystals or
+        landmark footprints */
+      const homes1196=[[850,1620],[1200,1620],[760,1420],[1240,1560],
+        [340,1120],[1720,1120],[820,460],[1220,460]];
+      const home1196=homes1196[i%homes1196.length];
+      cx=home1196[0];cy=home1196[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*90,y:cy+(rnd()-.5)*70 /* v1193 spawn spacing */,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
@@ -157,11 +165,11 @@ function startLivingBattle(e,pack){if(battle||panelOpen||Date.now()<livingCooldo
   const i=sceneInfo(),z=zoneObj(i.r,i.zi);
   const mates=pack.filter(m=>m!==e&&m.pack===e.pack&&e.pack>=0&&!m.deadUntil).slice(0,2);
   const mob={...z,mi:e.slot<4?e.slot:0,mob:e.def.name,def:e.def,livingId:e.id,packMates:mates.map(m=>m.def.name),packMateIds:mates.map(m=>m.id),packMateDefs:mates.map(m=>m.def)};
-  livingCooldownUntil=Date.now()+12000;startBattle(mob); /* v1193 traversal cooldown */
+  livingCooldownUntil=Date.now()+20000;startBattle(mob); /* v1193 traversal cooldown */
   if(mates.length&&battle)battle.log.push(fa(mates.length+1)+' هیولای هم‌گله وارد نبرد شدند: '+e.def.name+' و '+mates.map(m=>m.def.name).join('، ')+' — جان و حمله گله بیشتر است.')}
 function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||panelOpen||authOpen)return;
   const list=spawnLiving(i.r,i.zi),now=Date.now();
-  for(let pass1193=0;pass1193<6;pass1193++)
+  for(let pass1193=0;pass1193<3;pass1193++) /* v1196 FPS: 3 separation passes */
   for(let a1189=0;a1189<list.length;a1189++)for(let b1189=a1189+1;b1189<list.length;b1189++){
     const ea=list[a1189],eb=list[b1189];if(ea.deadUntil||eb.deadUntil)continue;
     let dd=dist(ea.x,ea.y,eb.x,eb.y);
@@ -174,13 +182,13 @@ function updateLiving(dt){const i=sceneInfo();if(!i||i.kind!=='zone'||battle||pa
       if(free1193(eb.x+ux*push,eb.y+uy*push)){eb.x+=ux*push;eb.y+=uy*push}}} /* v1193 6-pass separation: bodies keep 124px spacing, never pushed into solids */
   for(const e of list){if(e.deadUntil){if(now>e.deadUntil&&dist(e.x,e.y,hero.x,hero.y)>620){e.deadUntil=0;e.x=e.homeX;e.y=e.homeY;e.state='roam';e.hpFrac=1}continue}
     const d=dist(e.x,e.y,hero.x,hero.y);e.t-=dt;e.atkT=Math.max(0,e.atkT-dt);
-    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?165:255; /* v1193 aggro radius: traversal past packs possible */
-    if(d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<170?.85:.42)); /* v1193 warning time before forced battle */
+    const sleeping=e.state==='sleep'||e.state==='eat',sight=sleeping?140:205; /* v1196 traversal past packs */ /* v1193 aggro radius: traversal past packs possible */
+    if(d<sight&&now>=livingCooldownUntil){e.alert=Math.min(1,e.alert+dt*(d<150?.5:.28)); /* v1193 warning time before forced battle */
       if(e.alert>=1){e.state='chase';
-        if(d<68){e.atkT=.45;startLivingBattle(e,list);return} /* v1193 battle only on real contact */
-        moveLiving(e,hero.x,hero.y,e.speed*1.55,dt);continue}}
+        if(d<56){e.atkT=.45;startLivingBattle(e,list);return} /* v1193 battle only on real contact */
+        moveLiving(e,hero.x,hero.y,e.speed*1.3,dt);continue}}
     else e.alert=Math.max(0,e.alert-dt*.7);
-    if(e.state==='chase'){if(d>470||now<livingCooldownUntil) /* v1193 shorter leash */{e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*1.55,dt);continue}}
+    if(e.state==='chase'){if(d>470||now<livingCooldownUntil) /* v1193 shorter leash */{e.state='return'}else{moveLiving(e,hero.x,hero.y,e.speed*1.3,dt);continue}}
     if(e.state==='return'){if(moveLiving(e,e.homeX,e.homeY,e.speed*1.25,dt)){e.state='roam';e.hpFrac=Math.min(1,e.hpFrac+.25)}continue}
     if(e.t<=0){e.t=2+Math.random()*4;e.state=['roam','idle','sleep','eat','roam'][Math.floor(Math.random()*5)];
       const area1185=window.__dangerSeparate1161&&

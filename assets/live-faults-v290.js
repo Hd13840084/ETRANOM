@@ -161,7 +161,7 @@ updateLiving=function(dt){
 const _battleAct290=battleAct;
 battleAct=function(a){
   if(a==='flee'&&battle){
-    livingCooldownUntil=Date.now()+30000;
+    livingCooldownUntil=Date.now()+45000; /* v1196 flee traversal */
     const i=sceneInfo();
     if(i&&i.kind==='zone')
       for(const e of spawnLiving(i.r,i.zi)){

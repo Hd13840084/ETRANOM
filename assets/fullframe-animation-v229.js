@@ -201,7 +201,8 @@ function monsterPlate1189(e,size,boss){
   let w=monsterPlate1189._w&&monsterPlate1189._w.get(wkey1193);
   if(!w){w=x.measureText(name).width+fs*1.1;
     (monsterPlate1189._w=monsterPlate1189._w||new Map()).set(wkey1193,w)} /* v1193 no measureText per monster per frame */
-  const px=e.x,py=e.y-size-16;
+  if(window.__plateQueue1196){window.__plateQueue1196.push({e,size,boss});return}
+  const px=e.x,py=e.y-size-16+(e._plateDy1196||0);
   x.fillStyle='rgba(26,18,48,.92)';
   x.beginPath();x.roundRect(px-w/2,py-fs*.72,w,fs*1.34,9);x.fill();
   x.strokeStyle=boss?'#ffd75e':'#ff9a9a';x.lineWidth=2.2;x.stroke();
@@ -214,6 +215,22 @@ function monsterPlate1189(e,size,boss){
     x.fillStyle=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a';
     x.fillRect(bx,by,bw*hp,7)}
   x.restore()}
+window.__flushMonsterPlates1196=function(){
+  /* v1196 live plates overlapped and south trees covered them:
+     plates flush after every depth entity, stacked upward when
+     their rects collide, each still glued over its own body. */
+  const q=window.__plateQueue1196||[];window.__plateQueue1196=null;
+  q.sort((a,b)=>a.e.y-b.e.y);const rects=[];
+  for(const it of q){let dy=0;
+    const w=Math.max(90,((it.e.def&&it.e.def.name)||'').length*11);
+    for(let guard=0;guard<8;guard++){
+      const r={x:it.e.x-w/2,y:it.e.y-it.size-16+dy-14,w,h:34};
+      if(!rects.some(o=>r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y)){
+        rects.push(r);break}
+      dy-=30}
+    it.e._plateDy1196=dy;monsterPlate1189(it.e,it.size,it.boss);
+    it.e._plateDy1196=0}
+  return rects};
 drawLivingMonster=function(e){
   const boss=e.slot>=8;
   const aquatic1183=typeof scene!=='undefined'&&scene==='z1_4'&&e.slot<3;

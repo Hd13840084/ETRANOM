@@ -260,18 +260,18 @@ function signPost(px,py,txt){
     shadowE(px,py+8,34);
     x.fillStyle='#4c3624';x.fillRect(px-6,py-104,12,110);
     x.fillStyle='#7a5a38';x.beginPath();
-    x.moveTo(px-86,py-138);x.lineTo(px+86,py-138);x.lineTo(px+104,py-108);
-    x.lineTo(px+86,py-78);x.lineTo(px-86,py-78);x.closePath();x.fill();
+    x.moveTo(px-104,py-146);x.lineTo(px+104,py-146);x.lineTo(px+124,py-108);
+    x.lineTo(px+104,py-70);x.lineTo(px-104,py-70);x.closePath();x.fill();
     x.strokeStyle='#3a2818';x.lineWidth=4;x.stroke();
     /* v1193 blank sign root: label() dedupe/clamp hid sign text.
        Text is painted on the board itself, always, fitted. */
     x.save();x.fillStyle='#2c1c10';x.textAlign='center';x.textBaseline='middle';
     const parts1193=String(txt).split(' — ');
-    let fs1193=17;x.font='800 '+fs1193+'px Vazirmatn,Tahoma';
-    while(fs1193>11&&Math.max(...parts1193.map(t=>(x.measureText(t)||{}).width||t.length*9))>164){
+    let fs1193=20; /* v1196 sign readable at distance */x.font='800 '+fs1193+'px Vazirmatn,Tahoma';
+    while(fs1193>14&&Math.max(...parts1193.map(t=>(x.measureText(t)||{}).width||t.length*9))>200){
       fs1193--;x.font='800 '+fs1193+'px Vazirmatn,Tahoma'}
-    if(parts1193.length>1){x.fillText(parts1193[0],px,py-120);
-      x.fillText(parts1193.slice(1).join(' — '),px,py-96)}
+    if(parts1193.length>1){x.fillText(parts1193[0],px,py-124);
+      x.fillText(parts1193.slice(1).join(' — '),px,py-94)}
     else x.fillText(txt,px,py-108);
     x.restore();
   }};
@@ -5828,8 +5828,96 @@ function shipWreck(px,py){return{y:py,x:px,f:()=>{
   x.restore();
   if(dist(hero.x,hero.y,px,py)<460)label(px,py-330,'🚢 کشتی شکسته غرقاب','#eafcff',19,true);
 }}}
-const PALM42=[[320,560,1],[1720,580,.95],[400,1640,1],[1640,1640,.95]];
-const ROCK42=[[540,1220,1],[620,1540,.85]];
+/* v1196 Shipwreck cliff climb main environment: mast, torn
+   sail, anchor, handhold rocks and rope kept; wreckfarers
+   camp, ship-keepers ruins, salt-wreck shrine and cliff watch
+   hut, dense palms, salt rocks, salt crystals and lanterns
+   as separate depth entities with foundation, contact shadow
+   and exact footprint. Climb centre, summit and branch-path
+   centres stay open; cliff beside the climb, ship hull and
+   landmark footprints stay closed. */
+function richWreckDetail1196(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1196 rich detail grid lighter, FPS */
+  ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[900,1280],[760,1280],[700,1280]]);
+  ashPathStones(cam,[[1130,1420],[1220,1420],[1280,1420]]);
+  ashPathStones(cam,[[900,380],[760,380],[620,380]]);
+  ashPathStones(cam,[[1290,460],[1450,380],[1600,380]]);
+  ashPathStones(cam,[[380,1120],[380,900],[380,700]]);
+  ashPathStones(cam,[[1680,1120],[1680,900],[1680,760]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+211,gy/s+223),px=gx+24+h*88,py=gy+26+hash(gy,gx+149)*84;
+    if(px>430&&px<1620&&py>400&&py<1040)continue; /* cliff owns the band */
+    if(h<.30){x.fillStyle='rgba(246,242,230,.92)';x.beginPath();
+      x.ellipse(px,py,66,24,h*3,0,7);x.fill();
+      x.fillStyle='rgba(222,212,190,.75)';x.beginPath();
+      x.ellipse(px-12,py+7,43,14,h*2,0,7);x.fill();
+      x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=3;
+      x.beginPath();x.ellipse(px,py-4,49,15,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      x.fillStyle='#ffffff';
+      for(let k=0;k<6;k++){x.beginPath();
+        x.arc(px-38+k*15,py+((k*13)%13)-6,3.2,0,7);x.fill()}
+    }else if(h<.50){x.fillStyle='rgba(232,200,176,.55)';x.beginPath();
+      x.ellipse(px,py,58,22,h*3,0,7);x.fill();
+      for(let k=0;k<5;k++){const sx=px-34+k*17,sy=py+((k*11)%11)-5;
+        x.fillStyle=k%2?'#f2d8c8':'#e8b8a0';x.beginPath();
+        x.ellipse(sx,sy,10,6,k*.7,0,7);x.fill();
+        x.strokeStyle='rgba(160,110,90,.7)';x.lineWidth=2;
+        x.beginPath();x.arc(sx,sy,5,Math.PI,0);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(125,114,100,.4)';x.beginPath();
+      x.ellipse(px,py,56,21,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#7d7264':'#8a7d6c';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-7,9.5,5.5,k,0,7);x.fill();
+        x.fillStyle='#f6f2e6';x.beginPath();
+        x.ellipse(px-32+k*13,py+((k*17)%15)-11,7,3.4,k,0,7);x.fill()}
+    }else if(h<.85){x.strokeStyle='rgba(63,148,112,.94)';x.lineWidth=3.4;x.lineCap='round';
+      for(let k=-4;k<=4;k++){const sway=Math.sin(T*2.1+px*.02+k)*7;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*11+sway,py-30,px+k*16+sway*1.7,py-54+Math.abs(k)*5);x.stroke();
+        x.fillStyle='#f2eee2';x.beginPath();
+        x.arc(px+k*16+sway*1.7,py-57+Math.abs(k)*5,3.6,0,7);x.fill()}
+    }else{for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='#ffffff';x.beginPath();x.moveTo(mx-7,my+8);
+        x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);x.closePath();x.fill();
+        x.fillStyle='rgba(170,230,245,.92)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}}
+   }
+  for(let k=0;k<34;k++){ /* salt spray and foam motes */
+    const px=vx+((hash(k,251)*cam.viewW+T*(52+k%5*11))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,257)*cam.viewH+Math.sin(T*1.6+k)*22)%(cam.viewH+60))-30;
+    x.strokeStyle=k%3?'rgba(245,252,255,.5)':'rgba(190,240,255,.82)';
+    x.lineWidth=k%3?2.2:3;x.lineCap='round';x.beginPath();
+    x.moveTo(px,py);x.lineTo(px+26+k%4*9,py-5);x.stroke();}
+}
+function wreckCamp1196(){return windCamp1193('⛺ اردوگاه کشتی‌شکسته‌روان');}
+function wreckRuins1196(){
+  const e=windRuins1193('🏛 ویرانهٔ کشتی‌بانان');
+  return{y:1330,x:430,f:()=>{x.save();x.translate(-1190,-360);e.f();x.restore()}};}
+function wreckShrine1196(){
+  const e=windShrine1193('✦ زیارتگاه نمک و کشتی',330,650,430,410);
+  return{y:470,x:430,f:()=>{x.save();x.translate(100,-450);e.f();x.restore()}};}
+function wreckWatch1196(){
+  const e=windWatch1193('🛖 کلبهٔ دیده‌بانی صخره',1720,462,1720,540);
+  return{y:650,x:1720,f:()=>{x.save();x.translate(0,-360);e.f();x.restore()}};}
+const PALMS1196=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.95],[240,700,.8],[1808,700,.85],
+ [240,920,.75],[1808,920,.75],[220,1120,.7],[1830,1120,.8],
+ [220,1500,.85],[1880,1500,.85],[360,1840,.8],[620,1840,.8],
+ [820,1840,.7],[1240,1840,.7],[1420,1840,.75],[1740,1840,.85],
+ [620,1120,.6],[1420,1120,.6],[700,1500,.6],[1880,700,.7],
+ [330,520,.65],[1750,560,.65]];
+const ROCKS1196=[[620,520,.6],[1420,720,.6],[300,820,.65],[1740,1260,.7],
+ [300,1500,.6],[900,1840,.6],[1160,1840,.6],[760,360,.55],
+ [1290,360,.55],[420,1120,.55],[1630,1460,.6],[640,1320,.55],
+ [1410,1640,.6],[240,1680,.6]];
+const LANTERNS1196=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1040],[1170,1040],[700,1200],[1280,1340],[620,540],[1500,640],
+ [460,900],[1600,900]];
+const SALT1196=[[520,700,1],[1528,700,.95],[520,1120,.85],
+ [1528,1120,.85],[300,760,.7],[1750,820,.7],[760,1760,.8],[1290,1760,.8]];
+const CRATE42=[[840,1120],[1210,1120],[620,1500],[1440,1640]];
 AREAS.z4_2={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
@@ -5838,17 +5926,35 @@ AREAS.z4_2={solids(px,py){
     if(!onClimb42(px,py)&&!summit)return true;
   }
   if(dist(px,py,1510,1420)<190)return true;
-  for(const t of PALM42)if(dist(px,py,t[0],t[1])<38*t[2])return true;
-  for(const r of ROCK42)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const t of PALMS1196)if(dist(px,py,t[0],t[1])<38*t[2])return true;
+  for(const r of ROCKS1196)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  for(const l of LANTERNS1196)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of SALT1196)if(dist(px,py,c[0],c[1])<42*c[2])return true;
+  for(const c of CRATE42)if(dist(px,py,c[0],c[1])<58)return true;
+  for(const c of[[226,1700],[640,1696],[206,1628],[664,1596]])
+    if(dist(px,py,c[0],c[1])<44)return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-430)/238)**2+((py-1280)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>300&&py<664)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#96876a','rgba(218,208,186,.6)','rgba(164,148,118,.62)',
     (px,py)=>py>410&&py<1030);
-  stormSpray(cam,42);
+  richWreckDetail1196(cam);stormSpray(cam,42);
   ents.push(wreckCliff(),shipWreck(1510,1420),
     signPost(900,1120,'کشتی شکسته — کنار صخره‌ها بالا برو'),
-    signPost(1460,1580,'لنگر کشتی ↗'));
-  PALM42.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*2.4+5)));
-  ROCK42.forEach((r,k)=>ents.push(saltRock(r[0],r[1],r[2],k+11)));
+    signPost(1460,1580,'لنگر کشتی ↗'),
+    signPost(760,1760,'اردوگاه کشتی‌شکسته‌روان ←'),
+    signPost(760,1400,'ویرانهٔ کشتی‌بانان ←'),
+    signPost(760,380,'زیارتگاه نمک و کشتی ←'),
+    signPost(1400,380,'کلبهٔ دیده‌بانی صخره →'));
+  PALMS1196.forEach((t,k)=>ents.push(saltPalm(t[0],t[1],t[2],k*1.37+149)));
+  ROCKS1196.forEach((r,k)=>ents.push(saltRock(r[0],r[1],r[2],k+151)));
+  LANTERNS1196.forEach((l,k)=>ents.push(lanternPost(l[0],l[1],k*1.7+41)));
+  SALT1196.forEach((c,k)=>ents.push(saltCrystal(c[0],c[1],c[2],k*2.7+19)));
+  CRATE42.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(wreckCamp1196(),wreckRuins1196(),
+    wreckShrine1196(),wreckWatch1196());
  }};
 const SALTSTEPS=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function saltFlat(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -9171,20 +9277,33 @@ drawRegionScene=function(cam){
   ents.sort((p,q)=>p.y-q.y);
   const vy0=cam.y-cam.viewH/2-260,vy1=cam.y+cam.viewH/2+180;
   const vx0=cam.x-cam.viewW/2-210,vx1=cam.x+cam.viewW/2+210; /* v1193 tighter cull, FPS */
+  window.__plateQueue1196=[]; /* v1196 plates after depth entities */
   for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)e.f();
-  /* v1193 hero hidden behind trunk/prop (name/health only): gold
-     silhouette over the occluder, body always readable. */
+  if(window.__flushMonsterPlates1196)window.__flushMonsterPlates1196();
+  else window.__plateQueue1196=null;
+  /* v1196 live hero behind trunk read as a white skeletal
+     A-frame with legs hidden: natural filled gold silhouette
+     with head, torso, arms and two separated legs to the feet,
+     drawn over the occluder. */
   if(ents.some(e=>!e.actor1193&&e.y>hero.y-6&&e.y<hero.y+150&&
       Math.abs(e.x-hero.x)<92)){
-    x.save();x.globalAlpha=.62;x.strokeStyle='#ffe9a8';x.lineWidth=4;
-    x.lineCap='round';x.fillStyle='rgba(255,215,94,.30)';
-    x.beginPath();x.ellipse(hero.x,hero.y-76,17,20,0,0,7);x.fill();x.stroke();
-    x.beginPath();x.moveTo(hero.x-20,hero.y-58);x.lineTo(hero.x+20,hero.y-58);
-    x.lineTo(hero.x+14,hero.y-8);x.lineTo(hero.x+5,hero.y-8);
-    x.lineTo(hero.x,hero.y-34);x.lineTo(hero.x-5,hero.y-8);
-    x.lineTo(hero.x-14,hero.y-8);x.closePath();x.fill();x.stroke();
-    x.beginPath();x.moveTo(hero.x-19,hero.y-52);x.lineTo(hero.x-30,hero.y-20);
-    x.moveTo(hero.x+19,hero.y-52);x.lineTo(hero.x+30,hero.y-20);x.stroke();
+    x.save();x.globalAlpha=.58;x.fillStyle='rgba(255,215,94,.55)';
+    x.beginPath();x.ellipse(hero.x,hero.y-78,16,19,0,0,7);x.fill();
+    x.beginPath();x.moveTo(hero.x-19,hero.y-60);
+    x.quadraticCurveTo(hero.x,hero.y-68,hero.x+19,hero.y-60);
+    x.lineTo(hero.x+15,hero.y-26);x.lineTo(hero.x+6,hero.y-26);
+    x.lineTo(hero.x+7,hero.y-2);x.lineTo(hero.x+1,hero.y-2);
+    x.lineTo(hero.x,hero.y-22);x.lineTo(hero.x-1,hero.y-2);
+    x.lineTo(hero.x-7,hero.y-2);x.lineTo(hero.x-6,hero.y-26);
+    x.lineTo(hero.x-15,hero.y-26);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,215,94,.75)';x.lineWidth=9;x.lineCap='round';
+    x.beginPath();x.moveTo(hero.x-17,hero.y-56);
+    x.quadraticCurveTo(hero.x-27,hero.y-38,hero.x-24,hero.y-18);
+    x.moveTo(hero.x+17,hero.y-56);
+    x.quadraticCurveTo(hero.x+27,hero.y-38,hero.x+24,hero.y-18);x.stroke();
+    x.fillStyle='rgba(255,215,94,.7)';
+    for(const fx of[-6,6]){x.beginPath();
+      x.ellipse(hero.x+fx,hero.y+1,8,4,0,0,7);x.fill()}
     x.restore();drawHeroRing()}
   label(1024,790,'🏛️ '+R.zones[i.zi-1],'#ffe9a8',21,true);
 };
