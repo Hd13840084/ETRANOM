@@ -90,6 +90,23 @@ drawRegionScene=function(cam){
    gates win over any monster point. --- */
 const _findNear290=findNear;
 findNear=function(){
+  /* v1256 region guard vs return gate: nearest wins with its exact label;
+     guard priority at any distance made the button say talk beside the
+     gate (and the gate label beside the guard). */
+  const info290=sceneInfo();
+  if(info290&&info290.kind==='hub'){
+    let guard290=null,gd290=1e9;
+    for(const n of placeNpcs())if(n.b.infoOnly&&/^region-guard-/.test(n.b.id||'')){
+      const d290=dist(hero.x,hero.y,n.x,n.y);if(d290<gd290){gd290=d290;guard290=n}}
+    const gateD290=dist(hero.x,hero.y,1024,1780);
+    if(guard290&&gd290<235&&gd290<=gateD290)
+      return{type:'npc',b:guard290.b,x:guard290.x,y:guard290.y,
+        label:'✋ صحبت با نگهبان منطقه'};
+    if(gateD290<300&&gateD290<gd290)
+      return{type:'regionGate',dest:info290.r===1?'city':'z'+(info290.r-1)+'_5',
+        x:1024,y:1780,
+        label:info290.r===1?'🏰 برگشت به شهر خاکستر':'⬅️ برگشت به محدوده ۵ منطقه '+fa(info290.r-1)+' — تالار باس'};
+  }
   for(const n of placeNpcs())if(n.b.infoOnly&&dist(hero.x,hero.y,n.x,n.y)<190)
     return{type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc}; /* v698 hub guard talkable before return gate */
   if(SETTLEMENTS[scene]){

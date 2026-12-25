@@ -99,6 +99,9 @@
   }
   const prevNpcPanel867=npcPanel;
   npcPanel=function(b){
+    if(b&&b.id==='region-guard-1'){ /* v1256 region 1 guard has his own panel, not generic info */
+      openPanel('<h2>🛡️ مرکز جنگل سوخته</h2><div class="sub"><b>نگهبان منطقه</b>: «پنج محدوده جنگل سوخته از همین مرکز باز می‌شود؛ زنجیره اصلی را پیش تورن در شهر کامل کن. برای برگشت، دروازه جنوبی را بگیر.»</div>'+closeBtn);
+      return}
     const m=b&&/^region-guard-([2-9]|10)$/.exec(b.id||'');
     if(m)return regionGuardPanel867(+m[1]);
     return prevNpcPanel867(b);

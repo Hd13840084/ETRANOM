@@ -16155,7 +16155,7 @@ const SPEC_FAMILY1255=[
  [/shaman/,'🌩️','خشم ارواح','#80cbc4'],
  [/summoner/,'💀','فرمان مرگ','#ce93d8'],
  [/sky/,'☁️','سقوط آسمان','#90caf9']];
-function skills1255(){
+let skillCache1256={key:'',list:null};function skills1255(){const ck1256=(S&&S.cls)+'|'+(S&&S.spec)+'|'+(S&&S.heroStyle);if(skillCache1256.key===ck1256&&skillCache1256.list)return skillCache1256.list;const list1256=skillsRaw1255();skillCache1256={key:ck1256,list:list1256};return list1256}function skillsRaw1255(){
   const cls=(typeof S!=='undefined'&&S.cls&&typeof CLASS_SKILLS!=='undefined'&&CLASS_SKILLS[S.cls])?S.cls:(S&&S.heroStyle?'ranger':'warrior');
   const base=CLASS_SKILLS[cls].map((k,i)=>({key:'QWE'[i],name:k[0],icon:k[1],unlock:k[2],mana:k[3],
     mult:k[5]==='heal'?0:k[4],heal:k[5]==='heal'?k[4]:0,cd:[4,8,14][i],
@@ -16424,7 +16424,7 @@ function tick1255(){
     if(scene!==RT.sceneKey){RT.sceneKey=scene;
       RT.foes=RT.foes.filter(f=>f.sceneKey===scene&&!f.dead);
       if(RT.target&&RT.target.dead)RT.target=null}
-    aggroScan1255();
+    if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
     RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
     if(RT.cast&&t>=RT.cast.until)RT.cast.finish();
     for(const pr of RT.proj){pr.t+=dt;const k=clamp1255(pr.t/pr.life,0,1);
@@ -16472,7 +16472,9 @@ function tick1255(){
     RT.nums=RT.nums.filter(n=>n.t<1.15);
     for(const e of RT.fx)e.t+=dt;RT.fx=RT.fx.filter(e=>e.t<e.life);
     RT.shake=Math.max(0,RT.shake-dt*26);
-    drawOverlay1255();updateBar1255();
+    const busy1256=RT.foes.length||RT.target||RT.cast||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length;
+    if(busy1256||RT.overlayDirty1256)drawOverlay1255();
+    if(busy1256||t-(RT.barT1256||0)>.25){RT.barT1256=t;updateBar1255()} /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
   }catch(e){}
   requestAnimationFrame(tick1255);
 }
@@ -16481,7 +16483,11 @@ function tick1255(){
    minimap + right buttons TR, party left, loot feed left, target plate TC,
    joystick BL (existing), cast bar + HP/energy/stamina + QWER bar bottom ---- */
 function buildUi1255(){
-  if($id('rt1255'))return;
+  if($id('rt1255')){ /* v1256 static HUD already in city from first paint; adopt it, only overlay canvas is module-owned */
+    if(!$id('rtCanvas1255')){const oc=document.createElement('canvas');oc.id='rtCanvas1255';
+      oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none';
+      document.body.appendChild(oc);RT.oc=oc}
+    updateBar1255();return}
   const st=document.createElement('style');st.textContent=`
 #mini{top:calc(10px + env(safe-area-inset-top,0px))!important;left:auto!important;
  right:calc(10px + env(safe-area-inset-right,0px))!important;border-radius:50%!important;
@@ -16627,8 +16633,9 @@ function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
   return{x:r.left+r.width/2+(wx-cam.x)*cam.z,y:r.top+r.height/2+(wy-cam.y)*cam.z,z:cam.z}}
 function drawOverlay1255(){
   if(!RT.oc)return;const oc=RT.oc;
-  if(oc.width!==innerWidth||oc.height!==innerHeight){oc.width=innerWidth;oc.height=innerHeight}
-  const g=oc.getContext('2d');g.clearRect(0,0,oc.width,oc.height);
+  if(oc.width!==innerWidth||oc.height!==innerHeight){oc.width=innerWidth;oc.height=innerHeight;RT.ocx1256=null}
+  const g=RT.ocx1256||(RT.ocx1256=oc.getContext('2d'));g.clearRect(0,0,oc.width,oc.height);
+  RT.overlayDirty1256=RT.foes.length||RT.tele.length||RT.proj.length||RT.fx.length||RT.nums.length;
   if(calm1255()&&!RT.foes.length)return;
   const shx=RT.shake?(Math.random()*2-1)*RT.shake:0,shy=RT.shake?(Math.random()*2-1)*RT.shake:0;
   /* telegraphs: red circle / cone, dotted aggro ring */
@@ -16741,7 +16748,7 @@ addEventListener('keydown',e=>{
 },true);
 buildUi1255();
 requestAnimationFrame(tick1255);
-window.__rtCombat1255={cardBattleRemoved:true,realTimeMap:true,qwer:true,
+window.__rtCombat1255={cardBattleRemoved:true,realTimeMap:true,qwer:true,hudInCityFirstPaint1256:true,idleTickThrottled1256:true,
   classes:Object.keys(CLASS_SKILLS).length,specs:Object.keys(SPEC_STATS).length,
   telegraphs:true,aggroLeash:true,bossPhases:true,idleCalm:true,
   animationFramesHeldForApproval:true,noSql:true};
