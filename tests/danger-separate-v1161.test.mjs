@@ -280,7 +280,7 @@ assert(ops>200,'mushroom forest5 entities ops='+ops);
 sb.scene='z7_1';
 assert(sb.solidAt(1024,1040)===false,'gear bridge open');
 assert(sb.solidAt(700,1040)===true,'gear chasm solid off bridge');
-assert(sb.solidAt(330,520)===true,'ruined clock house solid');
+assert(sb.solidAt(300,760)===true,'ruined clock house solid');
 sb.hero.x=1024;sb.hero.y=1040;ops=0;
 sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
 assert(ops>200,'clock city1 entities ops='+ops);

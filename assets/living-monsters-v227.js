@@ -251,6 +251,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1024,1120],[700,980],[1350,980],[760,1420],[1290,1420]];
       const home1209=homes1209[i%homes1209.length];
       cx=home1209[0];cy=home1209[1]}
+    if(r===7&&zi===1){/* v1210 Gear Bridge homes on open
+        banks: entrance/bridge aprons/north shore, never chasm,
+        bridge, clock trees, gear rocks, time crystals,
+        lanterns, houses or landmark footprints */
+      const homes1210=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,1280],[1290,1280],[760,800],[1290,800],[760,620],[1290,620]];
+      const home1210=homes1210[i%homes1210.length];
+      cx=home1210[0];cy=home1210[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or

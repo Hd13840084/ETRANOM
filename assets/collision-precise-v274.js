@@ -121,5 +121,5 @@ solidAt=function(px,py){
   return colProps(px,py)};
 /* sub-step movement: smooth tangential slide, no tunnelling at low FPS */
 const _moveHero274=moveHero;
-moveHero=function(dt){const n=4;for(let i=0;i<n;i++)_moveHero274(dt/n)};
+moveHero=function(dt){const n=(typeof perfScale!=='undefined'&&perfScale<.35)?1:(typeof perfScale!=='undefined'&&perfScale<.62)?2:4; /* v1210 live FPS4-7 root: 4 collision substeps x 6 sim steps ran base move+updateLiving+boss 24x per rendered frame; at 1/24 sim step hero moves ~15px, inside footprint probes, so severe pressure needs one substep */for(let i=0;i<n;i++)_moveHero274(dt/n)};
 window.__collision274=COLLISION274;

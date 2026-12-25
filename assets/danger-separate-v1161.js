@@ -56,7 +56,7 @@ function ashPathStones(cam,pts){
       x.ellipse(px-7,py-6,29,14,.2,0,7);x.fill();}}
 }
 function richAshDetail1180(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=146; /* v1193 detail grid lighter */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:146; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   /* branch paths to the main landmarks, never empty simple ground */
   ashPathStones(cam,[[1024,1660],[760,1610],[560,1586]]);
   ashPathStones(cam,[[1024,1600],[1280,1580],[1606,1620],[1606,1560]]);
@@ -724,7 +724,7 @@ function thornPathStones1181(cam,pts){
       x.arc(px+18,py-10,3.2,0,7);x.fill();}}
 }
 function richThornDetail1181(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   thornPathStones1181(cam,[[1024,1660],[1320,1600],[1620,1600]]);
   thornPathStones1181(cam,[[1024,1600],[760,1540],[520,1480],[430,1460]]);
   thornPathStones1181(cam,[[1024,1080],[760,1060],[520,1040],[420,1040]]);
@@ -1109,7 +1109,7 @@ function ashMassif(){
    depth entity, foundation/contact/exact footprint; climb
    switchbacks, summit and main south path stay open. */
 function richAshHillsDetail1182(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1660],[760,1620],[560,1606]]);
   ashPathStones(cam,[[1024,1600],[1280,1620],[1480,1640]]);
   ashPathStones(cam,[[1024,1240],[760,1200],[540,1160]]);
@@ -1392,7 +1392,7 @@ const STONES4=[[690,1196],[782,1118],[700,1038],[792,958],[716,884]];
    stepping stones, boat corridor, dock decks and paths stay open.
    Aquatic monsters live in the water at coordinated scale. */
 function richVardashDetail1183(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1660],[760,1580],[560,1540]]);
   ashPathStones(cam,[[1024,1600],[1300,1560],[1500,1540]]);
   ashPathStones(cam,[[900,1320],[760,1260],[700,1210]]);
@@ -1883,7 +1883,7 @@ AREAS.z1_4={
    is a separate depth entity with foundation/contact/exact footprint;
    gate centre, wall gaps, tower climb and arena paths stay open. */
 function richRootDetail1184(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1660],[760,1600],[560,1560]]);
   ashPathStones(cam,[[1024,1600],[1300,1580],[1520,1560]]);
   ashPathStones(cam,[[1024,1400],[760,1400],[700,1460]]);
@@ -2404,7 +2404,7 @@ function lanternPost(px,py,seed){return{y:py,x:px,f:()=>{
    foundation/contact/exact footprint. Boardwalk and spur centres
    stay open, pools beside them stay closed. */
 function richReedDetail1185(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1720],[1280,1680],[1480,1660]]);
   ashPathStones(cam,[[900,1400],[700,1460],[560,1500]]);
   ashPathStones(cam,[[1080,600],[1300,560],[1460,560]]);
@@ -2741,7 +2741,7 @@ AREAS.z2_1={solids(px,py){
    sunken walls and landmark footprints stay closed; bridge centre,
    wall gaps and branch-path centres stay open. */
 function richSunkenDetail1186(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1460],[1024,1260]]);
   ashPathStones(cam,[[1024,820],[1024,620],[1024,420]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -2950,7 +2950,7 @@ function echoChannel(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let k=0;k<22;k++){const px=vx+((hash(k,21)*1500+T*92)%(cam.viewW+220))-110;
     const py=952+hash(k,9)*176;x.lineWidth=3.2;x.beginPath();x.moveTo(px,py);
     x.quadraticCurveTo(px+36,py+Math.sin(T*2.6+k)*5,px+76,py);x.stroke()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+10,40);
     x.fillStyle=hash(px,by)<.5?'#54665c':'#687a6c';x.beginPath();
@@ -3070,7 +3070,7 @@ AREAS.z2_2={solids(px,py){
    Lake beside pads and landmark footprints stay closed; pad route,
    shore and branch-path centres stay open. */
 function richFloatingDetail1187(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320]]);
   ashPathStones(cam,[[1024,620],[1024,500],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3358,7 +3358,7 @@ function mudSlope(){const climbing=onClimb4(hero.x,hero.y)&&hero.y<1020;
    landmark footprints stay closed; climb, summit and branch-path
    centres stay open. */
 function richMirrorDetail1188(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120]]);
   ashPathStones(cam,[[1024,420],[1024,360]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -3526,7 +3526,7 @@ function echoArena(){return{y:640,x:1024,f:()=>{
    pillars, bells, pools and landmark footprints stay closed.
    Visible designed boss stands at the throne, never name-only. */
 function richEchoDetail1189(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120],[1024,920],[1024,760]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
@@ -3739,7 +3739,7 @@ function valleyGorge(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let k=0;k<20;k++){const px=vx+((hash(k,41)*1500+T*150)%(cam.viewW+220))-110;
     const py=990+hash(k,19)*104;x.lineWidth=3.4;x.beginPath();x.moveTo(px,py);
     x.quadraticCurveTo(px+38,py+Math.sin(T*3+k)*5,px+80,py);x.stroke()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,42);
     x.fillStyle=hash(px,by)<.5?'#54626e':'#687684';x.beginPath();
@@ -3786,7 +3786,7 @@ function valleyBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<12
    footprint. Gorge beside the bridge, towers and landmark
    footprints stay closed; bridge centre and branch paths open. */
 function richFrozenDetail1190(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1340]]);
   ashPathStones(cam,[[1024,760],[1024,560],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -4138,7 +4138,7 @@ function mountainSlope(){const climbing=onClimbR3(hero.x,hero.y)&&hero.y<1020;
    exact footprint. Slope beside the climb and landmark footprints
    stay closed; climb, summit and branch paths stay open. */
 function richMineDetail1191(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1300],[1024,1100]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
@@ -4554,7 +4554,7 @@ function mineMouth(px,py){return{y:py,x:px,f:()=>{
    landmark footprints stay closed; cage corridor, branch paths
    and both banks stay open. */
 function richCrystalDetail1192(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1340]]);
   ashPathStones(cam,[[1024,820],[1024,700],[1024,560],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -4880,7 +4880,7 @@ AREAS.z3_3={solids(px,py){
    landmark footprints stay closed; slide, top/bottom aprons,
    branch paths and entrance stay open. */
 function richWindDetail1193(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1193 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1400],[1024,1280]]);
   ashPathStones(cam,[[1024,430],[1024,360],[1024,300]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -5246,7 +5246,7 @@ AREAS.z3_4={solids(px,py){
    closed. Visible designed boss stands beside the throne,
    never name-only, with exact name and health plate. */
 function richPeakDetail1194(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1194 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120],[1024,920],[1024,760]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1300,1660],[1380,1660]]);
@@ -5542,7 +5542,7 @@ function seaBand(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.quadraticCurveTo(px+34,py-9+Math.sin(T*3.2+k)*4,px+72,py);x.stroke();
     x.fillStyle='rgba(250,253,255,.8)';x.beginPath();
     x.ellipse(px+72,py,9,4,0,0,7);x.fill()}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,42);
     x.fillStyle=hash(px,by)<.5?'#7d7264':'#8a7d6c';x.beginPath();
@@ -5637,7 +5637,7 @@ function crateBarrel(px,py,seed){return{y:py,x:px,f:()=>{
    pier, boat hull and landmark footprints stay closed.
    Aquatic monsters live in the sea, land monsters on banks. */
 function richSaltDetail1195(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1195 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1240]]);
   ashPathStones(cam,[[1024,840],[1024,700],[1024,520],[1024,380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
@@ -5844,7 +5844,7 @@ function shipWreck(px,py){return{y:py,x:px,f:()=>{
    centres stay open; cliff beside the climb, ship hull and
    landmark footprints stay closed. */
 function richWreckDetail1196(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1196 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1520],[1024,1320],[1024,1120]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[900,1280],[760,1280],[700,1280]]);
@@ -6065,7 +6065,7 @@ function lightningRod(px,py,s,seed){return{y:py,x:px,f:()=>{
    centres and branch-path centres stay open; brine beside the
    stones, rods and landmark footprints stay closed. */
 function richLightningDetail1197(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1197 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
@@ -6278,7 +6278,7 @@ function lighthouse(px,py){return{y:py,x:px,f:()=>{
    centre, summit and branch-path centres stay open; rock
    beside the stairs, lighthouse body and landmarks closed. */
 function richLighthouseDetail1198(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164; /* v1198 rich detail grid lighter, FPS */
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts like newer areas */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380],[1024,1180]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
@@ -6477,7 +6477,7 @@ function stormArena(){return{y:640,x:1024,f:()=>{
    centres stay open; walls, pillars, rods, throne, boss and
    landmarks closed. Detail/particles drawn only in view. */
 function richStormDetail1199(cam){
-  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=164;
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:164; /* v1210 live FPS4-7: early rich detail grid adapts */
   ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1380],[1024,1180],[1024,980],[1024,820]]);
   ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
   ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
@@ -6740,7 +6740,7 @@ function glassCanyon(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
       x.beginPath();x.moveTo(px-30+k*30,1096-rise);
       x.lineTo(px-22+k*30,1072-rise);x.lineTo(px-14+k*30,1096-rise);
       x.closePath();x.fill()}}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,42);
     x.fillStyle=hash(px,by)<.5?'#a87f52':'#b9905e';x.beginPath();
@@ -7921,7 +7921,7 @@ function sporeChasm(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     for(let k=0;k<4;k++){const rise=((T*44+px+k*29)%96);
       x.fillStyle='rgba(220,255,240,.82)';x.beginPath();
       x.arc(px-42+k*28+Math.sin(T+k)*8,1104-rise,3,0,7);x.fill()}}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<158)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#40544a':'#4d6254';x.beginPath();
@@ -9020,16 +9020,18 @@ AREAS.z6_5={solids(px,py){
    boss arena. Every gear/house/stall/lamp/pillar is its own depth
    entity with foundation, contact shadow and exact footprint. */
 function timeDust(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
-  for(let k=0;k<44;k++){const px=vx+((hash(k,seed)*1700+T*(26+hash(k,seed+2)*38))%(cam.viewW+180))-90;
+  const low1210=typeof perfScale!=='undefined'&&perfScale<.62; /* v1210 FPS: time dust view-only, flat under pressure */
+  for(let k=0;k<(low1210?10:24);k++){const px=vx+((hash(k,seed)*1700+T*(26+hash(k,seed+2)*38))%(cam.viewW+180))-90;
     const py=vy+((hash(k,seed+5)*1200+Math.sin(T*1.15+k)*30+T*14)%(cam.viewH+140))-70;
     const ph=.5+.5*Math.sin(T*2.5+k*2.1),r=2+ph*4;
-    const g=x.createRadialGradient(px,py,1,px,py,r*4.2);
+    if(low1210){x.fillStyle='rgba(255,226,160,.35)';x.beginPath();x.arc(px,py,r*2.2,0,7);x.fill()}
+    else{const g=x.createRadialGradient(px,py,1,px,py,r*4.2);
     g.addColorStop(0,'rgba(255,226,160,'+(.42+.32*ph)+')');
     g.addColorStop(1,'rgba(210,160,80,0)');
-    x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.2,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.2,0,7);x.fill()}
     x.fillStyle='rgba(255,244,205,.9)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}
   x.strokeStyle='rgba(255,214,140,.3)';x.lineCap='round';x.lineWidth=2.6;
-  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<(low1210?4:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.8+k*1.8);
     x.beginPath();x.moveTo(px-18-ph*16,py);
     x.quadraticCurveTo(px,py-11-ph*9,px+18+ph*16,py);x.stroke()}}
@@ -9125,11 +9127,11 @@ function gearChasm(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   for(let px=vx;px<=vx+cam.viewW;px+=84)x.lineTo(px,918+Math.sin(px*.005)*20);
   for(let px=vx+cam.viewW;px>=vx;px-=84)x.lineTo(px,1162+Math.sin(px*.004+2)*20);
   x.closePath();x.fill();
-  for(let px=Math.floor(vx/170)*170;px<vx+cam.viewW+170;px+=170){
+  for(let px=Math.floor(vx/170)*170;px<vx+cam.viewW+170;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?340:170)){ /* v1210 FPS chasm gears adapt */
     if(Math.abs(px-1024)<190)continue;
     drawGearShape(px,1052+Math.sin(px*.01)*26,54,T*.32+px*.02,'#4e3d28','#8a6c3c');
     drawGearShape(px+82,1018+Math.cos(px*.008)*22,34,-T*.44+px*.03,'#5d4a30','#a37f42')}
-  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=((typeof perfScale!=='undefined'&&perfScale<.62)?176:88))
    for(const by of[910+Math.sin(px*.005)*20,1170+Math.sin(px*.004+2)*20]){
     if(Math.abs(px-1024)<158)continue;shadowE(px,by+12,43);
     x.fillStyle=hash(px,by)<.5?'#6b5b45':'#7d6a4e';x.beginPath();
@@ -9164,23 +9166,270 @@ function gearBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<1210
       x.arc(1024+Math.sin(k*9+T*3)*44,hero.y+16+dy*.4,3.4,0,7);x.fill()}
     label(1024,800,'⚙️ پل چرخ‌دنده‌ای','#ffe9a8',19,true)}
  }}}
-const HOUSE71=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1]];
-const GEAR71=[[620,650,1],[1430,660,.95],[560,1470,.9],[1500,1490,1]];
+/* v1210 Ruined Clock City gear bridge main environment:
+   rotating gear deck and gear chasm kept; clock-farers camp,
+   bridge-keepers ruins, lost-second shrine and gear-bridge
+   watch hut, dense clock trees, gear rocks, time crystals
+   and clock lanterns as separate depth entities with
+   foundation, contact shadow and exact footprint. Bridge
+   centre and branch-path centres stay open; chasm beside
+   bridge, posts, houses and landmarks closed. Detail and
+   particles view only for FPS. */
+function clockTree1210(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,62*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+8,64*s,20*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+2,50*s,15*s,0,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=15*s;
+  x.beginPath();x.moveTo(px,py+4);x.quadraticCurveTo(px+Math.sin(T*1.2+seed)*5,py-74*s,px,py-132*s);x.stroke();
+  x.lineWidth=8*s;
+  for(const d of[-1,1]){x.beginPath();x.moveTo(px,py-92*s);
+    x.quadraticCurveTo(px+d*44*s,py-118*s,px+d*66*s,py-154*s);x.stroke()}
+  drawGearShape(px-42*s,py-150*s,34*s,T*.45+seed,'#6e5636','#c9a44a');
+  drawGearShape(px+42*s,py-158*s,38*s,-T*.38+seed*2,'#7d623c','#e0bc62');
+  drawGearShape(px,py-196*s,30*s,T*.6+seed*3,'#5d4a30','#b98f3e');
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(px,py-132*s,25*s,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=5*s;x.beginPath();x.arc(px,py-132*s,25*s,0,7);x.stroke();
+  x.strokeStyle='#2c2119';x.lineWidth=4*s;x.beginPath();x.moveTo(px,py-132*s);
+  x.lineTo(px+Math.cos(T*.7+seed)*16*s,py-132*s+Math.sin(T*.7+seed)*16*s);x.stroke();
+  x.lineWidth=3*s;x.beginPath();x.moveTo(px,py-132*s);
+  x.lineTo(px+Math.cos(T*4.2+seed)*20*s,py-132*s+Math.sin(T*4.2+seed)*20*s);x.stroke();
+}}}
+function timeCrystal1210(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+12,54*s);
+  x.fillStyle='#3a3128';x.beginPath();x.ellipse(px,py+7,56*s,18*s,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.beginPath();x.ellipse(px,py+1,43*s,13*s,0,0,7);x.fill();
+  const f=.5+.5*Math.sin(T*2.6+seed);
+  if(!(typeof perfScale!=='undefined'&&perfScale<.62)){
+    const g=x.createRadialGradient(px,py-72*s,4,px,py-72*s,92*s);
+    g.addColorStop(0,'rgba(255,226,160,'+(.34+.24*f)+')');
+    g.addColorStop(1,'rgba(210,160,80,0)');
+    x.fillStyle=g;x.beginPath();x.arc(px,py-72*s,92*s,0,7);x.fill()}
+  for(const d of[[-30,74],[0,118],[30,84]]){
+    x.fillStyle=d[0]?'#b98f3e':'#e0bc62';x.beginPath();
+    x.moveTo(px+(d[0]-17)*s,py+4);x.lineTo(px+d[0]*s,py-d[1]*s);
+    x.lineTo(px+(d[0]+17)*s,py+4);x.closePath();x.fill();
+    x.fillStyle='rgba(255,244,205,.92)';x.beginPath();
+    x.moveTo(px+(d[0]-5)*s,py-8*s);x.lineTo(px+d[0]*s,py-(d[1]-18)*s);
+    x.lineTo(px+(d[0]+6)*s,py-8*s);x.closePath();x.fill()}
+  drawGearShape(px,py-42*s,17*s,T*.8+seed,'#6e5636','#ffe9a8');
+}}}
+function clockCamp1210(){return{y:1690,x:430,f:()=>{
+  shadowE(430,1688,244);x.fillStyle='rgba(122,102,74,.45)';
+  x.beginPath();x.ellipse(430,1656,246,86,0,0,7);x.fill();
+  for(const[tx,ty,flip]of[[318,1612,1],[548,1602,-1]]){
+    shadowE(tx,ty+54,102);x.fillStyle='#6b5b45';x.beginPath();
+    x.moveTo(tx-102,ty+54);x.lineTo(tx,ty-116);x.lineTo(tx+102,ty+54);
+    x.closePath();x.fill();x.fillStyle='#4e3d28';x.beginPath();
+    x.moveTo(tx,ty-116);x.lineTo(tx+102,ty+54);x.lineTo(tx+18,ty+54);
+    x.closePath();x.fill();
+    x.fillStyle='#33261c';x.beginPath();x.moveTo(tx-33*flip,ty+54);
+    x.lineTo(tx,ty-34);x.lineTo(tx+33*flip,ty+54);x.closePath();x.fill();
+    drawGearShape(tx,ty-128,27,(flip>0?1:-1)*T*.7+tx,'#6e5636','#e0bc62');
+    x.strokeStyle='#2c2119';x.lineWidth=6;x.lineCap='round';x.beginPath();
+    x.moveTo(tx,ty-150);x.lineTo(tx,ty-194);x.stroke();
+    const wave=Math.sin(T*4.4+tx)*9;x.fillStyle='#c9a44a';x.beginPath();
+    x.moveTo(tx,ty-194);x.quadraticCurveTo(tx+46*flip,ty-186+wave,tx+66*flip,ty-168+wave);
+    x.quadraticCurveTo(tx+30*flip,ty-162,tx,ty-158);x.closePath();x.fill()}
+  shadowE(430,1674,68);x.fillStyle='#3a3128';x.beginPath();
+  x.ellipse(430,1666,56,23,0,0,7);x.fill();
+  const f=.5+.5*Math.sin(T*5.2);x.fillStyle='rgba(255,170,70,.95)';
+  x.beginPath();x.ellipse(430+Math.sin(T*3)*5,1642,23,40+12*f,0,0,7);x.fill();
+  x.fillStyle='rgba(255,238,190,.98)';x.beginPath();
+  x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineWidth=16;x.lineCap='round';x.beginPath();
+  x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
+  if(dist(hero.x,hero.y,430,1650)<450)
+    label(430,1438,'⛺ اردوگاه ساعت‌روان','#ffe9a8',20,true);
+}}}
+function clockRuins1210(){return{y:1690,x:1620,f:()=>{
+  shadowE(1620,1688,252);x.fillStyle='rgba(122,102,74,.42)';
+  x.beginPath();x.ellipse(1620,1656,254,88,0,0,7);x.fill();
+  for(const[px,h]of[[1430,190],[1560,250],[1690,210],[1810,160]]){
+    shadowE(px,1680,52);x.fillStyle='#6b5b45';x.fillRect(px-34,1680-h,68,h);
+    x.fillStyle='rgba(255,226,160,.3)';x.fillRect(px-34,1680-h,20,h);
+    x.fillStyle='#4e3a2c';x.fillRect(px-46,1662-h,92,24);
+    drawGearShape(px,1640-h,25,T*.55+px,'#6e5636','#e0bc62');
+    x.strokeStyle='rgba(44,33,25,.6)';x.lineWidth=3.4;
+    for(let k=1;k<4;k++){x.beginPath();x.moveTo(px-34,1680-h+k*h/4);
+      x.lineTo(px+34,1680-h+k*h/4);x.stroke()}}
+  x.fillStyle='#857257';x.fillRect(1430,1418,380,26);
+  x.fillStyle='rgba(255,226,160,.55)';x.fillRect(1442,1424,356,8);
+  shadowE(1620,1696,58);x.fillStyle='#6b5b45';x.beginPath();
+  x.ellipse(1620,1690,56,22,0,0,7);x.fill();
+  x.fillStyle='#574a38';x.fillRect(1592,1560,56,128);
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(1620,1528,42,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=7;x.beginPath();x.arc(1620,1528,42,0,7);x.stroke();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=6;x.beginPath();
+  x.moveTo(1620,1528);x.lineTo(1620+Math.cos(T*.7)*28,1528+Math.sin(T*.7)*28);x.stroke();
+  x.lineWidth=4;x.beginPath();x.moveTo(1620,1528);
+  x.lineTo(1620+Math.cos(T*4.2)*34,1528+Math.sin(T*4.2)*34);x.stroke();
+  if(dist(hero.x,hero.y,1620,1650)<450)
+    label(1620,1330,'🏛 ویرانهٔ پل‌بانان','#ffe9a8',20,true);
+}}}
+function clockShrine1210(){return{y:510,x:430,f:()=>{
+  shadowE(430,508,196);x.fillStyle='rgba(122,102,74,.42)';
+  x.beginPath();x.ellipse(430,480,198,72,0,0,7);x.fill();
+  for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=430+Math.cos(a)*146,
+    py=480+Math.sin(a)*48,h=66+((k*37)%48);
+    shadowE(px,py+8,30);x.fillStyle=k%2?'#6b5b45':'#857257';x.beginPath();
+    x.moveTo(px-21,py+8);x.lineTo(px-13,py-h);x.lineTo(px+8,py-h-14);
+    x.lineTo(px+21,py+8);x.closePath();x.fill();
+    x.fillStyle='rgba(255,226,160,.8)';x.beginPath();
+    x.moveTo(px-9,py-8);x.lineTo(px+2,py-h+8);x.lineTo(px+11,py-8);
+    x.closePath();x.fill()}
+  shadowE(430,488,68);x.fillStyle='#3a3128';x.beginPath();
+  x.ellipse(430,478,72,25,0,0,7);x.fill();
+  x.fillStyle='#6b5b45';x.fillRect(386,410,88,58);
+  x.fillStyle='#857257';x.fillRect(374,396,112,20);
+  const f=.5+.5*Math.sin(T*2.8);
+  if(!(typeof perfScale!=='undefined'&&perfScale<.62)){
+    const g=x.createRadialGradient(430,330,4,430,330,104);
+    g.addColorStop(0,'rgba(255,226,160,'+(.38+.24*f)+')');
+    g.addColorStop(1,'rgba(210,160,80,0)');
+    x.fillStyle=g;x.beginPath();x.arc(430,330,104,0,7);x.fill()}
+  drawGearShape(430,330,54,T*.5,'#7d623c','#e0bc62');
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(430,330,34,0,7);x.fill();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=5;x.beginPath();
+  x.moveTo(430,330);x.lineTo(430+Math.cos(-T*.7)*23,330+Math.sin(-T*.7)*23);x.stroke();
+  x.lineWidth=3.4;x.beginPath();x.moveTo(430,330);
+  x.lineTo(430+Math.cos(-T*4.2)*28,330+Math.sin(-T*4.2)*28);x.stroke();
+  if(dist(hero.x,hero.y,430,442)<460)
+    label(430,230,'✦ زیارتگاه ثانیهٔ گمشده','#ffe9a8',20,true);
+}}}
+function clockWatch1210(){return{y:590,x:1720,f:()=>{
+  shadowE(1720,588,150);x.fillStyle='rgba(122,102,74,.42)';
+  x.beginPath();x.ellipse(1720,560,152,52,0,0,7);x.fill();
+  for(const dx of[-86,86]){x.fillStyle='#2c2119';
+    x.fillRect(1720+dx-14,380,28,190);
+    x.fillStyle='rgba(255,226,160,.28)';x.fillRect(1720+dx-14,380,10,190)}
+  x.strokeStyle='#241a10';x.lineWidth=12;x.lineCap='round';
+  x.beginPath();x.moveTo(1634,540);x.lineTo(1806,420);
+  x.moveTo(1806,540);x.lineTo(1634,420);x.stroke();
+  x.fillStyle='#6b5b45';x.fillRect(1604,300,232,96);
+  x.fillStyle='rgba(255,226,160,.28)';x.fillRect(1604,300,64,96);
+  x.fillStyle='#4e3a2c';x.beginPath();
+  x.moveTo(1576,302);x.lineTo(1720,196);x.lineTo(1864,302);x.closePath();x.fill();
+  x.fillStyle='#6e4f36';x.beginPath();
+  x.moveTo(1576,302);x.lineTo(1720,196);x.lineTo(1746,302);x.closePath();x.fill();
+  x.fillStyle='#e8dcc0';x.beginPath();x.arc(1720,348,34,0,7);x.fill();
+  x.strokeStyle='#6e5636';x.lineWidth=6;x.beginPath();x.arc(1720,348,34,0,7);x.stroke();
+  x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=5;x.beginPath();
+  x.moveTo(1720,348);x.lineTo(1720+Math.cos(T*.7)*22,348+Math.sin(T*.7)*22);x.stroke();
+  x.lineWidth=3.4;x.beginPath();x.moveTo(1720,348);
+  x.lineTo(1720+Math.cos(T*4.2)*27,348+Math.sin(T*4.2)*27);x.stroke();
+  drawGearShape(1648,382,20,T*.7,'#6e5636','#e0bc62');
+  drawGearShape(1792,382,20,-T*.7,'#6e5636','#e0bc62');
+  x.strokeStyle='#2c2119';x.lineWidth=7;x.beginPath();
+  x.moveTo(1720,232);x.lineTo(1720,178);x.stroke();
+  const wave=Math.sin(T*4.6)*9;x.fillStyle='#c9a44a';x.beginPath();
+  x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
+  x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
+  if(dist(hero.x,hero.y,1720,480)<460)
+    label(1720,130,'🛖 کلبهٔ دیده‌بانی پل چرخ‌دنده','#ffe9a8',20,true);
+}}}
+function richGearDetail1210(cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2,s=(typeof perfScale!=='undefined'&&perfScale<.35)?380:(typeof perfScale!=='undefined'&&perfScale<.62)?300:176; /* v1210 FPS detail grid adapts */
+  ashPathStones(cam,[[1024,1760],[1024,1560],[1024,1420],[1024,1280]]);
+  ashPathStones(cam,[[1024,800],[1024,640],[1024,460]]);
+  ashPathStones(cam,[[920,1640],[760,1660],[680,1660]]);
+  ashPathStones(cam,[[1130,1640],[1280,1660],[1370,1660]]);
+  ashPathStones(cam,[[360,1320],[360,1460]]);
+  ashPathStones(cam,[[1690,1320],[1690,1460]]);
+  ashPathStones(cam,[[360,760],[360,620]]);
+  ashPathStones(cam,[[1690,700]]);
+  for(let gy=Math.floor(vy/s)*s;gy<vy+cam.viewH+s;gy+=s)
+   for(let gx=Math.floor(vx/s)*s;gx<vx+cam.viewW+s;gx+=s){
+    const h=hash(gx/s+911,gy/s+921),px=gx+26+h*92,py=gy+28+hash(gy,gx+591)*86;
+    if(py>890&&py<1190)continue; /* gear chasm owns the band */
+    if(h<.30){x.fillStyle='rgba(122,102,74,.5)';x.beginPath();
+      x.ellipse(px,py,64,23,h*3,0,7);x.fill();
+      x.strokeStyle='rgba(201,164,74,.65)';x.lineWidth=2.6;
+      x.beginPath();x.ellipse(px,py-4,46,14,0,Math.PI*1.08,Math.PI*1.92);x.stroke();
+      for(let k=0;k<4;k++){const mx=px-30+k*20,my=py+8;
+        x.fillStyle=k%2?'#6e5636':'#857257';x.beginPath();
+        x.ellipse(mx,my,10,6,k,0,7);x.fill();
+        x.fillStyle='rgba(255,226,160,.85)';x.beginPath();
+        x.arc(mx-3,my-3,2.2,0,7);x.fill()}
+    }else if(h<.50){x.strokeStyle='rgba(133,114,87,.85)';x.lineWidth=3;x.lineCap='round';
+      for(let k=-3;k<=3;k++){const sway=Math.sin(T*2+px*.02+k)*6;
+        x.beginPath();x.moveTo(px+k*7,py);
+        x.quadraticCurveTo(px+k*10+sway,py-24,px+k*14+sway*1.5,py-42+Math.abs(k)*4);x.stroke()}
+    }else if(h<.68){x.fillStyle='rgba(74,64,52,.5)';x.beginPath();
+      x.ellipse(px,py,54,20,h*3,0,7);x.fill();
+      for(let k=0;k<6;k++){x.fillStyle=k%2?'#574a38':'#6b5b45';x.beginPath();
+        x.ellipse(px-30+k*12,py+((k*17)%15)-7,9,5,k,0,7);x.fill()}
+      x.strokeStyle='#2c2119';x.lineWidth=5;x.lineCap='round';x.beginPath();
+      x.moveTo(px-40,py+10);x.quadraticCurveTo(px,py-16,px+42,py+8);x.stroke()
+    }else if(h<.85){for(let k=0;k<4;k++){const mx=px-22+k*15,my=py+((k*11)%9);
+        x.fillStyle='rgba(201,164,74,.92)';x.beginPath();
+        x.moveTo(mx-7,my+8);x.lineTo(mx,my-26-k*4);x.lineTo(mx+7,my+8);
+        x.closePath();x.fill();
+        x.fillStyle='rgba(255,244,205,.95)';x.beginPath();
+        x.arc(mx,my-17-k*4,2.5,0,7);x.fill()}
+    }else{x.strokeStyle='rgba(255,226,160,.5)';x.lineWidth=3;
+      for(let k=0;k<3;k++){x.beginPath();
+        x.ellipse(px,py+k*10,52-k*11,12-k*2,0,0,7);x.stroke()}}
+   }
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?6:14);k++){ /* gear motes, view only */
+    const px=vx+((hash(k,929)*cam.viewW+T*(40+k%5*9))%(cam.viewW+160))-80;
+    const py=vy+((hash(k,939)*cam.viewH+Math.sin(T*2.2+k)*24)%(cam.viewH+60))-30;
+    x.fillStyle=k%3?'rgba(255,226,160,.55)':'rgba(255,244,205,.9)';
+    x.beginPath();x.arc(px,py,k%3?2.2:3,0,7);x.fill();}
+}
+const TREES1210=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
+ [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1420,620,.7],
+ [1880,700,.8],[260,760,.65],[1790,760,.65],[240,1320,.8],[1808,1320,.8],
+ [220,1420,.75],[1830,1420,.75],[220,1500,.85],[1880,1500,.85],
+ [360,1840,.8],[620,1840,.8],[820,1840,.7],[1240,1840,.7],
+ [1420,1840,.75],[1740,1840,.85],[700,1760,.6],[1350,1760,.6]];
+const ROCKS1210=[[300,820,.6],[1740,820,.6],[300,1260,.6],[1740,1260,.6],
+ [900,1840,.55],[1160,1840,.55],[760,360,.55],[1290,360,.55],
+ [420,760,.55],[1630,760,.6],[640,1760,.5],[1410,1760,.5],
+ [220,1760,.6],[1830,1760,.6]];
+const LANTERNS1210=[[900,1700],[1150,1700],[900,1420],[1150,1420],
+ [880,1280],[1170,1280],[880,800],[1170,800],[700,1380],[1350,1380],
+ [360,700],[1690,700]];
+const CRYSTALS1210=[[520,1400,.95],[1528,1400,.9],[300,600,.85],
+ [1750,660,.85],[300,1240,.7],[1750,1240,.7],[640,820,.8],[1410,820,.8]];
+const CRATE1210=[[840,1740],[1210,1740],[700,1520],[1500,1560]];
+const HOUSE71=[[300,760,.95],[1750,760,.95],[300,1320,1],[1750,1320,1]];
+const GEAR71=[[560,720,.9],[1490,720,.9],[560,1360,.9],[1490,1360,.9]];
 AREAS.z7_1={solids(px,py){
   if(px<110||px>1938||py<110||py>1917)return true;
   if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
-  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
+  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true; /* chasm beside bridge */
+  for(const px2 of[914,1134])for(const py2 of[902,1178])
+    if(dist(px,py,px2,py2)<30)return true; /* bridge posts */
+  for(const t of TREES1210)if(dist(px,py,t[0],t[1])<42*t[2])return true;
+  for(const r of ROCKS1210)if(dist(px,py,r[0],r[1])<54*r[2])return true;
+  for(const c of CRYSTALS1210)if(dist(px,py,c[0],c[1])<47*c[2])return true;
+  for(const l of LANTERNS1210)if(dist(px,py,l[0],l[1])<20)return true;
+  for(const c of CRATE1210)if(dist(px,py,c[0],c[1])<58)return true;
   for(const t of HOUSE71)if(dist(px,py,t[0],t[1])<62*t[2])return true;
   for(const r of GEAR71)if(dist(px,py,r[0],r[1])<52*r[2])return true;
+  if(((px-430)/228)**2+((py-1640)/68)**2<1)return true; /* camp */
+  if(((px-1620)/238)**2+((py-1640)/72)**2<1)return true; /* ruins */
+  if(((px-430)/188)**2+((py-442)/62)**2<1)return true; /* shrine */
+  if(px>1604&&px<1836&&py>240&&py<604)return true; /* watch hut */
   return false},
  draw(cam,ents){groundGen(cam,'#4a4034','rgba(122,102,74,.52)','rgba(82,68,50,.58)',
     (px,py)=>py>890&&py<1190);
-  gearChasm(cam);timeDust(cam,71);
-  ents.push(gearBridge(),clockLamp(620,1320,2.2),clockLamp(1450,760,4.1),
+  richGearDetail1210(cam);gearChasm(cam);timeDust(cam,71);
+  ents.push(gearBridge(),
     signPost(900,1310,'دروازه ساعت شکسته — از پل چرخ‌دنده‌ای رد شو'),
-    signPost(1270,650,'درهٔ چرخ‌دنده‌ها ↘'));
+    signPost(1270,650,'درهٔ چرخ‌دنده‌ها ↘'),
+    signPost(760,1760,'اردوگاه ساعت‌روان ←'),
+    signPost(1240,1760,'ویرانهٔ پل‌بانان →'),
+    signPost(360,620,'زیارتگاه ثانیهٔ گمشده ↑'),
+    signPost(1690,700,'کلبهٔ دیده‌بانی پل چرخ‌دنده ↑'));
   HOUSE71.forEach((t,k)=>ents.push(ruinedClockHouse(t[0],t[1],t[2],k*2.1)));
   GEAR71.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k)));
+  TREES1210.forEach((t,k)=>ents.push(clockTree1210(t[0],t[1],t[2],k*1.37+911)));
+  ROCKS1210.forEach((r,k)=>ents.push(gearPile(r[0],r[1],r[2],k+921)));
+  CRYSTALS1210.forEach((c,k)=>ents.push(timeCrystal1210(c[0],c[1],c[2],k*2.5+53)));
+  LANTERNS1210.forEach((l,k)=>ents.push(clockLamp(l[0],l[1],k*1.7+179)));
+  CRATE1210.forEach((c,k)=>ents.push(crateBarrel(c[0],c[1],k)));
+  ents.push(clockCamp1210(),clockRuins1210(),clockShrine1210(),clockWatch1210());
  }};
 const ROOF72=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
 function onRoof72(px,py){if(ROOF72.some(p=>dist(px,py,p[0],p[1])<76))return true;
@@ -9535,7 +9784,7 @@ function emberDrift(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle=g;x.beginPath();x.arc(px,py,r*4.4,0,7);x.fill();
     x.fillStyle='rgba(255,214,150,.92)';x.beginPath();x.arc(px,py,r,0,7);x.fill()}
   x.strokeStyle='rgba(255,150,70,.3)';x.lineCap='round';x.lineWidth=2.6;
-  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?4:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.8+k*1.8);
     x.beginPath();x.moveTo(px-18-ph*16,py);
     x.quadraticCurveTo(px,py-12-ph*10,px+18+ph*16,py);x.stroke()}}
@@ -9966,7 +10215,7 @@ function snowFall(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.fillStyle='rgba(240,250,255,'+(.5+.4*ph)+')';
     x.beginPath();x.arc(px+Math.sin(T*1.8+k)*16,py,r,0,7);x.fill()}
   x.strokeStyle='rgba(210,235,255,.34)';x.lineCap='round';x.lineWidth=2.6;
-  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?4:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.2+k*1.8);
     x.beginPath();x.moveTo(px-30-ph*22,py);
     x.quadraticCurveTo(px,py-10-ph*8,px+30+ph*22,py);x.stroke()}}
@@ -10406,7 +10655,7 @@ function starAsh(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
       x.beginPath();x.moveTo(px-r*3,py);x.lineTo(px+r*3,py);
       x.moveTo(px,py-r*3);x.lineTo(px,py+r*3);x.stroke()}}
   x.strokeStyle='rgba(190,150,255,.34)';x.lineCap='round';x.lineWidth=2.6;
-  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+  for(let k=0;k<((typeof perfScale!=='undefined'&&perfScale<.62)?4:12);k++){const px=vx+hash(k,seed+11)*cam.viewW;
     const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.1+k*1.9);
     x.beginPath();x.moveTo(px-34-ph*24,py+10);
     x.quadraticCurveTo(px,py-12-ph*8,px+34+ph*24,py+8);x.stroke()}}
