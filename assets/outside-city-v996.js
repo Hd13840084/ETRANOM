@@ -2011,7 +2011,7 @@ v1022 Eron bridges still warped/unnatural, too few,
           stonePath1017(g,ax+sx1027,r.y+CANAL_Y-140,
             p.y+170,40,46);
           stonePath1017(g,ax+sx1027,r.y+CANAL_Y+140,
-            r.y+CENTERS[3]+330,40,46);
+            r.y+CENTERS[3]+400,40,46);
         }
       }
       /* entrance paths: measured door -> ring -> street */
@@ -2352,7 +2352,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1146|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1147|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -3063,7 +3063,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(behind){
         /* v1011 uniform fade: no split/gradient transparent seam,
            hero readable behind every construction stage */
-        blit(.48,grownTop);heroOver1016();
+        blit(.34,grownTop);heroOver1016();
       }else{
         /* solid part grows bottom-up with materials/timer over
            the faint stage design already drawn as ground */
@@ -3074,7 +3074,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
     }else if(behind){
       /* v1011 uniform fade, hero never invisible behind gate */
-      blit(.48,0);heroOver1016();
+      blit(.34,0);heroOver1016();
     }else{
       blit(1,0);
       frontJoin998(cx,base,geo.w,ex,Math.round(cx+base+type*977));
@@ -3629,10 +3629,18 @@ v1022 Eron bridges still warped/unnatural, too few,
        never floating separate pieces */
     const dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy);
     if(len<4)return;
-    const n=Math.max(1,Math.round(len/64)); /* v1013 no fence gaps */
+    /* v1147 live stretched fence strips much/full screen
+       height covering the hero: a side run is vertical in
+       depth, so 82px posts spaced 64px merged into one solid
+       band. Side posts are shorter/narrower and spaced wider
+       than their height, rails and ground gaps read between
+       them; front/back runs keep the full post. */
+    const vert1147=Math.abs(dy)>Math.abs(dx);
+    const postH1147=vert1147?48:82,postW1147=vert1147?12:16;
+    const n=Math.max(1,Math.round(len/(vert1147?72:64)));
     const px=i=>x0+dx*i/n,py=i=>y0+dy*i/n;
     g.save();g.lineCap='round';
-    for(const lift of[58,34]){
+    for(const lift of(vert1147?[38,20]:[58,34])){
       g.strokeStyle='rgba(62,40,20,.92)';g.lineWidth=11;
       g.beginPath();g.moveTo(px(0),py(0)-lift);
       g.lineTo(px(n),py(n)-lift);g.stroke();
@@ -3646,10 +3654,14 @@ v1022 Eron bridges still warped/unnatural, too few,
       g.beginPath();g.moveTo(fx-13,fy+5);g.lineTo(fx+2,fy-2);g.lineTo(fx+19,fy+2);g.lineTo(fx+12,fy+9);g.lineTo(fx-6,fy+10);g.closePath();g.fill();
       /* v1027 solid drawn post: the env-atlas crop carried a
          transparent hole and read as a broken post live */
-      g.fillStyle='#7a552e';g.fillRect(fx-8,fy-82,16,82);
-      g.fillStyle='#9a6c3a';g.fillRect(fx-8,fy-82,6,82);
-      g.fillStyle='#5d3f20';g.fillRect(fx-10,fy-88,20,10);
-      g.fillStyle='#b0824e';g.fillRect(fx-10,fy-88,20,4);
+      g.fillStyle='#7a552e';
+      g.fillRect(fx-postW1147/2,fy-postH1147,postW1147,postH1147);
+      g.fillStyle='#9a6c3a';
+      g.fillRect(fx-postW1147/2,fy-postH1147,postW1147*.38,postH1147);
+      g.fillStyle='#5d3f20';
+      g.fillRect(fx-postW1147/2-2,fy-postH1147-6,postW1147+4,10);
+      g.fillStyle='#b0824e';
+      g.fillRect(fx-postW1147/2-2,fy-postH1147-6,postW1147+4,4);
     }
     g.restore();
   }
@@ -3730,7 +3742,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(front){
       if(Math.abs(hero.x-q.x)<430&&
          hero.y>q.y-360&&hero.y<q.y+250)
-        x.globalAlpha=.72; /* v1012 grounded, not floating ghost */
+        x.globalAlpha=.40; /* v1147 hero body/legs readable behind front fence */
       for(const sx of[-400,400]){
         const c=fenceCanvas996(canalSide1020==='front'?
           'sideSouthCanal':'sideSouth');
@@ -5167,9 +5179,34 @@ v1022 Eron bridges still warped/unnatural, too few,
     const hit=(x0,y0,x1,y1)=>x1>vx0&&x0<vx1&&y1>vy0&&y0<vy1;
     /* view-clamped cheap opaque cobble: base + texture tint
        + sparse joints, never the chunk road-detail cost */
+    /* v1147 live v1144/v1145 rectangular grass cuts and ruler
+       edges where the restored network ended: every cobble
+       piece now has a world-hashed wavy perimeter over a dirt
+       fringe, and every join below overlaps its neighbour, so
+       no straight cut or grass gap can open between pieces */
+    const cobblePath1147=(x0,y0,x1,y1,pad)=>{
+      const jit=(a,b)=>(((Math.imul(Math.round(a),2654435761)^
+        Math.imul(Math.round(b),40503))>>>0)%15)-7;
+      x.beginPath();
+      for(let px=x0-pad;px<=x1+pad;px+=52){
+        const py=y0-pad+jit(px,y0);
+        px===x0-pad?x.moveTo(px,py):x.lineTo(px,py);}
+      for(let py=y0-pad;py<=y1+pad;py+=52)
+        x.lineTo(x1+pad+jit(x1,py),py);
+      for(let px=x1+pad;px>=x0-pad;px-=52)
+        x.lineTo(px,y1+pad+jit(px,y1));
+      for(let py=y1+pad;py>=y0-pad;py-=52)
+        x.lineTo(x0-pad+jit(x0,py),py);
+      x.closePath();};
     const cobble1144=(x0,y0,x1,y1)=>{
-      x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
-      x.fillStyle='#9c8464';x.fillRect(x0,y0,x1-x0,y1-y0);
+      x.save();
+      cobblePath1147(x0,y0,x1,y1,30);
+      x.fillStyle='rgba(122,96,58,.34)';x.fill();
+      cobblePath1147(x0,y0,x1,y1,15);
+      x.fillStyle='rgba(133,106,64,.30)';x.fill();
+      cobblePath1147(x0,y0,x1,y1,0);x.clip();
+      x.fillStyle='#9c8464';x.fillRect(x0-24,y0-24,
+        x1-x0+48,y1-y0+48);
       x.globalAlpha=.55;
       try{fillTex996(x,texture996('stone'),
         x0-60,y0-60,x1+60,y1+60)}catch(e){}
@@ -5195,17 +5232,22 @@ v1022 Eron bridges still warped/unnatural, too few,
       try{
         const p=plaza996(d);
         if(hit(p.x-520,p.y-300,p.x+520,p.y+300)){
+          x.save();plazaPath1008(x,p.x,p.y,552,326);
+          x.fillStyle='rgba(122,96,58,.30)';x.fill();
+          plazaPath1008(x,p.x,p.y,536,313);
+          x.fillStyle='rgba(133,106,64,.26)';x.fill();
+          x.restore();
           stonePlaza1008(x,p.x,p.y,520,300,vx0,vy0,vx1,vy1);
-          lane1144(r.x+1370,p.x-430,p.y,34,42);
-          lane1144(p.x+430,r.x+2726,p.y,42,34);
+          lane1144(r.x+1370,p.x-180,p.y,34,42);
+          lane1144(p.x+180,r.x+2726,p.y,42,34);
         }
         /* garden centre paths + tended detail, every quarter */
         for(let q=1;q<=5;q++){
           const cy=r.y+CENTERS[q-1];
           for(const gx of[r.x+1370,r.x+2726]){
             if(!hit(gx-340,cy-240,gx+340,cy+240))continue;
-            path1144(gx,cy-235,cy+235,38,38);
-            lane1144(gx-330,gx+330,cy,30,30);
+            path1144(gx,cy-335,cy+335,38,38);
+            lane1144(gx-450,gx+450,cy,30,30);
             for(let i=0;i<46;i++){
               const h=(Math.imul(gx+i*131,2654435761)^
                 Math.imul(cy+i*17,40503))>>>0;
@@ -5231,12 +5273,12 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(!hit(r.x,cy-820,r.x+r.w,cy+820))continue;
         /* continuous promenades join every bridge and street */
         for(const side of[-1,1])
-          lane1144(r.x+70,r.x+DW-70,cy+side*122,42,42);
+          lane1144(r.x-70,r.x+DW+70,cy+side*122,42,42);
         /* every bridge connector, opaque, street to deck */
         for(const bx of BRIDGES1011){
           const bg=bridgeGeom1011(bx);
           const garden=bx===1370||bx===2726;
-          const reach=garden?765:bx===2048?640:470;
+          const reach=(garden?765:bx===2048?640:470)+90;
           if(!hit(r.x+bx-120,cy-reach,r.x+bx+120,cy+reach))
             continue;
           const apHalf=bg.rail-8;
@@ -5246,7 +5288,7 @@ v1022 Eron bridges still warped/unnatural, too few,
             apHalf,garden?52:76);
         }
         for(const sx of[-238,238]){
-          path1144(r.x+DW/2+sx,cy-140,p.y+170,40,46);
+          path1144(r.x+DW/2+sx,cy-140,p.y+230,40,46);
           path1144(r.x+DW/2+sx,cy+140,
             r.y+CENTERS[3]+330,40,46);
         }
