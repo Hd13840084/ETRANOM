@@ -67,6 +67,13 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [1360,1760],[1024,430],[850,540],[1200,540],[700,360]];
       const home1187=homes1187[i%homes1187.length];
       cx=home1187[0];cy=home1187[1]}
+    if(r===2&&zi===4){/* v1188 Black Mirror homes on open shores:
+        entrance/pool banks/summit sides, never slope beside climb,
+        pools, slide channels or landmark footprints */
+      const homes1188=[[1024,1620],[850,1500],[1200,1500],[700,1760],
+        [1360,1760],[700,360],[1360,360],[300,1460],[1780,1460]];
+      const home1188=homes1188[i%homes1188.length];
+      cx=home1188[0];cy=home1188[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
