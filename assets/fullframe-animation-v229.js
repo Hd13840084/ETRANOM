@@ -122,13 +122,14 @@ function drawMonsterFull(def,px,py,size,dir,phase,state,alert){
   if(!img||!plateReady(img))return false;
   const rc=monsterCellRect(def.cell),moving=state==='roam'||state==='chase'||state==='return';
   const gait1160=monsterGait1160(phase,moving,size);
-  const bob=moving?gait1160.bob:Math.sin(T*2+phase)*size*.012;
-  const squash=1+(moving?-Math.cos(phase*Math.PI*4)*.016:Math.sin(T*2+phase)*.006);
+  const _boss1276=size>=140,_pose1276=window.__animFrames1276?window.__animFrames1276.poseForEntity(_boss1276?'boss':size<=80?'companion':'monster',state==='chase'?'chase':moving?'walk':state==='attack'?'attack':'idle',phase,{progress:alert}):null; /* v1276 monster/boss/companion frames in real draw path */
+  const bob=(moving?gait1160.bob:Math.sin(T*2+phase)*size*.012)+(_pose1276?_pose1276.lift*.3:0);
+  const squash=(1+(moving?-Math.cos(phase*Math.PI*4)*.016:Math.sin(T*2+phase)*.006))*(_pose1276?_pose1276.stretch:1);
   x.save();x.translate(px,py);x.scale(dir||1,1);
   x.fillStyle='rgba(0,0,0,'+(.58-Math.min(.2,bob/size*2.2))+')';x.beginPath();
   x.ellipse(0,5,size*.30*(2-squash)*(1-bob/size*.5),size*.085,0,0,7);x.fill(); /* v1189 tighter contact shadow under the feet, never a detached oval */
   for(const[k1189,f]of[gait1160.left,gait1160.right].entries()){x.fillStyle='rgba(0,0,0,'+(f.planted?.5:.26)+')';x.beginPath();x.ellipse(moving?f.dx:(k1189?size*.10:-size*.10),6,size*.11,size*.034,0,0,7);x.fill()} /* v1189 idle foot shadows sit under each foot, not one centre oval */
-  x.scale(1,squash);
+  x.rotate(_pose1276?_pose1276.lean*.35:0);x.scale(_pose1276?_pose1276.squash:1,squash); /* v1276 entity lean/squash, feet stay planted */
   drawMonsterBands1160(img,rc.x,rc.y,rc.w,rc.h,-size/2,-size-bob,size,size,
     phase,moving,(state==='chase'?size*.05:0),
     typeof monsterCategory==='function'?monsterCategory(def):'humanoid',bob);
