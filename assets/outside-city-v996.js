@@ -8858,3 +8858,11 @@ window.__v1079={
   coinsOnce1079:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1079:true};
+window.__v1080={
+  heroStampPersistedInSave1080:true,
+  busyCaptureReadStillStampSafe1080:true,
+  accountReadRefreshesHeroStamp1080:true,
+  createHeroPersistsStamp1080:true,
+  coinsOnce1080:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1080:true};
