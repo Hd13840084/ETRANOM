@@ -170,6 +170,17 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [850,860],[1200,860],[700,560],[1350,560]];
       const home1201=homes1201[i%homes1201.length];
       cx=home1201[0];cy=home1201[1]}
+    if(r===5&&zi===3){/* v1202 Molten Oasis homes: molten toad
+        lives in the molten lake away from glass stones, the
+        rest on open south/north banks, never lake, stones,
+        springs, pillars, glass trees, crystals or landmarks */
+      if(slot===0){const molten1202=[[420,820],[1620,820],[620,1160],[1450,760]];
+        const homeMolten1202=molten1202[i%molten1202.length];
+        cx=homeMolten1202[0];cy=homeMolten1202[1]}
+      else{const homes1202=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,560],[1290,560],[700,460],[1350,460]];
+        const home1202=homes1202[i%homes1202.length];
+        cx=home1202[0];cy=home1202[1]}}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
@@ -186,11 +197,13 @@ function livingSolid(px,py){return px<150||px>1898||py<430||py>1720||((px-1024)/
 function moveLiving(e,tx,ty,sp,dt){
   const aquatic1183=(scene==='z1_4'&&e.slot<3)||
     (scene==='z4_1'&&e.slot===2)||
-    (scene==='z4_3'&&e.slot===0); /* v1197 electric eel in the brine */
+    (scene==='z4_3'&&e.slot===0)||
+    (scene==='z5_3'&&e.slot===0); /* v1202 molten toad in the molten lake */
   if(aquatic1183){ty=scene==='z4_3'?Math.max(720,Math.min(1180,ty))
       :Math.max(925,Math.min(1175,ty));
     tx=Math.max(240,Math.min(1808,tx));
-    if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150)}
+    if(scene==='z4_1')tx=e.homeX<1024?Math.min(tx,900):Math.max(tx,1150);
+    if(scene==='z5_3')tx=e.homeX<1024?Math.min(tx,760):Math.max(tx,1290)} /* v1202 molten toad stays off the glass stones */
   const d=dist(e.x,e.y,tx,ty);if(d<8)return true;
   let dx=(tx-e.x)/d,dy=(ty-e.y)/d;
   /* v1180 live eel/fish on grass, monsters in river/fire/gate:

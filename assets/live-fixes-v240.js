@@ -36,6 +36,7 @@ spawnLiving=function(r,zi){const list=_spawnLiving240(r,zi);
   if(!list._entrancePack240){list._entrancePack240=true;
     const spots=(r===1&&zi===4)?[[420,1010],[1024,1090],[1620,990],[1240,1285]]:
       (r===5&&zi===2)?[[820,1450],[960,1420],[1100,1420],[1240,1450]]: /* v1201 entrance pack south of mirror wall, not inside it */
+      (r===5&&zi===3)?[[420,900],[850,1620],[1200,1620],[1620,900]]: /* v1202 molten toad in lake, pack on south bank */
       [[820,1300],[960,1240],[1100,1240],[1240,1300]]; /* v1183 aquatic entrance pack in water */
     spots.forEach(([px,py],i)=>{const e=list[i];if(!e)return;
       e.x=px;e.y=py;e.homeX=px;e.homeY=py;e.state='idle';e.t=3+i;
