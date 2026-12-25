@@ -163,6 +163,7 @@
    building few ready/player builds rest, 10 plots/district, no
    extra button, resources untouched, rich-city v291 not applied.
    v1056 entry/pending liveness: live v1048 retry still could not enter on the busy server while form FPS was 144 avg120, so the form was smooth and the gateway was the fault. Refresh/account/auth retries in index no longer expire during a long busy entry, fresh start clears backup/simple local saves plus pending claim, and the pending instant plot confirm below resumes for the whole page life (online/pageshow/focus/visible + calm 5s watcher) instead of stopping after about 63s or deleting itself when the plot had not restored yet; carpenter choice therefore cannot wait forever behind a stranded claim. Preserve instant purchases/actions no server-slow/in-progress, carpenter 20 select, instant permanent no-lag save, 50 bridges entrances open centre crossable rails solid water closed plaza clear hall, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1055 claim-confirm liveness: confirmRun1044 gave up after six transient delays while __instantPending1044 stayed set, and carpenter choose then awaited the already-resolved claim flight in a tight microtask loop, freezing FPS and never retrying the purchase/house choice. Confirm now retries calmly forever behind the tap until success/deterministic rollback/account change, duplicate resume/online confirms share one flight, and choose waits on a real timer. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1054 unreadable-body truth: v1053 deadlines abort a stalled body, but direct sign-in/refresh/account/cloud-save and claim/house/instant RPCs swallowed the json error as empty, HTTP 200 non-transient or outright success, so entry stopped retrying and saves/confirms could count unconfirmed; every unreadable body is now a transient timeout that retries/rolls back, valid JSON null and 204 still succeed. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1053 entry/save/action body deadline: index fetch1030 cleared its own and the caller abort deadline at headers, so a stalled response body held sign-in/cloud-save/SDK actions forever with no retry; deadlines now live until body consumed or cap aborts it. Preserve instant purchases/actions, carpenter 20 select, instant permanent no-lag save, 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1052 live v1049 entry incomplete busy-server form (FPS form45 avg46): index password grant single sequential attempt with growing 5/9/12s deadline (was 3 parallel hedges aborted at 2.5s loading the gateway), 429/500/rate-limit transient, calm auth retry backoff. Preserve 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1051 live v1047 entry incomplete busy-server form no answer + form FPS fluctuated: index auth-form frames only update badge (no quality realloc/sim behind form), v1050 entry auto-retry kept. Preserve 50 bridges, approved NEW 20x5, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1050 entry/carpenter/save/purchases/FPS: live v1048 entry sat on busy-server form no answer (FPS form65 avg47, hero/coins safe) -> index transient account/sign-in auto-retry + 3s entry deadline + definitive-empty-only creation; stale outside map wiping bought plot/houseBuild fixed below (ownership preserved, queued carpenter choice applied when plot lands, Dara active-build opens stage panel); save backup local + keepalive queued during cloud flight (index); market buy/cancel/list/bid/trade coins+item same frame with exact rollback, market/echo/admin silent queues, in-progress/server-slow toasts never reach Eron; quarter object cached per district/quarter (FPS). Preserve 50 bridges entrances open centre crossable rails solid water closed plaza clear hall, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1048 carpenter select behind instant claim: choose confirm waits the real claim flight (no 45s cap firing into no-plot rollback), compact 20-row carpenter panel, idle permanent save + cloud dirty generation (index). Preserve v1047 reload place/FPS, v1046 carpenter/save, v1044/v1045 instant purchases no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1047 faster/better: live v1046 entry online, reload lost the outside workshop place to the city fountain (index drawMini outside root + newer-local position kept), city FPS1-3 avg2-3 gate10 bridge14-21 avg6-8 carpenter18-22 avg6-7, Dara panel cabin300 stone900 villa2500 view-only coins506. FPS roots: band-cache thrash single animated blit low (fps-ground), city piece 35% pre-scale + label sprite once (map-root), outside house piece 35% variant low, plate/body medium smoothing low; animation/detail return sustained. Preserve v1046 carpenter 20 select + instant permanent no-lag save, v1044/v1045 instant purchases/actions no server-slow/in-progress, 50 bridges, approved NEW 20x5 no city building few ready/player builds rest, 10 plots/district, no extra button, resources untouched, rich-city v291 not applied. v1043 faster/better: entry account read retries after direct token refresh (index), claim RPC never falls back to an unbounded SDK call, panel-open world redraw throttled at low FPS (index), bridge arch ribs follow camber in cached piece. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1042 faster/better: login form usable before SDK (index), hedged sign-in/claim losers really aborted, claim hedges never re-wait token refresh, outside static list merged without per-frame copy, bridge sign shadow seated (was a 700px streak). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1041 faster/better: saved-session entry before SDK + cloud-save scope root + direct hero create (index), claim token preflight so refresh never eats the hedged attempt, occupancy signature sees own claim at once, label boxes pooled (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1040 faster/better: presence+cloud-save self-recover (index), outside entity loop no save/restore per entity (only clip-risk plaza pieces isolated), claim writes occupancy locally at once so map/minimap/panel agree before background refresh. 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1039 faster/better: live v1034 entry instant, FPS city1-5 outside5-12 spike35 end6, click fountain/gate path stuck behind workshop/fence, joystick up south of fountain uncertain, bamboo pole in plot/path, black pit spots, cut stone strip, fence/label/minimap mismatch, central bridge both ways, west bridge invisible fence, plot29 interact opened no panel. Roots: presence died before SDK + outside scene filtered out, cloud save waited SDK, pure cardinal slide chose a side, route samples jumped fence + no civic nodes, solid props on paths, chunk-end stone strokes, gate collision ate visible opening, minimap key ignored occupancy, plot point/priority wrong. All fixed below; 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied. v1038 faster/better: entry refresh+account+signup direct REST no SDK (existing hero never sent to creation), claim refreshes expired token direct before RPC, entity/dynamic buffers reused (FPS). v1037: Eron faster+better, cannot enter, plot buy slow/error/in-progress. Entry sign-in direct GoTrue REST hedged (no SDK CDN wait, session persisted+adopted), claim direct PostgREST RPC with cached token (no SDK wait, hedged idempotent, coins once, double-tap silent), NPC near-scan cached 120ms bucket instead of rebuilt every frame (FPS). 50 bridges entrances open centre crossable rails solid water closed plaza clear hall. Approved NEW 20x5 no city building few ready/player builds rest every plot natural district decor 10 plots/district connected distinct stage design at stage start Clash 5-stage resources untouched rich-city v291 not applied.
+/* v1142 draw path restored EXACTLY v1128 (live v1139-v1141 flat-green/strip/hero-gone): every v1129-v1141 draw-path change removed -- stamp/overlay/view-cache/fault guards/hero fallback/clamp changes; only v1137/v1138 identity entities + version kept. */
 /* v1139 restore previous outside ground (Eron 18:06: river and cobbles gone): v1129-v1136 meadow stamp/overlay deleted; exact v1128 composition back -- district texture .88, ground detail, warm cobble stone996, plaza/promenade/garden/paths, blue-first canal. Identity entities v1137/v1138 kept grounded on restored map. */
 /* v1138 outside region 2 identity: waterfall cliff/mist/rainbow, viewing deck, garden gazebo, flower terraces, secret stepping path, butterflies; separate entities, foundation/contact/depth/exact collision, existing interact only. */
 /* v1137 outside region 1 identity: forest-lake dock/boat/reeds/fishing, shrine, herb beds, secret stepping path, fireflies; separate entities, foundation/contact/depth/exact collision, existing interact only. */
@@ -693,11 +694,10 @@ v1022 Eron bridges still warped/unnatural, too few,
       loadPlate(new Image(),newMeta1000.src,'high'):null)):null;
   /* v1114 start outside plates at module init when the saved or
      current place is outside, never on the first draw frame */
-  if(typeof plateReady==='function'){
-    /* v1139 decode district/water/stone at boot always, before
-       first outside paint on a slow phone */
-    for(const k1114 in TEXIMG)if(TEXIMG[k1114])
-      plateReady(TEXIMG[k1114]); /* v1140 no decode() while loading (v1139 flat-green live root chain) */
+  if(typeof plateReady==='function'&&
+     ((typeof scene!=='undefined'&&scene==='outside')||
+      (typeof S!=='undefined'&&S.pscene==='outside'))){
+    for(const k1114 in TEXIMG)if(TEXIMG[k1114])plateReady(TEXIMG[k1114]);
     if(newImg1000)plateReady(newImg1000);
     if(typeof envAtlas!=='undefined')plateReady(envAtlas);
   }
@@ -1507,7 +1507,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   function texture996(name){
     const img=TEXIMG[name];
     return img&&typeof plateReady==='function'&&
-      plateReady(img)&&img.complete&&img.naturalWidth>0?img:null; /* v1140 broken/undecoded plate is no texture, never a createPattern throw */
+      plateReady(img)?img:null;
   }
   let texSigCache1034={at:0,sig:''};
   function texSig996(){
@@ -1525,10 +1525,10 @@ v1022 Eron bridges still warped/unnatural, too few,
   }
   const patternCache996=new WeakMap();
   function fillTex996(g,tile,x0,y0,x1,y1){
-    if(!tile||!(tile.naturalWidth>0))return false; /* v1140 */
+    if(!tile)return false;
     if(g.createPattern){
       let pat=patternCache996.get(tile);
-      if(!pat){try{pat=g.createPattern(tile,'repeat')}catch(e){pat=null} /* v1140 broken tile never throws the whole ground frame */
+      if(!pat){pat=g.createPattern(tile,'repeat');
         if(pat)patternCache996.set(tile,pat)}
       if(pat){g.save();g.fillStyle=pat;
         g.fillRect(x0,y0,x1-x0,y1-y0);g.restore();return true}
@@ -2331,7 +2331,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1141|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1142|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -2489,25 +2489,22 @@ v1022 Eron bridges still warped/unnatural, too few,
     };
     setTimeout(run,0);
   }
-  function drawGround996(vx0,vy0,vx1,vy1,gt1133){
-    const gx1133=gt1133||x; /* v1133 composited-view cache target */
+  function drawGround996(vx0,vy0,vx1,vy1){
     let ex0=Math.max(0,vx0),ey0=Math.max(0,vy0);
     let ex1=Math.min(W,vx1),ey1=Math.min(H,vy1);
-    /* v1141 no viewBox clamp: the v1133 view cache painted only
-       inside the build-time viewBox (transparent margins), so
-       moving west/north exposed unpainted cache over the scene
-       and the hero vanished under flat green live v1140. Ground
-       chunks now blit direct every frame for the full requested
-       view+margin, exactly the pre-v1133 old-map path. */
+    if(typeof viewBox!=='undefined'&&viewBox){
+      ex0=Math.max(ex0,viewBox.x0);ey0=Math.max(ey0,viewBox.y0);
+      ex1=Math.min(ex1,viewBox.x1);ey1=Math.min(ey1,viewBox.y1);
+    }
     if(ex1<=ex0||ey1<=ey0)return;
     if(typeof document==='undefined'||!document.createElement){
-      renderGround996(gx1133,ex0,ey0,ex1,ey1);return;
+      renderGround996(x,ex0,ey0,ex1,ey1);return;
     }
     /* v997 smoothing + 2px overlap: the old smoothing-off exact
        chunk blits left visible seams between ground chunks */
     chunkBudget1114=99; /* v1127 Eron: outside loads piece by piece. Visible view is at most 3x3=9 chunks; one build/frame at entry FPS made the scene assemble over seconds. Build ALL visible exact chunks in one batch before first paint -- one longer entry frame, complete scene, no pop-in */
-    gx1133.save();gx1133.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
-    gx1133.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
+    x.save();x.imageSmoothingEnabled=true; /* v1125 smoothing-off chunk blits printed pixelated rectangular patches at non-integer zoom; medium/high like pieces */
+    x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
     /* v999 exact 1:1 chunk blit: v997 +2px overlap stretched
        every chunk and printed a seam at each border */
     for(let cx=Math.floor(ex0/1024)*1024;cx<ex1;cx+=1024)
@@ -2517,7 +2514,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(ix1<=ix0||iy1<=iy0)continue;
         const chunk1010=groundChunkDraw1010(cx,cy);
         if(!chunk1010){ /* v1114 queued between frames */
-          renderGround996(gx1133,ix0,iy0,ix1,iy1);continue; /* v1139 missing chunk paints exact previous ground (canal/cobble included), never flat green, never green overlay */
+          x.fillStyle='#79b84a';
+          x.fillRect(ix0,iy0,ix1-ix0,iy1-iy0);continue;
         }
         const gs1008=chunk1010.scale;
         /* v1123 translucent strip at chunk borders: exact 1:1
@@ -2536,12 +2534,12 @@ v1022 Eron bridges still warped/unnatural, too few,
            the dest rect too -- a half-pixel uncovered strip along
            every border. Exact blit only; neighbours share the
            identical world-space ground at the border. */
-        gx1133.drawImage(chunk1010.c,
+        x.drawImage(chunk1010.c,
           (ix0-cx)*gs1008,(iy0-cy)*gs1008,
           (ix1-ix0)*gs1008,(iy1-iy0)*gs1008,
           ix0,iy0,ix1-ix0,iy1-iy0);
       }
-    gx1133.restore();
+    x.restore();
     const pfKey999=Math.floor(ex0/1024)+','+
       Math.floor(ey0/1024)+'|'+groundScale1008()+chunkSuffix1021();
     const pfNow1121=Date.now();
@@ -4078,14 +4076,8 @@ v1022 Eron bridges still warped/unnatural, too few,
         envSprite1012.delete(envSprite1012.keys().next().value);
     }
     const alpha1039=x.globalAlpha; /* v1039 no save/restore per prop */
-    /* v1132 live v1131 after reload lanterns/stones near the
-       hero stayed semi-transparent ghost >3s: the proximity
-       fade fired for every prop size. Only tall canopy props
-       (oak/pine/burnt, size>=150) that can truly hide the
-       hero fade, and never below .45; lantern/stone/bench
-       stay opaque. */
-    if(size>=150&&hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
-       Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.45;
+    if(hero.y<pr.y-2&&hero.y>pr.y-size*.95&&
+       Math.abs(hero.x-pr.x)<size*.40)x.globalAlpha=.30;
     x.imageSmoothingEnabled=true;
     x.imageSmoothingQuality='low'; /* v1021 exact-size cached sprite */
     x.drawImage(spr,pr.x-spr.width/2,pr.y-spr.height+12);
@@ -5136,10 +5128,6 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
   }
 
-  /* v1141 view cache DELETED entirely (correctness > FPS):
-     standing was correct, movement west/north brought flat
-     green over ~72% of the view and hid the hero live v1140.
-     Cached ground chunks blit direct each frame instead. */
   if(typeof drawOutside==='function'){
     const prevDraw996=drawOutside;
     drawOutside=function(cam){
@@ -5167,21 +5155,14 @@ v1022 Eron bridges still warped/unnatural, too few,
       const vy0=camY-(cam.viewH||1200)/2-128;
       const vy1=camY+(cam.viewH||1200)/2+128;
       x.save();
-      try{drawGround996(vx0,vy0,vx1,vy1); /* v1141 direct chunks, no view cache */
-      }catch(e){
-        /* v1139 fault frame is the exact previous ground drawn
-           direct (river/cobble visible), never flat green and
-           never a green layer over them */
-        window.__groundFault1139=
-          (window.__groundFault1139||0)+1;
-        x.globalAlpha=1;
-        try{drawGround996(vx0,vy0,vx1,vy1)}catch(e2){
-          try{renderGround996(x,vx0,vy0,vx1,vy1)}catch(e3){}} /* v1140 fault path itself never throws to the flat-green index frame; entities below still draw */
+      try{drawGround996(vx0,vy0,vx1,vy1)}catch(e){
+        x.globalAlpha=1;x.fillStyle='#7fbc52';
+        x.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
       }
       x.restore();x.globalAlpha=1;
       viewBox1028=[vx0+96,vx1-96,vy0+128,vy1-128];
-      let ents=[];try{ents=entities996({x:camX,y:camY,
-        viewW:cam.viewW||1600,viewH:cam.viewH||1200})}catch(e){ents=[]} /* v1140 entity assembly fault never blanks ground+hero */
+      const ents=entities996({x:camX,y:camY,
+        viewW:cam.viewW||1600,viewH:cam.viewH||1200});
       deferBanners1117=true;bannerQueue1117.length=0;
       deferBody1118=true;bodyQueue1118.length=0;
       signQueue1118.length=0;
@@ -5196,13 +5177,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       }
       /* v1117 banners last: body plates already claimed
          their exact rows during the entity pass */
-      if(!ents.length){ /* v1141 hero never vanishes: entity
-           assembly fault still draws ring+hero over the ground */
-        try{if(typeof drawHeroRing==='function')drawHeroRing();
-          if(typeof drawHero==='function')
-            drawHero(typeof heroAlpha!=='undefined'?heroAlpha:1);
-        }catch(e){}}
-      deferBody1118=false;try{flushBody1118()}catch(e){} /* v1140 */
+      deferBody1118=false;flushBody1118();
       deferBanners1117=false;
       for(const b1117 of bannerQueue1117)
         try{label999(b1117[0],b1117[1],b1117[2],b1117[3],
@@ -10950,7 +10925,7 @@ window.__v1095={
   coinsOnce1095:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1095:true};
-window.__v1140={flatGreenRootFixed1140:true,noEarlyDecode1140:true,brokenPlateNoTexture1140:true,fillTexNeverThrows1140:true,faultNeverPropagates1140:true,entitiesAfterGround1140:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,skyIslandApplied:false,v1140:true};window.__v1139={restoredPreviousGround1139:true,meadowOverlayDeleted1139:true,districtTexture88_1139:true,canalBlueFirst1139:true,cobbleWarmOpaque1139:true,faultFramePreviousGround1139:true,texturesDecodeBoot1139:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,skyIslandApplied:false,v1139:true};window.__v1131={stampDirectDrawImage1131:true,noPatternStamp1131:true,stampLastOverMeadow1131:true,faultFrameStamp1131:true,groundFaultCounted1131:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1131:true};window.__v1130={richGroundPrimary1130:true,grassStamp512_1130:true,districtPalette1130:true,textureOverlay28_1130:true,neverFlatGreen1130:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1130:true};window.__v1129={richGroundFirstFrame1129:true,grassStampFallback1129:true,neverFlatGreen1129:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1129:true};window.__v1128={heroIdentityOneSheet1128:true,paintedFramesOnlyPaintedSheet1128:true,gatePostSolid1128:true,signPostsSolid1128:true,sweepSolidRunCap1128:true,grassBladeVariation1128:true,tapStepFirmer1128:true,footShadowFirm1128:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1128:true};window.__v1127={outsideBatchChunks1127:true,prefetchMacrotask1127:true,queueNoIdleStarve1127:true,cheapRoadPainter1127:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1127:true};window.__v1121={perfEmaAdapt1121:true,sharpBudget1121:true,walkingAvgRecovers1121:true,dropSustainedOnly1121:true,exactChunkUpgradeIdle1121:true,prefetchIdle5_1121:true,prefetchStaleEvict1121:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1121:true};window.__v1120={blurVariantReverted1120:true,fullPieces1120:true,houseVariant70_1120:true,chunkIdleOnly1120:true,prefetchBudgetCap1120:true,groundFullSize1120:true,perfFloor45_1120:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1120:true};window.__v1119={lowPieceVariant1119:true,fenceBridgeJoinPropLow1119:true,chunkQueueIdle1119:true,chunkCachePixelBudget1119:true,prefetchNoBusyFrame1119:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1119:true};window.__v1118={bodyPlateExactOrHide1118:true,bodyPlateNearestFirst1118:true,labelBoxZoomScaled1118:true,flushNeverClampShiftsBody1118:true,npcHeadAnchorPerRow1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1118:true};window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
+window.__v1142={drawPathExactV1128_1142:true,identityKept1142:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,skyIslandApplied:false,v1142:true};window.__v1140={flatGreenRootFixed1140:true,noEarlyDecode1140:true,brokenPlateNoTexture1140:true,fillTexNeverThrows1140:true,faultNeverPropagates1140:true,entitiesAfterGround1140:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,skyIslandApplied:false,v1140:true};window.__v1139={restoredPreviousGround1139:true,meadowOverlayDeleted1139:true,districtTexture88_1139:true,canalBlueFirst1139:true,cobbleWarmOpaque1139:true,faultFramePreviousGround1139:true,texturesDecodeBoot1139:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,skyIslandApplied:false,v1139:true};window.__v1131={stampDirectDrawImage1131:true,noPatternStamp1131:true,stampLastOverMeadow1131:true,faultFrameStamp1131:true,groundFaultCounted1131:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1131:true};window.__v1130={richGroundPrimary1130:true,grassStamp512_1130:true,districtPalette1130:true,textureOverlay28_1130:true,neverFlatGreen1130:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1130:true};window.__v1129={richGroundFirstFrame1129:true,grassStampFallback1129:true,neverFlatGreen1129:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1129:true};window.__v1128={heroIdentityOneSheet1128:true,paintedFramesOnlyPaintedSheet1128:true,gatePostSolid1128:true,signPostsSolid1128:true,sweepSolidRunCap1128:true,grassBladeVariation1128:true,tapStepFirmer1128:true,footShadowFirm1128:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1128:true};window.__v1127={outsideBatchChunks1127:true,prefetchMacrotask1127:true,queueNoIdleStarve1127:true,cheapRoadPainter1127:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1127:true};window.__v1121={perfEmaAdapt1121:true,sharpBudget1121:true,walkingAvgRecovers1121:true,dropSustainedOnly1121:true,exactChunkUpgradeIdle1121:true,prefetchIdle5_1121:true,prefetchStaleEvict1121:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1121:true};window.__v1120={blurVariantReverted1120:true,fullPieces1120:true,houseVariant70_1120:true,chunkIdleOnly1120:true,prefetchBudgetCap1120:true,groundFullSize1120:true,perfFloor45_1120:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1120:true};window.__v1119={lowPieceVariant1119:true,fenceBridgeJoinPropLow1119:true,chunkQueueIdle1119:true,chunkCachePixelBudget1119:true,prefetchNoBusyFrame1119:true,platesExactOrHide1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1119:true};window.__v1118={bodyPlateExactOrHide1118:true,bodyPlateNearestFirst1118:true,labelBoxZoomScaled1118:true,flushNeverClampShiftsBody1118:true,npcHeadAnchorPerRow1118:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1118:true};window.__v1117={bodyPlatePriority1117:true,bannerDefersToBody1117:true,bannerShiftsOrHides1117:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1117:true};window.__v1116={npcPlateOnMeasuredHead1116:true,bodyPlateGluedOrHidden1116:true,bodyPlateStackCap1116:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1116:true};window.__v1115={minimapTextReadable1115:true,minimapTagPlate1115:true,minimapImportantTagsFirst1115:true,minimapTitleBigger1115:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1115:true};window.__v1114={entryPrewarm1114:true,outsidePlatesWarmAtBoot1114:true,chunkBuildStagger1114:true,oneChunkBuildPerFrame1114:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1114:true};window.__v1113={roadWashRoot1113:true,roadBaseWarm1113:true,roadTextureAlpha1113:true,cobblesOpaque1113:true,jointsDarkWide1113:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1113:true};window.__v1112={roadCobbleContrast1112:true,roadJointStrong1112:true,roadPebblesBig1112:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1112:true};window.__v1111={roadCobbleDetail1111:true,roadTwoToneWorn1111:true,roadPebbles1111:true,roadDetailBaked1111:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1111:true};window.__v1110={groundDetailVisible1110:true,groundPatchesTwoTone1110:true,groundTuftsSpeckles1110:true,heroPlateSeatedOnHead1110:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1110:true};window.__v1109={thresholdRingStrictEllipse1109:true,noRingSouthOfFeet1109:true,heroPlateNoFlushClamp1109:true,interactRangeUnchanged1109:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1109:true};window.__v1108={thresholdRingEllipseFeetInside1108:true,noStandaloneRingBesideBody1108:true,heroPlateGluedWhileMoving1108:true,heroPlateNoViewportClamp1108:true,interactRangeUnchanged1108:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1108:true};
 window.__v1107={thresholdRingFeetInside1107:true,noDetachedGoldRing1107:true,heroPlateOneAnchor1107:true,bodyRingNameSameFrame1107:true,interactRangeUnchanged1107:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1107:true};
 window.__v1106={thresholdRingOnlyAtEntrance1106:true,noDetachedRoadRing1106:true,destinationMarkerDot1106:true,interactRangeUnchanged1106:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1106:true};
 window.__v1105={labelSafeBand1105:true,bannerNeverOverHud1105:true,npcPlatesShareLabelStack1105:true,labelCollisionAfterClamp1105:true,bridges50:true,approvedNew20x5:true,plotsPerDistrict:10,extraButton:false,newSql:false,richCityV291Applied:false,v1105:true};
