@@ -33,6 +33,12 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         if(Math.abs(cx-740)<190)cx+=300;if(Math.abs(cx-1360)<190)cx-=320}
       else if(slot===3){cx=420+((i*281)%1100);cy=i%2?820:1280}
       else if(cy>830&&cy<1270)cy=cy<1050?700:1400}
+    if(r===1&&zi===5){/* v1184 Rootbound homes on open ground,
+        entrance pack visible, never inside walls/landmarks/arena */
+      const homes1184=[[850,1620],[1200,1620],[700,1420],[1350,1420],
+        [760,1040],[1350,1040],[700,600],[1024,1040],[1600,900]];
+      const home1184=homes1184[i%homes1184.length];
+      cx=home1184[0];cy=home1184[1]}
     list.push({id:key+'-'+i,def,slot,x:cx+(rnd()-.5)*150,y:cy+(rnd()-.5)*110,homeX:cx,homeY:cy,dir:rnd()<.5?-1:1,
       state:['roam','roam','idle','sleep','eat'][Math.floor(rnd()*5)],t:rnd()*4,phase:rnd()*6,alert:0,speed:52+((r+zi+slot)%5)*13,
       pack,deadUntil:0,hpFrac:1,atkT:0})}
