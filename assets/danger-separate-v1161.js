@@ -253,7 +253,7 @@ function shrine(px,py){
     x.beginPath();x.ellipse(px,py-58,13,22+5*f,0,0,7);x.fill();
     x.fillStyle='rgba(255,230,180,.95)';
     x.beginPath();x.ellipse(px,py-52,6,12,0,0,7);x.fill();
-    if(dist(hero.x,hero.y,px,py)<300)label(px,py-196,'🔥 زیارتگاه خاکستر','#ffd75e',19,true);
+    if(dist(hero.x,hero.y,px,py)<980)label(px,py-196,'🔥 زیارتگاه خاکستر','#ffd75e',19,true);
   }};
 }
 function signPost(px,py,txt){
@@ -369,7 +369,7 @@ function ashCamp1180(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1580)<430)
+    if(dist(hero.x,hero.y,430,1580)<980)
       label(430,1368,'⛺ اردوگاه خاکسترپیمایان','#ffd75e',20,true);
   }};}
 function ashRuins1180(){
@@ -411,7 +411,7 @@ function ashRuins1180(){
       const f=.5+.5*Math.sin(T*4.4+bx);
       x.fillStyle='rgba(255,130,42,.95)';x.beginPath();
       x.ellipse(bx,1472,15,28+8*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1600,1520)<460)
+    if(dist(hero.x,hero.y,1600,1520)<980)
       label(1600,1208,'🏛️ ویرانهٔ تاج سوخته','#ffd75e',20,true);
   }};}
 function ashWatchtower1180(){
@@ -436,7 +436,7 @@ function ashWatchtower1180(){
     x.strokeStyle='rgba(38,26,16,.6)';x.lineWidth=4;
     for(let ry=660;ry>440;ry-=52){x.beginPath();
       x.moveTo(268,ry);x.lineTo(464,ry-16);x.stroke()}
-    if(dist(hero.x,hero.y,360,620)<430)
+    if(dist(hero.x,hero.y,360,620)<980)
       label(360,238,'🗼 برج دیده‌بانی سوخته','#ffd75e',20,true);
   }};}
 function rootGate1180(){
@@ -472,7 +472,7 @@ function rootGate1180(){
       x.fillStyle=g;x.beginPath();x.arc(lx+sway,408,44,0,7);x.fill();
       x.fillStyle='#3a2818';x.fillRect(lx+sway-11,392,22,32);
       x.fillStyle='#ffd9a0';x.fillRect(lx+sway-6,398,12,20)}
-    if(dist(hero.x,hero.y,1024,560)<460)
+    if(dist(hero.x,hero.y,1024,560)<980)
       label(1024,252,'🌳 دروازهٔ ریشه‌ای جنگل سوخته','#ffd75e',20,true);
   }};}
 function shrineRing1180(){
@@ -649,7 +649,7 @@ function poisonPool(px,py,rx,seed){
     for(let k=0;k<6;k++){const bx=px+Math.sin(seed+k*2.4)*rx*.62;
       const rise=((T*26+k*31+seed*17)%44);
       x.beginPath();x.arc(bx,py+18-rise*.7,4+rise*.09,0,7);x.fill()}
-    if(dist(hero.x,hero.y,px,py)<300)label(px,py-rx*.62,'☠️ حوض سم خار','#b7d977',18,true);
+    if(dist(hero.x,hero.y,px,py)<980)label(px,py-rx*.62,'☠️ حوض سم خار','#b7d977',18,true);
   }};
 }
 function thornArch(){
@@ -851,7 +851,7 @@ function thornCamp1181(){
       x.strokeStyle='#33401f';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,1620,1600)<440)
+    if(dist(hero.x,hero.y,1620,1600)<980)
       label(1620,1388,'⛺ اردوگاه خارپیمایان','#ffd75e',20,true);
   }};}
 function thornRuins1181(){
@@ -894,7 +894,7 @@ function thornRuins1181(){
       const f=.5+.5*Math.sin(T*4.4+bx);
       x.fillStyle='rgba(150,210,90,.95)';x.beginPath();
       x.ellipse(bx,532,15,28+8*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,560)<460)
+    if(dist(hero.x,hero.y,1620,560)<980)
       label(1620,282,'🏛️ ویرانهٔ باغ خار','#ffd75e',20,true);
   }};}
 function roseShrine1181(){
@@ -925,7 +925,7 @@ function roseShrine1181(){
       const ff=.5+.5*Math.sin(T*4.6+bx);
       x.fillStyle='rgba(150,210,90,.95)';x.beginPath();
       x.ellipse(bx,1474,14,27+8*ff,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,430,1460)<430)
+    if(dist(hero.x,hero.y,430,1460)<980)
       label(430,1288,'🌹 زیارتگاه رز خار','#ffd75e',20,true);
   }};}
 function thornLookout1181(){
@@ -944,7 +944,7 @@ function thornLookout1181(){
     for(let k=0;k<7;k++){const px=300+k*22;
       x.fillStyle=k%2?'#c46a92':'#7d9a4a';x.beginPath();
       x.arc(px,344-Math.sin(k/6*Math.PI)*24,7,0,7);x.fill()}
-    if(dist(hero.x,hero.y,365,480)<400)
+    if(dist(hero.x,hero.y,365,480)<980)
       label(365,282,'🛖 کلبهٔ دیده‌بانی تاک','#ffd75e',19,true);
   }};}
 function thornLantern1181(px,py,seed){
@@ -1202,7 +1202,7 @@ function ashCamp1182(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1600)<440)
+    if(dist(hero.x,hero.y,430,1600)<980)
       label(430,1388,'⛺ اردوگاه کوه‌پیمایان خاکستر','#ffd75e',20,true);
   }};}
 function ashRuins1182(){
@@ -1244,7 +1244,7 @@ function ashRuins1182(){
       const f=.5+.5*Math.sin(T*4.4+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,1572,15,28+8*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1600)<460)
+    if(dist(hero.x,hero.y,1620,1600)<980)
       label(1620,1322,'🏛️ ویرانهٔ دیده‌بان کهن','#ffd75e',20,true);
   }};}
 function ashShrine1182(){
@@ -1274,7 +1274,7 @@ function ashShrine1182(){
       const ff=.5+.5*Math.sin(T*4.6+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,1134,14,27+8*ff,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,360,1120)<430)
+    if(dist(hero.x,hero.y,360,1120)<980)
       label(360,948,'🔥 زیارتگاه قلهٔ خاکستر','#ffd75e',20,true);
   }};}
 function ashWatch1182(){
@@ -1301,7 +1301,7 @@ function ashWatch1182(){
     const f=.5+.5*Math.sin(T*4.8);
     x.fillStyle='rgba(255,150,60,.95)';x.beginPath();
     x.ellipse(790,322,12,20+6*f,0,0,7);x.fill();
-    if(dist(hero.x,hero.y,790,440)<420)
+    if(dist(hero.x,hero.y,790,440)<980)
       label(790,168,'🗼 برج دیده‌بانی قله','#ffd75e',19,true);
   }};}
 function ashLantern1182(px,py,seed){
@@ -1697,7 +1697,7 @@ function vardashCamp1183(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1520)<450)
+    if(dist(hero.x,hero.y,430,1520)<980)
       label(430,1308,'⛺ اردوگاه ماهیگیران ورداش','#ffd75e',20,true);
   }};}
 function vardashRuins1183(){
@@ -1746,7 +1746,7 @@ function vardashRuins1183(){
       const f=.5+.5*Math.sin(T*4.4+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,1492,15,28+8*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1520)<470)
+    if(dist(hero.x,hero.y,1620,1520)<980)
       label(1620,1242,'🏛️ ویرانهٔ پل‌بانان ورداش','#ffd75e',20,true);
   }};}
 function vardashShrine1183(){
@@ -1779,7 +1779,7 @@ function vardashShrine1183(){
       const ff=.5+.5*Math.sin(T*4.6+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,634,14,27+8*ff,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,360,620)<440)
+    if(dist(hero.x,hero.y,360,620)<980)
       label(360,448,'💧 زیارتگاه رود ورداش','#ffd75e',20,true);
   }};}
 function fishingHut1183(){
@@ -1815,7 +1815,7 @@ function fishingHut1183(){
     x.fillStyle='#2a7a9a';x.beginPath();x.moveTo(1640,388);
     x.quadraticCurveTo(1684,380+wave,1710,396+wave);
     x.quadraticCurveTo(1676,408,1640,414);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1640,620)<450)
+    if(dist(hero.x,hero.y,1640,620)<980)
       label(1640,356,'🎣 کلبهٔ ماهیگیر ورداش','#ffd75e',20,true);
   }};}
 const TREES1183=[[220,420,.95],[620,380,.85],[1420,380,.9],[1880,460,.95],
@@ -2039,7 +2039,7 @@ function rootCamp1184(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1520)<450)
+    if(dist(hero.x,hero.y,430,1520)<980)
       label(430,1308,'⛺ اردوگاه ریشه‌پیمایان','#ffd75e',20,true);
   }};}
 function rootHall1184(){
@@ -2088,7 +2088,7 @@ function rootHall1184(){
       const f=.5+.5*Math.sin(T*4.4+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,992,15,28+8*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1020)<470)
+    if(dist(hero.x,hero.y,1620,1020)<980)
       label(1620,742,'🏛️ تالار ویران ریشه‌پوش','#ffd75e',20,true);
   }};}
 function rootShrine1184(){
@@ -2123,7 +2123,7 @@ function rootShrine1184(){
       const ff=.5+.5*Math.sin(T*4.6+bx);
       x.fillStyle='rgba(255,140,60,.95)';x.beginPath();
       x.ellipse(bx,1554,14,27+8*ff,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1540)<440)
+    if(dist(hero.x,hero.y,1620,1540)<980)
       label(1620,1308,'🌿 زیارتگاه ریشهٔ کهن','#ffd75e',20,true);
   }};}
 function rootBossGuardian1184(){
@@ -2292,7 +2292,7 @@ function bossArena(){
       x.fillStyle='#5d7a3a';
       for(let k=0;k<4;k++){x.beginPath();
         x.ellipse(1420+side*(150+k*28),470-k*38,17,8,side*.5,0,7);x.fill()}}
-    if(dist(hero.x,hero.y,1420,560)<430)
+    if(dist(hero.x,hero.y,1420,560)<980)
       label(1420,262,'👑 میدان نگهبان واپسین ریشه‌پوش','#ffd75e',20,true);
   }};
 }
@@ -2519,7 +2519,7 @@ function reedCamp1185(){
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,1620,1620)<450)
+    if(dist(hero.x,hero.y,1620,1620)<980)
       label(1620,1408,'⛺ اردوگاه نیزارپیمایان','#c9ffe4',20,true);
   }};}
 function reedRuins1185(){
@@ -2561,7 +2561,7 @@ function reedRuins1185(){
       x.ellipse(bx,562,14,27+7*f,0,0,7);x.fill();
       x.fillStyle='rgba(230,255,240,.98)';x.beginPath();
       x.ellipse(bx,570,6,15+4*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,430,560)<460)
+    if(dist(hero.x,hero.y,430,560)<980)
       label(430,318,'🏛 ویرانهٔ غرق‌شدهٔ نیزار','#c9ffe4',20,true);
   }};}
 function reedShrine1185(){
@@ -2594,7 +2594,7 @@ function reedShrine1185(){
     x.strokeStyle='rgba(190,240,220,.55)';x.lineWidth=3.4;
     for(let k=0;k<2;k++){const ph=(T*.4+k*.5)%1;
       x.beginPath();x.ellipse(1620,452,30+ph*118,11+ph*38,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,1620,560)<460)
+    if(dist(hero.x,hero.y,1620,560)<980)
       label(1620,318,'✦ زیارتگاه پژواک نیزار','#c9ffe4',20,true);
   }};}
 function reedWatch1185(){
@@ -2638,7 +2638,7 @@ function reedWatch1185(){
     x.fillStyle='#4f8f7d';x.beginPath();x.moveTo(360,552);
     x.quadraticCurveTo(404,560+wave,424,578+wave);
     x.quadraticCurveTo(392,586,360,582);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,360,1010)<460)
+    if(dist(hero.x,hero.y,360,1010)<980)
       label(360,520,'🛖 کلبهٔ دیده‌بانی نیزار','#c9ffe4',20,true);
   }};}
 const SPURS1185=[[[940,1580],[1240,1640],[1360,1660]],
@@ -2845,7 +2845,7 @@ function sunkenCamp1186(label1187='⛺ اردوگاه ویرانه‌پیمای�
       x.strokeStyle='#3a2818';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,cx1187,cy1187)<450)
+    if(dist(hero.x,hero.y,cx1187,cy1187)<980)
       label(430,1438,label1187,'#c9ffe4',20,true);
   }};}
 function sunkenShrine1186(label1187='✦ زیارتگاه پژواک غرق‌شده',cx1187=1620,cy1187=440){
@@ -2878,7 +2878,7 @@ function sunkenShrine1186(label1187='✦ زیارتگاه پژواک غرق‌ش
     x.strokeStyle='rgba(190,240,220,.58)';x.lineWidth=3.4;
     for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
       x.beginPath();x.ellipse(1620,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,cx1187,cy1187)<460)
+    if(dist(hero.x,hero.y,cx1187,cy1187)<980)
       label(1620,202,label1187,'#c9ffe4',20,true);
   }};}
 function sunkenWatch1186(label1187='🛖 کلبهٔ دیده‌بانی ویرانه',cx1187=1620,cy1187=1690){
@@ -2922,7 +2922,7 @@ function sunkenWatch1186(label1187='🛖 کلبهٔ دیده‌بانی ویرا
     x.fillStyle='#4f8f7d';x.beginPath();x.moveTo(1620,1232);
     x.quadraticCurveTo(1664,1240+wave,1684,1258+wave);
     x.quadraticCurveTo(1652,1266,1620,1262);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,cx1187,cy1187)<460)
+    if(dist(hero.x,hero.y,cx1187,cy1187)<980)
       label(1620,1200,label1187,'#c9ffe4',20,true);
   }};}
 const TREES1186=[[220,420,1],[620,360,.9],[900,360,.8],[1320,360,.85],
@@ -3023,7 +3023,7 @@ function echoBell(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.strokeStyle='rgba(190,240,220,.55)';x.lineWidth=3.4;
   for(let k=0;k<2;k++){const ph=(T*.42+k*.5+seed)%1;
     x.beginPath();x.ellipse(px,py-66*s,26+ph*92*s,10+ph*34*s,0,0,7);x.stroke()}
-  if(dist(hero.x,hero.y,px,py)<340)label(px,py-196*s,'🔔 ناقوس پژواک','#c9ffe4',19,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-196*s,'🔔 ناقوس پژواک','#c9ffe4',19,true);
 }}}
 const WIL2=[[360,520,1],[1690,500,.95],[420,1580,1],[1630,1600,.95]];
 AREAS.z2_2={solids(px,py){
@@ -3175,7 +3175,7 @@ function floatingRuins1187(label1188='🏛 ویرانهٔ ریشه‌های شن
       x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
       x.fillStyle='rgba(240,255,230,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1650)<450)
+    if(dist(hero.x,hero.y,1620,1650)<980)
       label(1620,1438,label1188,'#c9ffe4',20,true);
   }};}
 const TREES1187=[[220,420,1],[620,260,.85],[1420,260,.85],[1880,420,.95],
@@ -3261,7 +3261,7 @@ function floatRoot(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='#548c58';
   for(let k=0;k<8;k++){x.beginPath();
     x.ellipse(px+(k-3.5)*26*s,py-34*s+Math.sin(T*1.7+seed+k)*5,17*s,8*s,k*.6,0,7);x.fill()}
-  if(dist(hero.x,hero.y,px,py)<330)label(px,py-96*s,'🌿 ریشه شناور','#c9ffe4',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-96*s,'🌿 ریشه شناور','#c9ffe4',18,true);
 }}}
 const WIL3=[[330,1320,1],[1710,1320,.95],[330,600,1.05],[1710,600,1]];
 AREAS.z2_3={solids(px,py){
@@ -3516,7 +3516,7 @@ function echoArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#c9a44a';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(190,240,220,.7)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,34+Math.sin(T*3)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<470)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,252,'👑 معبد صدای گمشده — پژواک‌خوار اعظم','#c9ffe4',20,true);
 }}}
 /* v1189 Swamp Heart / Lost Sound Temple main environment: boss
@@ -3727,7 +3727,7 @@ function iceCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.fillStyle='rgba(255,255,255,.75)';x.beginPath();
     x.moveTo(-6*s,-8*s);x.lineTo(0,-c[1]*s);x.lineTo(5*s,-10*s);x.closePath();x.fill();
     x.restore()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-178*s,'💎 بلور سرد','#dff4ff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-178*s,'💎 بلور سرد','#dff4ff',18,true);
 }}}
 function valleyGorge(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1210||vy+cam.viewH<870)return;
@@ -3897,7 +3897,7 @@ function frozenCamp1190(label1220){
       x.strokeStyle='#39434e';x.lineWidth=5;
       x.beginPath();x.ellipse(cx,cy-16,31,11,0,0,7);x.stroke();
       x.beginPath();x.ellipse(cx,cy+16,31,11,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,1650)<450)
+    if(dist(hero.x,hero.y,430,1650)<980)
       label(430,1438,label1220||'⛺ اردوگاه درهٔ یخ‌زده','#dff4ff',20,true);
   }};}
 function frozenShrine1190(label1220){
@@ -3930,7 +3930,7 @@ function frozenShrine1190(label1220){
     x.strokeStyle='rgba(200,240,255,.58)';x.lineWidth=3.4;
     for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
       x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,440)<460)
+    if(dist(hero.x,hero.y,430,440)<980)
       label(430,202,label1220||'✦ زیارتگاه آهن سرد','#dff4ff',20,true);
   }};}
 function frozenWatch1190(label1220){
@@ -3976,7 +3976,7 @@ function frozenWatch1190(label1220){
     x.fillStyle='#3a7ca8';x.beginPath();x.moveTo(1620,84);
     x.quadraticCurveTo(1664,92+wave,1684,110+wave);
     x.quadraticCurveTo(1652,118,1620,114);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1620,500)<460)
+    if(dist(hero.x,hero.y,1620,500)<980)
       label(1620,52,label1220||'🛖 کلبهٔ دیده‌بانی دره','#dff4ff',20,true);
   }};}
 function frozenRuins1190(label1220){
@@ -4015,7 +4015,7 @@ function frozenRuins1190(label1220){
       x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
       x.fillStyle='rgba(255,255,255,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1650)<450)
+    if(dist(hero.x,hero.y,1620,1650)<980)
       label(1620,1438,label1220||'🏛 ویرانهٔ پل‌بانان آهن سرد','#dff4ff',20,true);
   }};}
 const TREES1190=[[220,420,1],[620,260,.85],[1420,260,.85],[1880,420,.95],
@@ -4255,7 +4255,7 @@ function mineCamp1191(){
     for(let k=0;k<7;k++){x.fillStyle=k%2?'#7c8a96':'#5d6874';x.beginPath();
       x.arc(292+k*16,1762-hash(k,3)*14,10,0,7);x.fill();
       x.fillStyle='#d89a5a';x.beginPath();x.arc(296+k*16,1758-hash(k,3)*14,3.4,0,7);x.fill()}
-    if(dist(hero.x,hero.y,430,1650)<450)
+    if(dist(hero.x,hero.y,430,1650)<980)
       label(430,1438,'⛺ اردوگاه معدنچیان رها شده','#dff4ff',20,true);
   }};}
 function mineShrine1191(){
@@ -4290,7 +4290,7 @@ function mineShrine1191(){
     x.strokeStyle='rgba(240,200,150,.58)';x.lineWidth=3.4;
     for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
       x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,440)<460)
+    if(dist(hero.x,hero.y,430,440)<980)
       label(430,202,'✦ زیارتگاه رگهٔ آهن','#dff4ff',20,true);
   }};}
 function mineWatch1191(){
@@ -4336,7 +4336,7 @@ function mineWatch1191(){
     x.fillStyle='#b87333';x.beginPath();x.moveTo(1620,84);
     x.quadraticCurveTo(1664,92+wave,1684,110+wave);
     x.quadraticCurveTo(1652,118,1620,114);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1620,500)<460)
+    if(dist(hero.x,hero.y,1620,500)<980)
       label(1620,52,'🛖 کلبهٔ دیده‌بانی معدن','#dff4ff',20,true);
   }};}
 function mineRuins1191(){
@@ -4382,7 +4382,7 @@ function mineRuins1191(){
       x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
       x.fillStyle='rgba(255,255,255,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1650)<450)
+    if(dist(hero.x,hero.y,1620,1650)<980)
       label(1620,1398,'🏛 ویرانهٔ معدن آهن رها شده','#dff4ff',20,true);
   }};}
 const TREES1191=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
@@ -4528,7 +4528,7 @@ function mineCart(px,py,seed){return{y:py,x:px,f:()=>{
     x.lineTo(ox+18,oy+14);x.closePath();x.fill();
     x.fillStyle='#d89a5a';x.beginPath();x.arc(ox+2,oy-2,4,0,7);x.fill()}
   x.fillStyle='#eef7fc';x.beginPath();x.ellipse(px-24,py-72,42,11,.12,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<330)label(px,py-126,'⛏️ واگن سنگ آهن','#dff4ff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-126,'⛏️ واگن سنگ آهن','#dff4ff',18,true);
 }}}
 function mineMouth(px,py){return{y:py,x:px,f:()=>{
   shadowE(px,py+16,190);
@@ -4545,7 +4545,7 @@ function mineMouth(px,py){return{y:py,x:px,f:()=>{
   const f=.5+.5*Math.sin(T*2.5);
   x.fillStyle='rgba(255,'+(190+Math.floor(40*f))+',110,.95)';
   x.beginPath();x.ellipse(px,py-78,11,17+4*f,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<380)label(px,py-252,'⛏️ دهانه معدن آهن','#dff4ff',19,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-252,'⛏️ دهانه معدن آهن','#dff4ff',19,true);
 }}}
 /* v1192 Crystal Cave mine elevator main environment: cage,
    counterweight, rails, carts and crystals kept; crystal-miners
@@ -4688,7 +4688,7 @@ function crystalCamp1192(){
       x.moveTo(mx-10,my+10);x.lineTo(mx,my-24-hash(k,5)*16);x.lineTo(mx+10,my+10);
       x.closePath();x.fill();
       x.fillStyle='#57b8d8';x.beginPath();x.arc(mx,my-4,3.4,0,7);x.fill()}
-    if(dist(hero.x,hero.y,430,1650)<450)
+    if(dist(hero.x,hero.y,430,1650)<980)
       label(430,1438,'⛺ اردوگاه بلورکاوان','#dff4ff',20,true);
   }};}
 function crystalShrine1192(){
@@ -4723,7 +4723,7 @@ function crystalShrine1192(){
     x.strokeStyle='rgba(190,240,255,.58)';x.lineWidth=3.4;
     for(let k=0;k<3;k++){const ph=(T*.4+k*.33)%1;
       x.beginPath();x.ellipse(430,336,28+ph*128,10+ph*40,0,0,7);x.stroke()}
-    if(dist(hero.x,hero.y,430,440)<460)
+    if(dist(hero.x,hero.y,430,440)<980)
       label(430,202,'✦ زیارتگاه بلور سرد','#dff4ff',20,true);
   }};}
 function crystalWatch1192(){
@@ -4773,7 +4773,7 @@ function crystalWatch1192(){
     x.fillStyle='#57b8d8';x.beginPath();x.moveTo(1620,84);
     x.quadraticCurveTo(1664,92+wave,1684,110+wave);
     x.quadraticCurveTo(1652,118,1620,114);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,1620,500)<460)
+    if(dist(hero.x,hero.y,1620,500)<980)
       label(1620,52,'🛖 کلبهٔ دیده‌بانی غار بلور','#dff4ff',20,true);
   }};}
 function crystalRuins1192(){
@@ -4818,7 +4818,7 @@ function crystalRuins1192(){
       x.ellipse(bx,1652,15,28+9*f,0,0,7);x.fill();
       x.fillStyle='rgba(255,255,255,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1650)<450)
+    if(dist(hero.x,hero.y,1620,1650)<980)
       label(1620,1398,'🏛 ویرانهٔ معدن بلور','#dff4ff',20,true);
   }};}
 const TREES1192=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
@@ -5002,7 +5002,7 @@ function windCamp1193(title1194='⛺ اردوگاه بادگیر'){
       x.quadraticCurveTo(492,1764+dy,526,1744+dy);x.stroke()}
     x.fillStyle='#6e5a38';x.fillRect(366,1738,128,34);
     x.fillStyle='#eef7fc';x.fillRect(366,1732,128,10);
-    if(dist(hero.x,hero.y,430,1650)<450)
+    if(dist(hero.x,hero.y,430,1650)<980)
       label(430,1438,title1194,'#dff4ff',20,true);
   }};}
 function windShrine1193(title1194='✦ زیارتگاه باد سرد',lx1194=330,ly1194=650,hx1194=330,hy1194=860){
@@ -5038,7 +5038,7 @@ function windShrine1193(title1194='✦ زیارتگاه باد سرد',lx1194=33
     for(let k=0;k<4;k++){const ph=(T*.55+k*.25)%1;
       x.beginPath();x.moveTo(238+ph*44,806-k*24);
       x.quadraticCurveTo(330,776-k*24,424-ph*30,806-k*24);x.stroke()}
-    if(dist(hero.x,hero.y,hx1194,hy1194)<460)
+    if(dist(hero.x,hero.y,hx1194,hy1194)<980)
       label(lx1194,ly1194,title1194,'#dff4ff',20,true);
   }};}
 function windWatch1193(title1194='🛖 کلبهٔ دیده‌بانی دژ بادگیر',lx1194=1720,ly1194=462,hx1194=1720,hy1194=900){
@@ -5074,7 +5074,7 @@ function windWatch1193(title1194='🛖 کلبهٔ دیده‌بانی دژ با�
     const wave=Math.sin(T*4.8)*9;x.fillStyle='#c0392b';x.beginPath();
     x.moveTo(1720,494);x.quadraticCurveTo(1768,502+wave,1790,520+wave);
     x.quadraticCurveTo(1756,528,1720,524);x.closePath();x.fill();
-    if(dist(hero.x,hero.y,hx1194,hy1194)<460)
+    if(dist(hero.x,hero.y,hx1194,hy1194)<980)
       label(lx1194,ly1194,title1194,'#dff4ff',20,true);
   }};}
 function windRuins1193(title1194='🏛 ویرانهٔ دژ بادگیر'){
@@ -5115,7 +5115,7 @@ function windRuins1193(title1194='🏛 ویرانهٔ دژ بادگیر'){
       x.beginPath();x.ellipse(bx+Math.sin(T*3+bx)*5,1652,15,28+9*f,0,0,7);x.fill();
       x.fillStyle='rgba(255,240,190,.98)';x.beginPath();
       x.ellipse(bx,1660,7,16+5*f,0,0,7);x.fill()}
-    if(dist(hero.x,hero.y,1620,1650)<450)
+    if(dist(hero.x,hero.y,1620,1650)<980)
       label(1620,1398,title1194,'#dff4ff',20,true);
   }};}
 const TREES1193=[[220,320,1],[620,240,.85],[900,300,.7],[1160,300,.7],
@@ -5406,7 +5406,7 @@ function peakArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#c9a44a';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(170,230,255,.8)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,34+Math.sin(T*3)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,246,'👑 قله آهنین برفی — آهن‌سرد، پادشاه قله خاموش','#dff4ff',20,true);
 }}}
 const PIL35=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
@@ -5528,7 +5528,7 @@ function saltCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.fillStyle='rgba(255,255,255,.85)';x.beginPath();
     x.moveTo(-5*s,-8*s);x.lineTo(0,-c[1]*s);x.lineTo(5*s,-10*s);x.closePath();x.fill();
     x.restore()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-170*s,'🧂 بلور نمک','#eafcff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-170*s,'🧂 بلور نمک','#eafcff',18,true);
 }}}
 function seaBand(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1210||vy+cam.viewH<870)return;
@@ -5628,7 +5628,7 @@ function crateBarrel(px,py,seed){return{y:py,x:px,f:()=>{
   for(const dy of[-52,-24,2]){x.beginPath();x.moveTo(px+18,py+dy);
     x.quadraticCurveTo(px+47,py+dy+9,px+76,py+dy);x.stroke()}
   x.fillStyle='#f2eee2';x.beginPath();x.ellipse(px-22,py-68,36,10,.1,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<300)label(px,py-104,'📦 بار ساحل','#eafcff',17,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-104,'📦 بار ساحل','#eafcff',17,true);
 }}}
 /* v1195 Salt Shore pier main environment: deck, moored boat,
    waves, gulls and palms kept; saltfarers camp, pier-keepers
@@ -5835,7 +5835,7 @@ function shipWreck(px,py){return{y:py,x:px,f:()=>{
   x.beginPath();x.moveTo(168,34);x.lineTo(168,96);x.stroke();
   x.beginPath();x.moveTo(140,52);x.lineTo(196,52);x.stroke();
   x.restore();
-  if(dist(hero.x,hero.y,px,py)<460)label(px,py-330,'🚢 کشتی شکسته غرقاب','#eafcff',19,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-330,'🚢 کشتی شکسته غرقاب','#eafcff',19,true);
 }}}
 /* v1196 Shipwreck cliff climb main environment: mast, torn
    sail, anchor, handhold rocks and rope kept; wreckfarers
@@ -6056,7 +6056,7 @@ function lightningRod(px,py,s,seed){return{y:py,x:px,f:()=>{
       gg.addColorStop(1,'rgba(150,220,255,0)');
       x.fillStyle=gg;x.beginPath();
       x.ellipse(gx,py+6,44*s,14*s,0,0,7);x.fill()}}
-  if(dist(hero.x,hero.y,px,py)<340)label(px,py-318*s,'⚡ برق‌گیر صخره','#eafcff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-318*s,'⚡ برق‌گیر صخره','#eafcff',18,true);
 }}}
 /* v1197 Lightning Rocks salt stones main environment: brine,
    bobbing salt stones, lightning rods and sparks kept;
@@ -6467,7 +6467,7 @@ function stormArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#c9a44a';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(220,248,255,.85)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,34+Math.sin(T*3.2)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,240,'👑 چشم طوفان — موج‌خوار نمکی، پادشاه چشم طوفان','#eafcff',20,true);
 }}}
 /* v1199 Eye of Storm main environment: vortex, walls,
@@ -6650,7 +6650,7 @@ function glassShard(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.strokeStyle='rgba(90,70,44,.5)';x.lineWidth=2.4;x.beginPath();
     x.moveTo(-15*s,0);x.lineTo(0,-c[1]*s);x.lineTo(15*s,0);x.stroke();
     x.restore()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-166*s,'🪞 خرده‌آینهٔ بیابان','#fff3cf',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-166*s,'🪞 خرده‌آینهٔ بیابان','#fff3cf',18,true);
 }}}
 function desertPalm(px,py,s,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+12,62*s);
@@ -6720,7 +6720,7 @@ function sunObelisk(px,py,s,seed){return{y:py,x:px,f:()=>{
     x.beginPath();x.moveTo(px+Math.cos(ang)*31*s,py-226*s+Math.sin(ang)*31*s);
     x.lineTo(px+Math.cos(ang)*(44+7*f)*s,py-226*s+Math.sin(ang)*(44+7*f)*s);x.stroke()}
   x.fillStyle='#fff0bc';x.beginPath();x.arc(px,py-226*s,15*s,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<340)label(px,py-300*s,'☀️ ستون خورشید','#fff3cf',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-300*s,'☀️ ستون خورشید','#fff3cf',18,true);
 }}}
 function glassCanyon(cam){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>1210||vy+cam.viewH<870)return;
@@ -6897,7 +6897,7 @@ function glassCamp1200(lbl1200){return{y:1690,x:430,f:()=>{
   x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
   x.strokeStyle='#6b4a2c';x.lineWidth=16;x.lineCap='round';x.beginPath();
   x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
-  if(dist(hero.x,hero.y,430,1650)<450)
+  if(dist(hero.x,hero.y,430,1650)<980)
     label(430,1438,lbl1200||'⛺ اردوگاه شیشه‌روان','#fff3cf',20,true);
 }}}
 function glassRuins1200(lbl1200,cx1200,cy1200){return{y:(cy1200||1650)+40,x:cx1200||1620,f:()=>{x.save();x.translate((cx1200||1620)-1620,(cy1200||1650)-1650);
@@ -6921,7 +6921,7 @@ function glassRuins1200(lbl1200,cx1200,cy1200){return{y:(cy1200||1650)+40,x:cx12
   x.fillStyle='#e8cf9e';x.beginPath();x.arc(1620,1536,26,0,7);x.fill();
   x.strokeStyle='#c9a44a';x.lineWidth=8;x.lineCap='round';x.beginPath();
   x.moveTo(1644,1580);x.quadraticCurveTo(1706,1510,1688,1448);x.stroke();
-  if(dist(hero.x,hero.y,cx1200||1620,cy1200||1650)<450)
+  if(dist(hero.x,hero.y,cx1200||1620,cy1200||1650)<980)
     label(1620,1330,lbl1200||'🏛 ویرانهٔ پل‌بانان شیشه‌ای','#fff3cf',20,true);x.restore();
 }}}
 function glassShrine1200(lbl1200){return{y:510,x:430,f:()=>{
@@ -6948,7 +6948,7 @@ function glassShrine1200(lbl1200){return{y:510,x:430,f:()=>{
   x.lineTo(430,300);x.lineTo(454,396);x.closePath();x.fill();
   x.fillStyle='rgba(95,147,168,.85)';x.beginPath();
   x.moveTo(430,300);x.lineTo(454,396);x.lineTo(430,396);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,430,442)<460)
+  if(dist(hero.x,hero.y,430,442)<980)
     label(430,250,lbl1200||'✦ زیارتگاه آینه و خورشید','#fff3cf',20,true);
 }}}
 function glassWatch1200(lbl1200){return{y:590,x:1720,f:()=>{
@@ -6976,7 +6976,7 @@ function glassWatch1200(lbl1200){return{y:590,x:1720,f:()=>{
   const wave=Math.sin(T*4.6)*9;x.fillStyle='#c9a44a';x.beginPath();
   x.moveTo(1720,160);x.quadraticCurveTo(1770,168+wave,1792,186+wave);
   x.quadraticCurveTo(1752,192,1720,196);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1720,480)<460)
+  if(dist(hero.x,hero.y,1720,480)<980)
     label(1720,120,lbl1200||'🛖 کلبهٔ دیده‌بانی دره','#fff3cf',20,true);
 }}}
 const TREES1200=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
@@ -7143,7 +7143,7 @@ function mirrorKiln(px,py){return{y:py,x:px,f:()=>{
   x.beginPath();x.ellipse(px,py-34,26,34+8*f,0,0,7);x.fill();
   x.fillStyle='rgba(255,238,190,.97)';
   x.beginPath();x.ellipse(px,py-26,12,20+5*f,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<460)label(px,py-330,'🔥 کورهٔ آینه‌کاران','#fff3cf',19,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-330,'🔥 کورهٔ آینه‌کاران','#fff3cf',19,true);
 }}}
 const TREES1201=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
  [1420,240,.85],[1880,320,.9],[240,620,.8],[620,620,.7],[1880,620,.8],
@@ -7641,7 +7641,7 @@ function mirrorArena(){return{y:640,x:1024,f:()=>{
   x.moveTo(1006,518);x.lineTo(1024,472);x.lineTo(1042,518);x.closePath();x.fill();
   x.strokeStyle='rgba(255,246,214,.9)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.2)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,240,'👑 قلب آینه سوخته — اژدهای آینه سوخته','#fff3cf',20,true);
 }}}
 /* v1204 Burnt Mirror boss arena main environment: cracked
@@ -7843,7 +7843,7 @@ function glowMushroom(px,py,s,seed){return{y:py,x:px,f:()=>{
   for(let k=0;k<4;k++){const rise=((T*34+seed*29+k*23)%76);
     x.fillStyle='rgba(205,255,232,.82)';x.beginPath();
     x.arc(px+sway+Math.sin(seed+k*6+T)*48*s,py-190*s-rise,2.8*s,0,7);x.fill()}
-  if(dist(hero.x,hero.y,px,py)<340)label(px,py-282*s,'🍄 قارچ نورانی','#d9ffe9',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-282*s,'🍄 قارچ نورانی','#d9ffe9',18,true);
 }}}
 function glowCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+13,56*s);
@@ -7870,7 +7870,7 @@ function glowCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.fillStyle='rgba(225,255,242,.9)';
   for(let k=0;k<3;k++){const rise=((T*38+seed*31+k*27)%82);
     x.beginPath();x.arc(px+Math.sin(seed+k*7+T)*24*s,py-34*s-rise,2.6*s,0,7);x.fill()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-174*s,'💎 بلور خوابیدهٔ نورانی','#d9ffe9',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-174*s,'💎 بلور خوابیدهٔ نورانی','#d9ffe9',18,true);
 }}}
 function sporeVent(px,py,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+10,48);
@@ -8071,7 +8071,7 @@ function sporeCamp1205(label1206){return{y:1690,x:430,f:()=>{
   x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
   x.strokeStyle='#2c2119';x.lineWidth=16;x.lineCap='round';x.beginPath();
   x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
-  if(dist(hero.x,hero.y,430,1650)<450)
+  if(dist(hero.x,hero.y,430,1650)<980)
     label(430,1438,label1206||'⛺ اردوگاه هاگ‌روان','#d9ffe9',20,true);
 }}}
 function sporeRuins1205(label1206){return{y:1690,x:1620,f:()=>{
@@ -8103,7 +8103,7 @@ function sporeRuins1205(label1206){return{y:1690,x:1620,f:()=>{
   x.quadraticCurveTo(1620,1530,1574,1518);x.closePath();x.fill();
   x.strokeStyle='#69c96f';x.lineWidth=8;x.lineCap='round';x.beginPath();
   x.moveTo(1644,1580);x.quadraticCurveTo(1706,1510,1688,1448);x.stroke();
-  if(dist(hero.x,hero.y,1620,1650)<450)
+  if(dist(hero.x,hero.y,1620,1650)<980)
     label(1620,1330,label1206||'🏛 ویرانهٔ کلاهک‌بانان','#d9ffe9',20,true);
 }}}
 function sporeShrine1205(label1206){return{y:510,x:430,f:()=>{
@@ -8136,7 +8136,7 @@ function sporeShrine1205(label1206){return{y:510,x:430,f:()=>{
   x.fillStyle='rgba(245,255,248,.92)';
   for(const d of[[-34,-24,9],[4,-40,8],[36,-18,7]]){x.beginPath();
     x.ellipse(432+d[0],316+d[1],d[2],d[2]*.48,-.25,0,7);x.fill()}
-  if(dist(hero.x,hero.y,430,442)<460)
+  if(dist(hero.x,hero.y,430,442)<980)
     label(430,230,label1206||'✦ زیارتگاه کلاهک نورانی','#d9ffe9',20,true);
 }}}
 function sporeWatch1205(label1206,dy1208){dy1208=dy1208||0;return{y:590+dy1208,x:1720,f:()=>{x.save();x.translate(0,dy1208); /* v1208 watch can sit clear of the east pool */
@@ -8166,7 +8166,7 @@ function sporeWatch1205(label1206,dy1208){dy1208=dy1208||0;return{y:590+dy1208,x
   const wave=Math.sin(T*4.6)*9;x.fillStyle='#35c9a7';x.beginPath();
   x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
   x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1720,480+dy1208)<460)
+  if(dist(hero.x,hero.y,1720,480+dy1208)<980)
     label(1720,130,label1206||'🛖 کلبهٔ دیده‌بانی درهٔ هاگ','#d9ffe9',20,true);
   x.restore()}}}
 const MUSH1205=[[220,320,.95],[620,240,.85],[900,300,.7],[1160,300,.7],
@@ -8874,7 +8874,7 @@ function motherArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#eafff4';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(240,255,248,.88)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.1)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,196,'👑 قلب تاریکی نورانی — قارچ‌مادر تاریک‌نور','#d9ffe9',20,true);
 }}}
 
@@ -9060,7 +9060,7 @@ function gearPile(px,py,s,seed){return{y:py,x:px,f:()=>{
   drawGearShape(px+2*s,py-92*s,30*s,T*.5+seed*3,'#5d4a30','#b98f3e');
   x.strokeStyle='#2c2119';x.lineCap='round';x.lineWidth=8*s;
   x.beginPath();x.moveTo(px-48*s,py+12);x.quadraticCurveTo(px,py-28*s,px+50*s,py+10);x.stroke();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-154*s,'⚙️ چرخ‌دندهٔ مرده','#ffe9a8',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-154*s,'⚙️ چرخ‌دندهٔ مرده','#ffe9a8',18,true);
 }}}
 function ruinedClockHouse(px,py,s,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+14,92*s);
@@ -9105,7 +9105,7 @@ function ruinedClockHouse(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.lineWidth=3*s;x.beginPath();x.moveTo(px,py-126*s);
   x.lineTo(px+Math.cos(T*4.2+seed)*22*s,py-126*s+Math.sin(T*4.2+seed)*22*s);x.stroke();
   drawGearShape(px-66*s,py-18*s,20*s,T*.6+seed,'#6e5636','#c9a44a');
-  if(dist(hero.x,hero.y,px,py)<340)label(px,py-262*s,'🏚️ خانهٔ ساعت شکسته','#ffe9a8',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-262*s,'🏚️ خانهٔ ساعت شکسته','#ffe9a8',18,true);
 }}}
 function clockLamp(px,py,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+11,44);
@@ -9244,7 +9244,7 @@ function clockCamp1210(labelText){return{y:1690,x:430,f:()=>{
   x.ellipse(430,1652,11,23+7*f,0,0,7);x.fill();
   x.strokeStyle='#2c2119';x.lineWidth=16;x.lineCap='round';x.beginPath();
   x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
-  if(dist(hero.x,hero.y,430,1650)<450)
+  if(dist(hero.x,hero.y,430,1650)<980)
     label(430,1438,labelText||'⛺ اردوگاه ساعت‌روان','#ffe9a8',20,true);
 }}}
 function clockRuins1210(labelText){return{y:1690,x:1620,f:()=>{
@@ -9269,7 +9269,7 @@ function clockRuins1210(labelText){return{y:1690,x:1620,f:()=>{
   x.moveTo(1620,1528);x.lineTo(1620+Math.cos(T*.7)*28,1528+Math.sin(T*.7)*28);x.stroke();
   x.lineWidth=4;x.beginPath();x.moveTo(1620,1528);
   x.lineTo(1620+Math.cos(T*4.2)*34,1528+Math.sin(T*4.2)*34);x.stroke();
-  if(dist(hero.x,hero.y,1620,1650)<450)
+  if(dist(hero.x,hero.y,1620,1650)<980)
     label(1620,1330,labelText||'🏛 ویرانهٔ پل‌بانان','#ffe9a8',20,true);
 }}}
 function clockShrine1210(labelText){return{y:510,x:430,f:()=>{
@@ -9299,7 +9299,7 @@ function clockShrine1210(labelText){return{y:510,x:430,f:()=>{
   x.moveTo(430,330);x.lineTo(430+Math.cos(-T*.7)*23,330+Math.sin(-T*.7)*23);x.stroke();
   x.lineWidth=3.4;x.beginPath();x.moveTo(430,330);
   x.lineTo(430+Math.cos(-T*4.2)*28,330+Math.sin(-T*4.2)*28);x.stroke();
-  if(dist(hero.x,hero.y,430,442)<460)
+  if(dist(hero.x,hero.y,430,442)<980)
     label(430,230,labelText||'✦ زیارتگاه ثانیهٔ گمشده','#ffe9a8',20,true);
 }}}
 function clockWatch1210(labelText){return{y:590,x:1720,f:()=>{
@@ -9330,7 +9330,7 @@ function clockWatch1210(labelText){return{y:590,x:1720,f:()=>{
   const wave=Math.sin(T*4.6)*9;x.fillStyle='#c9a44a';x.beginPath();
   x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
   x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1720,480)<460)
+  if(dist(hero.x,hero.y,1720,480)<980)
     label(1720,130,labelText||'🛖 کلبهٔ دیده‌بانی پل چرخ‌دنده','#ffe9a8',20,true);
 }}}
 function richGearDetail1210(cam,roof1211){
@@ -9630,7 +9630,7 @@ function marketStall(px,py,s,seed){return{y:py,x:px,f:()=>{
   x.strokeStyle='#6e5636';x.lineWidth=4*s;x.beginPath();x.arc(px+48*s,py-100*s,20*s,0,7);x.stroke();
   x.strokeStyle='#2c2119';x.lineWidth=3.4*s;x.beginPath();x.moveTo(px+48*s,py-100*s);
   x.lineTo(px+48*s+Math.cos(T*3+seed)*14*s,py-100*s+Math.sin(T*3+seed)*14*s);x.stroke();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-226*s,'⚖️ دکهٔ بازار چرخ‌دنده‌ها','#ffe9a8',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-226*s,'⚖️ دکهٔ بازار چرخ‌دنده‌ها','#ffe9a8',18,true);
 }}}
 /* v1212 Ruined Clock City pendulum gear market main environment:
    swinging pendulums and dead gear-market pit kept; market-farers
@@ -9903,7 +9903,7 @@ function clockHeartArena(){const low1214=typeof perfScale!=='undefined'&&perfSca
   x.fillStyle='#fff3cf';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(255,243,207,.9)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.1)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,180,'👑 قلب ساعت شهر — آخرین ثانیهٔ زنده','#ffe9a8',20,true);
 }}}
 const PIL75=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
@@ -10029,7 +10029,7 @@ function obsidianRock(px,py,s,seed){return{y:py,x:px,f:()=>{
   const f=.5+.5*Math.sin(T*2.7+seed);
   x.fillStyle='rgba(255,170,80,'+(.5+.35*f)+')';
   x.beginPath();x.ellipse(px,py-8*s,30*s,8*s,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-168*s,'🖤 سنگ ابسیدین','#ffb27a',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-168*s,'🖤 سنگ ابسیدین','#ffb27a',18,true);
 }}}
 function emberVent(px,py,seed){return{y:py,x:px,f:()=>{
   const low1215=typeof perfScale!=='undefined'&&perfScale<.62;
@@ -10069,7 +10069,7 @@ function fireCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   else{const g=x.createRadialGradient(px,py-72*s,3,px,py-72*s,76*s);
   g.addColorStop(0,'rgba(255,180,90,'+(.42+.3*f)+')');g.addColorStop(1,'rgba(255,90,20,0)');
   x.fillStyle=g;x.beginPath();x.arc(px,py-72*s,76*s,0,7);x.fill()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-182*s,'🔥 بلور آتش','#ffb27a',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-182*s,'🔥 بلور آتش','#ffb27a',18,true);
 }}}
 function lavaBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>y1+80||vy+cam.viewH<y0-80)return;
@@ -10160,7 +10160,7 @@ function ashTree1215(px,py,s,seed){return{y:py,x:px,f:()=>{
   for(let k=0;k<7;k++){const f=.5+.5*Math.sin(T*3.2+seed+k*1.7);
     x.fillStyle='rgba(255,'+(140+Math.round(60*f))+',60,.95)';x.beginPath();
     x.arc(px+Math.sin(seed+k*2.4)*58*s,py-(150+((k*29)%66))*s,(3.4+2.4*f)*s,0,7);x.fill()}
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-268*s,'🌋 درخت خاکستر','#ffb27a',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-268*s,'🌋 درخت خاکستر','#ffb27a',18,true);
 }}}
 function lavaLamp1215(px,py,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+11,44);
@@ -10203,7 +10203,7 @@ function volcanoCamp1215(labelText){return{y:1690,x:430,f:()=>{
   x.ellipse(430,1652,11,24+7*f,0,0,7);x.fill();
   x.strokeStyle='#1c100c';x.lineWidth=16;x.lineCap='round';x.beginPath();
   x.moveTo(326,1718);x.lineTo(522,1728);x.stroke();
-  if(dist(hero.x,hero.y,430,1650)<450)
+  if(dist(hero.x,hero.y,430,1650)<980)
     label(430,1438,labelText||'⛺ اردوگاه دامنه‌روان','#ffb27a',20,true);
 }}}
 function volcanoRuins1215(labelText){return{y:1690,x:1620,f:()=>{
@@ -10225,7 +10225,7 @@ function volcanoRuins1215(labelText){return{y:1690,x:1620,f:()=>{
   x.moveTo(1588,1560);x.lineTo(1620,1458-10*f);x.lineTo(1652,1560);x.closePath();x.fill();
   x.fillStyle='#ffd28a';x.beginPath();
   x.moveTo(1606,1560);x.lineTo(1620,1500-8*f);x.lineTo(1634,1560);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1620,1650)<450)
+  if(dist(hero.x,hero.y,1620,1650)<980)
     label(1620,1330,labelText||'🏛 ویرانهٔ پل‌بانان گدازه','#ffb27a',20,true);
 }}}
 function volcanoShrine1215(labelText){return{y:510,x:430,f:()=>{
@@ -10253,7 +10253,7 @@ function volcanoShrine1215(labelText){return{y:510,x:430,f:()=>{
   x.moveTo(392,396);x.lineTo(430,282-12*f);x.lineTo(468,396);x.closePath();x.fill();
   x.fillStyle='#ffd28a';x.beginPath();
   x.moveTo(414,396);x.lineTo(430,326-10*f);x.lineTo(446,396);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,430,442)<460)
+  if(dist(hero.x,hero.y,430,442)<980)
     label(430,230,labelText||'✦ زیارتگاه اخگر نخست','#ffb27a',20,true);
 }}}
 function volcanoWatch1215(labelText){return{y:590,x:1720,f:()=>{
@@ -10279,7 +10279,7 @@ function volcanoWatch1215(labelText){return{y:590,x:1720,f:()=>{
   const wave=Math.sin(T*4.6)*9;x.fillStyle='#ff8a3a';x.beginPath();
   x.moveTo(1720,178);x.quadraticCurveTo(1770,186+wave,1792,204+wave);
   x.quadraticCurveTo(1752,210,1720,214);x.closePath();x.fill();
-  if(dist(hero.x,hero.y,1720,480)<460)
+  if(dist(hero.x,hero.y,1720,480)<980)
     label(1720,130,labelText||'🛖 کلبهٔ دیده‌بانی پل گدازه','#ffb27a',20,true);
 }}}
 function richLavaDetail1215(cam){
@@ -10914,7 +10914,7 @@ function moltenHeartArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#fff0d0';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(255,240,208,.9)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*3.1)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,180,'👑 قلب مذاب زمین — قلب زمینِ بیدار','#ffb27a',20,true);
 }}}
 const PIL85=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
@@ -11077,7 +11077,7 @@ function iceShardRock(px,py,s,seed){return{y:py,x:px,f:()=>{
   const f=.5+.5*Math.sin(T*2.4+seed);
   x.fillStyle='rgba(255,255,255,'+(.45+.35*f)+')';
   x.beginPath();x.ellipse(px,py-8*s,30*s,8*s,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-168*s,'❄️ تیغهٔ یخ ابدی','#bfe6ff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-168*s,'❄️ تیغهٔ یخ ابدی','#bfe6ff',18,true);
 }}}
 function frostVent(px,py,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+12,58);
@@ -11113,7 +11113,7 @@ function iceCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   const g=x.createRadialGradient(px,py-72*s,3,px,py-72*s,76*s);
   g.addColorStop(0,'rgba(170,220,255,'+(.36+.28*f)+')');g.addColorStop(1,'rgba(110,180,235,0)');
   x.fillStyle=g;x.beginPath();x.arc(px,py-72*s,76*s,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-182*s,'💎 بلور یخ','#bfe6ff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-182*s,'💎 بلور یخ','#bfe6ff',18,true);
 }}}
 function frozenBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>y1+80||vy+cam.viewH<y0-80)return;
@@ -11567,7 +11567,7 @@ function eternalIceArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#eaf7ff';x.beginPath();x.arc(1024,498,19,0,7);x.fill();
   x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,498,36+Math.sin(T*2.8)**2*10,13,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,180,'👑 قلب یخ ابدی — وایزرون، پادشاه یخ ابدی','#bfe6ff',20,true);
 }}}
 const PIL95=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
@@ -11632,7 +11632,7 @@ function skyShardRock(px,py,s,seed){return{y:py,x:px,f:()=>{
   const f=.5+.5*Math.sin(T*2.5+seed);
   x.fillStyle='rgba(255,205,120,'+(.35+.35*f)+')';
   x.beginPath();x.ellipse(px,py-9*s,30*s,8*s,0,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-178*s,'🌌 تیغهٔ شکاف آسمان','#e6ccff',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-178*s,'🌌 تیغهٔ شکاف آسمان','#e6ccff',18,true);
 }}}
 function riftVent(px,py,seed){return{y:py,x:px,f:()=>{
   shadowE(px,py+12,58);
@@ -11668,7 +11668,7 @@ function crownCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
   const g=x.createRadialGradient(px,py-76*s,3,px,py-76*s,80*s);
   g.addColorStop(0,'rgba(255,205,120,'+(.36+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
   x.fillStyle=g;x.beginPath();x.arc(px,py-76*s,80*s,0,7);x.fill();
-  if(dist(hero.x,hero.y,px,py)<320)label(px,py-192*s,'👑 بلور تاج خاکستر','#ffd75e',18,true);
+  if(dist(hero.x,hero.y,px,py)<980)label(px,py-192*s,'👑 بلور تاج خاکستر','#ffd75e',18,true);
 }}}
 function riftBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
   if(vy>y1+80||vy+cam.viewH<y0-80)return;
@@ -12041,7 +12041,7 @@ function kayronArena(){return{y:640,x:1024,f:()=>{
   x.fillStyle='#e6ccff';x.beginPath();x.arc(1024,500,20,0,7);x.fill();
   x.strokeStyle='rgba(255,205,120,.95)';x.lineWidth=4;
   x.beginPath();x.ellipse(1024,500,38+Math.sin(T*2.9)**2*10,14,0,0,7);x.stroke();
-  if(dist(hero.x,hero.y,1024,574)<480)
+  if(dist(hero.x,hero.y,1024,574)<980)
     label(1024,172,'👑 قلب شکاف آسمان — کایرون، نگهبان نهایی تاج خاکستر','#ffd75e',20,true);
 }}}
 const PIL105=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
@@ -12071,17 +12071,78 @@ AREAS.z10_5={solids(px,py){
 
 window.__dangerSeparate1161={areas:AREAS,logCorridor:52,ravine:[946,1154]};
 const prevDraw=drawRegionScene,prevSolid=solidAt;
+/* v1221 urgent all-regions root fix: rich main design first frame.
+   Static direct layer (ground, rich detail, bands, branch paths)
+   renders once per area at full rich density into a 2048 canvas;
+   separate entities are collected once and drawn live each frame
+   with depth, animation and labels. Frame cost = one blit plus
+   entities, so FPS is safe and ground is never simple/coarse on
+   phone. LRU keeps current+next area only. */
+const areaCache1221=new Map();let areaBuilds1221=0,lastWarm1221='';
+function buildArea1221(key,a){
+  if(typeof document==='undefined'||!document.createElement)return null;
+  let canvas;try{canvas=document.createElement('canvas')}catch(e){return null}
+  if(!canvas||!canvas.getContext)return null;
+  canvas.width=2048;canvas.height=2048;
+  const ctx1221=canvas.getContext('2d');if(!ctx1221)return null;
+  const mainX1221=x,savedPerf1221=(typeof perfScale!=='undefined')?perfScale:null;
+  let entry1221=null;
+  try{x=ctx1221;if(savedPerf1221!==null)perfScale=1; /* rich density once */
+    const ents1221=[];
+    a.draw({x:1024,y:1024,viewW:2048,viewH:2048},ents1221);
+    entry1221={canvas:canvas,ents:ents1221};areaBuilds1221++;
+  }catch(e){entry1221=null}
+  x=mainX1221;if(savedPerf1221!==null)perfScale=savedPerf1221;
+  return entry1221;
+}
+function areaLayer1221(key,a){
+  let entry1221=areaCache1221.get(key);
+  if(entry1221){areaCache1221.delete(key);areaCache1221.set(key,entry1221);
+    return entry1221}
+  entry1221=buildArea1221(key,a);
+  if(entry1221){areaCache1221.set(key,entry1221);
+    while(areaCache1221.size>2)
+      areaCache1221.delete(areaCache1221.keys().next().value)}
+  return entry1221;
+}
+function blitArea1221(canvas,cam){
+  const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
+  const ix1=Math.min(2048,vx+cam.viewW),iy1=Math.min(2048,vy+cam.viewH);
+  if(ix1<=ix0||iy1<=iy0)return;
+  x.imageSmoothingEnabled=true;
+  x.imageSmoothingQuality=(typeof perfScale!=='undefined'&&perfScale<.62)?'medium':'high';
+  x.drawImage(canvas,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+  if(vx<0)x.drawImage(canvas,0,iy0,2,iy1-iy0,vx,iy0,-vx,iy1-iy0);
+  if(vx+cam.viewW>2048)x.drawImage(canvas,2046,iy0,2,iy1-iy0,2048,iy0,vx+cam.viewW-2048,iy1-iy0);
+  if(vy<0)x.drawImage(canvas,ix0,0,ix1-ix0,2,ix0,vy,ix1-ix0,-vy);
+  if(vy+cam.viewH>2048)x.drawImage(canvas,ix0,2046,ix1-ix0,2,ix0,2048,ix1-ix0,vy+cam.viewH-2048);
+}
+window.__dangerCache1221=function(){return{builds:areaBuilds1221,
+  keys:Array.from(areaCache1221.keys())}};
 drawRegionScene=function(cam){
   const a=AREAS[scene];
   if(!a){prevDraw(cam);return}
   const i=sceneInfo(),R=REGIONS[i.r-1];
   if(window.__warmMonsterPainted306)window.__warmMonsterPainted306(i.r,i.zi);
-  const ents=[];
-  a.draw(cam,ents);
+  const warmKey1221=i.r+'-'+i.zi;
+  if(lastWarm1221!==warmKey1221){lastWarm1221=warmKey1221;
+    const nr1221=i.zi<5?i.r:i.r+1,nz1221=i.zi<5?i.zi+1:1;
+    if(nr1221<=10&&window.__warmMonsterPainted306)
+      window.__warmMonsterPainted306(nr1221,nz1221); /* next atlas decode early */
+    const nextKey1221='z'+nr1221+'_'+nz1221,nextArea1221=AREAS[nextKey1221];
+    if(nextArea1221&&typeof requestIdleCallback==='function')
+      requestIdleCallback(function(){try{areaLayer1221(nextKey1221,nextArea1221)}catch(e){}},
+        {timeout:4000}); /* next rich layer ready before entry, off frame path */
+  }
+  const layer1221=areaLayer1221(scene,a);
+  let ents;
+  if(layer1221){blitArea1221(layer1221.canvas,cam);ents=layer1221.ents.slice()}
+  else{ents=[];a.draw(cam,ents)}
   /* gates labels */
   for(const g of[{x:1024,y:1780,t:'⬇️ مرکز منطقه '+fa(i.r)},
                  {x:1024,y:300,t:i.zi>=5?'👑 باس منطقه':'⬆️ محدوده '+fa(i.zi+1)}])
-    if(dist(hero.x,hero.y,g.x,g.y)<430)label(g.x,g.y-112,g.t,'#ffd75e',20);
+    if(dist(hero.x,hero.y,g.x,g.y)<980)label(g.x,g.y-112,g.t,'#ffd75e',20);
   if(near&&near.x!==undefined){x.strokeStyle=near.type==='mob'?'#ff5a5a':'#ffd75e';
     x.lineWidth=4;x.beginPath();
     x.ellipse(near.x,near.type==='mob'?near.y+8:near.y+34,34+Math.sin(T*5)*3,12,0,0,7);x.stroke()} /* v1189 smaller near ring, no big yellow oval */
@@ -12097,10 +12158,16 @@ drawRegionScene=function(cam){
     ents.push({y:rp.y,x:rp.x,actor1193:true,f:()=>drawRemotePlayer(rp)});
   ents.push({y:hero.y+120,x:hero.x,actor1193:true,f:()=>{drawHeroRing();drawHero(1)}});
   ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,actor1193:true,f:drawCompanion});
-  const low1199=typeof perfScale!=='undefined'&&perfScale<.62;
-  const vy0=cam.y-cam.viewH/2-(low1199?170:260),vy1=cam.y+cam.viewH/2+(low1199?90:180);
-  const vx0=cam.x-cam.viewW/2-(low1199?90:210),vx1=cam.x+cam.viewW/2+(low1199?90:210); /* v1205 FPS tighter cull when struggling */
+  const vy0=cam.y-cam.viewH/2-460,vy1=cam.y+cam.viewH/2+360;
+  const vx0=cam.x-cam.viewW/2-380,vx1=cam.x+cam.viewW/2+380;
+  /* v1221 root: low-perf cull vx+-90 culled camp/shrine x430 and
+     ruins/watch x1620 whole on phone viewW880 (view 584..1464,
+     cull edge 494) though their wide bodies overlap the screen;
+     main designs never arrived. City-scale margins always; FPS
+     is saved by the cached static layer, not by deleting mains. */
   const visible1199=ents.filter(e=>e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1);
+  if(window.__dangerDebug1221)
+    window.__dangerDrawn1221=visible1199.map(e=>[e.x,e.y]);
   visible1199.sort((p,q)=>p.y-q.y); /* v1199 FPS: cull before sort, tighter when struggling */
   window.__plateQueue1196=[]; /* v1196 plates after depth entities */
   for(const e of visible1199)e.f();
@@ -12128,4 +12195,16 @@ solidAt=function(px,py){
     if(dist(px,py,MOB_POINTS[mi][0],MOB_POINTS[mi][1])<56)return true}
   return false;
 };
+/* v1221 saved-in-zone entry: warm monster atlas current+next and
+   prebuild the rich static layer at script load, so the first
+   frame is complete, never simple skeleton or name-only. */
+try{const m1221=(typeof S!=='undefined'&&S&&
+    /^z([1-9]|10)_([1-5])$/.exec(S.pscene||''));
+  if(m1221){const r1221=+m1221[1],z1221=+m1221[2];
+    if(window.__warmMonsterPainted306){
+      window.__warmMonsterPainted306(r1221,z1221);
+      const nrB1221=z1221<5?r1221:r1221+1,nzB1221=z1221<5?z1221+1:1;
+      if(nrB1221<=10)window.__warmMonsterPainted306(nrB1221,nzB1221)}
+    if(AREAS[S.pscene])areaLayer1221(S.pscene,AREAS[S.pscene])}
+}catch(e){}
 })();
