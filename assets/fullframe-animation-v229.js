@@ -72,7 +72,7 @@ function drawBodyBands1180(img,sx,sy,sw,sh,dx,dy,dw,dh,phase,moving,run,lean,sty
      the backing scale bucket; gait/body size unchanged. */
   const bpw1229=((typeof viewBox!=='undefined'&&viewBox&&viewBox.z)||1)*
     ((typeof DPR!=='undefined'&&DPR)||1);
-  const bs1229=bpw1229<.62?.5:bpw1229<.9?.75:1;
+  const bs1229=bpw1229<.42?.5:bpw1229<.78?.75:1; /* v1230 hero/monster sharp: .75 band bucket, no half-res stretch */
   const key=(img.src||'')+'|'+sx+'|'+sy+'|'+sw+'|'+sh+'|'+
     qw1228+'|'+qh1228+'|'+ph16+'|'+(moving?1:0)+
     (run?1:0)+'|'+leanQ1193+'|'+style+'|'+groundQ1193+'|'+bs1229;
@@ -277,7 +277,7 @@ function domPlate1229(it,r){
     el._hp1229=hp;const fill=el.lastChild.firstChild;
     fill.style.width=(hp*100)+'%';
     fill.style.background=hp>.45?'#7affa8':hp>.2?'#ffd75e':'#ff5a5a'}
-  el.style.display='block';
+  if(el.style.display!=='block')el.style.display='block'; /* v1230 no DOM style write per plate per frame */
   el.style.transform='translate3d('+Math.round((r.x-viewBox.x0)*z)+'px,'+
     Math.round((r.y-viewBox.y0)*z)+'px,0)';
   return true}
@@ -322,14 +322,14 @@ window.__flushMonsterPlates1196=function(){
        instead of the anchor. Plate stays complete and readable. */
     /* v1229 candidate offsets precomputed once, no per-plate
        allocation+sort every frame */
-    const cand=(window.__plateCand1229||(window.__plateCand1229=(()=>{const c=[];
+    const cand=window.__plateCand1229||(window.__plateCand1229=(()=>{const c=[];
       for(const oy of[0,1,-1,2,-2,3])
        for(const ox of[0,-.56,.56,-1.12,1.12,-.28,.28,-.84,.84])
         c.push([ox,oy,Math.abs(ox)*1.4+Math.abs(oy)]);
-      return c.sort((a,b)=>a[2]-b[2])})()))
-      .map(c=>[baseDx+c[0]*w,baseDy+c[1]*(h+4)]);
+      return c.sort((a,b)=>a[2]-b[2])})());
+    /* v1230 FPS: no 54-array map allocation per plate per frame */
     let placed=null,best1227=null;
-    for(const[cdx,cdy]of cand){
+    for(const _c1230 of cand){const cdx=baseDx+_c1230[0]*w,cdy=baseDy+_c1230[1]*(h+4);
       const r={x:it.e.x+cdx-w/2,y:baseTop+cdy,w,h};
       if(typeof viewBox!=='undefined'&&viewBox&&
         (r.x<viewBox.x0+4||r.x+r.w>viewBox.x1-4||

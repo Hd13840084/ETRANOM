@@ -592,7 +592,7 @@
       placed.push(placed1041);
       const spr1047=labelSprite1047(drawText974,fs,w,h,l.acc);
       if(spr1047){x.imageSmoothingEnabled=true;
-        x.imageSmoothingQuality='low';
+        x.imageSmoothingQuality='medium'; /* v1230 label sprite sharp */
         x.drawImage(spr1047,sx-w/2,sy-fs*1.02,w,h)}
       else{x.direction='rtl';x.fillStyle='rgba(43,28,18,.88)';
         x.beginPath();x.roundRect(sx-w/2,sy-fs*1.02,w,h,9);x.fill();

@@ -42,7 +42,7 @@
   }
   function groundScale1229(cam){
     const bpw=(cam.z||1)*((typeof DPR!=='undefined'&&DPR)||1);
-    return bpw<.62?.5:1}
+    return bpw<.42?.5:bpw<.78?.75:1} /* v1230 cobble/ground sharp: .75 cache bucket instead of half-res stretch */
   function drawPlateGround(img,bg,cam){
     const _gt1229=performance.now();
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
@@ -120,6 +120,10 @@
      only on the hero and rescaled from the raw plate each frame. */
   function depthEnts(img,kind,cam){
     if(!plateReady(img))return[];
+    /* v1230 FPS: spawn list once per frame, not once per depth piece */
+    const _mm1230=/^z([1-9]|10)_([1-5])$/.exec(scene||'');
+    const _mobs1230=_mm1230&&typeof spawnLiving==='function'?
+      spawnLiving(+_mm1230[1],+_mm1230[2]):null;
     const out=[],vx0=cam.x-cam.viewW/2-80,vx1=cam.x+cam.viewW/2+80,
       vy0=cam.y-cam.viewH/2-80,vy1=cam.y+cam.viewH/2+80;
     for(const p of DEPTH[kind]){
@@ -133,9 +137,8 @@
          otherwise the ground already shows exactly those pixels. */
       const behind1227=(bx,by)=>bx>dx-70&&bx<dx+dw+70&&by>dy-40&&by<p[4];
       let need1227=behind1227(hero.x,hero.y);
-      if(!need1227&&typeof spawnLiving==='function'){
-        const mm1227=/^z([1-9]|10)_([1-5])$/.exec(scene||'');
-        if(mm1227)for(const e1227 of spawnLiving(+mm1227[1],+mm1227[2]))
+      if(!need1227&&_mobs1230){
+        for(const e1227 of _mobs1230)
           if(!e1227.deadUntil&&behind1227(e1227.x,e1227.y)){need1227=true;break}}
       if(!need1227&&typeof remotePlayers!=='undefined')
         for(const rp1227 of remotePlayers.values())

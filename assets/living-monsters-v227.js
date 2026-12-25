@@ -414,6 +414,14 @@ function spawnLiving(r,zi){const key=r+'-'+zi;if(livingByScene[key])return livin
         [760,1180],[1290,1180],[800,300],[1250,300]];
       const home1229=homes1229[i%homes1229.length];
       cx=home1229[0];cy=home1229[1]}
+    if(r===10&&zi===4){/* v1230 broken-crown-hall homes on open
+        south apron, slide foot and north shore, never hall body,
+        ash slide, sky pines, shard rocks, crown crystals,
+        lanterns, vents or landmarks */
+      const homes1230=[[850,1620],[1200,1620],[760,1420],[1290,1420],
+        [760,520],[1290,520],[800,300],[1250,300]];
+      const home1230=homes1230[i%homes1230.length];
+      cx=home1230[0];cy=home1230[1]}
     if(r===4&&zi===4){/* v1198 Lighthouse stairs homes: open
         south shore and west/east banks beside the rock, never
         rock, stairs, lighthouse, palms, salt crystals or
