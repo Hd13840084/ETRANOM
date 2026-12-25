@@ -8884,3 +8884,11 @@ window.__v1082={
   coinsOnce1082:true,bridges50:true,approvedNew20x5:true,
   plotsPerDistrict:10,extraButton:false,newSql:false,
   richCityV291Applied:false,v1082:true};
+window.__v1083={
+  stampLessProfileOtherHeroClearsStamp1083:true,
+  stampCaptureGenerationBound1083:true,
+  lateCaptureNeverStampsRecreatedHero1083:true,
+  pendingGuardLiftsWhenStampLands1083:true,
+  coinsOnce1083:true,bridges50:true,approvedNew20x5:true,
+  plotsPerDistrict:10,extraButton:false,newSql:false,
+  richCityV291Applied:false,v1083:true};
