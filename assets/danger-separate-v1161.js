@@ -4764,6 +4764,480 @@ AREAS.z9_5={solids(px,py){
  }};
 
 
+/* v1172 region10 Sky Rift and Ash Crown all5: rift bridge over
+   the torn sky, floating-island stepping through the fallen sky
+   city, crown-spike switchback climb beside the dead-light river,
+   ash slide through the broken crown hall, final Kayron arena.
+   Every shard/vent/crystal/pillar/island is its own depth entity
+   with foundation, contact shadow and exact footprint. No plate. */
+function starAsh(cam,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  for(let k=0;k<54;k++){const px=vx+((hash(k,seed)*1700+T*(24+hash(k,seed+2)*38))%(cam.viewW+180))-90;
+    const py=vy+((hash(k,seed+5)*1200+T*(30+hash(k,seed+7)*34))%(cam.viewH+140))-70;
+    const ph=.5+.5*Math.sin(T*2.6+k*2.3),r=1.6+ph*3;
+    x.fillStyle=k%3?'rgba(226,205,255,'+(.42+.42*ph)+')':'rgba(255,205,120,'+(.5+.4*ph)+')';
+    x.beginPath();x.arc(px+Math.sin(T*1.7+k)*18,py,r,0,7);x.fill();
+    if(k%9===0){x.strokeStyle='rgba(255,225,160,'+(.35+.35*ph)+')';x.lineWidth=2;
+      x.beginPath();x.moveTo(px-r*3,py);x.lineTo(px+r*3,py);
+      x.moveTo(px,py-r*3);x.lineTo(px,py+r*3);x.stroke()}}
+  x.strokeStyle='rgba(190,150,255,.34)';x.lineCap='round';x.lineWidth=2.6;
+  for(let k=0;k<12;k++){const px=vx+hash(k,seed+11)*cam.viewW;
+    const py=vy+hash(k,seed+13)*cam.viewH,ph=.5+.5*Math.sin(T*2.1+k*1.9);
+    x.beginPath();x.moveTo(px-34-ph*24,py+10);
+    x.quadraticCurveTo(px,py-12-ph*8,px+34+ph*24,py+8);x.stroke()}}
+function skyShardRock(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,66*s);
+  x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+9,70*s,23*s,0,0,7);x.fill();
+  x.fillStyle='#57466b';x.beginPath();x.ellipse(px,py+2,57*s,18*s,0,0,7);x.fill();
+  for(const d of[[-34,58,-104],[0,76,-148],[36,56,-96]]){
+    const g=x.createLinearGradient(px+(d[0]-d[1]/2)*s,py,px+(d[0]+d[1]/2)*s,py);
+    g.addColorStop(0,'#332647');g.addColorStop(.52,'#8d6fc0');g.addColorStop(1,'#241a33');
+    x.fillStyle=g;x.beginPath();
+    x.moveTo(px+(d[0]-d[1]/2)*s,py+10*s);x.lineTo(px+(d[0]-10)*s,py+d[2]*s);
+    x.lineTo(px+(d[0]+18)*s,py+(d[2]+30)*s);x.lineTo(px+(d[0]+d[1]/2)*s,py+10*s);
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(255,205,120,.9)';x.lineCap='round';x.lineWidth=3.4*s;
+    x.beginPath();x.moveTo(px+(d[0]-7)*s,py+(d[2]+36)*s);
+    x.quadraticCurveTo(px+d[0]*s,py-46*s,px+(d[0]+13)*s,py+2*s);x.stroke()}
+  const f=.5+.5*Math.sin(T*2.5+seed);
+  x.fillStyle='rgba(255,205,120,'+(.35+.35*f)+')';
+  x.beginPath();x.ellipse(px,py-9*s,30*s,8*s,0,0,7);x.fill();
+  if(dist(hero.x,hero.y,px,py)<320)label(px,py-178*s,'🌌 تیغهٔ شکاف آسمان','#e6ccff',18,true);
+}}}
+function riftVent(px,py,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+12,58);
+  x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+7,62,21,0,0,7);x.fill();
+  x.fillStyle='#57466b';x.beginPath();x.ellipse(px,py,50,16,0,0,7);x.fill();
+  x.fillStyle='#160f22';x.beginPath();x.ellipse(px,py-3,36,12,0,0,7);x.fill();
+  const f=.5+.5*Math.sin(T*3+seed);
+  const g=x.createRadialGradient(px,py-8,3,px,py-8,62);
+  g.addColorStop(0,'rgba(205,165,255,'+(.52+.32*f)+')');g.addColorStop(1,'rgba(130,80,220,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py-8,62,0,7);x.fill();
+  x.fillStyle='#f3e4ff';x.beginPath();x.ellipse(px,py-5,24,8,0,0,7);x.fill();
+  x.fillStyle='#ffd75e';x.beginPath();x.ellipse(px,py-6,12,4.4,0,0,7);x.fill();
+  for(let k=0;k<6;k++){const rise=((T*50+k*27+seed*17)%100);
+    x.fillStyle=k%2?'rgba(230,205,255,.88)':'rgba(255,205,120,.88)';x.beginPath();
+    x.arc(px+Math.sin(k*7+T*2.5)*25,py-18-rise,3.1+rise*.03,0,7);x.fill()}
+  x.strokeStyle='rgba(205,165,255,.55)';x.lineCap='round';x.lineWidth=9;
+  x.beginPath();x.moveTo(px+8,py-34);
+  x.quadraticCurveTo(px+32+Math.sin(T*1.5+seed)*11,py-100,px+12,py-158);x.stroke();
+}}}
+function crownCrystal(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+12,54*s);
+  x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+7,58*s,20*s,0,0,7);x.fill();
+  x.fillStyle='#6b5636';x.beginPath();x.ellipse(px,py+1,46*s,15*s,0,0,7);x.fill();
+  for(const d of[[-30,42,-112],[0,54,-160],[32,44,-120]]){
+    const g=x.createLinearGradient(px+d[0]*s,py+d[2]*s,px+d[0]*s,py);
+    g.addColorStop(0,'#ffe9a8');g.addColorStop(.48,'#c99a4a');g.addColorStop(1,'#5c4326');
+    x.fillStyle=g;x.beginPath();
+    x.moveTo(px+(d[0]-d[1]/2)*s,py+6*s);x.lineTo(px+d[0]*s,py+d[2]*s);
+    x.lineTo(px+(d[0]+d[1]/2)*s,py+6*s);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,240,200,.92)';x.lineWidth=3*s;
+    x.beginPath();x.moveTo(px+d[0]*s,py+d[2]*s);x.lineTo(px+(d[0]-8)*s,py-8*s);x.stroke()}
+  const f=.5+.5*Math.sin(T*2.8+seed);
+  const g=x.createRadialGradient(px,py-76*s,3,px,py-76*s,80*s);
+  g.addColorStop(0,'rgba(255,205,120,'+(.36+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py-76*s,80*s,0,7);x.fill();
+  if(dist(hero.x,hero.y,px,py)<320)label(px,py-192*s,'👑 بلور تاج خاکستر','#ffd75e',18,true);
+}}}
+function riftBand(cam,y0,y1,seed){const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
+  if(vy>y1+80||vy+cam.viewH<y0-80)return;
+  const g=x.createLinearGradient(0,y0,0,y1);
+  g.addColorStop(0,'#57466b');g.addColorStop(.42,'#1d1430');
+  g.addColorStop(.58,'#34204e');g.addColorStop(1,'#57466b');
+  x.fillStyle=g;x.beginPath();x.moveTo(vx,y0+18);
+  for(let px=vx;px<=vx+cam.viewW;px+=86)x.lineTo(px,y0+18+Math.sin(px*.004+seed)*20);
+  for(let px=vx+cam.viewW;px>=vx;px-=86)x.lineTo(px,y1-18+Math.sin(px*.004+seed+2)*20);
+  x.closePath();x.fill();
+  for(let px=Math.floor(vx/150)*150;px<vx+cam.viewW+150;px+=150)
+   for(let py=y0+76;py<y1-40;py+=118){const h=hash(px,py+seed);if(h<.24)continue;
+    const f=.5+.5*Math.sin(T*2.3+px*.03+py*.02);
+    const gg=x.createRadialGradient(px,py,3,px,py,82);
+    gg.addColorStop(0,'rgba(190,140,255,'+(.3+.28*f)+')');
+    gg.addColorStop(1,'rgba(110,60,200,0)');
+    x.fillStyle=gg;x.beginPath();x.ellipse(px,py,82,32,0,0,7);x.fill();
+    x.strokeStyle='rgba(255,225,160,.85)';x.lineCap='round';x.lineWidth=3.4;
+    x.beginPath();x.moveTo(px-54,py+8);
+    x.lineTo(px-18,py-14+h*18);x.lineTo(px+16,py+10-h*12);x.lineTo(px+54,py-8);x.stroke();
+    x.fillStyle='rgba(255,240,210,.95)';
+    for(let k=0;k<4;k++){x.beginPath();
+      x.arc(px-42+hash(px+k,py)*84,py-24+hash(py,px+k)*48,2.4,0,7);x.fill()}
+    x.fillStyle='rgba(10,6,20,.6)';x.beginPath();
+    x.ellipse(px+38,py+20,32,11,h,0,7);x.fill()}
+  for(let px=Math.floor(vx/88)*88;px<vx+cam.viewW+88;px+=88)
+   for(const by of[y0+8+Math.sin(px*.004+seed)*20,y1-8+Math.sin(px*.004+seed+2)*20]){
+    if(Math.abs(px-1024)<150)continue;shadowE(px,by+12,43);
+    x.fillStyle=hash(px,by)<.5?'#4a3860':'#6b5636';x.beginPath();
+    x.moveTo(px-45,by+14);x.lineTo(px-18,by-27-hash(px,by)*16);
+    x.lineTo(px+18,by-31);x.lineTo(px+47,by+14);x.closePath();x.fill();
+    x.fillStyle='rgba(255,205,120,.75)';x.beginPath();x.ellipse(px,by-22,29,9,0,0,7);x.fill()}}
+function riftBridge(){const on=Math.abs(hero.x-1024)<56&&hero.y>880&&hero.y<1210;
+  const sway=on?Math.sin(T*5.2)*2.6:Math.sin(T*1.2)*.9;
+  return{y:1196,x:1024,f:()=>{
+  for(const dy of[902,1178]){shadowE(1024,dy+22,156);
+    x.fillStyle='#2c2138';x.beginPath();x.ellipse(1024,dy+10,160,40,0,0,7);x.fill();
+    x.fillStyle='#57466b';x.beginPath();x.ellipse(1024,dy-1,138,28,0,0,7);x.fill();
+    for(const px of[914,1134]){shadowE(px,dy+15,42);
+      x.fillStyle='#4a3860';x.fillRect(px-24,dy-96,48,114);
+      x.fillStyle='rgba(230,205,255,.5)';x.fillRect(px-24,dy-96,16,114);
+      x.fillStyle='#6b5636';x.fillRect(px-36,dy-122,72,30);
+      x.fillStyle='#ffd75e';x.beginPath();
+      x.moveTo(px-30,dy-122);x.lineTo(px-18,dy-158);x.lineTo(px-4,dy-126);
+      x.lineTo(px+10,dy-166);x.lineTo(px+24,dy-126);x.lineTo(px+34,dy-150);
+      x.lineTo(px+34,dy-122);x.closePath();x.fill();
+      const f=.5+.5*Math.sin(T*2.7+px);
+      const g=x.createRadialGradient(px,dy-142,3,px,dy-142,54);
+      g.addColorStop(0,'rgba(255,205,120,'+(.5+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
+      x.fillStyle=g;x.beginPath();x.arc(px,dy-142,54,0,7);x.fill()}}
+  for(let py=902;py<=1178;py+=46){
+    const off=sway*Math.sin((py-902)/276*Math.PI),bob=Math.sin(T*2+py*.05)*2;
+    shadowE(1024+off,py+30,78);
+    x.fillStyle='#241a33';x.beginPath();
+    x.moveTo(1024+off-66,py+bob);x.lineTo(1024+off+66,py+bob);
+    x.lineTo(1024+off,py+58+bob);x.closePath();x.fill();
+    x.fillStyle='rgba(110,84,150,.94)';x.beginPath();x.ellipse(1024+off,py+bob,68,30,0,0,7);x.fill();
+    x.fillStyle='rgba(205,180,240,.96)';x.beginPath();x.ellipse(1024+off,py-7+bob,58,24,0,0,7);x.fill();
+    x.strokeStyle='rgba(255,205,120,.95)';x.lineCap='round';x.lineWidth=3.6;
+    x.beginPath();x.moveTo(1024+off-42,py-4+bob);
+    x.quadraticCurveTo(1024+off,py-17+bob,1024+off+42,py-4+bob);x.stroke()}
+  x.strokeStyle='#ffd75e';x.lineCap='round';x.lineWidth=7;
+  for(const sx of[946,1102]){x.beginPath();x.moveTo(sx,888);
+    x.quadraticCurveTo(sx+sway*2,1040,sx,1192);x.stroke();
+    x.lineWidth=4;for(let py=928;py<1180;py+=62){x.beginPath();
+      x.moveTo(sx+sway,py-32);x.lineTo(sx+sway,py+18);x.stroke();
+      x.fillStyle='#e6ccff';x.beginPath();x.arc(sx+sway,py-36,7,0,7);x.fill()}x.lineWidth=7}
+  if(on){for(let k=0;k<6;k++){const dy=((T*84+k*41)%104);
+      x.fillStyle=k%2?'rgba(230,205,255,.85)':'rgba(255,205,120,.85)';x.beginPath();
+      x.arc(1024+Math.sin(k*9+T*3)*44,hero.y+16+dy*.4,3.2,0,7);x.fill()}
+    label(1024,800,'🌌 پل شکاف آسمان','#e6ccff',19,true)}
+ }}}
+const ROCK101=[[330,520,1],[1710,500,.95],[380,1590,1.05],[1660,1610,1]];
+const CRY101=[[620,650,.95],[1430,660,.9],[560,1470,.85],[1500,1490,.95]];
+AREAS.z10_1={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>906&&py<1174&&Math.abs(px-1024)>54)return true;
+  for(const t of ROCK101)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  for(const r of CRY101)if(dist(px,py,r[0],r[1])<46*r[2])return true;
+  if(dist(px,py,620,1320)<50||dist(px,py,1450,760)<50)return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#3d2c46','rgba(104,76,140,.5)','rgba(74,56,96,.58)',
+    (px,py)=>py>890&&py<1190);
+  riftBand(cam,900,1180,101);starAsh(cam,101);
+  ents.push(riftBridge(),riftVent(620,1320,2.2),riftVent(1450,760,4.1),
+    signPost(900,1310,'دشت خاکستر آسمانی — از پل شکاف رد شو'),
+    signPost(1270,650,'شکاف آسمان ↘'));
+  ROCK101.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.1)));
+  CRY101.forEach((r,k)=>ents.push(crownCrystal(r[0],r[1],r[2],k)));
+ }};
+const STEP102=[[1024,1186],[896,1086],[1032,986],[890,886],[1016,786],[1024,690]];
+function floatingSteps(){const on=STEP102.some(p=>dist(hero.x,hero.y,p[0],p[1])<74);
+  return{y:1240,x:1024,f:()=>{
+  x.strokeStyle='rgba(255,205,120,.65)';x.lineCap='round';x.lineWidth=4;
+  x.setLineDash([10,14]);x.beginPath();x.moveTo(STEP102[0][0],STEP102[0][1]);
+  for(const p of STEP102.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
+  STEP102.forEach((p,k)=>{const bob=Math.sin(T*1.9+k*1.4)*4;
+    shadowE(p[0],p[1]+48,86);
+    x.fillStyle='#241a33';x.beginPath();
+    x.moveTo(p[0]-72,p[1]+bob);x.lineTo(p[0]+72,p[1]+bob);
+    x.lineTo(p[0]+18,p[1]+76+bob);x.lineTo(p[0]-14,p[1]+92+bob);x.closePath();x.fill();
+    x.fillStyle='rgba(110,84,150,.96)';x.beginPath();x.ellipse(p[0],p[1]+bob,74,35,0,0,7);x.fill();
+    x.fillStyle='#cdb4ec';x.beginPath();x.ellipse(p[0],p[1]-9+bob,62,28,0,0,7);x.fill();
+    x.strokeStyle='rgba(255,205,120,.95)';x.lineCap='round';x.lineWidth=3.8;
+    x.beginPath();x.ellipse(p[0],p[1]-9+bob,42,18,0,0,7);x.stroke();
+    x.beginPath();x.moveTo(p[0]-24,p[1]-9+bob);x.lineTo(p[0],p[1]-24+bob);
+    x.lineTo(p[0]+24,p[1]-9+bob);x.lineTo(p[0],p[1]+6+bob);x.closePath();x.stroke();
+    /* broken sky-city column stub on alternating islands */
+    if(k%2===0){x.fillStyle='#57466b';x.fillRect(p[0]+34,p[1]-58+bob,20,54);
+      x.fillStyle='rgba(230,205,255,.55)';x.fillRect(p[0]+34,p[1]-58+bob,7,54);
+      x.fillStyle='#6b5636';x.fillRect(p[0]+28,p[1]-68+bob,32,12)}
+    x.strokeStyle='rgba(205,165,255,.72)';
+    const ph=(T*.4+k*.17)%1;x.beginPath();
+    x.ellipse(p[0],p[1]+34,30+ph*64,9+ph*19,0,0,7);x.stroke()});
+  if(on)label(1024,500,'🪨 پریدن روی جزیره‌های شناور شهر آسمانی','#e6ccff',19,true);
+ }}}
+const ROCK102=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
+const CRY102=[[300,1420,.95],[1748,1420,.9]];
+AREAS.z10_2={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>650&&py<1230&&!STEP102.some(p=>dist(px,py,p[0],p[1])<66))return true;
+  for(const t of ROCK102)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  for(const t of CRY102)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#372842','rgba(96,70,132,.5)','rgba(68,52,90,.58)',
+    (px,py)=>py>630&&py<1250);
+  riftBand(cam,640,1240,102);starAsh(cam,102);
+  ents.push(floatingSteps(),signPost(900,1330,'ویرانه‌های شهر آسمانی — روی جزیره‌ها بپر'),
+    signPost(1270,560,'جزیره‌های شناور ↘'));
+  ROCK102.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.3)));
+  CRY102.forEach((t,k)=>ents.push(crownCrystal(t[0],t[1],t[2],k*3.1+7)));
+ }};
+const CLIMB103=[[1024,1040],[812,896],[1046,756],[826,612],[1024,470]];
+function onClimb103(px,py){for(let k=0;k<CLIMB103.length-1;k++)
+  if(distSeg(px,py,CLIMB103[k],CLIMB103[k+1])<74)return true;return false}
+function crownMassif(){const on=onClimb103(hero.x,hero.y)&&hero.y<1050;
+  return{y:1050,x:1024,f:()=>{
+  shadowE(1024,1042,570);
+  const tiers=[[458,1050,1590,1050,1474,768,574,768,'#4a3860'],
+               [574,788,1474,788,1374,590,674,590,'#5d4878'],
+               [674,610,1374,610,1284,450,764,450,'#74608f']];
+  for(const t of tiers){x.fillStyle=t[8];x.beginPath();
+    x.moveTo(t[0],t[1]);x.lineTo(t[2],t[3]);x.lineTo(t[4],t[5]);x.lineTo(t[6],t[7]);
+    x.closePath();x.fill();
+    x.fillStyle='rgba(255,205,120,.34)';x.beginPath();
+    x.moveTo(t[6],t[7]);x.lineTo(t[4],t[5]);x.lineTo(t[4]-42,t[5]+34);x.lineTo(t[6]+42,t[7]+34);
+    x.closePath();x.fill();
+    x.strokeStyle='rgba(230,205,255,.5)';x.lineCap='round';x.lineWidth=4;
+    for(let k=1;k<4;k++){const yy=t[1]-(t[1]-t[7])*k/4;
+      x.beginPath();x.moveTo(t[0]+(t[6]-t[0])*k/4,yy);
+      x.quadraticCurveTo(1024,yy+22,t[2]-(t[2]-t[4])*k/4,yy);x.stroke()}}
+  x.fillStyle='#8d76ad';x.beginPath();x.ellipse(1024,462,274,58,0,0,7);x.fill();
+  /* dead-light river ribbon beside the climb */
+  x.strokeStyle='rgba(150,105,220,.75)';x.lineCap='round';x.lineWidth=30;
+  x.beginPath();x.moveTo(560,1010);x.quadraticCurveTo(700,760,640,520);x.stroke();
+  x.strokeStyle='rgba(255,225,160,.8)';x.lineWidth=5;x.setLineDash([18,24]);
+  x.beginPath();x.moveTo(560,1010);x.quadraticCurveTo(700,760,640,520);x.stroke();x.setLineDash([]);
+  x.strokeStyle='#a38a68';x.lineCap='round';x.lineWidth=68;
+  x.beginPath();x.moveTo(CLIMB103[0][0],CLIMB103[0][1]);
+  for(const p of CLIMB103.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.strokeStyle='rgba(255,205,120,.75)';x.lineWidth=4;x.setLineDash([16,20]);
+  x.beginPath();x.moveTo(CLIMB103[0][0],CLIMB103[0][1]);
+  for(const p of CLIMB103.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
+  /* crown spikes as handholds beside the climb */
+  for(let k=0;k<16;k++){const t=k/15,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+    const px=CLIMB103[seg][0]+(CLIMB103[seg+1][0]-CLIMB103[seg][0])*u+(k%2?82:-82);
+    const py=CLIMB103[seg][1]+(CLIMB103[seg+1][1]-CLIMB103[seg][1])*u;
+    shadowE(px,py+10,36);
+    x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+6,40,15,0,0,7);x.fill();
+    const g=x.createLinearGradient(px,py-104,px,py);
+    g.addColorStop(0,'#ffe9a8');g.addColorStop(.55,'#c99a4a');g.addColorStop(1,'#5c4326');
+    x.fillStyle=g;x.beginPath();
+    x.moveTo(px-24,py+8);x.lineTo(px-8,py-72-(k%3)*16);x.lineTo(px+8,py-38);
+    x.lineTo(px+22,py-88-(k%2)*14);x.lineTo(px+28,py+8);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,240,200,.9)';x.lineWidth=3.4;x.lineCap='round';
+    x.beginPath();x.moveTo(px-6,py-66);x.quadraticCurveTo(px+4,py-34,px-2,py-4);x.stroke()}
+  /* broken crown gate at the summit, centre solid */
+  shadowE(1024,470,122);
+  x.fillStyle='#2c2138';x.beginPath();x.ellipse(1024,462,120,42,0,0,7);x.fill();
+  x.fillStyle='#160f22';x.beginPath();
+  x.moveTo(938,462);x.quadraticCurveTo(1024,310,1110,462);x.closePath();x.fill();
+  const f=.5+.5*Math.sin(T*2.7);
+  const g=x.createRadialGradient(1024,428,3,1024,428,90);
+  g.addColorStop(0,'rgba(255,205,120,'+(.48+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
+  x.fillStyle=g;x.beginPath();x.arc(1024,428,90,0,7);x.fill();
+  for(const d of[[-78,-128],[-38,-168],[0,-188],[40,-160],[80,-120]]){
+    const gg=x.createLinearGradient(1024+d[0],462+d[1],1024+d[0],462);
+    gg.addColorStop(0,'#ffe9a8');gg.addColorStop(1,'#6b4e28');
+    x.fillStyle=gg;x.beginPath();
+    x.moveTo(1024+d[0]-20,462);x.lineTo(1024+d[0],462+d[1]);x.lineTo(1024+d[0]+20,462);
+    x.closePath();x.fill()}
+  x.strokeStyle='#3a2818';x.lineWidth=9;x.beginPath();
+  x.moveTo(1162,462);x.lineTo(1162,330);x.stroke();
+  const wav=Math.sin(T*3.9)*7;
+  x.fillStyle='#8d6fc0';x.beginPath();x.moveTo(1162,332);
+  x.quadraticCurveTo(1218,322+wav,1258,338+wav);x.lineTo(1162,366);x.closePath();x.fill();
+  if(on){for(let k=0;k<6;k++){const dy=((T*82+k*39)%92);
+      x.fillStyle=k%2?'rgba(230,205,255,.8)':'rgba(255,205,120,.8)';x.beginPath();
+      x.arc(hero.x+Math.sin(k*8+T*4)*28,hero.y+22+dy*.35,3.2,0,7);x.fill()}
+    label(1024,246,'🧗 بالا رفتن از تاج کنار تیغه‌های طلایی','#ffd75e',19,true)}
+ }}}
+const ROCK103=[[320,590,1],[1720,610,.95],[400,1660,1],[1640,1660,.95]];
+const CRY103=[[540,1420,.95],[1510,1420,.9],[620,1560,.8]];
+AREAS.z10_3={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(px>458&&px<1590&&py>450&&py<1050){
+    const top=py<546&&px>750&&px<1298&&dist(px,py,1024,462)>96;
+    if(!onClimb103(px,py)&&!top)return true;
+  }
+  if(dist(px,py,1024,462)<96&&py<560)return true;
+  for(const t of ROCK103)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  for(const r of CRY103)if(dist(px,py,r[0],r[1])<46*r[2])return true;
+  if(dist(px,py,620,960)<50)return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#3d2c46','rgba(104,76,140,.5)','rgba(74,56,96,.58)',
+    (px,py)=>py>440&&py<1070);
+  starAsh(cam,103);
+  ents.push(crownMassif(),riftVent(620,960,1.4),
+    signPost(900,1090,'رودخانه نور مرده — از تاج بالا برو'),
+    signPost(1510,1360,'دروازهٔ تاج شکسته ↗'));
+  ROCK103.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.9+6)));
+  CRY103.forEach((r,k)=>ents.push(crownCrystal(r[0],r[1],r[2],k+9)));
+ }};
+const SLIDE104=[[1024,690],[890,806],[1032,926],[896,1046],[1024,1186]];
+function onSlide104(px,py){for(let k=0;k<SLIDE104.length-1;k++)
+  if(distSeg(px,py,SLIDE104[k],SLIDE104[k+1])<58)return true;return false}
+function ashSlide10(){const on=onSlide104(hero.x,hero.y)&&hero.y>640&&hero.y<1240;
+  return{y:1240,x:1024,f:()=>{
+  for(const side of[-1,1])for(let k=0;k<18;k++){
+    const t=k/17,seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+    const px=SLIDE104[seg][0]+(SLIDE104[seg+1][0]-SLIDE104[seg][0])*u+side*118;
+    const py=SLIDE104[seg][1]+(SLIDE104[seg+1][1]-SLIDE104[seg][1])*u;
+    shadowE(px,py+14,52);
+    x.fillStyle=k%2?'#4a3860':'#6b5636';x.beginPath();
+    x.moveTo(px-54,py+16);x.lineTo(px-20,py-44-hash(px,py)*18);
+    x.lineTo(px+22,py-50);x.lineTo(px+56,py+16);x.closePath();x.fill();
+    x.fillStyle='rgba(255,205,120,.8)';x.beginPath();x.ellipse(px,py-36,30,9,0,0,7);x.fill()}
+  x.strokeStyle='#2c2138';x.lineCap='round';x.lineWidth=118;
+  x.beginPath();x.moveTo(SLIDE104[0][0],SLIDE104[0][1]);
+  for(const p of SLIDE104.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.strokeStyle='#9a8468';x.lineWidth=92;
+  x.beginPath();x.moveTo(SLIDE104[0][0],SLIDE104[0][1]);
+  for(const p of SLIDE104.slice(1))x.lineTo(p[0],p[1]);x.stroke();
+  x.strokeStyle='rgba(255,205,120,.65)';x.lineWidth=5;x.setLineDash([22,26]);
+  x.beginPath();x.moveTo(SLIDE104[0][0],SLIDE104[0][1]);
+  for(const p of SLIDE104.slice(1))x.lineTo(p[0],p[1]);x.stroke();x.setLineDash([]);
+  for(let k=0;k<22;k++){const t=((T*.18+k/22)%1),seg=Math.min(3,Math.floor(t*4)),u=t*4-seg;
+    const px=SLIDE104[seg][0]+(SLIDE104[seg+1][0]-SLIDE104[seg][0])*u+Math.sin(k*9)*30;
+    const py=SLIDE104[seg][1]+(SLIDE104[seg+1][1]-SLIDE104[seg][1])*u;
+    x.fillStyle=k%3?'rgba(220,200,175,.82)':'rgba(255,205,120,.85)';x.beginPath();
+    x.ellipse(px,py,16,6,.5,0,7);x.fill()}
+  SLIDE104.forEach((p,k)=>{shadowE(p[0],p[1]+30,76);
+    x.fillStyle='#6b5636';x.beginPath();x.ellipse(p[0],p[1]+8,72,27,0,0,7);x.fill();
+    x.fillStyle='#c9b18a';x.beginPath();x.ellipse(p[0],p[1],58,21,0,0,7);x.fill();
+    x.strokeStyle='#3a2818';x.lineWidth=7;x.beginPath();
+    x.moveTo(p[0]+54,p[1]-6);x.lineTo(p[0]+54,p[1]-84);x.stroke();
+    const wav=Math.sin(T*3.9+k)*6;
+    x.fillStyle='#8d6fc0';x.beginPath();x.moveTo(p[0]+54,p[1]-84);
+    x.quadraticCurveTo(p[0]+92,p[1]-90+wav,p[0]+118,p[1]-78+wav);
+    x.lineTo(p[0]+54,p[1]-60);x.closePath();x.fill()});
+  if(on){for(let k=0;k<7;k++){const dy=((T*112+k*37)%104);
+      x.fillStyle='rgba(230,210,185,.88)';x.beginPath();
+      x.ellipse(hero.x+Math.sin(k*8+T*5)*34,hero.y+20+dy*.4,10,4.4,.4,0,7);x.fill()}
+    label(1024,560,'🛝 سرسرهٔ خاکستر تالار تاج شکسته','#ffd75e',19,true)}
+ }}}
+const ROCK104=[[620,1480,1],[1428,1480,1],[520,520,.9],[1540,520,.9]];
+const CRY104=[[300,1420,.95],[1748,1420,.9],[360,440,.85],[1690,440,.85]];
+AREAS.z10_4={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62||dist(px,py,1024,300)<62)return true;
+  if(py>640&&py<1240&&!onSlide104(px,py))return true;
+  for(const t of ROCK104)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  for(const t of CRY104)if(dist(px,py,t[0],t[1])<46*t[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#372842','rgba(96,70,132,.5)','rgba(68,52,90,.58)',
+    (px,py)=>py>630&&py<1250);
+  starAsh(cam,104);
+  ents.push(ashSlide10(),signPost(900,1330,'تالار تاج شکسته — از سرسرهٔ خاکستر پایین برو'),
+    signPost(1270,560,'سرسرهٔ خاکستر ↘'));
+  ROCK104.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*2.3+4)));
+  CRY104.forEach((t,k)=>ents.push(crownCrystal(t[0],t[1],t[2],k*3.1+11)));
+ }};
+const WALL105=[[220,760,760,820],[1288,760,1828,820],[220,1300,700,1360],[1348,1300,1828,1360]];
+function riftWall(w){return{y:w[3],x:(w[0]+w[2])/2,f:()=>{
+  shadowE((w[0]+w[2])/2,w[3]+16,(w[2]-w[0])/2);
+  for(let px=w[0];px<w[2];px+=76){const h=80+hash(px,w[1])*112;
+    x.fillStyle=hash(px,10)<.5?'#4a3860':'#5d4878';x.fillRect(px,w[3]-h,72,h);
+    x.fillStyle='rgba(255,205,120,.72)';x.fillRect(px,w[3]-h,72,13);
+    x.strokeStyle='rgba(230,205,255,.85)';x.lineCap='round';x.lineWidth=3.6;
+    x.beginPath();x.moveTo(px+14,w[3]-h+18);
+    x.quadraticCurveTo(px+40,w[3]-h+64,px+24,w[3]-10);x.stroke();
+    x.strokeStyle='rgba(24,16,38,.65)';x.lineWidth=3.2;
+    x.strokeRect(px+3,w[3]-h+17,66,36);x.strokeRect(px+3,w[3]-47,66,41);
+    x.fillStyle='#ffd75e';x.beginPath();
+    x.moveTo(px+16,w[3]-h-10);x.lineTo(px+28,w[3]-h-34);x.lineTo(px+40,w[3]-h-12);
+    x.lineTo(px+52,w[3]-h-30);x.lineTo(px+58,w[3]-h-10);x.closePath();x.fill()}
+}}}
+function riftPillar(px,py,s,seed){return{y:py,x:px,f:()=>{
+  shadowE(px,py+13,62*s);
+  x.fillStyle='#2c2138';x.beginPath();x.ellipse(px,py+9,66*s,22*s,0,0,7);x.fill();
+  x.fillStyle='#57466b';x.beginPath();x.ellipse(px,py+2,54*s,17*s,0,0,7);x.fill();
+  x.fillStyle='#5d4878';x.fillRect(px-35*s,py-182*s,70*s,188*s);
+  x.fillStyle='rgba(230,205,255,.55)';x.fillRect(px-35*s,py-182*s,21*s,188*s);
+  x.fillStyle='#6b5636';x.fillRect(px-49*s,py-204*s,98*s,29*s);
+  x.fillRect(px-49*s,py-18*s,98*s,25*s);
+  x.strokeStyle='rgba(255,205,120,.92)';x.lineCap='round';x.lineWidth=4*s;
+  x.beginPath();x.moveTo(px-14*s,py-172*s);
+  x.quadraticCurveTo(px+16*s,py-94*s,px-8*s,py-24*s);x.stroke();
+  const f=.5+.5*Math.sin(T*2.7+seed);
+  const g=x.createRadialGradient(px,py-234*s,3,px,py-234*s,64*s);
+  g.addColorStop(0,'rgba(255,205,120,'+(.48+.3*f)+')');g.addColorStop(1,'rgba(220,150,60,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py-234*s,64*s,0,7);x.fill();
+  x.fillStyle='#ffd75e';x.beginPath();
+  x.moveTo(px-34*s,py-204*s);x.lineTo(px-22*s,py-258*s);x.lineTo(px-8*s,py-214*s);
+  x.lineTo(px+4*s,py-272*s);x.lineTo(px+16*s,py-214*s);x.lineTo(px+30*s,py-250*s);
+  x.lineTo(px+34*s,py-204*s);x.closePath();x.fill();
+  x.fillStyle='#fff3d0';x.beginPath();x.arc(px,py-224*s,10*s,0,7);x.fill();
+}}}
+function kayronArena(){return{y:640,x:1024,f:()=>{
+  shadowE(1024,632,350);
+  x.fillStyle='#241a33';x.beginPath();x.ellipse(1024,574,352,130,0,0,7);x.fill();
+  const g=x.createRadialGradient(1024,574,20,1024,574,338);
+  g.addColorStop(0,'#6b4e9e');g.addColorStop(.48,'#3d2a5e');g.addColorStop(1,'#160f22');
+  x.fillStyle=g;x.beginPath();x.ellipse(1024,574,330,118,0,0,7);x.fill();
+  x.strokeStyle='#ffd75e';x.lineWidth=7;
+  x.beginPath();x.ellipse(1024,574,310,108,0,0,7);x.stroke();
+  /* rotating rift spiral with star sparks */
+  x.strokeStyle='rgba(230,205,255,.88)';x.lineCap='round';x.lineWidth=5;
+  for(let arm=0;arm<3;arm++){x.beginPath();
+    for(let k=0;k<=42;k++){const t=k/42,ang=arm*2.1+t*4.6+T*.22;
+      const px=1024+Math.cos(ang)*(24+t*272),py=574+Math.sin(ang)*(9+t*96);
+      if(k===0)x.moveTo(px,py);else x.lineTo(px,py)}x.stroke()}
+  x.fillStyle='#fff3d0';
+  for(let k=0;k<26;k++){const ang=k*2.4+T*.3,rr=44+(k%7)*40;
+    x.beginPath();x.arc(1024+Math.cos(ang)*rr,574+Math.sin(ang)*rr*.36,2.6,0,7);x.fill()}
+  x.strokeStyle='rgba(255,205,120,.82)';x.lineWidth=4.4;
+  for(let k=0;k<3;k++){const ph=(T*.38+k*.33)%1;
+    x.beginPath();x.ellipse(1024,574,44+ph*256,16+ph*86,0,0,7);x.stroke()}
+  for(const side of[-1,1]){
+    x.fillStyle='rgba(93,72,120,.95)';x.beginPath();
+    x.moveTo(1024+side*70,500);x.quadraticCurveTo(1024+side*256,428,1024+side*292,246);
+    x.quadraticCurveTo(1024+side*178,328,1024+side*152,470);
+    x.quadraticCurveTo(1024+side*104,520,1024+side*70,500);x.closePath();x.fill();
+    x.strokeStyle='rgba(255,205,120,.92)';x.lineWidth=5;
+    x.beginPath();x.moveTo(1024+side*96,478);
+    x.quadraticCurveTo(1024+side*212,396,1024+side*256,282);x.stroke();
+    x.fillStyle='#ffd75e';x.beginPath();
+    x.moveTo(1024+side*246,300);x.lineTo(1024+side*292,246);x.lineTo(1024+side*272,330);
+    x.closePath();x.fill()}
+  const f=.5+.5*Math.sin(T*2.9);
+  const hg=x.createRadialGradient(1024,388,3,1024,388,122);
+  hg.addColorStop(0,'rgba(255,205,120,'+(.55+.3*f)+')');hg.addColorStop(1,'rgba(220,150,60,0)');
+  x.fillStyle=hg;x.beginPath();x.arc(1024,388,122,0,7);x.fill();
+  /* Kayron ash-crown throne */
+  x.fillStyle='#2c2138';x.beginPath();
+  x.moveTo(958,458);x.quadraticCurveTo(1024,258,1090,458);
+  x.quadraticCurveTo(1024,498,958,458);x.closePath();x.fill();
+  for(const d of[[-64,-132],[-32,-178],[0,-202],[34,-172],[66,-126]]){
+    const gg=x.createLinearGradient(1024+d[0],458+d[1],1024+d[0],458);
+    gg.addColorStop(0,'#ffe9a8');gg.addColorStop(1,'#6b4e28');
+    x.fillStyle=gg;x.beginPath();
+    x.moveTo(1024+d[0]-19,458);x.lineTo(1024+d[0],458+d[1]);x.lineTo(1024+d[0]+19,458);
+    x.closePath();x.fill()}
+  x.fillStyle='#4a3860';x.fillRect(954,462,140,86);
+  x.fillStyle='#6b5636';x.fillRect(954,462,140,18);
+  x.fillStyle='#ffd75e';x.fillRect(948,452,152,13);
+  x.fillStyle='#e6ccff';x.beginPath();x.arc(1024,500,20,0,7);x.fill();
+  x.strokeStyle='rgba(255,205,120,.95)';x.lineWidth=4;
+  x.beginPath();x.ellipse(1024,500,38+Math.sin(T*2.9)**2*10,14,0,0,7);x.stroke();
+  if(dist(hero.x,hero.y,1024,574)<480)
+    label(1024,172,'👑 قلب شکاف آسمان — کایرون، نگهبان نهایی تاج خاکستر','#ffd75e',20,true);
+}}}
+const PIL105=[[620,560,1],[1428,560,1],[520,940,.92],[1528,940,.92]];
+const ROCK105=[[340,1540,1.05],[1700,1540,1],[360,440,.9],[1690,440,.9]];
+const CRY105=[[760,1120,.85],[1290,1120,.85]];
+AREAS.z10_5={solids(px,py){
+  if(px<110||px>1938||py<110||py>1917)return true;
+  if(dist(px,py,1024,1780)<62)return true;
+  for(const w of WALL105)if(px>w[0]&&px<w[2]&&py>w[1]&&py<w[3])return true;
+  for(const p of PIL105)if(dist(px,py,p[0],p[1])<48*p[2])return true;
+  if(dist(px,py,1024,500)<74)return true;
+  if(dist(px,py,520,1480)<50||dist(px,py,1520,1480)<50)return true;
+  for(const c of CRY105)if(dist(px,py,c[0],c[1])<46*c[2])return true;
+  for(const t of ROCK105)if(dist(px,py,t[0],t[1])<54*t[2])return true;
+  return false},
+ draw(cam,ents){groundGen(cam,'#34253e','rgba(92,66,128,.5)','rgba(64,48,86,.58)',null);
+  starAsh(cam,105);
+  WALL105.forEach(w=>ents.push(riftWall(w)));
+  PIL105.forEach((p,k)=>ents.push(riftPillar(p[0],p[1],p[2],k*1.9)));
+  ents.push(kayronArena(),riftVent(520,1480,2.4),riftVent(1520,1480,4.6),
+    signPost(900,1460,'قلب شکاف آسمان — میدان کایرون ↑'),
+    signPost(1240,1080,'حلقهٔ شکاف ↑'));
+  CRY105.forEach((c,k)=>ents.push(crownCrystal(c[0],c[1],c[2],k*2.6+14)));
+  ROCK105.forEach((t,k)=>ents.push(skyShardRock(t[0],t[1],t[2],k*3.4+15)));
+ }};
+
+
 window.__dangerSeparate1161={areas:AREAS,logCorridor:52,ravine:[946,1154]};
 const prevDraw=drawRegionScene,prevSolid=solidAt;
 drawRegionScene=function(cam){

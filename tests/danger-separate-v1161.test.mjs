@@ -3,7 +3,7 @@ const src=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 let ops=0;const ctx2d=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):()=>{ops++},set:()=>true});
 const sb={console,window:{},scene:'z1_1',T:1,hero:{x:1024,y:1050,moving:true},near:null,heroAlpha:1,compPos:null,
  x:ctx2d,dist:(a,b,c,d)=>Math.hypot(a-c,b-d),fa:n=>''+n,label(){ops++},
- sceneInfo:()=>({kind:'zone',r:+sb.scene[1],zi:+sb.scene[3]}),REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']},{name:'جنگل قارچ نورانی',zones:['ورودی هاگ‌زار','تالار بلورهای خوابیده','رودخانه زیرزمینی سیاه','بیشه قارچ‌های غول‌پیکر','قلب تاریکی نورانی']},{name:'شهر ویران ساعت‌ها',zones:['دروازه ساعت شکسته','کوچه‌های غبار زمان','بازار چرخ‌دنده‌های مرده','برج ساعت وارونه','قلب ساعت شهر']},{name:'آتشفشان قلب زمین',zones:['دامنه خاکستر زنده','رود گدازه سیاه','غارهای بلور آتش','دهانه خشم زمین','قلب مذاب زمین']},{name:'تالار یخ ابدی',zones:['دروازه طوفان یخین','مقبره شوالیه‌های خاموش','دریاچه آینه یخی','تالار پادشاهان مرده','قلب یخ ابدی']}],
+ sceneInfo:()=>{const m=/^z(\d+)_(\d+)$/.exec(sb.scene);return m?{kind:'zone',r:+m[1],zi:+m[2]}:{kind:'hub',r:10,zi:1}},REGIONS:[{name:'جنگل سوخته',zones:['جنگل سوخته','بیشه خارزار','تپه','رود','ویرانه']},{name:'باتلاق پژواک',zones:['نیزار','ویرانه','ریشه','دریاچه','قلب']},{name:'کوهستان آهن سرد',zones:['گذرگاه یخ‌زده','معدن رها شده آهن','غار بلور سرد','دژ ویرانه بادگیر','قله آهنین برفی']},{name:'ساحل طوفان نمک',zones:['ساحل نمک‌پوش','کشتی شکسته غرقاب','صخره‌های برق‌گیر','خلیج طوفان نمکی','چشم طوفان']},{name:'بیابان شیشه‌ای',zones:['دشت شن‌های آینه‌ای','ویرانه آینه‌کاران','گودال ذوب خورشید','تپه‌های سراب وارونه','قلب آینه سوخته']},{name:'جنگل قارچ نورانی',zones:['ورودی هاگ‌زار','تالار بلورهای خوابیده','رودخانه زیرزمینی سیاه','بیشه قارچ‌های غول‌پیکر','قلب تاریکی نورانی']},{name:'شهر ویران ساعت‌ها',zones:['دروازه ساعت شکسته','کوچه‌های غبار زمان','بازار چرخ‌دنده‌های مرده','برج ساعت وارونه','قلب ساعت شهر']},{name:'آتشفشان قلب زمین',zones:['دامنه خاکستر زنده','رود گدازه سیاه','غارهای بلور آتش','دهانه خشم زمین','قلب مذاب زمین']},{name:'تالار یخ ابدی',zones:['دروازه طوفان یخین','مقبره شوالیه‌های خاموش','دریاچه آینه یخی','تالار پادشاهان مرده','قلب یخ ابدی']},{name:'شکاف آسمان و تاج خاکستر',zones:['دشت خاکستر آسمانی','ویرانه‌های شهر آسمانی','رودخانه نور مرده','تالار تاج شکسته','قلب شکاف آسمان']}],
  BOSS_ROOM_POS:{mini:[420,470]},drawBossGateDoor(){},spawnLiving:()=>[{y:900,x:620,deadUntil:0}],
  drawLivingMonster(){ops++},placeNpcs:()=>[],drawNpc(){},remotePlayers:new Map(),
  drawRemotePlayer(){},drawHeroRing(){},drawHero(){ops++},drawCompanion(){},
@@ -21,7 +21,7 @@ assert(sb.solidAt(1550,650)===true,'slope rock solid');
 assert(sb.solidAt(1680,470)===false,'plateau open');
 assert(sb.solidAt(300,620)===true,'tree footprint solid');
 assert(sb.solidAt(620,1180)===true,'vent solid');
-sb.scene='z10_1';assert(sb.solidAt(600,1050)==='prev','other regions untouched');
+sb.scene='r10';assert(sb.solidAt(600,1050)==='prev','hub untouched');
 sb.scene='z1_1';sb.drawRegionScene({x:1024,y:1050,viewW:1200,viewH:800});
 assert(ops>200,'separate entities drawn ops='+ops);
 sb.scene='z1_2';
@@ -399,4 +399,45 @@ sb.hero.x=1024;sb.hero.y=850;ops=0;
 sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
 assert(ops>200,'ice hall5 entities ops='+ops);
 
-console.log('danger-separate v1161-v1171 ALL PASS ops',ops);
+
+sb.scene='z10_1';
+assert(sb.solidAt(1024,1040)===false,'rift bridge open');
+assert(sb.solidAt(700,1040)===true,'sky rift solid off bridge');
+assert(sb.solidAt(330,520)===true,'sky shard solid');
+sb.hero.x=1024;sb.hero.y=1040;ops=0;
+sb.drawRegionScene({x:1024,y:1040,viewW:1600,viewH:900});
+assert(ops>200,'sky rift1 entities ops='+ops);
+sb.scene='z10_2';
+assert(sb.solidAt(1032,986)===false,'floating island step open');
+assert(sb.solidAt(700,986)===true,'rift solid off islands');
+assert(sb.solidAt(620,1480)===true,'sky city shard solid');
+sb.hero.x=1032;sb.hero.y=986;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'sky rift2 entities ops='+ops);
+sb.scene='z10_3';
+assert(sb.solidAt(918,968)===false,'crown climb open');
+assert(sb.solidAt(650,700)===true,'crown massif solid off climb');
+assert(sb.solidAt(1024,462)===true,'broken crown gate body solid');
+assert(sb.solidAt(860,520)===false,'crown top open');
+sb.hero.x=918;sb.hero.y=968;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'sky rift3 entities ops='+ops);
+sb.scene='z10_4';
+assert(sb.solidAt(961,866)===false,'ash slide open');
+assert(sb.solidAt(700,926)===true,'broken crown hall solid off slide');
+assert(sb.solidAt(620,1480)===true,'hall sky shard solid');
+sb.hero.x=961;sb.hero.y=866;ops=0;
+sb.drawRegionScene({x:1024,y:950,viewW:1600,viewH:900});
+assert(ops>200,'sky rift4 entities ops='+ops);
+sb.scene='z10_5';
+assert(sb.solidAt(500,790)===true,'kayron arena wall solid');
+assert(sb.solidAt(1024,850)===false,'kayron arena gate centre open');
+assert(sb.solidAt(620,560)===true,'rift pillar solid');
+assert(sb.solidAt(1024,500)===true,'Kayron throne solid');
+assert(sb.solidAt(1024,620)===false,'kayron arena open');
+assert(sb.solidAt(520,1480)===true,'arena rift vent solid');
+sb.hero.x=1024;sb.hero.y=850;ops=0;
+sb.drawRegionScene({x:1024,y:800,viewW:1600,viewH:900});
+assert(ops>200,'sky rift5 entities ops='+ops);
+
+console.log('danger-separate v1161-v1172 ALL PASS ops',ops);
