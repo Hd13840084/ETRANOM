@@ -1567,19 +1567,19 @@ v1022 Eron bridges still warped/unnatural, too few,
       wrap(cx,cy,rx,(x,y)=>{q.beginPath();
         q.ellipse(x,y,rx,ry,rot,0,7);q.fill()});}
     q.lineCap='round';
-    for(let i=0;i<1300;i++){
-      const bx=rnd()*512,by=rnd()*512,bh=16+rnd()*24,
-        lean=(rnd()-.5)*30;
-      q.globalAlpha=.55+rnd()*.35;
+    for(let i=0;i<1200;i++){
+      const bx=rnd()*512,by=rnd()*512,bh=13+rnd()*16,
+        lean=(rnd()-.5)*22;
+      q.globalAlpha=.55+rnd()*.32;
       q.strokeStyle=['#2e5c22','#3f7a2e','#5f9438','#93c75e',
         '#c2d47a','#a8a04a'][i%6];
-      q.lineWidth=i%3?4:5.6;
+      q.lineWidth=i%3?3.6:5;
       wrap(bx,by,40,(x,y)=>{q.beginPath();q.moveTo(x,y);
         q.quadraticCurveTo(x+lean*.4,y-bh*.6,x+lean,y-bh);
         q.stroke()});}
-    for(let i=0;i<70;i++){
+    for(let i=0;i<36;i++){
       const cx=rnd()*512,cy=rnd()*512;
-      q.globalAlpha=.9;
+      q.globalAlpha=.65;
       q.fillStyle=['#ffd75e','#ffb7d5','#ffffff','#c9b18a'][i%4];
       wrap(cx,cy,6,(x,y)=>{q.beginPath();
         q.ellipse(x,y,3.4,2.6,0,0,7);q.fill()});}
@@ -1601,12 +1601,21 @@ v1022 Eron bridges still warped/unnatural, too few,
       /* v1133 stamp tiles at 768 world px (blades larger and
          softer, repetition period longer) with the variant
          hashed by tile coords so neighbours never repeat */
+      /* v1134 live v1133 seams: neighbouring DIFFERENT stamp
+         variants cut the pattern at every tile border.
+         Mirror tiling of ONE stamp: flipped neighbours share
+         the exact edge pixels, so borders are seamless and
+         blade direction alternates instead of repeating. */
+      const tile1134=grassStamp1130(d||8,0);
       for(let py=Math.floor(y0/768)*768;py<y1;py+=768)
         for(let px=Math.floor(x0/768)*768;px<x1;px+=768){
-          const hv1133=Math.abs(Math.imul(px/768,73856093)^
-            Math.imul(py/768,19349663))%3;
-          g.drawImage(grassStamp1130(d||8,hv1133),
-            px,py,768,768);}
+          const fx1134=((px/768)%2+2)%2?-1:1;
+          const fy1134=((py/768)%2+2)%2?-1:1;
+          g.save();
+          g.translate(px+(fx1134<0?768:0),py+(fy1134<0?768:0));
+          g.scale(fx1134,fy1134);
+          g.drawImage(tile1134,0,0,768,768);
+          g.restore();}
       g.restore();return true;
     }catch(e){
       if(typeof window!=='undefined')
@@ -2429,7 +2438,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const now1034=Date.now();
     if(now1034-chunkSuffixCache1034.at<250)
       return chunkSuffixCache1034.sig;
-    const sig1034='|v1133|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
+    const sig1034='|v1134|'+texSig996()+'|'+occSig999()+'|'+ /* v1125 chunk cache key carries the ground version: a stale-suffix chunk can never be mistaken for current ground */
       (fenceReady996()?'env':'noenv');
     chunkSuffixCache1034={at:now1034,sig:sig1034};
     return sig1034;
@@ -4772,21 +4781,31 @@ v1022 Eron bridges still warped/unnatural, too few,
      margin); standing frames are one source-over blit, walking
      rebuilds only when the view leaves the cached bounds. */
   function groundOverlay1133(g,d,vx0,vy0,vx1,vy1){
+    /* v1134 live v1133: hard mask edge cut grass against
+       cobble and blades drew OVER the forecourt (mask rects
+       narrower than the real stone). Wider mask, feathered
+       in 4 expanding passes so the edge fades into dirt. */
     const r=rect996(d),ax=r.x+DW/2,p=plaza996(d);
-    g.save();
-    g.beginPath();g.rect(vx0,vy0,vx1-vx0,vy1-vy0);
-    g.rect(ax-92,r.y-80,184,r.h+160);
-    for(const cy of CENTERS)
-      g.rect(r.x-80,r.y+cy+330-82,r.w+160,164);
-    g.rect(r.x-80,r.y-82,r.w+160,164);
-    g.rect(p.x-530,p.y-310,1060,620);
-    g.rect(r.x,r.y+CANAL_Y-135,r.w,270);
-    if(g.clip)g.clip('evenodd');
-    g.globalCompositeOperation='overlay';
-    g.globalAlpha=.85;
-    grassGround1130(g,d,vx0,vy0,vx1,vy1);
-    g.globalAlpha=1;g.globalCompositeOperation='source-over';
-    g.restore();
+    for(let pass1134=0;pass1134<4;pass1134++){
+      const grow1134=(3-pass1134)*26;
+      g.save();
+      g.beginPath();g.rect(vx0,vy0,vx1-vx0,vy1-vy0);
+      g.rect(ax-130-grow1134,r.y-80,260+grow1134*2,r.h+160);
+      for(const cy of CENTERS)
+        g.rect(r.x-80,r.y+cy+330-115-grow1134,r.w+160,
+          230+grow1134*2);
+      g.rect(r.x-80,r.y-115-grow1134,r.w+160,230+grow1134*2);
+      g.rect(p.x-560-grow1134,p.y-340-grow1134,
+        1120+grow1134*2,680+grow1134*2);
+      g.rect(r.x,r.y+CANAL_Y-160-grow1134,r.w,
+        320+grow1134*2);
+      if(g.clip)g.clip('evenodd');
+      g.globalCompositeOperation='overlay';
+      g.globalAlpha=.85/4*1.6;
+      grassGround1130(g,d,vx0,vy0,vx1,vy1);
+      g.globalAlpha=1;g.globalCompositeOperation='source-over';
+      g.restore();
+    }
   }
   let groundView1133=null;
   function drawGroundView1133(vx0,vy0,vx1,vy1){
