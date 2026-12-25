@@ -16983,7 +16983,7 @@ function drawEquipRaw1257(g,behind){const eq=equipVisual1257();g.save();
  if(eq.some(e=>e.kind==='armor')){g.fillStyle='#4e342e';g.fillRect(-22,-8,44,10);g.fillStyle='#ffd75e';g.fillRect(-6,-8,12,10)}
  g.restore()}
 /* race body + customization layers in world/battle */
-const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1259';
+const raceImg1257=new Image();raceImg1257.src='assets/races-body-v1257.webp?v=1260';
 const _raceCrop1258={};function raceCrop1258(race){if(_raceCrop1258[race[0]])return _raceCrop1258[race[0]];
  const c=document.createElement('canvas');c.width=250;c.height=258;c.getContext('2d').drawImage(raceImg1257,race[3]-125,race[4]-129,250,258,0,0,250,258);
  return _raceCrop1258[race[0]]=c} /* v1258 FPS: crop race sheet once, never scale 1.3MB sheet every frame */
@@ -17121,7 +17121,7 @@ const css1257=document.createElement('style');css1257.textContent=`
 .cs-rail button,.cs-chip{background:#171126;color:#f3e2b3;border:1px solid #6b5322;border-radius:8px;padding:8px 4px;cursor:pointer;font-family:Tahoma}
 .cs-rail button.sel,.cs-chip.sel{border-color:#ffd75e;box-shadow:0 0 10px #ffd75e88;color:#ffd75e}
 .cs-center{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 78%,#4a2c14 0,#1a1024 42%,#07050d 75%)}
-.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1259) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
+.cs-center:before{content:'';position:absolute;inset:0;background:url(assets/customization-v1257.webp?v=1260) 18% 30%/cover;opacity:.42;filter:brightness(.75)}
 .cs-hero{position:absolute;left:50%;bottom:11%;width:min(46vh,320px);height:min(62vh,470px);transform:translateX(-50%);background-repeat:no-repeat;filter:drop-shadow(0 18px 18px #000)}
 .cs-platform{position:absolute;left:50%;bottom:6%;width:min(52vh,380px);height:64px;transform:translateX(-50%);border:3px solid #8a6a2f;border-radius:50%;background:radial-gradient(ellipse,#3a2a12,#120c1c 70%);box-shadow:0 0 34px #ff704355}
 .cs-rotate{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:flex;gap:8px;z-index:3}
@@ -17146,7 +17146,7 @@ function raceBg1257(r,size){const sz=size||'900% 700%',m=/(\d+)%\s+(\d+)%/.exec(
  const visW=1792/((+m[1])/100),visH=1344/((+m[2])/100);
  const px=Math.max(0,Math.min(100,(r[3]-visW/2)/(1792-visW)*100));
  const py=Math.max(0,Math.min(100,(r[4]-visH/2)/(1344-visH)*100));
- return 'background-image:url(assets/races-v1257.webp?v=1259);background-size:'+sz+
+ return 'background-image:url(assets/races-v1257.webp?v=1260);background-size:'+sz+
  ';background-position:'+px+'% '+py+'%'} /* v1259 crop math: %-position aligns points, old formula fragmented the body */
 function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
 window.pickRace1257=function(id){window.pickedRace1257=id;if(csMode1257!=='create'){S.race1257=id;save()}buildCustom1257()};
