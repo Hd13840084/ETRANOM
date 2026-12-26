@@ -28,15 +28,25 @@ function cell(idx){
   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
    if(d[i*4+3]>24){
     const legT=(y-Hd*.66)/(Hd*.34); /* 0 at thigh -> 1 at sole */
-    const notch=legT>.45?Wd*(.012+(legT-.45)*.11):0;
+    const notch=legT>.18?Wd*(.014+(legT-.18)*.16):0; /* v1453 wider/taller V split: two legs read apart */
     if(notch&&Math.abs(xx-cx1451)<notch){d[i*4+3]=0;continue}
     d[i*4+3]=255;colN[xx]++;rowN[y]++;
     if(y>Hd*.66){const dist=Math.abs(xx-cx1451)/Math.max(1,Wd*.30);
      const seam=Math.max(0,1-dist*2.2); /* dark centre seam between legs */
-     const k=.74-seam*.34-Math.max(0,legT)*.10;
+     /* v1453 live v1452 black horizontal band + merged leg bumps: the
+        .74 step at 66% height cut a dark band across the gown and
+        crushed both legs into one mass. Shading now fades in from
+        66% (k=1, no step) to a gentle seam only near the soles. */
+     const fade=Math.min(1,Math.max(0,legT)*1.6);
+     const k=1-fade*(.10+seam*.20+Math.max(0,legT)*.06);
      const r=d[i*4],g2=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g2,b);
      d[i*4]=Math.min(255,(r*k+(mx-r)*.22));d[i*4+1]=Math.min(255,(g2*k+(mx-g2)*.22));d[i*4+2]=Math.min(255,(b*k+(mx-b)*.22))}}
    else d[i*4+3]=0}
+  /* v1453 measured head centre: alpha centroid of the top 18% rows.
+     The painted head is NOT at cell centre (ice head cx~111/242), so
+     assumed-centre face features/hair landed on armour beside it. */
+  let _hx=0,_hn=0;for(let y=0;y<Hd*.18;y++)for(let xx=0;xx<Wd;xx++)if(d[(y*Wd+xx)*4+3]>24){_hx+=xx;_hn++}
+  c.__headCx=_hn?_hx/_hn:Wd/2;
   g.putImageData(id,0,0);
   let x0=0,y0=0,x1=Wd,y1=Hd;
   while(x0<x1&&colN[x0]<Hd*.005)x0++;while(x1>x0&&colN[x1-1]<Hd*.005)x1--;
@@ -65,7 +75,7 @@ function design1442(cu,cls,race){cu=cu||{};const ix={};for(const[k]of FIELDS1442
   eye:['#6d4c41','#42a5f5','#66bb6a','#ffb300','#e53935','#ab47bc','#ffd54f','#fff'][ix.eyeColor],
   aura:[null,'#ff7043','#80d8ff','#ffee58','#7c4dff','#fff1aa','#b388ff'][ix.aura],
   voicePulse:1+ix.voice*.35,featureSeed:h}}
-function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='round';const behind=part!=='front';
+function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face features sit on measured head centre */const ix=d.ix;x.save();x.lineCap='round';const behind=part!=='front';
  /* wings + tail behind body, integrated at shoulder/hip anchors */
  if(behind&&ix.wings){x.fillStyle=['','#3a1030','#f5ead0','#5a1a1a','#9be7c4','#222'][ix.wings];x.globalAlpha=1;
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.78);
@@ -95,34 +105,36 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
  /* hair mass / beard / mustache in chosen colours */
  /* v1452 live v1451 no distinct head: black hair ellipse sat over the
     tiny face. Crown-only, narrower and higher, face stays visible. */
- if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=.92;x.beginPath();
-  x.ellipse(0,-H*.985,W*(.13+ix.hair*.008)*d.headW,H*(.034+ix.hair*.005),0,Math.PI,0);x.fill()}
+ /* v1453 black hair ellipse deleted: the approved cell already wears
+    its exact hair; a default-black ellipse over the crown read as the
+    black band on the upper body live v1452. Hair colour lives in the
+    behind-shoulder locks. */
  /* v1451 side locks behind shoulders (see behind pass), no front bars */
  x.globalAlpha=1;
  if(ix.highlights){x.strokeStyle=['','#e53935','#42a5f5','#ffd54f','#ab47bc','#fff'][ix.highlights];x.lineWidth=2.5;
   x.beginPath();x.moveTo(-W*.16,-H*.99);x.quadraticCurveTo(0,-H*1.04,W*.16,-H*.97);x.stroke()}
- if(ix.beard){x.fillStyle=d.hair;x.beginPath();x.ellipse(0,-H*.775,W*.09,H*(.026+ix.beard*.016),0,0,Math.PI);x.fill()}
+ if(ix.beard){x.fillStyle=d.hair;x.beginPath();x.ellipse(hx1453,-H*.775,W*.09,H*(.026+ix.beard*.016),0,0,Math.PI);x.fill()}
  if(ix.mustache){x.strokeStyle=d.hair;x.lineWidth=2+ix.mustache;x.beginPath();
-  x.moveTo(-W*.09,-H*.825);x.quadraticCurveTo(0,-H*.81,W*.09,-H*.825);x.stroke()}
+  x.moveTo(hx1453-W*.09,-H*.825);x.quadraticCurveTo(hx1453,-H*.81,hx1453+W*.09,-H*.825);x.stroke()}
  /* eyes/brows/nose/lips/scar/marking: face design channels */
  x.fillStyle=d.eye;for(const sd of[-1,1]){x.beginPath();
-  x.ellipse(sd*W*.075*d.headW,-H*.895,2.3+ix.eyes*.6,1.8+ix.eyes*.45,0,0,7);x.fill()}
- if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(W*.075*d.headW,-H*.895,3.1,2.4,0,0,7);x.fill()}
+  x.ellipse(hx1453+sd*W*.075*d.headW,-H*.895,2.3+ix.eyes*.6,1.8+ix.eyes*.45,0,0,7);x.fill()}
+ if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(hx1453+W*.075*d.headW,-H*.895,3.1,2.4,0,0,7);x.fill()}
  x.strokeStyle='rgba(20,12,8,.85)';x.lineWidth=1+ix.brows*.55;
- for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.045,-H*.925);x.lineTo(sd*W*(.11+ix.brows*.012),-H*(.915+ix.brows*.006));x.stroke()}
- x.lineWidth=1.4;x.beginPath();x.moveTo(0,-H*.89);x.lineTo((ix.nose-2)*1.4,-H*.855);x.stroke();
+ for(const sd of[-1,1]){x.beginPath();x.moveTo(hx1453+sd*W*.045,-H*.925);x.lineTo(hx1453+sd*W*(.11+ix.brows*.012),-H*(.915+ix.brows*.006));x.stroke()}
+ x.lineWidth=1.4;x.beginPath();x.moveTo(hx1453,-H*.89);x.lineTo(hx1453+(ix.nose-2)*1.4,-H*.855);x.stroke();
  x.strokeStyle=['','#8d6e63','#e57373','#4a148c'][ix.lips];x.lineWidth=1.6+ix.lips*.8;
- x.beginPath();x.moveTo(-W*.05,-H*.835);x.quadraticCurveTo(0,-H*(.828+ix.lips*.004),W*.05,-H*.835);x.stroke();
+ x.beginPath();x.moveTo(hx1453-W*.05,-H*.835);x.quadraticCurveTo(hx1453,-H*(.828+ix.lips*.004),hx1453+W*.05,-H*.835);x.stroke();
  if(ix.scars){x.strokeStyle='rgba(255,205,190,.9)';x.lineWidth=1.8;x.beginPath();
   const sx=(ix.scars%3-1)*W*.09,sy=-H*(.96-ix.scars*.035);x.moveTo(sx,sy);x.lineTo(sx+W*.07,sy+H*.05);x.stroke()}
  if(ix.tattoos){x.strokeStyle=['','#263238','#7c4dff','#6d4c41','#ffb300','#2e7d32'][ix.tattoos];x.lineWidth=2;
   x.beginPath();x.arc(W*.20,-H*.62,4+ix.tattoos*1.6,0,4.4);x.stroke();
   x.beginPath();x.moveTo(-W*.24,-H*.58);x.lineTo(-W*.14,-H*(.50+ix.tattoos*.02));x.stroke()}
  if(ix.markings){x.fillStyle=['','#ffd54f','#80d8ff','#b388ff','#fff59d'][ix.markings];
-  x.beginPath();x.arc(0,-H*.955,2+ix.markings,0,7);x.fill()}
+  x.beginPath();x.arc(hx1453,-H*.955,2+ix.markings,0,7);x.fill()}
  if(ix.accessories){x.strokeStyle='#ffd54f';x.lineWidth=2.4;
   if(ix.accessories===3){x.beginPath();x.moveTo(-W*.15,-H*1.0);x.lineTo(-W*.08,-H*1.08);x.lineTo(0,-H*1.01);x.lineTo(W*.08,-H*1.08);x.lineTo(W*.15,-H*1.0);x.stroke()}
-  else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';x.fillRect(-W*.13,-H*.915,W*.26,H*.042)}
+  else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';for(const sd of[-1,1]){x.beginPath();x.ellipse(hx1453+sd*W*.075,-H*.90,W*.045,H*.016,0,0,7);x.fill()}} /* v1453 mask = two eye slits, never a black bar */
   else if(ix.accessories===6){/* v1451 cloak behind body, see behind pass */}
   else{x.beginPath();x.arc(0,-H*.78,5+ix.accessories*1.5,.3,2.8);x.stroke()}}
  /* voice: visible breath/aura pulse cadence, distinct per option */
@@ -185,7 +197,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -197,7 +209,13 @@ drawHero=function(alpha){
   const cu=S.custom1257||{};
   const d1442=design1442(cu,S.cls,race);window.__heroDesign1442=d1442.sig;
   const hScale=d1442.hScale,wScale=d1442.wScale;
-  const H=((typeof scene!=='undefined'&&scene==='in')?112:104)*hScale /* v1440 interior hero=NPC 112 */,W=bw*H/bh*wScale;
+  const H=((typeof scene!=='undefined'&&scene==='in')?112:104)*hScale /* v1440 interior hero=NPC 112 */;
+  /* v1453 live v1452 wide blue-grey armour mass: full-gown cells are
+     near-square (ice bw242/bh269 -> W~101 at H112) while NPCs read
+     ~0.55-0.62H wide. Cap hero width at .64H (NPC proportions); the
+     gown tails compress, head/torso/legs keep their height. */
+  const W=Math.min(bw*H/bh*wScale,H*.64);
+  const hx1453=((c.__headCx||(bb.x0+bw/2))-bb.x0)/bw*W-W/2;
   const now=performance.now(),sp=skillPose(now);
   const moving=!!hero.moving,run=moving&&(hero.speed||0)>235;
   const phase=moving?((hero.phase||0)%1):(now/2400+(hero.t||0))%1;
@@ -231,11 +249,14 @@ drawHero=function(alpha){
      a clear anime head/face/hair, no pasted picture, body stays one
      opaque whole cell underneath, label clearance 150 still clears
      the enlarged crown (-H*1.03). */
-  x.save();x.beginPath();x.ellipse(0,-H*.865,W*.30,H*.175,0,0,7);x.clip();
-  x.drawImage(c,bb.x0+bw*.30,bb.y0,bw*.40,bh*.22,-W*.30,-H*1.03,W*.60,H*.33);
+  /* v1453 head crop centred on the MEASURED head centroid, narrower
+     source (32% width) enlarged into a taller oval: face/hair fill
+     the head zone instead of armour beside an assumed centre. */
+  x.save();x.beginPath();x.ellipse(hx1453,-H*.885,W*.27,H*.155,0,0,7);x.clip();
+  x.drawImage(c,(c.__headCx||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.20,hx1453-W*.27,-H*1.04,W*.54,H*.31);
   x.restore();
   try{x.filter='none'}catch(_){}
-  drawFeatures1442(d1442,W,H,now,'front');
+  drawFeatures1442(d1442,W,H,now,'front',hx1453);
   drawUse1444(W,H,now);
   if(sp&&sp.glow>0){x.save();x.globalAlpha=.5*sp.glow;x.strokeStyle=sp.sa.color||'#ffe9a8';
    x.lineWidth=3;x.beginPath();
