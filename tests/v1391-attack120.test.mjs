@@ -1,0 +1,18 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+assert(idx.includes('2026-12-26-etranom-v1391'));
+assert(idx.includes("atk1391!==null?'A'+col"),'attack cache key per class/body');
+assert(idx.includes('hero.actionT/.45'),'attack progress reaches final detailed draw');
+const m=idx.match(/const _walkFrames1386=\{\}[\s\S]*?window\.__walkFrames1386=_walkFrames1386;/);assert(m);
+let canvases=0;const rots=[],trans=[];
+global.document={createElement:()=>{canvases++;return{width:0,height:0,getContext:()=>({save(){},restore(){},translate(x,y){trans.push([x,y])},rotate(a){rots.push(a)},scale(){},drawImage(...a){if(![3,5,9].includes(a.length))throw new TypeError('drawImage '+a.length)}})}}};
+global.window={};
+eval(m[0].replace('const _walkFrames1386={},_walkOrder1387=[];','global._walkFrames1386={};global._walkOrder1387=[];')+';global.walkFrame1386=walkFrame1386;');
+for(let q=0;q<120;q++)walkFrame1386({},[0,0,468,476],0,0,'g0A0',q/120,'attack');
+assert(Object.keys(global._walkFrames1386).length===120,'120 distinct attack frames');
+assert(new Set(rots.map(a=>a.toFixed(5))).size>100,'attack poses distinct');
+assert(Math.max(...trans.map(t=>t[0]))-Math.min(...trans.map(t=>t[0]))>20,'anticipation to strike lunge readable');
+const c1=canvases;
+for(let q=0;q<120;q++)walkFrame1386({},[0,0,468,476],0,0,'g0A0',q/120,'attack');
+assert(canvases===c1,'second attack cycle all cache hits, FPS safe');
+console.log('v1391 PASS attack120 distinct lunge cache');
