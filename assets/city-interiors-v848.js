@@ -54,7 +54,7 @@
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<34||
         dist(px,py,g0.x,g0.y)<32}
-    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g1.x,g1.y)<32} /* v1328 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g1.x,g1.y)<32} /* v1329 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
@@ -154,7 +154,7 @@
       drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
         scale862(b),1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-(scale862(b)+6), /* v1328 keeper label glued to measured head top, never detached */
+      label(L.keeper[0],L.keeper[1]-(scale862(b)+6), /* v1329 keeper label glued to measured head top, never detached */
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
@@ -162,14 +162,14 @@
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-(scale862(b)+6), /* v1328 guest/Darya label glued to measured head top, never detached */
+      label(gp.x,gp.y-(scale862(b)+6), /* v1329 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      /* v1323 single interior hero draw1328: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
+      /* v1323 single interior hero draw1329: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
       ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
@@ -181,7 +181,7 @@
     x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
     x.beginPath();x.ellipse(L.exit[0],1668,76+pulse,23+pulse*.3,0,0,7);
     x.stroke();x.restore();
-    if(inY(1748))label(L.exit[0]+170,1748,'⬇️ خروج',b.acc,20,true); /* v1328 exit label beside/below ring, never on hero chest */
+    if(inY(1748))label(L.exit[0]+170,1748,'⬇️ خروج',b.acc,20,true); /* v1329 exit label beside/below ring, never on hero chest */
   };
   const prevSolid862=solidAt;
   solidAt=function(px,py){
