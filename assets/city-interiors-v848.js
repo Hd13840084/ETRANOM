@@ -30,6 +30,50 @@
     market:{keeper:[.50,.84] /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.46,.90] /* v1382 darya1382 live v1381 on arch/door edge: centre-south open floor */ /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
+  /* v1397 interiors section (approved 2026-12-26 13:54): separate
+     living entities per building from the approved building-kit
+     atlas, depth-sorted with hero/NPCs, exact ellipse collision,
+     warm lantern glow. Never whole design image over the room,
+     no English captions. Positions on open floor edges, clear of
+     keeper/guest/exit corridor. [sprite,x,y,width,rx,ry] */
+  const PROPS1397={
+    market:[['crates',196,1510,72,36,17],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['planter',1212,1240,76,38,17]],
+    inn:[['bench',220,1510,92,46,15],['lantern',1188,1510,34,15,10],['planter',196,1240,76,38,17],['barrel',1212,1240,62,30,15]],
+    smith:[['barrel',196,1510,62,30,15],['crates',1212,1510,72,36,17],['lantern',196,1240,34,15,10],['sign',1212,1240,58,15,10]],
+    guild:[['sign',196,1510,58,15,10],['bench',1188,1510,92,46,15],['lantern',196,1240,34,15,10],['lantern',1212,1240,34,15,10]],
+    pvp:[['fence',220,1510,96,48,15],['fence',1188,1510,96,48,15],['lantern',196,1240,34,15,10],['barrel',1212,1240,62,30,15]],
+    stable:[['barrel',196,1510,62,30,15],['crates',1212,1510,72,36,17],['planter',196,1240,76,38,17],['fence',1188,1240,96,48,15]],
+    alch:[['planter',196,1510,76,38,17],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['crates',1212,1240,72,36,17]],
+    clinic:[['planter',196,1510,76,38,17],['bench',1188,1510,92,46,15],['lantern',196,1240,34,15,10],['planter',1212,1240,76,38,17]],
+    ench:[['lantern',196,1510,34,15,10],['lantern',1212,1510,34,15,10],['sign',196,1240,58,15,10],['planter',1212,1240,76,38,17]],
+    temple:[['lantern',196,1510,34,15,10],['lantern',1212,1510,34,15,10],['planter',196,1240,76,38,17],['planter',1212,1240,76,38,17]],
+    guard:[['fence',220,1510,96,48,15],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['sign',1212,1240,58,15,10]]};
+  const SPR1397={lantern:[214,812,36,115],sign:[254,812,73,110],
+    crates:[331,812,81,105],barrel:[570,812,86,100],
+    fence:[660,812,96,81],planter:[760,812,78,72],bench:[842,812,95,50]};
+  const atlas1397=new Image();atlas1397.src='assets/world-kit-v1392.webp?v=1397';
+  let glow1397=null;
+  function drawProp1397(pr){
+    if(!atlas1397.complete||!atlas1397.naturalWidth)return;
+    const sp=SPR1397[pr[0]];if(!sp)return;
+    const w=pr[3],h=w*sp[3]/sp[2];
+    x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
+    x.ellipse(pr[1],pr[2]+3,w*.36,8,0,0,7);x.fill();
+    x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+    x.drawImage(atlas1397,sp[0]+3,sp[1]+3,sp[2]-6,sp[3]-6,pr[1]-w/2,pr[2]-h,w,h);
+    x.restore();
+    if(pr[0]==='lantern'){
+      if(!glow1397){glow1397=document.createElement('canvas');
+        glow1397.width=glow1397.height=128;
+        const g=glow1397.getContext('2d');
+        const gr=g.createRadialGradient(64,64,4,64,64,64);
+        gr.addColorStop(0,'rgba(255,205,110,1)');
+        gr.addColorStop(1,'rgba(255,205,110,0)');
+        g.fillStyle=gr;g.fillRect(0,0,128,128)}
+      x.save();x.globalCompositeOperation='lighter';
+      x.globalAlpha=.16+.06*Math.sin(T*11+pr[1]);
+      x.drawImage(glow1397,pr[1]-74,pr[2]-86-74,148,148);x.restore()}}
+  window.__interiorProps1397=PROPS1397;
   const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
   function layout862(b){
     if(layoutCache862[b.id])return layoutCache862[b.id];
@@ -52,17 +96,20 @@
     if(px<54||px>z.w-54||py<260||py>1732)return true;
     if(py>1600&&Math.abs(px-L.exit[0])<72){ /* exit corridor always open */
       const g0=guestPos862(b||curB);
-      return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
+      return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
         dist(px,py,g0.x,g0.y)<84 /* v1346 guest collision1346 */}
-    if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<84 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+    if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<46 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
       const fy=r[1]; /* v1361 stall1361 live v1360 hero torso on fruit bowls legs over crate: top 22% of stall rect was walkable/savable, whole visible furniture rect solid now, path south of stall stays open */
       if(u>r[0]-.055&&u<r[2]+.055&&v>fy-.01&&v<r[3]+.055) /* v1367 crate-push1367 live v1366 ring overlaps crate corner: margin .04->.055 */return true; /* v1365 crate-margin1365 live v1364 ring overlaps crate edge: furniture solid expanded by ring radius, feet+ring stay on open floor, exit lane exception above kept */
     }
+    for(const pr of PROPS1397[(b||curB).id]||[]){
+      const ex=(px-pr[1])/(pr[4]+16),ey=(py-pr[2])/(pr[5]+12);
+      if(ex*ex+ey*ey<1)return true} /* v1397 exact ellipse = visible prop body + feet */
     const g=guestPos862(b||curB);
-    return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
+    return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
       dist(px,py,g.x,g.y)<84 /* v1346 guest collision1346 */;
   }
   let backKey862='',backCanvas862=null;
@@ -182,6 +229,8 @@
        radial-masked rectangular furniture depth piece redrawn over
        hero/NPCs (same root as city clip-rect panel v1395). Deleted;
        ghost hero above is the depth cue, no panel/strands, FPS saved. */
+    for(const pr of PROPS1397[b.id]||[])
+      ents.push({y:pr[2],f:()=>drawProp1397(pr)}); /* v1397 depth-sorted separate interior entities */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
     for(const [nx,ny,nt] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
