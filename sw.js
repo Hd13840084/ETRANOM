@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1418';
+const CACHE='etranom-assets-v1419';
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
   const ct=(res.headers.get('content-type')||'').toLowerCase();
@@ -32,8 +32,8 @@ self.addEventListener('install',e=>{
         'assets/world-kit-v1401.webp?v=1401',
         'assets/interiors/market.webp');
       const c=await caches.open(CACHE);
-      for(let i=0;i<urls.length;i+=4){
-        await Promise.allSettled(urls.slice(i,i+4).map(async u=>{
+      for(let i=0;i<urls.length;i+=2){
+        await Promise.allSettled(urls.slice(i,i+2).map(async u=>{
           const url=new URL(u,location.origin);
           const hit=await c.match(u);
           if(hit&&valid1416(url,hit))return;
@@ -42,7 +42,7 @@ self.addEventListener('install',e=>{
           if(valid1416(url,r))await c.put(u,r)}));
       }
     }catch(_){}
-  },45000); /* precache never competes with entry */
+  },180000); /* v1419 precache 3min later, never competes entry/FPS window */
 });
 self.addEventListener('activate',e=>{e.waitUntil(
   caches.keys().then(ks=>Promise.all(

@@ -16459,6 +16459,12 @@ function tick1255(){
      if(!_si1286||_si1286.kind!=='zone'){ /* safe scene: market/temple/city never hosts combat */
        if(RT.foes.length||RT.tele.length||RT.proj.length){
          RT.foes=[];RT.target=null;RT.tele=[];RT.proj=[];RT.cast=null;RT.startedAt=0}}}
+    const _safe1419=!sceneInfoSafe1419();function sceneInfoSafe1419(){const i=typeof sceneInfo==='function'?sceneInfo():null;return i&&i.kind==='zone'}
+    const _idle1419=_safe1419&&!RT.foes.length&&!RT.proj.length&&!RT.tele.length&&!RT.fx.length&&!RT.nums.length&&!RT.cast;
+    if(window.__overlayHidden1419!==_idle1419){window.__overlayHidden1419=_idle1419;
+      if(RT.oc)RT.oc.style.display=_idle1419?'none':'';
+      const wc=document.getElementById('worldCanvas1257');if(wc)wc.style.display=_idle1419?'none':''} /* v1419 safe-scene idle: full-screen overlay layers hidden, no per-frame compositing in market/city */
+    if(_idle1419){if(t-(RT.barT1256||0)>1){RT.barT1256=t;updateBar1255()}requestAnimationFrame(tick1255);return} /* v1419 idle combat tick early-out, HUD 1Hz */
     if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
     RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
     if(RT.cast&&t>=RT.cast.until)RT.cast.finish();
@@ -17479,7 +17485,7 @@ setTimeout(()=>{worldChip1257=document.createElement('div');
  worldChip1257.style.cssText='position:fixed;bottom:196px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
  document.body.appendChild(worldChip1257);
  worldCanvas1257=document.createElement('canvas');
- worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';
+ worldCanvas1257.id='worldCanvas1257';worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';
  document.body.appendChild(worldCanvas1257);
  setInterval(()=>{try{if(document.hidden)return;updateWorldChip1257();drawNodes1257()}catch(e){}},900) /* v1258 FPS */},1200);
 const _showWorldMap1257=typeof showWorldMap==='function'?showWorldMap:null;
