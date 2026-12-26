@@ -27,7 +27,7 @@
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
     guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
-    market:{keeper:[.50,.80],guest:[.32,.90],solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.35,.78],[.65,.48,.98,.78],[.37,.50,.63,.71]]}};
+    market:{keeper:[.50,.80],guest:[.28,.88] /* v1330 Darya grounded1330: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.35,.78],[.65,.48,.98,.78],[.37,.50,.63,.71]]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
   const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
@@ -54,7 +54,7 @@
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<34||
         dist(px,py,g0.x,g0.y)<32}
-    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g1.x,g1.y)<32} /* v1329 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g1.x,g1.y)<32} /* v1330 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
@@ -129,6 +129,9 @@
     const L=layout862(b),g=guestPos862(b);
     /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
+    if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700){ /* v1330 reload exact1330: walked interior coords kept, solid overlap nudges to nearest open step, never entrance reset */
+      for(let d=16;d<=240;d+=16)for(const[dx,dy]of[[0,d],[0,-d],[d,0],[-d,0],[d,d],[-d,d]])
+        if(!solid862(hero.x+dx,hero.y+dy,b)){hero.x+=dx;hero.y+=dy;return}}
     for(const [px,py] of [[704,1560],[574,1540],[834,1540],[704,1460],[480,1500],[928,1500],[574,1620],[834,1620]])
       if(!solid862(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;hero.face='n';return}
     hero.x=704;hero.y=1560;hero.face='n';
@@ -150,26 +153,28 @@
     const guestF=gp.walking
       ?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    ents.push({y:L.keeper[1],f:()=>{
+    ents.push({y:L.keeper[1],f:()=>{ /* v1330 Ren keeper body1330: mature detailed NPC body final draw in city interiors, never label-only/unseen keeper; attached contact shadow in mature draw */
+      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,(near&&near.type==='keeper'?'✋ ':'')+b.npc,1,false))){
       drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
         scale862(b),1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-(scale862(b)+6), /* v1329 keeper label glued to measured head top, never detached */
-        (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
-    ents.push({y:gp.y,f:()=>{
+      label(L.keeper[0],L.keeper[1]-(scale862(b)+6), /* v1330 keeper label glued to measured head top, never detached */
+        (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}}});
+    ents.push({y:gp.y,f:()=>{ /* v1330 guest detailed body1330: Darya mature detailed body, attached shadow, label glued */
+      const st=guestErrandState729(b);
+      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest',(st==='ready'?'✅ ':st==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role,gp.dir,gp.walking))){
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
-      const st=guestErrandState729(b);
-      label(gp.x,gp.y-(scale862(b)+6), /* v1329 guest/Darya label glued to measured head top, never detached */
+      label(gp.x,gp.y-(scale862(b)+6), /* v1330 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
-        guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
+        guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      /* v1323 single interior hero draw1329: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
+      /* v1323 single interior hero draw1330: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
       ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
@@ -181,7 +186,7 @@
     x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
     x.beginPath();x.ellipse(L.exit[0],1668,76+pulse,23+pulse*.3,0,0,7);
     x.stroke();x.restore();
-    if(inY(1748))label(L.exit[0]+170,1748,'⬇️ خروج',b.acc,20,true); /* v1329 exit label beside/below ring, never on hero chest */
+    /* v1330 one exit sign1330: interact button is the single exit sign, world exit label removed (double signs) */
   };
   const prevSolid862=solidAt;
   solidAt=function(px,py){
