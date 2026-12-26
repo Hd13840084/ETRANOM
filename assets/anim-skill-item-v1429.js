@@ -24,9 +24,34 @@ function cell(idx){
     for(const j of[i-1,i+1,i-Wd,i+Wd]){if(j<0||j>=Wd*Hd||seen[j])continue;
      if(Math.abs((j%Wd)-cx)>1)continue;if(d[j*4+3]<=24)continue;seen[j]=1;stack.push(j)}}
    if(!best||comp.length>best.comp.length)best={comp,x0,y0,x1,y1}}
-  if(best){const keep=new Uint8Array(Wd*Hd);for(const i of best.comp)keep[i]=1;
-   for(let i=0;i<Wd*Hd;i++)d[i*4+3]=(!keep[i]||d[i*4+3]<128)?0:255; /* v1444 live v1442 pale ghost root: sheet halo alpha56 + hue wash; body pixels opaque, halo cleared */g.putImageData(id,0,0);
-   bb={x0:best.x0,y0:best.y0,x1:best.x1+1,y1:best.y1+1}}}catch(_){}
+  if(best){/* v1446 live v1444 turquoise transparent whole body, stairs through
+     legs: largest-component-only deletion (v1442) kept just 17-50% of many
+     race bodies (dragonkin 17%, vampire 22%, orc 84%) because painted
+     bodies split at alpha<=24 seams, and alpha<128 clearing (v1444) ate
+     sheer limbs/gown. Keep every real body component; delete only small
+     neighbour-bleed fragments touching the cell edge. Boost body alpha so
+     sheer painted design reads opaque, never ghost. */
+   const comps=[];const seen2=new Uint8Array(Wd*Hd);
+   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i0=y*Wd+xx;
+    if(seen2[i0]||d[i0*4+3]<=24)continue;const stack=[i0];seen2[i0]=1;const comp=[];let edge=false;
+    while(stack.length){const i=stack.pop();comp.push(i);const cx=i%Wd,cy=(i/Wd)|0;
+     if(cx===0||cy===0||cx===Wd-1||cy===Hd-1)edge=true;
+     for(const j of[i-1,i+1,i-Wd,i+Wd]){if(j<0||j>=Wd*Hd||seen2[j])continue;
+      if(Math.abs((j%Wd)-cx)>1)continue;if(d[j*4+3]<=24)continue;seen2[j]=1;stack.push(j)}}
+    comps.push({comp,edge})}
+   const vis=comps.reduce((a,c)=>a+c.comp.length,0)||1;
+   const keep=new Uint8Array(Wd*Hd);
+   for(const c of comps){if(c.edge&&c.comp.length<vis*.02&&c.comp.length<best.comp.length)continue;
+    for(const i of c.comp)keep[i]=1}
+   for(let i=0;i<Wd*Hd;i++){if(!keep[i]){d[i*4+3]=0;continue}
+    const a=d[i*4+3];d[i*4+3]=a<=24?0:Math.min(255,Math.round(90+a*1.5))} /* v1446 sheer design -> opaque body */
+   g.putImageData(id,0,0);
+   bb={x0:best.x0,y0:best.y0,x1:best.x1+1,y1:best.y1+1};
+   /* bbox over kept body, not only largest component */
+   let x0=Wd,y0=Hd,x1=0,y1=0;
+   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++)if(keep[y*Wd+xx]){
+    if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+   if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}}catch(_){}
  c.__bb=bb;cells.set(idx,c);return c}
 
 /* v1442 item4: every one of the 28 customization fields + class changes the
@@ -157,7 +182,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -179,7 +204,7 @@ drawHero=function(alpha){
   const atk=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
   const dir=hero.dir<0?-1:1;
   const lunge=atk*10+(sp?sp.lunge:0);
-  alpha=(typeof entranceAnim!=='undefined'&&entranceAnim)?(alpha==null?1:alpha):1; /* v1441 body opaque indefinitely; only building entrance fade may lower alpha */
+  alpha=1; /* v1446 opaque guarantee: entrance/depth alpha never ghosts the body; v1441 green opaque preserved */
   x.save();x.globalAlpha=alpha;
   x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(hero.x,hero.y-1.5,20,4.2,0,0,7);x.fill();
   if(d1442.aura){x.save();x.globalAlpha=.28+.12*Math.sin(now/300);
@@ -190,15 +215,16 @@ drawHero=function(alpha){
   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
-  try{x.filter=d1442.filter}catch(_){}
+  try{x.filter='none'}catch(_){} /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
   drawFeatures1442(d1442,W,H,now,'behind');
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   const split=.54,ov=bw*.03,upperSway=-sw*.45;
   /* upper body counter-sway, centre coat strip, alternating leg halves with lift: real gait, soles stay grounded */
+  for(let pass1446=0;pass1446<2;pass1446++){ /* v1446 double-draw: sheer painted alpha composites to opaque, stairs never show through legs */
   x.drawImage(c,bb.x0,bb.y0,bw,bh*split,-W/2+upperSway,-H,W,H*split);
   x.drawImage(c,bb.x0+bw*.42,bb.y0+bh*split,bw*.16,bh*(1-split),-W*.08,-H+H*split,W*.16,H*(1-split));
   x.drawImage(c,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
-  x.drawImage(c,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
+  x.drawImage(c,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split))}
   try{x.filter='none'}catch(_){}
   drawFeatures1442(d1442,W,H,now,'front');
   drawUse1444(W,H,now);
