@@ -4,10 +4,14 @@
    Register immediately (index), precache versioned modules on
    install in background batches, cache-first ONLY versioned assets.
    No auth/API caching, no credentials. */
-const CACHE='etranom-assets-v1403';
+const CACHE='etranom-assets-v1404';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil((async()=>{
+    /* v1404 boot1404: precache competed with the document/main-script
+       download and entry on reload (246 modules, batches of 24) and
+       auto-login sat stuck. Precache now waits 20s, batches of 4. */
+    await new Promise(r=>setTimeout(r,20000));
     try{
       const res=await fetch('index.html',{cache:'no-store'});
       const html=await res.text();
@@ -22,8 +26,8 @@ self.addEventListener('install',e=>{
         'assets/world-kit-v1401.webp?v=1401',
         'assets/interiors/market.webp');
       const c=await caches.open(CACHE);
-      for(let i=0;i<urls.length;i+=24){
-        await Promise.allSettled(urls.slice(i,i+24).map(async u=>{
+      for(let i=0;i<urls.length;i+=4){
+        await Promise.allSettled(urls.slice(i,i+4).map(async u=>{
           if(await c.match(u))return;
           const r=await fetch(u);
           if(r&&r.ok)await c.put(u,r)}));
