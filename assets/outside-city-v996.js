@@ -9830,7 +9830,7 @@ v1022 Eron bridges still warped/unnatural, too few,
   const recentTaps1088=new Map();
   const doubleTap1088=(key,win1088)=>{
     const now=Date.now();
-    if(now-(recentTaps1088.get(key)||0)<(win1088||700))return true; /* v1293 fresh confirm deliberate but fast: 300ms guard, not 700 */
+    if(now-(recentTaps1088.get(key)||0)<(win1088===undefined?700:win1088))return true; /* v1374 fresh1374 root: window 0 fell back to 700, deliberate confirm tap swallowed, fresh start felt broken */ /* v1293 fresh confirm deliberate but fast: 300ms guard, not 700 */
     recentTaps1088.set(key,now);
     if(recentTaps1088.size>64)
       for(const [k,t] of recentTaps1088)
@@ -10063,7 +10063,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     const prev=window[name];
     if(typeof prev!=='function'||prev.__v1092)return;
     const wrapped=function(...args){
-      if(doubleTap1088(shared,shared.startsWith('freshStart')?0:700 /* auth1370 double confirm instant, deliberate buttons kept */)){if(shared.startsWith('freshStart')&&typeof toast==='function')toast('تأیید دوم را آگاهانه بزن تا حذف اشتباهی نشود.');return} /* v1267 silent tap ignore felt like broken fresh start */
+      if(doubleTap1088(shared,shared.startsWith('freshStart')?250:700 /* auth1370 double confirm instant, deliberate buttons kept */)){if(shared.startsWith('freshStart')&&typeof toast==='function')toast('تأیید دوم را آگاهانه بزن تا حذف اشتباهی نشود.');return} /* v1267 silent tap ignore felt like broken fresh start */
       return prev.apply(this,args)};
     wrapped.__v1092=true;
     window[name]=wrapped};

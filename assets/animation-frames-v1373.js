@@ -118,7 +118,7 @@ function fpsBudget100(fps){
  if(_budgetCache100[tier])return _budgetCache100[tier];
  const b=P?P.fpsBudget92(fps):{};
  const out={...b,tier,measuredFps:true,
-  minimapMs:tier==='low'?62500:tier==='mid'?1400:500,
+  minimapMs:tier==='low'?4000:tier==='mid'?900:500 /* v1374 minimap1374 marker never 62s stale at low FPS; cached bg redraw cheap */,
   skyMinimapMs:tier==='low'?5000:1000,
   phaseSteps:tier==='low'?4:tier==='mid'?12:16,
   subframes:tier==='low'?1:tier==='mid'?2:4,

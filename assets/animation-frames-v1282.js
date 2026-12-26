@@ -170,7 +170,7 @@ if(typeof document!=='undefined'&&typeof x!=='undefined'){
      let title='شهر خاکستر';
      try{title=sceneName(scene)||title}catch(_){}
      m.fillText(title,150,27);
-     if(typeof hero!=='undefined'&&scene!=='in'){
+     if(typeof hero!=='undefined'){ /* v1374 minimap1374 fallback root: green crossed lines + no interior marker live v1373; fallback paints interior plan and marker too */if(scene==='in'){m.fillStyle='#3a2c20';m.fillRect(30,36,240,196);m.fillStyle='#5a4630';m.fillRect(38,44,224,180);m.fillStyle='#7a2436';m.fillRect(105,120,90,70);m.fillStyle='#2e5c34';m.fillRect(44,52,64,34);m.fillRect(192,52,64,34);m.fillStyle='#c9b088';m.fillRect(120,196,60,20);m.fillStyle='#ffd75e';m.beginPath();m.arc(150,92,7,0,7);m.fill();m.fillStyle='#ffe9a8';m.font='900 17px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('خروج',150,214)}
       m.fillStyle='#ff5a5a';m.beginPath();
       m.arc(30+hero.x/mw*240,36+hero.y/mh*196,9,0,7);m.fill();
       m.strokeStyle='#fff';m.lineWidth=3;m.stroke()}

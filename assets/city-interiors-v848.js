@@ -178,7 +178,7 @@
       ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
-    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-146,(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-146,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role]]){
+    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-122, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-122,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role]]){
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
       x.save();x.font='800 17px Vazirmatn,Tahoma';const _nw=(window.__npcLabelW1369||(window.__npcLabelW1369={}))[nt]||(window.__npcLabelW1369[nt]=x.measureText(nt).width+24); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
