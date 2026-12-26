@@ -41,48 +41,13 @@ label=function(px,py,text,acc,size,noStack){
    deployed yet; reload cache-busted only when it is, otherwise wait
    and re-check a bounded number of times. No blind cb reloads. --- */
 (function(){
-  try{
-    const buildN=+(BUILD.match(/v(\d+)$/)||[])[1]||0;
-    const want=+((new URLSearchParams(location.search).get('v')||'')
-      .match(/v(\d+)$/)||[])[1]||0;
-    /* v1199 server-verified stale-badge reload restored */
-    if(!want||want<=buildN)return;
-    let checks=0;
-    const busy=()=>{
-      const ae=document.activeElement;
-      /* v467 never reload during auto-login: that was the login page
-         coming back. Wait until auth settles and the hero is in. */
-      return !!(window.__entered1272|| /* v1436 live v1435: older build entered fine, then stale-badge check cb-reloaded ~20s into idle play; once entered never reload mid-play, update lands on next manual reload */ window.__moved1228|| /* v1228 live v1227: deployed-build reload landed on first movement = full black frame + FPS dash; once the hero has moved, never reload mid-play, update applies on next manual reload */ (ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)||
-        (typeof authOpen!=='undefined'&&authOpen)||
-        document.body.classList.contains('auth-checking')||
-        document.body.classList.contains('auth-pending')||
-        (document.getElementById('createGate')||{}).classList?.contains('show')||
-        (typeof panelOpen!=='undefined'&&panelOpen)||
-        (typeof battle!=='undefined'&&battle)||
-        (typeof entranceAnim!=='undefined'&&entranceAnim))};
-    const check=()=>{
-      checks++;
-      fetch(location.pathname+'?fresh='+Date.now(),
-        {cache:'no-store'}).then(r=>r.text()).then(t=>{
-        const m=t.match(/name="etranom-build" content="[^"]*-v(\d+)"/);
-        const served=m?+m[1]:0;
-        if(served>=want){
-          if(busy()){if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */;return} /* v1199 wait out auth/panel/battle, never reload mid-entry */
-          /* v467 one cache-busted reload per wanted build per 2min:
-             inconsistent CDN edges must not loop the login page. */
-          try{const k='etranom-reload-v'+want,last=+sessionStorage.getItem(k)||0;
-            if(Date.now()-last<20000)return; /* v1199 CDN edges settle in seconds, 2min stranded badge */
-            sessionStorage.setItem(k,String(Date.now()))}catch(e){}
-          const u=new URL(location.href);
-          u.searchParams.set('cb',String(Date.now()));
-          if(window.__flushPos1243)window.__flushPos1243(); /* v1243 exact place before version reload */
-          location.replace(u.toString());
-        }else if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */; /* v1199 deploy can lag minutes: re-check server, badge stays honest meanwhile */
-      }).catch(()=>{if(checks<60)setTimeout(check,1200) /* v1200 badge reload sooner once deployed */});
-    };
-    setTimeout(check,300);
-  }catch(e){}
-
+  /* v1438 live v1437 cb param returned before entry settled:
+     stale-badge check in this module could reload with
+     cb when an older served build saw the wanted build deployed
+     and busy flags were not yet set. No version check may reload
+     the page ever; older build badges honestly and the update
+     lands on the player's next manual reload. */
+  try{window.__staleBadgeReload1438=false}catch(e){}
 })();
 
 window.__liveFaults318={
@@ -96,5 +61,5 @@ window.__liveFaults318={
   wellBasinOnCollision:true,wellStoneRim:true,wellShortSign:true,
   interactRingDashed:true,cardinalTapSlides:true,
   joystickSnap:.62,keyTapSteps:26,
-  staleBadgeServerChecked:true,staleBadgeExactMeta:true,staleBadgeBoundedChecks:24,
+  staleBadgeServerChecked:false,staleBadgeReload1438:false,staleBadgeExactMeta:true,staleBadgeBoundedChecks:24,
   richCityDesignApplied:false,newSql:false,extraButton:false};
