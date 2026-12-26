@@ -94,10 +94,20 @@ function interiorMini(){
  /* v1380 minimap-tags1380 live v1379 tiny labels clung to player marker:
     tags offset outward and pushed clear of the marker when hero is near */
  const hx0=X(hero.x),hy0=Y(hero.y);
- const clear1380=(tx,ty)=>{const dx=tx-hx0,dy=ty-hy0,d=Math.hypot(dx,dy);
-  if(d>=40)return[tx,ty];const a=d>1?Math.atan2(dy,dx):-Math.PI/2;
-  return[Math.max(34,Math.min(266,hx0+Math.cos(a)*42)),
-         Math.max(52,Math.min(214,hy0+Math.sin(a)*30))]}; 
+ /* v1381 minimap1381 live v1380 tags still clustered on player marker:
+    iterative separation from player (>=52) and each other, clamped */
+ const placed1381=[[hx0,hy0]];
+ const clear1380=(tx,ty)=>{let px=Math.max(36,Math.min(264,tx)),
+   py=Math.max(54,Math.min(212,ty));
+  for(let it=0;it<24;it++){let moved=false;
+   for(const q of placed1381){const dx=px-q[0],dy=py-q[1],
+     d=Math.hypot(dx,dy),need=q===placed1381[0]?52:56;
+    if(d<need){const a=d>1?Math.atan2(dy,dx):-Math.PI/2;
+     px=Math.max(36,Math.min(264,q[0]+Math.cos(a)*need));
+     py=Math.max(54,Math.min(212,q[1]+Math.sin(a)*need*.62));
+     moved=true}}
+   if(!moved)break}
+  placed1381.push([px,py]);return[px,py]};
  dot(X(keeper[0]),Y(keeper[1]),'#ffd75e',7);
  let tp=clear1380(X(keeper[0])-30,Y(keeper[1])-16);
  tag(tp[0],tp[1],(typeof curB!=='undefined'&&curB&&curB.npc)||'نگهبان','#ffe9a8');

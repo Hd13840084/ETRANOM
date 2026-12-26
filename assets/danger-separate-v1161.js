@@ -16649,14 +16649,14 @@ function updateBar1255(){
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
     h+='<button data-slot="'+s.key+'" class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
       '" onclick="rtCast1255(\''+s.key+'\')">'+skillArt1259(s)+ /* v1380 no English key letter element in HUD render */
-      (S.lv<s.unlock?'<span class="lockBadge1261">سطح '+fa(s.unlock)+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
+      (S.lv<s.unlock?'<span class="lockBadge1261">'+fa(s.unlock)+'</span>':'') /* v1381 no text in skill buttons, level number only */+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
-    '" onclick="'+fn+'()">'+icon+(['potion','food','mount','auto'].includes(slot)?'<span class="rtLabel1266">'+title+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1266 visible consumable labels */
+    '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
   h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
   h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
   h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted,'mount');
-  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+uiIcon1259('sword','#ffd75e')+'<span class="rtLabel1266">حمله</span></button>';
+  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+uiIcon1259('sword','#ffd75e')+'</button>'; /* v1381 no label text */
   h+=small('rtAuto1255',uiIcon1259('sword','#ffd75e'),'خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1268 auto toggle separate+clear */
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
@@ -17215,7 +17215,7 @@ function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny-1,27,6,0,0,7);x.fill();x.restore(); /* v1380 npc-shadow1380 live v1379 Ren shadow detached below feet: centre seated at soles */
+ x.beginPath();x.ellipse(nx,ny-0.5,27,5,0,0,7);x.fill();x.restore(); /* v1381 npc-shadow1381 live v1380 Ren shadow still detached: root was whole-sprite bob lifting soles off ground, bob clamped below + shadow at soles */
  if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
@@ -17223,7 +17223,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
  x.save();x.globalAlpha=1;
- x.translate(nx+(fp?fp.sway:0),ny+(fp?fp.bob:0));
+ x.translate(nx+(fp?fp.sway:0),ny+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
  if(false&&fp) /* v1375 NPC strips deleted single sprite */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
   for(let bi=0;bi<5;bi++){const sh=bh*(yb[bi+1]-yb[bi])+(bi<4?3:0);
