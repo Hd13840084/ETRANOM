@@ -125,7 +125,7 @@
   }
   let entered862='';
   function ensureOpen862(b){
-    if(entered862===b.id)return;entered862=b.id;
+    if(entered862===b.id&&!solid862(hero.x,hero.y,b))return;entered862=b.id; /* v1347 spawn overlap1347: saved place already overlapping Ren resolved every entry, nudged south to open place, head never in Ren robe */
     const L=layout862(b),g=guestPos862(b);
     /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
