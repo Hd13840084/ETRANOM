@@ -17639,7 +17639,7 @@ function raceBg1257(r,size){const sz=size||'900% 700%',m=/(\d+)%\s+(\d+)%/.exec(
  return 'background-image:url(assets/races-v1257.webp?v=1261);background-size:'+sz+
  ';background-position:'+px+'% '+py+'%'} /* v1259 crop math: %-position aligns points, old formula fragmented the body */
 function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
-window.pickRace1257=function(id){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}window.pickedRace1257=id;buildCustom1257()}; /* v1442 creation-only race */
+window.pickRace1257=function(id){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}window.pickedRace1257=id;const _rd1484=$('raceDetail1257');if(_rd1484){const _sr1484=RACES1257.find(r=>r[0]===id);if(_sr1484)_rd1484.innerHTML='<b>'+_sr1484[1]+'</b> — مهارت نژادی: '+_sr1484[6]+' و '+_sr1484[7]}buildCustom1257()}; /* v1484 race detail syncs on pick (was stale human text); v1442 creation-only race */
 window.pickClass1257=function(id){pickedClass=id;try{renderCreate()}catch(e){}buildCustom1257()};
 window.setCustom1257=function(k,v){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}const cu=customVal1257();cu[k]=v;buildCustom1257()}; /* v1442 creation-only customization */
 window.randomCustom1257=function(){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}const cu=customVal1257();
