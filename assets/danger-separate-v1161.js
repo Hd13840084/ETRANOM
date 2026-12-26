@@ -17158,7 +17158,7 @@ function drawEquipRaw1257(g,behind,swing,act,mature1296,wholeWeapon1310){swing=s
  for(const e of eq){const isBehind=e.kind==='cloak';if(isBehind!==behind)continue;if(mature1296&&e.kind==='cloak')continue; /* v1311 live v1310 huge stretched cloak: whole mature character already wears cloak, no second cloak piece *//* v1444 equipped gloves/bracer/boots/greaves compose clipped at hands/feet below; blanket skip made those items invisible */ if(mature1296&&e.kind==='offhand')continue;
   if(e.kind==='cloak'&&!String(e.id).startsWith('starter-')){g.save();g.beginPath();g.ellipse(-swing*2,-52,15,27,0,0,7);g.clip();drawPiece1261(g,e,-swing*2,-52,32,56,swing*.02);g.restore()} /* v1305 live v1303 brown oval shield-like root: cloak piece 42x70 in 19x34 ellipse stood wider than narrow body; narrow behind shoulders, starter cloak never an oval piece */ /* v1291 live v1288 tall blue shield root: cloak atlas piece stood tall beside torso; clipped narrow behind shoulders, never a shield */
   else if(e.kind==='armor'&&!String(e.id).startsWith('starter-')) /* v1444 equipped armour changes gunner design too, clipped inside torso */ /* v1286 live blue shield on gunner: blue armour atlas piece read as shield beside torso; gunner class armour is already in the unified design, no atlas piece */{g.save();g.beginPath();g.ellipse(0,-54,8,17,0,0,7);g.clip();drawPiece1261(g,e,0,-54,16,34,0) /* v1305 shield-like piece exact place inside torso */ /* v1284 live v1282 blue shield root: armour vest narrower inside torso */;g.restore()} /* v1282 live blue shield piece root: real armour is clipped inside the torso ellipse, its atlas outline can never protrude as a separate blue shield */ /* v1281 live fragmented shield root: starter armour is already in the race design, its atlas piece read as a fragmented shield; only real equipped armour draws, narrow inside torso */ /* v1280 live fragmented shield: armour narrow vest inside torso */ /* v1279 live shield-like armour: narrow tall vest inside torso */ /* v1278 live blue round shield-pot: armour is a flat torso vest inside the body, never a round shield */ /* v1277 armour inside torso, no blue pointed extra */ /* v1271 armor on torso, body colour/identity stays */
-  else if(e.kind==='helmet'&&!mature1296){/* v1452 live v1451 no distinct head: 30px helmet piece at head centre swallowed the whole face; crown-only clip, face below stays visible, helmet still worn */g.save();g.beginPath();g.rect(swing*2-17,-116,34,19);g.clip();drawPiece1261(g,e,swing*2,-100,30,30,swing*.03);g.restore()}
+  else if(e.kind==='helmet'&&!mature1296){/* v1452 live v1451 no distinct head: 30px helmet piece at head centre swallowed the whole face; crown-only clip, face below stays visible, helmet still worn */g.save();g.beginPath();g.rect(swing*2-17,-126,34,15);g.clip();drawPiece1261(g,e,swing*2,-112,30,30,swing*.03); /* v1456 helmet crown only above eyes, front face free (was clip to -97 covering eyes) */g.restore()}
   else if((e.kind==='gloves'||e.kind==='bracer')&&!mature1296) /* v1353 bright spots1353: glove/bracer atlas pieces read as bright round spots over lower body/hands on mature whole character; unified design already wears them */{const gy=e.kind==='bracer'?-56:-43;for(const hx of[-27+swing*5,27-swing*5]){g.save();g.beginPath();g.ellipse(hx,gy-Math.abs(swing)*2,8,11,0,0,7);g.clip();drawPiece1261(g,e,hx,gy-Math.abs(swing)*2,16,22,swing*.12);g.restore()}} /* v1444 bracer forearm, gloves hand */ /* v1290 live v1287 blue shield-like piece root: glove/bracer atlas halves protruded beside torso; clipped inside hands */
   else if((e.kind==='boots'||e.kind==='greaves')&&!mature1296) /* v1353 bright spots1353: boot/greave atlas pieces read as two bright round spots hiding legs; mature whole character already wears boots, no overlay */{const gy=e.kind==='greaves'?-20:-7;for(const fx of[-10+swing*4,10-swing*4]){g.save();g.beginPath();g.ellipse(fx,gy,9,11,0,0,7);g.clip();drawPiece1261(g,e,fx,gy,18,22,0);g.restore()}} /* v1444 greaves shin, boots foot */ /* v1290 live v1287 fragmented legs root: atlas half-pieces split shins/feet; whole piece clipped to each foot, legs stay unified */
   else if(e.kind==='weapon'&&wholeWeapon1310){} /* v1310 live v1309 long diagonal gun root: mature gunner cell already carries the one rifle, equipped overlay never draws a second long gun */else if(e.kind==='weapon'&&S.cls==='gunner'){} /* v1334 live v1333 diagonal incomplete blue gun root: equipped weapon piece overlay over mature body; gunner one horizontal overlay gun only, never diagonal/bow/shield */else if(e.kind==='weapon'){const _gun37=S.cls==='gunner'&&window.__animFrames1373?window.__animFrames1373. /* v1430 guard1373: 1368 loaded before 1373, hero draw faulted every frame until anim landed */gun100(100,124) /* v1332 defined gun62 path: v1324 called gun54 on v1323 module (undefined) and fell back */:window.__animFrames1310?window.__animFrames1310.gun40(100,124):S.cls==='gunner'&&window.__animFrames1309?window.__animFrames1309.gun39(100,124):S.cls==='gunner'&&window.__animFrames1308?window.__animFrames1308.gun38(100,124):window.__animFrames1307?window.__animFrames1307.gun37(100,124):window.__animFrames1306?window.__animFrames1306.gun36(100,124):null;g.save();g.translate(_gun37?_gun37.gripX+act*6:mature1296?10:(S.cls==='gunner'?23:26)+act*6,_gun37?_gun37.gripY-act*4:mature1296?-50:(S.cls==='gunner'?-50:-52)-act*4);g.rotate((_gun37?_gun37.angle:S.cls==='gunner'?.52:mature1296?0:.22)-act*.12);drawPiece1261(g,e,_gun37?_gun37.centerX:mature1296?16:S.cls==='gunner'?30:18,0,_gun37?_gun37.w:S.cls==='gunner'?58:mature1296?40:50,_gun37?_gun37.h:S.cls==='gunner'?34:mature1296?18:50,0) /* v1306 gun geometry single source: grip/horizontal angle/muzzle, no shield */ /* v1305 live v1304 gun small round object root: piece box 42x28 shrank diagonal rifle; 58x34 horizontal readable in hand */ /* v1303 live v1301 diagonal gun root: atlas rifle diagonal up-right, +.52rad = horizontal 34px in hand */ /* v1299 live v1298 long diagonal gun root: rifle 34x15 horizontal grip hand, no transform-cell long gun for gunner */;if(S.cls==='gunner'){g.fillStyle='#d9a06b';g.strokeStyle='#4a2c17';g.lineWidth=2;g.beginPath();g.ellipse(0,2,5,4,-.4,0,7) /* v1305 grip hand not round object */;g.fill();g.stroke()}g.restore()} /* v1290 live v1287 gun-hand unclear root: grip hand drawn over stock at exact hand anchor, gun near-horizontal */
@@ -17288,6 +17288,16 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
    for(let yy=Math.max(bb.y0,bb.y1-30);yy<bb.y1;yy++)
     for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*Wc+xx)*4;
      if(_d[o+3]>48&&Math.max(_d[o],_d[o+1],_d[o+2])<44&&Math.abs(xx-cxb)>54)_d[o+3]=0}
+   /* v1456 live v1455 NPC robe to ground, no legs/boots: actual NPC
+      path is this danger cell (v1455 split only hit main early cell).
+      Carve centre V from 56% height, deepen lower robe contrast. */
+   {const _cxm=(bb.x0+bb.x1)/2,_bh=Math.max(1,bb.y1-bb.y0);
+    for(let yy=bb.y0;yy<bb.y1;yy++){const t=(yy-bb.y0)/_bh;if(t<.56)continue;
+     const notch=c.width*(.018+(t-.56)*.30);
+     for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*c.width+xx)*4;if(_d[o+3]<=48)continue;
+      if(Math.abs(xx-_cxm)<notch){_d[o+3]=0;continue}
+      const lum=(_d[o]+_d[o+1]+_d[o+2])/3,k=lum<90?1.35:lum<150?1.15:1.02;
+      _d[o]=Math.min(255,_d[o]*k+8);_d[o+1]=Math.min(255,_d[o+1]*k+8);_d[o+2]=Math.min(255,_d[o+2]*k+10)}}}
    g.putImageData(_img,0,0);bb=denseBBox1279(_d,c.width,c.height)}
   /* v1382 npc-sole1382 live v1381 Ren shadow detached below feet: bbox bottom is coat tail, soles higher; measure bottommost dense row in central columns once */
   let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
@@ -17341,6 +17351,15 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   x.drawImage(cell,bb.x0,bb.y0+bh*.30,bw*.20,bh*.34,-W/2-sw*.55,-H+H*.30,W*.20,H*.34);
   x.drawImage(cell,bb.x0+bw*.80,bb.y0+bh*.30,bw*.20,bh*.34,W*.30+sw*.55,-H+H*.30,W*.20,H*.34);
  }else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+ /* v1456 NPC readable face + boots on actual danger path: enlarged
+    same-cell head crop at measured head axis, solid boots/light soles
+    under shortened split robe. */
+ {const hcx=cell.__headX?((cell.__headX-bb.x0)/bw*W-W/2):0;
+  x.save();x.beginPath();x.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);x.clip();
+  x.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
+  x.restore();
+  x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.18,-H*.024,W*.16,H*.040,0,0,7);x.fill();
+   x.strokeStyle='rgba(255,233,168,.9)';x.lineWidth=1.8;x.beginPath();x.ellipse(sd*W*.18,-H*.009,W*.14,H*.018,0,0,Math.PI);x.stroke()}}
  x.restore();return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
  const api=window.__animFrames1296;
@@ -17356,17 +17375,17 @@ if(_drawNpc1296){drawNpc=function(n){if(!n||!n.b)return;
  const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
  const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
  if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-  label(n.x,n.y-(H||96)-8,n.b.icon+' '+n.b.npc+qm,n.b.acc,19,true)}}
+  label(n.x,n.y-(H||96)-8,n.b.icon+' '+n.b.npc+qm,n.b.acc,28,true) /* v1456 NPC label readable (actual path was 19) */}}
 window.__drawMatureNpc1296=function(nx,ny,name){
  const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,96);
- if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||96)-10,name,'#ffe9a8',19,true);
+ if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||96)-10,name,'#ffe9a8',27,true) /* v1456 sky NPC label readable */;
  return true};
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',
   walking?(phase||0):T*.18+nx*.001,role==='guest'?110:104); /* v1401 npc1401 real walk phase, was constant |nx|/132 */ /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
- if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
+ if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',27,true); /* v1456 interior NPC label readable (was 18) */
  return !!H}; /* v1396 npc1396 missing sheet cell must fall back, never label/shadow-only success */
 window.__npc1443={ash:12,settlements:12,settlementExtras:3,sky:12,total39:true,oldFallback:false,unknownHashDistinct:true,walkFrames:120,poseFrames:120,armCounterSwing:true,map:NPC_MAP1370,nameMap:NPC_NAME1370,design:npcDesign1370};
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,

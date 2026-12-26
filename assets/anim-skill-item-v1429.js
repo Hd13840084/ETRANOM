@@ -35,8 +35,8 @@ function cell(idx){
        looking: bake solid contrast into every body pixel (saturation
        + contrast, pale blue deepened), alpha already 255. */
     {const r0=d[i*4],g0=d[i*4+1],b0=d[i*4+2],lum=(r0+g0+b0)/3;
-     let k=(lum>150&&b0>r0+18)?.80:1; /* pale sheer blue -> solid */
-     const sat=1.28,con=1.14;
+     let k=(lum>135&&b0>r0+10)?.58:(lum>170)?.82:1; /* v1456 live v1455 armour still pale ghost, legs semi-transparent looking: deep solid blue-grey bake */
+     const sat=1.48,con=1.24;
      d[i*4]=Math.max(0,Math.min(255,((lum+(r0-lum)*sat)*k-128)*con+128));
      d[i*4+1]=Math.max(0,Math.min(255,((lum+(g0-lum)*sat)*k-128)*con+128));
      d[i*4+2]=Math.max(0,Math.min(255,((lum+(b0-lum)*sat)*k-128)*con+128))}
@@ -125,6 +125,13 @@ function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face
  if(ix.beard){x.fillStyle=d.hair;x.beginPath();x.ellipse(hx1453,-H*.775,W*.09,H*(.026+ix.beard*.016),0,0,Math.PI);x.fill()}
  if(ix.mustache){x.strokeStyle=d.hair;x.lineWidth=2+ix.mustache;x.beginPath();
   x.moveTo(hx1453-W*.09,-H*.825);x.quadraticCurveTo(hx1453,-H*.81,hx1453+W*.09,-H*.825);x.stroke()}
+ /* v1456 live v1455 face unreadable back/bright helmet: explicit
+    front face plate (skin by customization) + hair crown, drawn before
+    eyes/brows/lips; helmet clip in danger module now crown-only. */
+ {const _skin1456=['#f2c9a4','#e0ac82','#c68655','#8d5a3b','#9aa3a8','#7fae6d','#7fb2d9','#d98a7a'][ix.skin]||'#f2c9a4';
+  x.fillStyle=_skin1456;x.strokeStyle='rgba(35,22,16,.75)';x.lineWidth=1.6;
+  x.beginPath();x.ellipse(hx1453,-H*.878,W*.205*d.headW,H*.082,0,0,7);x.fill();x.stroke();
+  x.fillStyle=d.hair;x.beginPath();x.ellipse(hx1453,-H*.945,W*.22*d.headW,H*.038,0,Math.PI,0);x.fill()}
  /* eyes/brows/nose/lips/scar/marking: face design channels */
  x.fillStyle=d.eye;for(const sd of[-1,1]){x.beginPath();
   x.ellipse(hx1453+sd*W*.075*d.headW,-H*.895,3.4+ix.eyes*.7,2.6+ix.eyes*.5,0,0,7);x.fill()} /* v1455 face readable at live size: larger eyes */
@@ -206,7 +213,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true,frontFace1456:true,deepArmour1456:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
