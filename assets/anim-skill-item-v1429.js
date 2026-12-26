@@ -93,19 +93,21 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.13,-H*.97);
    x.quadraticCurveTo(sd*W*(.24+ix.horns*.03),-H*1.10,sd*W*(.16+ix.horns*.045),-H*(1.04+ix.horns*.025));x.stroke()}}
  /* hair mass / beard / mustache in chosen colours */
- if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=1;x.beginPath();
-  x.ellipse(0,-H*.94,W*(.20+ix.hair*.012)*d.headW,H*(.055+ix.hair*.008),0,Math.PI,0);x.fill()}
+ /* v1452 live v1451 no distinct head: black hair ellipse sat over the
+    tiny face. Crown-only, narrower and higher, face stays visible. */
+ if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=.92;x.beginPath();
+  x.ellipse(0,-H*.985,W*(.13+ix.hair*.008)*d.headW,H*(.034+ix.hair*.005),0,Math.PI,0);x.fill()}
  /* v1451 side locks behind shoulders (see behind pass), no front bars */
  x.globalAlpha=1;
  if(ix.highlights){x.strokeStyle=['','#e53935','#42a5f5','#ffd54f','#ab47bc','#fff'][ix.highlights];x.lineWidth=2.5;
   x.beginPath();x.moveTo(-W*.16,-H*.99);x.quadraticCurveTo(0,-H*1.04,W*.16,-H*.97);x.stroke()}
- if(ix.beard){x.fillStyle=d.hair;x.beginPath();x.ellipse(0,-H*.80,W*.13,H*(.035+ix.beard*.022),0,0,Math.PI);x.fill()}
+ if(ix.beard){x.fillStyle=d.hair;x.beginPath();x.ellipse(0,-H*.775,W*.09,H*(.026+ix.beard*.016),0,0,Math.PI);x.fill()}
  if(ix.mustache){x.strokeStyle=d.hair;x.lineWidth=2+ix.mustache;x.beginPath();
   x.moveTo(-W*.09,-H*.825);x.quadraticCurveTo(0,-H*.81,W*.09,-H*.825);x.stroke()}
  /* eyes/brows/nose/lips/scar/marking: face design channels */
  x.fillStyle=d.eye;for(const sd of[-1,1]){x.beginPath();
-  x.ellipse(sd*W*.085*d.headW,-H*.895,1.6+ix.eyes*.55,1.2+ix.eyes*.4,0,0,7);x.fill()}
- if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(W*.085*d.headW,-H*.895,2.4,1.8,0,0,7);x.fill()}
+  x.ellipse(sd*W*.075*d.headW,-H*.895,2.3+ix.eyes*.6,1.8+ix.eyes*.45,0,0,7);x.fill()}
+ if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(W*.075*d.headW,-H*.895,3.1,2.4,0,0,7);x.fill()}
  x.strokeStyle='rgba(20,12,8,.85)';x.lineWidth=1+ix.brows*.55;
  for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.045,-H*.925);x.lineTo(sd*W*(.11+ix.brows*.012),-H*(.915+ix.brows*.006));x.stroke()}
  x.lineWidth=1.4;x.beginPath();x.moveTo(0,-H*.89);x.lineTo((ix.nose-2)*1.4,-H*.855);x.stroke();
@@ -120,7 +122,7 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
   x.beginPath();x.arc(0,-H*.955,2+ix.markings,0,7);x.fill()}
  if(ix.accessories){x.strokeStyle='#ffd54f';x.lineWidth=2.4;
   if(ix.accessories===3){x.beginPath();x.moveTo(-W*.15,-H*1.0);x.lineTo(-W*.08,-H*1.08);x.lineTo(0,-H*1.01);x.lineTo(W*.08,-H*1.08);x.lineTo(W*.15,-H*1.0);x.stroke()}
-  else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';x.fillRect(-W*.17,-H*.93,W*.34,H*.07)}
+  else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';x.fillRect(-W*.13,-H*.915,W*.26,H*.042)}
   else if(ix.accessories===6){/* v1451 cloak behind body, see behind pass */}
   else{x.beginPath();x.arc(0,-H*.78,5+ix.accessories*1.5,.3,2.8);x.stroke()}}
  /* voice: visible breath/aura pulse cadence, distinct per option */
@@ -183,7 +185,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -221,6 +223,17 @@ drawHero=function(alpha){
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   /* v1447 one whole opaque cell: no split bands/cuts across the body */
   x.drawImage(c,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+  /* v1452 live v1451 label sat directly above torso, no distinct free
+     head: in the approved cell the head is only ~12% of the wide
+     gown/armour silhouette, so at world scale face/hair vanish into
+     dark upper armour. The SAME cell's head crop (top 22%, centre)
+     is redrawn 1.5x inside an elliptical clip anchored at the neck:
+     a clear anime head/face/hair, no pasted picture, body stays one
+     opaque whole cell underneath, label clearance 150 still clears
+     the enlarged crown (-H*1.03). */
+  x.save();x.beginPath();x.ellipse(0,-H*.865,W*.30,H*.175,0,0,7);x.clip();
+  x.drawImage(c,bb.x0+bw*.30,bb.y0,bw*.40,bh*.22,-W*.30,-H*1.03,W*.60,H*.33);
+  x.restore();
   try{x.filter='none'}catch(_){}
   drawFeatures1442(d1442,W,H,now,'front');
   drawUse1444(W,H,now);
