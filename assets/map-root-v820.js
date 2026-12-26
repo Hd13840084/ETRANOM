@@ -355,8 +355,8 @@
     living.sort((a,b)=>a.y-b.y);
     /* v1249 tight cull: the old +-420/520 margin drew most of
        the city's NPC/cat bodies every frame even off-screen */
-    const vy0=cam.y-cam.viewH/2-170,vy1=cam.y+cam.viewH/2+90;
-    const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
+    const vy0=cam.y-cam.viewH/2-20,vy1=cam.y+cam.viewH/2+90;
+    const vx0=cam.x-cam.viewW/2-120,vx1=cam.x+cam.viewW/2+120; /* v1476 living cull: feet 170px above view top drew whole NPC/cat/prop off-screen every frame; body rises from feet so -20 is exact, +90 keeps bodies whose feet are below view */
     for(const e of living)
       if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)(window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1395 ghost1395: front piece redraw deleted (see heroEnt);

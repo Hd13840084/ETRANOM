@@ -288,7 +288,7 @@ drawHero=function(alpha){
   /* v1464 one whole approved mature body: natural head/face, solid
      plate or cloth, thick painted legs/boots. No crop/squeeze/recolor
      of the race gown, no head redraw, no synthetic leg strokes. */
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1476 hero anim resample medium */
   {x.drawImage(bc1469,0,0,bc1469.width,bc1469.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */ /* v1465 clean prescaled mature base only, painted gun held, no tint/erase/overlay */
   /* v1465 no synthetic horns over painted head */
   /* v1465 no synthetic front features */

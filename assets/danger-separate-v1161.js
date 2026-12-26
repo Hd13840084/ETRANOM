@@ -17325,7 +17325,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
   if(_fpCache1396.size>160)_fpCache1396.clear();_fpCache1396.set(_fpKey1396,fp)} /* v1396 fps1396 framePose allocated per NPC per frame; quantized pose cache, animation phases preserved */
- x.save();x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium'; /* v1420 NPC resample tier like hero */
+ x.save();x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1476 NPC composed sprite resample medium */ /* v1420 NPC resample tier like hero */
  const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
  const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
  (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
