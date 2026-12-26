@@ -17591,16 +17591,15 @@ function raceBg1257(r,size){const sz=size||'900% 700%',m=/(\d+)%\s+(\d+)%/.exec(
  return 'background-image:url(assets/races-v1257.webp?v=1261);background-size:'+sz+
  ';background-position:'+px+'% '+py+'%'} /* v1259 crop math: %-position aligns points, old formula fragmented the body */
 function customVal1257(){return csMode1257==='create'?window.__custom1257:(ensure1257(),S.custom1257)}
-window.pickRace1257=function(id){window.pickedRace1257=id;if(csMode1257!=='create'){S.race1257=id;save()}buildCustom1257()};
+window.pickRace1257=function(id){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}window.pickedRace1257=id;buildCustom1257()}; /* v1442 creation-only race */
 window.pickClass1257=function(id){pickedClass=id;try{renderCreate()}catch(e){}buildCustom1257()};
-window.setCustom1257=function(k,v){const cu=customVal1257();cu[k]=v;
- if(csMode1257!=='create'){S.heroStyle=cu.gender==='زن'?1:0;save()}buildCustom1257()};
-window.randomCustom1257=function(){const cu=customVal1257();
+window.setCustom1257=function(k,v){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}const cu=customVal1257();cu[k]=v;buildCustom1257()}; /* v1442 creation-only customization */
+window.randomCustom1257=function(){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}const cu=customVal1257();
  for(const [k,,opts] of CUSTOM1257)cu[k]=opts[Math.floor(Math.random()*opts.length)];
  window.pickedRace1257=RACES1257[Math.floor(Math.random()*30)][0];
- if(csMode1257!=='create'){S.race1257=window.pickedRace1257;save()}buildCustom1257();toast('🎲 شخصیت تصادفی ساخته شد.')};
-window.resetCustom1257=function(){const d=defaultCustom1257(),cu=customVal1257();
- for(const k of Object.keys(d))cu[k]=d[k];if(csMode1257!=='create')save();buildCustom1257()};
+ buildCustom1257();toast('🎲 شخصیت تصادفی ساخته شد.')};
+window.resetCustom1257=function(){if(csMode1257!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return}const d=defaultCustom1257(),cu=customVal1257();
+ for(const k of Object.keys(d))cu[k]=d[k];buildCustom1257()};
 window.rotateCustom1257=function(){csFlip1257*=-1;buildCustom1257()};
 window.closeCustom1257=function(){const el=$('customScreen1257');if(el)el.classList.remove('on')};
 window.confirmCustom1257=function(){const nameEl=$('csName1257');
