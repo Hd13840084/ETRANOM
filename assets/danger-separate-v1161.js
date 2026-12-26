@@ -17224,7 +17224,7 @@ function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny-1.5,27,5,0,0,7);x.fill();x.restore(); /* v1382 npc-shadow1382 shadow centre on soles */
+ x.beginPath();x.ellipse(nx,ny-1.5,19,4,0,0,7);x.fill();x.restore(); /* v1395 speck1395 live v1394 wide black blob at Mira feet: measured ash cell10 baked dark hem ~200px wide in a 448 cell (61px on screen at H96) plus this 54px code shadow stacked into one wide blob; code shadow narrowed to feet width, baked hem is the sprite's own dress. Nara coloured pixels = baked hem pixels in cell1, same stack reduced */
  if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */

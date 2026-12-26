@@ -211,7 +211,7 @@
         ix0,iy0,ix1-ix0,iy1-iy0);
     x.imageSmoothingEnabled=true}
   function nearRing(){
-    if(!near||hero.moving)return;
+    if(!near||hero.moving||heroBehind1395)return; /* v1395 ring1395 target ring bright over gate roof while hero behind piece suppressed with gate glow */
     let p=[hero.x,hero.y+6];
     if(near.type==='entrance'){
       /* v840 ring on the piece's real base, not b.y+42 (sat on the
@@ -243,7 +243,11 @@
     path1033();x.stroke();
     x.strokeStyle='#ffd75e';x.lineWidth=2.6;
     path1033();x.stroke();x.restore()}
-  const heroEnt1039={y:0,x:0,f:()=>{drawHeroRing();drawHero(heroAlpha)}};
+  let heroBehind1395=false;
+  const heroEnt1039={y:0,x:0,f:()=>{ /* v1395 ghost1395 live v1394 behind gate roof/fence edge: body green fragmented strands, label vanished, bright ring stretched detached, green/red grid panels. Root: front piece redrawn clipped to a 152x160 rect at .38 over the static layer -- piece box includes grass/arch-opening pixels (green strands over body), feather-mask pixels composite twice inside the rect (hard panel edge, grid texture), clip covered label anchor. No piece redrawn over hero now: hero+ring ghost at .55 as one depth unit, building/gate opaque in static layer, label never covered, no panel/strands, per-frame piece raster gone (FPS) */
+    if(heroBehind1395){x.save();x.globalAlpha=.55;
+      try{drawHeroRing();drawHero(heroAlpha)}finally{x.restore()}}
+    else{drawHeroRing();drawHero(heroAlpha)}}};
   const compEnt1039={y:0,x:0,f:()=>drawCompanion()};
   const livingBuf1042=[];
   function livingEnts(sceneId){ /* v1042 living list separate from pre-sorted static: no slice+full sort every frame (city FPS) */
@@ -274,6 +278,11 @@
       staticEnts1039[key].sort((a,b)=>a.y-b.y)} /* v1042 sorted once */
     return staticEnts1039[key]}
   function runEnts(staticEnts1042,living1042,cam){
+    heroBehind1395=false; /* v1395 ghost1395 partial-ready path same ghost, piece fade in drawPiece kept transient */
+    for(const e of staticEnts1042){if(!e.front1247)continue;
+      if(e.y>hero.y&&hero.y>e.y-(e.h||0)&&Math.abs(hero.x-e.x)<(e.w||0)/2){
+        heroBehind1395=true;break}}
+    window.__heroBehind1395=heroBehind1395;
     living1042.sort((a,b)=>a.y-b.y);
     const vy0=cam.y-cam.viewH/2-520,vy1=cam.y+cam.viewH/2+260;
     const vx0=cam.x-cam.viewW/2-420,vx1=cam.x+cam.viewW/2+420;
@@ -333,6 +342,12 @@
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(layer,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
     x.imageSmoothingEnabled=true;
+    heroBehind1395=false;
+    for(const e of ents){if(!e.front1247)continue;
+      const hw=(e.w||0)/2,hh=e.h||0;
+      if(e.y>hero.y&&hero.y>e.y-hh&&Math.abs(hero.x-e.x)<hw){
+        heroBehind1395=true;break}}
+    window.__heroBehind1395=heroBehind1395;
     living.sort((a,b)=>a.y-b.y);
     /* v1249 tight cull: the old +-420/520 margin drew most of
        the city's NPC/cat bodies every frame even off-screen */
@@ -340,34 +355,10 @@
     const vx0=cam.x-cam.viewW/2-150,vx1=cam.x+cam.viewW/2+150;
     for(const e of living)
       if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)(window.__safeEnt1286?window.__safeEnt1286(e):e.f());
-    /* v1249 front piece redraw is CLIPPED to the hero's own
-       bounds: whole-piece alpha redraw showed the piece mask
-       as green/red debug rectangles at Mira and buried the
-       hero behind the market stall. Clipped, the building
-       fades only over the hero body and he stays readable. */
-    let front1245=0;
-    for(const e of ents){
-      if(!e.front1247)continue;
-      const hw=(e.w||0)/2,hh=e.h||0;
-      if(!(e.y>vy0&&e.y-hh<vy1&&e.x+hw>vx0&&e.x-hw<vx1))continue;
-      if(e.y>hero.y&&hero.y>e.y-hh&&Math.abs(hero.x-e.x)<hw){
-        /* v1251 live ghost + green/red rectangles at Mira/stalls:
-           the clipped alpha redraw painted a rectangle over the
-           hero (staff/ring only). The real piece redraws WHOLE and
-           opaque (drawPiece fade suppressed by moving the hero
-           probe out), so depth is exact with no rectangle; the
-           hero ring + name plate stay readable above it. */
-        const hx1251=hero.x,hy1251=hero.y;
-        hero.x=-99999;hero.y=-99999;
-        x.save();x.globalAlpha=.38; /* v1261 front piece fades over hero: depth readable, no green/red rectangle, hero visible */
-        /* v1394 ring1394/panel1394 live v1393 bright ring detached on guardhouse roof + gate arch and body fragmented: front piece redrawn WHOLE with the low-res piece (panel mismatch vs static layer), then drawHeroRing() repainted the ring full-bright ON TOP of the faded roof/arch. Now the exact full piece redraws clipped to the hero bounds (identical pixels outside the body, so no panel edge; cheaper raster), fading ring+body together in the same depth pass, and the ring is never repainted above the piece: exactly one hero ring, occluded exactly with the body. */
-        x.beginPath();x.rect(hx1251-76,hy1251-142,152,160);x.clip();
-        frontExact1394=true;
-        try{e.f()}finally{frontExact1394=false;x.restore();hero.x=hx1251;hero.y=hy1251}
-        front1245++}
-    }
+    /* v1395 ghost1395: front piece redraw deleted (see heroEnt);
+       behind state computed before the living pass above */
     if(window.__staticLayer1245)
-      window.__staticLayer1245.front=front1245;
+      window.__staticLayer1245.front=heroBehind1395?1:0;
   }
   /* v902 baked plate bodies: fences, garden, animal pen, barrels,
      hay/cart/trough, hives/logs, crates/statues/tables are visible
@@ -786,8 +777,10 @@
     const cam=camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0;
     const heroName=(typeof profileName!=='undefined'&&profileName)||
       S.heroName||'قهرمان';
-    let cats=labelQueue.filter(l=>['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)); /* v1249 cats have own names since v1247; nearest-cat rule follows them */
-    const nearestCat=cats.sort((a,b)=>a.d-b.d)[0];
+    let nearestCat=null; /* v1395 fps1395 no filter+sort allocation per frame in flushLabels */
+    for(const l of labelQueue)
+      if(['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)&&
+        (!nearestCat||l.d<nearestCat.d))nearestCat=l;
     const seen929=flushLabels._seen1041||(flushLabels._seen1041=new Set());
     seen929.clear();
     let write1041=0;

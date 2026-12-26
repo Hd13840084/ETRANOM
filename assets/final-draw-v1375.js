@@ -43,7 +43,8 @@ if(prevLabel)label=function(px,py,text,acc,size,noStack){
   return !root.__heroLabelScreen1332;
  return prevLabel(px,py,text,acc,size,noStack)};
 drawHero=function(alpha){
- x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ const _a1395=x.globalAlpha; /* v1395 ghost1395 hero behind gate/building fades as one body+ring; this reset to 1 defeated every depth fade */
+ x.globalAlpha=_a1395;x.globalCompositeOperation='source-over';
  x.shadowBlur=0;x.setLineDash([]);
  const H=heroH(),gunner=typeof S!=='undefined'&&S.cls==='gunner';
  const direct=root.__drawDetailedHero1372||root.__drawDetailedHero1373;
@@ -81,7 +82,7 @@ function interiorMini(){
     interior FPS 19 start, 36-51 after: full schematic repaint +
     layout on every minimap tick). */
  const _fontOk1394=typeof document!=='undefined'&&document.fonts&&
-  document.fonts.check?document.fonts.check('900 19px Vazirmatn'):true;
+  document.fonts.check?document.fonts.check('900 19px Vazirmatn','شهر خاکستر') /* v1395 mini1395 Persian sample: latin-sample check passes before the Persian subset loads */:true;
  const _bgKey1393=(typeof curB!=='undefined'&&curB?curB.id:'')+'|'+
   ((typeof curB!=='undefined'&&curB&&curB.name)||'')+
   (_fontOk1394?'|F':'|f'); /* v1394 tofu1394 live v1393 minimap labels tofu squares first frame: bg cache baked text before Vazirmatn was ready and the key never invalidated; font state in key rebuilds it, Tahoma fallback readable meanwhile, never tofu */

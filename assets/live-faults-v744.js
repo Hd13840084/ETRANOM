@@ -6,6 +6,10 @@
      min readable size, warm plate, rtl direction explicit. */
   const _label744=label;
   label=function(px,py,text,acc,size,noStack){
+    const _hn1395=(typeof profileName!=='undefined'&&profileName)||
+      (typeof S!=='undefined'&&S.heroName)||'قهرمان';
+    if(text===_hn1395||text.startsWith(_hn1395+' • سطح '))
+      return !window.__heroLabelScreen1332; /* v1395 label1395 live v1394 double hero label first frame: this pre-map-root painter painted the world hero plate AND the index final screen plate (return undefined also triggered the direct plate); hero plate single-stamp from frame one in every loader stage: world swallowed, screen unqueued so index direct plate is sole painter */
     x.save();x.setTransform(DPR,0,0,DPR,0,0);
     const cam=camera();const sx=(px-cam.x)*cam.z+W/2,sy=(py-cam.y)*cam.z+H/2;
     if(sx<-160||sx>W+160||sy<-80||sy>H+80){x.restore();return}

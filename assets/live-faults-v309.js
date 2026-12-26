@@ -93,7 +93,9 @@ drawMini=function(){
   const sz=sceneSize();
   const X=v=>14+v/sz.w*272,Y=v=>38+v/sz.h*184; /* v466 minimap uses full frame */
   const info=typeof sceneInfo==='function'?sceneInfo():null;
-  const staticKey=scene+'|'+(scene==='bossroom'&&bossRoom?bossRoom.r+'_'+bossRoom.zi+'_'+bossRoom.kind:'')+
+  const _fontOk1395=typeof document!=='undefined'&&document.fonts&&document.fonts.check?document.fonts.check('900 17px Vazirmatn','شهر خاکستر'):true; /* v1395 mini1395 live v1394 minimap place labels unreadable first frame: THIS v309 painter is the live city minimap (index drawMini font gate dead behind wrappers) and its static cache baked Vazirmatn tags before the Persian subset loaded, key never invalidated; font state with a Persian sample (latin sample check passes early) in key, Tahoma readable meanwhile */
+  const _miniFont1395=_fontOk1395?'Vazirmatn,Tahoma':'Tahoma';
+  const staticKey=scene+(_fontOk1395?'|F':'|f')+'|'+(scene==='bossroom'&&bossRoom?bossRoom.r+'_'+bossRoom.zi+'_'+bossRoom.kind:'')+
     '|'+(scene==='in'&&curB?curB.id+'@'+(curB.returnScene||'city'):'')+
     '|'+(scene==='outside'?Math.min(5,Math.floor(hero.x/(OUT_W/5))+1)+'_'+(hero.y<OUT_H/2?0:5)+'|'+(typeof S!=='undefined'&&S.plot?S.plot.district+'_'+S.plot.plot:''):''); /* v640 own-plot/boss/interior minimap never stale after claim or travel */
   if(staticKey!==_miniStaticKey389||!_miniStatic389){
@@ -118,14 +120,14 @@ drawMini=function(){
         m.moveTo(X(p[0]),Y(p[1])));m.stroke()};
     const placedTags=[];
     const tag=(px,py,text,color)=>{m.save();
-      m.font='900 17px Vazirmatn,Tahoma'; /* v466 readable minimap tags */m.textAlign='center';
+      m.font='900 17px '+_miniFont1395; /* v466 readable minimap tags */m.textAlign='center';
       m.direction='rtl';m.lineWidth=5;
       const tw=m.measureText(text).width;
       px=Math.max(tw/2+4,Math.min(296-tw/2,px));
       py=Math.max(48,Math.min(222,py));
       m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);
       m.fillStyle=color||'#ffe9a8';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-17,x1:px+tw/2,y1:py+4});m.restore()}; /* v466 tags reserve space */
-    const tagSmall=(px,py,text,color)=>{m.save();m.font='900 11px Vazirmatn,Tahoma';m.textAlign='center';m.direction='rtl';m.lineWidth=4;const tw=m.measureText(text).width;px=Math.max(tw/2+4,Math.min(296-tw/2,px));py=Math.max(47,Math.min(224,py));m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);m.fillStyle=color||'#e8dcc4';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-12,x1:px+tw/2,y1:py+3});m.restore()}; /* v641 hub area names readable without covering gates */
+    const tagSmall=(px,py,text,color)=>{m.save();m.font='900 11px '+_miniFont1395;m.textAlign='center';m.direction='rtl';m.lineWidth=4;const tw=m.measureText(text).width;px=Math.max(tw/2+4,Math.min(296-tw/2,px));py=Math.max(47,Math.min(224,py));m.strokeStyle='rgba(10,8,20,.92)';m.strokeText(text,px,py);m.fillStyle=color||'#e8dcc4';m.fillText(text,px,py);placedTags.push({x0:px-tw/2,y0:py-12,x1:px+tw/2,y1:py+3});m.restore()}; /* v641 hub area names readable without covering gates */
     let title='شهر خاکستر';
     if(scene==='city'){
       path([[1024,340],[1024,1680]],'#8a7a5a',9);
@@ -228,7 +230,7 @@ drawMini=function(){
       for(const b of placeBuildings()){
         m.fillStyle=b.roof||b.acc||'#d4af37';
         m.fillRect(X(b.x)-6,Y(b.y)-6,12,12)}
-      m.save();m.font='900 13px Vazirmatn,Tahoma'; /* v554 minimap names fit edges */m.textAlign='center';
+      m.save();m.font='900 13px '+_miniFont1395; /* v554 minimap names fit edges */m.textAlign='center';
       m.direction='rtl';m.lineWidth=4;
       for(const lb of labels){
         const tw=m.measureText(lb.text).width+6;
@@ -248,9 +250,9 @@ drawMini=function(){
       m.restore()}
     /* v389 title shrinks to fit instead of clipping at the frame */
     m.save();let tfs=19;m.direction='rtl';m.textAlign='center';
-    m.font='900 '+tfs+'px Vazirmatn,Tahoma';
+    m.font='900 '+tfs+'px '+_miniFont1395;
     while(tfs>11&&m.measureText(title).width>286){
-      tfs--;m.font='900 '+tfs+'px Vazirmatn,Tahoma'}
+      tfs--;m.font='900 '+tfs+'px '+_miniFont1395}
     m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.92)';
     m.strokeText(title,150,24);m.fillStyle='#ffe9a8';
     m.fillText(title,150,24);m.restore();
