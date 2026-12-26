@@ -165,29 +165,40 @@
      smoothing every frame. Static backdrop now renders once per
      exact camera/building/backing size and blits 1:1 with no
      smoothing; any camera move repaints exactly as before. */
-  let _backCache1414=null,_backKey1414='';
+  let _backCache1414=null,_backKey1414='',_backVb1420=null;
   function drawBack862(b,L){
     const im=interiorPhoto(b);
     if(!plateReady(im)||typeof cv==='undefined')return paintBack862(b,L);
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:null;
     if(!vb)return paintBack862(b,L);
-    const key=b.id+'|'+Math.round(vb.x0/2)+'|'+Math.round(vb.y0/2)+'|'+ /* v1419 2px camera quantize, micro-drift cache hits */
-      Math.round(vb.x1)+'|'+Math.round(vb.y1)+'|'+cv.width+'x'+cv.height;
-    if(key!==_backKey1414){
-      _backKey1414=key;
+    /* v1420 fps1420 v1419 key quantized x0/y0 by 2 but left x1/y1
+       at 1px, so micro camera drift still rebuilt the full
+       backdrop+margins resample. Overscan cache like plate:
+       paint view+48 backing px margin, blit shifted by exact
+       delta, rebuild only past 32px drift. Identical pixels. */
+    const PAD1420=48;
+    const scx1420=cv.width/Math.max(1,vb.x1-vb.x0);
+    const scy1420=cv.height/Math.max(1,vb.y1-vb.y0);
+    const dx1420=_backVb1420?(vb.x0-_backVb1420.x0)*scx1420:0;
+    const dy1420=_backVb1420?(vb.y0-_backVb1420.y0)*scy1420:0;
+    const key=b.id+'|'+Math.round(vb.x1-vb.x0)+'|'+Math.round(vb.y1-vb.y0)+'|'+cv.width+'x'+cv.height;
+    if(key!==_backKey1414||Math.abs(dx1420)>32||Math.abs(dy1420)>32){
+      _backKey1414=key;_backVb1420={x0:vb.x0,y0:vb.y0};
       if(!_backCache1414)_backCache1414=document.createElement('canvas');
-      if(_backCache1414.width!==cv.width)_backCache1414.width=cv.width;
-      if(_backCache1414.height!==cv.height)_backCache1414.height=cv.height;
+      if(_backCache1414.width!==cv.width+PAD1420*2)_backCache1414.width=cv.width+PAD1420*2;
+      if(_backCache1414.height!==cv.height+PAD1420*2)_backCache1414.height=cv.height+PAD1420*2;
       const g=_backCache1414.getContext('2d');
-      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
-      try{g.setTransform(x.getTransform())}catch(e){}
+      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,_backCache1414.width,_backCache1414.height);
+      try{const m1420=x.getTransform();g.setTransform(m1420.a,m1420.b,m1420.c,m1420.d,m1420.e+PAD1420,m1420.f+PAD1420)}catch(e){}
       const mainCtx1414=x;x=g;
-      try{paintBack862(b,L)}finally{x=mainCtx1414}
-      window.__backCache1414={key,builds:(window.__backCache1414?.builds||0)+1};
-    }
+      const mx1420=PAD1420/scx1420,my1420=PAD1420/scy1420,oldVb1420=viewBox;
+      viewBox={x0:vb.x0-mx1420,y0:vb.y0-my1420,x1:vb.x1+mx1420,y1:vb.y1+my1420,top:vb.top,bot:vb.bot,z:vb.z};
+      try{paintBack862(b,L)}finally{x=mainCtx1414;viewBox=oldVb1420}
+      window.__backCache1414={key,builds:(window.__backCache1414?.builds||0)+1,hits:window.__backCache1414?.hits||0};
+    }else if(window.__backCache1414)window.__backCache1414.hits++;
     x.save();x.setTransform(1,0,0,1,0,0);
     x.imageSmoothingEnabled=false;
-    x.drawImage(_backCache1414,0,0);x.restore();
+    x.drawImage(_backCache1414,-PAD1420-(vb.x0-_backVb1420.x0)*scx1420,-PAD1420-(vb.y0-_backVb1420.y0)*scy1420);x.restore();
   }
   /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';

@@ -16461,9 +16461,13 @@ function tick1255(){
          RT.foes=[];RT.target=null;RT.tele=[];RT.proj=[];RT.cast=null;RT.startedAt=0}}}
     const _safe1419=!sceneInfoSafe1419();function sceneInfoSafe1419(){const i=typeof sceneInfo==='function'?sceneInfo():null;return i&&i.kind==='zone'}
     const _idle1419=_safe1419&&!RT.foes.length&&!RT.proj.length&&!RT.tele.length&&!RT.fx.length&&!RT.nums.length&&!RT.cast;
-    if(window.__overlayHidden1419!==_idle1419){window.__overlayHidden1419=_idle1419;
-      if(RT.oc)RT.oc.style.display=_idle1419?'none':'';
-      const wc=document.getElementById('worldCanvas1257');if(wc)wc.style.display=_idle1419?'none':''} /* v1419 safe-scene idle: full-screen overlay layers hidden, no per-frame compositing in market/city */
+    {const _want1420=_idle1419?'none':'';
+     if(window.__overlayHidden1419!==_idle1419)window.__overlayHidden1419=_idle1419;
+     if(RT.oc&&RT.oc.style.display!==_want1420)RT.oc.style.display=_want1420;
+     const wc=document.getElementById('worldCanvas1257');
+     const _nodeScene1420=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
+     const _wwant1420=(_idle1419&&!_nodeScene1420)?'none':'';
+     if(wc&&wc.style.display!==_wwant1420)wc.style.display=_wwant1420} /* v1420 node canvas stays visible outside/sky where nodes exist, hidden market/city/interior */ /* v1420 fps1420 v1419 hid overlays only on state CHANGE: worldCanvas created ~1.2s after module load (after the idle toggle) stayed a visible 1920x1080 transparent layer composited every frame in market; actual display now enforced every tick, creation also starts hidden */
     if(_idle1419){if(t-(RT.barT1256||0)>1){RT.barT1256=t;updateBar1255()}requestAnimationFrame(tick1255);return} /* v1419 idle combat tick early-out, HUD 1Hz */
     if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
     RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
@@ -16526,7 +16530,7 @@ function tick1255(){
 function buildUi1255(){
   if($id('rt1255')){ /* v1256 static HUD already in city from first paint; adopt it, only overlay canvas is module-owned */
     if(!$id('rtCanvas1255')){const oc=document.createElement('canvas');oc.id='rtCanvas1255';
-      oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none';
+      oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
       document.body.appendChild(oc);RT.oc=oc}
     updateBar1255();return}
   const st=document.createElement('style');st.textContent=`
@@ -16607,7 +16611,7 @@ function buildUi1255(){
 </div>`;
   document.body.appendChild(d);
   const oc=document.createElement('canvas');oc.id='rtCanvas1255';
-  oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none';
+  oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
   document.body.appendChild(oc);RT.oc=oc;
 }
 let barCache1255='';
@@ -16643,18 +16647,19 @@ function updateBar1255(){
       (f.phase>1?' • فاز '+fa(f.phase):'')+(f.status?' '+uiIcon1259(f.status.kind==='burn'?'fire':f.status.kind==='poison'?'poison':f.status.kind==='freeze'?'ice':'nova','#ffb74d'):'')+'</div>'+
       '<div class="bar"><i style="width:'+clamp1255(f.hp/f.max*100,0,100)+'%"></i></div>'+
       '<div style="font-size:12px;font-weight:900">'+fa(Math.max(0,Math.ceil(f.hp)))+' / '+fa(f.max)+'</div>'};
-  }else tt.style.display='none';
+  }else if(tt.style.display!=='none')tt.style.display='none'; /* v1420 no DOM write when unchanged */
   const setBar=(id,v,m,icon,label)=>{const e=$id(id);if(!e)return;
-    e.querySelector('i').style.width=clamp1255(v/m*100,0,100)+'%';
-    const sp=e.querySelector('span'),tx=fa(Math.round(v))+'/'+fa(m);e.title=label; /* v1267 gauge label+value clipped in circle */
+    const _bw1420=clamp1255(v/m*100,0,100)+'%';const _bi1420=e.querySelector('i');
+    if(_bi1420.__w1420!==_bw1420){_bi1420.__w1420=_bw1420;_bi1420.style.width=_bw1420} /* v1420 bar width write only on change, no layout/paint tick */
+    const sp=e.querySelector('span'),tx=fa(Math.round(v))+'/'+fa(m);if(e.title!==label)e.title=label; /* v1267 gauge label+value clipped in circle */
     if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML=uiIcon1259(icon)+'<b>'+tx+'</b>'}};
   setBar('rtHp',S.hp,maxHp(),'heart','جان');setBar('rtMp',S.mp,maxMp(),'energy','انرژی');
   setBar('rtSt',RT.stamina,100,'stamina','استقامت');
   const cast=$id('rtCast');
-  if(RT.cast){cast.style.visibility='visible';
+  if(RT.cast){if(cast.style.visibility!=='visible')cast.style.visibility='visible';
     cast.querySelector('i').style.width=clamp1255((1-(RT.cast.until-t)/RT.cast.total)*100,0,100)+'%';
     const _ck=RT.cast.sk.name;if(cast.__ck1269!==_ck){cast.__ck1269=_ck;cast.querySelector('span').innerHTML=skillArt1259(RT.cast.sk)+' '+escHtml(_ck)} /* v1269 no DOM rebuild per HUD tick */
-  }else cast.style.visibility='hidden';
+  }else if(cast.style.visibility!=='hidden')cast.style.visibility='hidden';
   if(structSame1259)return; /* v1259 bars/cast/target already updated above */
   let h='';
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
@@ -16680,8 +16685,10 @@ function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
   return{x:r.left+r.width/2+(wx-cam.x)*cam.z,y:r.top+r.height/2+(wy-cam.y)*cam.z,z:cam.z}}
 function drawOverlay1255(){
   if(!RT.oc)return;const oc=RT.oc;
-  if(oc.width!==innerWidth||oc.height!==innerHeight){oc.width=innerWidth;oc.height=innerHeight;RT.ocx1256=null}
-  const g=RT.ocx1256||(RT.ocx1256=oc.getContext('2d'));g.clearRect(0,0,oc.width,oc.height);
+  const _k1420=Math.min(1,(typeof DPR!=='undefined'&&DPR)||1); /* v1420 overlay backing follows main canvas ratio, not full 1920x1080 */
+  const _ow1420=Math.max(1,Math.round(innerWidth*_k1420)),_oh1420=Math.max(1,Math.round(innerHeight*_k1420));
+  if(oc.width!==_ow1420||oc.height!==_oh1420){oc.width=_ow1420;oc.height=_oh1420;RT.ocx1256=null}
+  const g=RT.ocx1256||(RT.ocx1256=oc.getContext('2d'));g.setTransform(_k1420,0,0,_k1420,0,0);g.clearRect(0,0,innerWidth,innerHeight);
   RT.overlayDirty1256=RT.foes.length||RT.tele.length||RT.proj.length||RT.fx.length||RT.nums.length;
   if(calm1255()&&!RT.foes.length)return;
   const shx=RT.shake?(Math.random()*2-1)*RT.shake:0,shy=RT.shake?(Math.random()*2-1)*RT.shake:0;
@@ -17252,6 +17259,13 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
   let hx=0,hn=0;const hy1=bb.y0+Math.floor((bb.y1-bb.y0)*.22);
   for(let yy=bb.y0;yy<hy1;yy++)for(let xx=bb.x0;xx<bb.x1;xx++)if(_d[(yy*c.width+xx)*4+3]>48){hx+=xx;hn++}
   c.__headX=hn?hx/hn:(bb.x0+bb.x1)/2}catch(e){}
+ if(c.width>256||c.height>256){const _s1420=Math.min(256/c.width,256/c.height);
+  const sc1420=document.createElement('canvas');sc1420.width=Math.max(1,Math.round(c.width*_s1420));sc1420.height=Math.max(1,Math.round(c.height*_s1420));
+  const sg1420=sc1420.getContext('2d');sg1420.imageSmoothingEnabled=true;sg1420.imageSmoothingQuality='high';
+  sg1420.drawImage(c,0,0,sc1420.width,sc1420.height);
+  bb={x0:bb.x0*_s1420,y0:bb.y0*_s1420,x1:bb.x1*_s1420,y1:bb.y1*_s1420};
+  sc1420.__soleY=(c.__soleY||bb.y1/_s1420)*_s1420;sc1420.__headX=(c.__headX||(bb.x0+bb.x1)/2/_s1420)*_s1420;
+  sc1420.__bb=bb;return _npcCellCache1370[key]=sc1420} /* v1420 fps1420 NPC cell 448px downscaled to ~46 backing px every frame x2; one-time 256px prescale, bbox/sole/head scaled exact, sharp */
  c.__bb=bb;return _npcCellCache1370[key]=c}
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
@@ -17268,7 +17282,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
   if(_fpCache1396.size>160)_fpCache1396.clear();_fpCache1396.set(_fpKey1396,fp)} /* v1396 fps1396 framePose allocated per NPC per frame; quantized pose cache, animation phases preserved */
- x.save();x.globalAlpha=1;
+ x.save();x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium'; /* v1420 NPC resample tier like hero */
  const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
  const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
  (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
@@ -17468,11 +17482,18 @@ function updateWorldChip1257(){if(!worldChip1257)return;const z=zone1257(),w=bag
  if(near&&worldChip1257.__html1258!==html1258){worldChip1257.__html1258=html1258;worldChip1257.innerHTML=html1258}
  worldChip1257.style.borderColor=z.color}
 let _nodeKey1258='';function drawNodes1257(){if(!worldCanvas1257)return;
+ if(!(/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene))){ /* v1420 fps1420 nodes exist only outside/sky/zone; market/city/interior never sizes/clears/composites the full-screen node canvas */
+  if(worldCanvas1257.style.display!=='none')worldCanvas1257.style.display='none';
+  window.__nodeCanvasHidden1420=true;_nodeKey1258='';return}
+ window.__nodeCanvasHidden1420=false;
+ if(worldCanvas1257.style.display==='none')worldCanvas1257.style.display='';
  const key1258=scene+'|'+Math.round(hero.x/24)+'|'+Math.round(hero.y/24)+'|'+innerWidth+'x'+innerHeight;
  if(key1258===_nodeKey1258)return;_nodeKey1258=key1258; /* v1258 FPS root: full-screen canvas realloc+clear every 450ms */
  const g=worldCanvas1257.getContext('2d');
- if(worldCanvas1257.width!==innerWidth||worldCanvas1257.height!==innerHeight){worldCanvas1257.width=innerWidth;worldCanvas1257.height=innerHeight}
- g.clearRect(0,0,innerWidth,innerHeight);
+ const _k1420=Math.min(1,(typeof DPR!=='undefined'&&DPR)||1);
+ const _nw1420=Math.max(1,Math.round(innerWidth*_k1420)),_nh1420=Math.max(1,Math.round(innerHeight*_k1420));
+ if(worldCanvas1257.width!==_nw1420||worldCanvas1257.height!==_nh1420){worldCanvas1257.width=_nw1420;worldCanvas1257.height=_nh1420}
+ g.setTransform(_k1420,0,0,_k1420,0,0);g.clearRect(0,0,innerWidth,innerHeight);
  const cx=innerWidth/2,cy=innerHeight/2,day=new Date().toISOString().slice(0,10),w=worldState1257();
  for(const n of nodes1257()){const sx=cx+(n.x-hero.x),sy=cy+(n.y-hero.y);
   if(sx<-60||sy<-60||sx>innerWidth+60||sy>innerHeight+60)continue;
@@ -17485,9 +17506,11 @@ setTimeout(()=>{worldChip1257=document.createElement('div');
  worldChip1257.style.cssText='position:fixed;bottom:196px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
  document.body.appendChild(worldChip1257);
  worldCanvas1257=document.createElement('canvas');
- worldCanvas1257.id='worldCanvas1257';worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';
+ worldCanvas1257.id='worldCanvas1257';worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none;display:none'; /* v1420 starts hidden, shown only in node scenes */
  document.body.appendChild(worldCanvas1257);
- setInterval(()=>{try{if(document.hidden)return;updateWorldChip1257();drawNodes1257()}catch(e){}},900) /* v1258 FPS */},1200);
+ setInterval(()=>{try{if(document.hidden)return;
+  if(!(/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene))){drawNodes1257();return} /* v1420 safe scene: no chip/world work */
+  updateWorldChip1257();drawNodes1257()}catch(e){}},900) /* v1258 FPS */},1200);
 const _showWorldMap1257=typeof showWorldMap==='function'?showWorldMap:null;
 if(_showWorldMap1257)showWorldMap=function(){_showWorldMap1257();const p=$('panel');if(!p)return;
  const z=zone1257(),w=worldState1257();
@@ -17509,7 +17532,7 @@ window.sessionToken1256=async function(){try{return await _sessionToken1257()}ca
  throw e}};
 window.__world1257={zones:true,gathering:true,weight:true,refining:true,territories:true,tokenRecovery:true};
 /* guard/gate labels: exact nearest label refreshed on move */
-setInterval(()=>{try{if(typeof findNear==='function'&&!panelOpen&&!authOpen){near=findNear()}}catch(e){}},900);
+setInterval(()=>{try{if(typeof findNear==='function'&&!panelOpen&&!authOpen&&performance.now()-(window.__nearFrameAt1420||0)>2000){near=findNear()}}catch(e){}},900); /* v1420 frame already scans near at 180ms; interval is stale-frame backstop only, not a second 40-wrapper scan */
 
 /* ===== exact approved customization layout 5d2f3cf2 ===== */
 const css1257=document.createElement('style');css1257.textContent=`

@@ -18,7 +18,7 @@ drawHero=function(alpha){
  const lean=moving?Math.sin((hero.phase||0)*6.283)*.035:(hero.actionT>0?.06:0);
  const lunge=hero.actionT>0?Math.sin((1-hero.actionT/.45)*3.1416)*7*(hero.dir<0?-1:1):0;
  x.save();x.globalAlpha=alpha==null?1:alpha;x.translate(hero.x+lunge,hero.y-bob);x.rotate(lean);x.scale(hero.dir<0?-1:1,1);
- x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium'; /* v1420 race resample tier, design unchanged */
  x.drawImage(img,(i%6)*cw,Math.floor(i/6)*ch,cw,ch,-W/2,-H,W,H);
  if(gunner){ /* rifle in hands, never shield/bow, balanced race body kept */
   x.fillStyle='#2b1c10';x.fillRect(2,-H*.52,42,6);x.fillStyle='#8a5a2a';x.fillRect(-8,-H*.5,16,8);

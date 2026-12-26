@@ -8,7 +8,7 @@
    chat, never in this repo, never logged. Without the token the
    endpoint honestly reports not-configured and sends nothing. */
 const DEFAULT_GAME_URL =
-  'https://etranom.pages.dev/?v=2026-12-26-etranom-v1419&tg=1';
+  'https://etranom.pages.dev/?v=2026-12-26-etranom-v1420&tg=1';
 
 function gameUrl(env) {
   const u = env && env.TELEGRAM_GAME_URL;
