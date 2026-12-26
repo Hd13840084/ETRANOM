@@ -4,7 +4,7 @@
    Register immediately (index), precache versioned modules on
    install in background batches, cache-first ONLY versioned assets.
    No auth/API caching, no credentials. */
-const CACHE='etranom-assets-v1402';
+const CACHE='etranom-assets-v1403';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil((async()=>{
