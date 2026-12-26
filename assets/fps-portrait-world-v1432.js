@@ -37,7 +37,7 @@
     try{
       const p=innerHeight>innerWidth&&innerWidth<=640;
       document.body.classList.toggle('portrait1432',p);
-      document.body.classList.toggle('hud-contain1432',true);
+      document.body.classList.toggle('hud-contain1432',(window.__fpsNow1373||60)<20); /* v1433 containment only perf-low: always-on contain paint forced extra composite layers, live FPS avg33->24 */
       return p;
     }catch(_){return false}
   }
@@ -61,32 +61,35 @@
     if(/^z\d+_\d+$/.test(scene)||/^r\d+$/.test(scene))return SECTIONS.region;
     return SECTIONS.settlement;
   }
+  const sprite1433={};
+  function ambSprite1433(sec){
+    if(sprite1433[sec.kind])return sprite1433[sec.kind];
+    try{const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');
+      g.fillStyle=sec.color;g.strokeStyle=sec.color;
+      if(sec.kind==='bird'){g.lineWidth=2;g.beginPath();g.moveTo(2,14);g.quadraticCurveTo(8,8,12,12);g.quadraticCurveTo(16,8,22,14);g.stroke()}
+      else if(sec.kind==='leaf'){g.beginPath();g.ellipse(12,12,7,3.5,.6,0,7);g.fill()}
+      else{g.beginPath();g.arc(12,12,sec.kind==='firefly'?3.5:2.5,0,7);g.fill()}
+      sprite1433[sec.kind]=c;return c}catch(_){return null}
+  }
   function drawAmbience(cam){
     const sec=sectionFor();if(!sec||!cam)return 0;
     const fps=(window.__fpsNow1373||60);
-    const n=fps<18?Math.ceil(sec.n/3):fps<30?Math.ceil(sec.n/2):sec.n;
+    /* v1433 root: v1432 stroked/filled a fresh path per entity every
+       frame (10 interior motes at FPS33) + always-on HUD containment;
+       live avg33->24. Now one pre-rendered sprite blit per entity,
+       count halved below FPS45, third below 25. */
+    const n=fps<25?Math.ceil(sec.n/3):fps<45?Math.ceil(sec.n/2):sec.n;
+    const spr=ambSprite1433(sec);if(!spr)return 0;
     const t=(typeof T!=='undefined'?T:performance.now()/1000);
     const vw=cam.viewW||900,vh=cam.viewH||900;
-    x.save();x.fillStyle=sec.color;x.strokeStyle=sec.color;
     for(let i=0;i<n;i++){
       const seed=i*137.5+sec.n*31;
       const px=cam.x-vw/2+((seed*7+t*(14+i*3))%(vw+80))-40;
       const py=cam.y-vh/2+((seed*3)%vh)+Math.sin(t*1.7+i*2.1)*16;
-      if(sec.kind==='bird'){
-        const flap=Math.sin(t*9+i*1.7)*5;
-        x.lineWidth=2;x.beginPath();
-        x.moveTo(px-9,py+flap);x.quadraticCurveTo(px,py-4,px,py);
-        x.quadraticCurveTo(px,py-4,px+9,py+flap);x.stroke();
-      }else if(sec.kind==='leaf'){
-        x.save();x.translate(px,py);x.rotate(t*1.3+i);
-        x.beginPath();x.ellipse(0,0,6,3,0,0,7);x.fill();x.restore();
-      }else{
-        const tw=.45+.55*Math.abs(Math.sin(t*2.2+i*1.9));
-        x.globalAlpha=tw;x.beginPath();
-        x.arc(px,py,sec.kind==='firefly'?3:2,0,7);x.fill();x.globalAlpha=1;
-      }
+      const bob=sec.kind==='bird'?Math.sin(t*9+i*1.7)*3:0;
+      x.drawImage(spr,px-12,py-12+bob,24,24);
     }
-    x.restore();return n;
+    return n;
   }
   let drawn1432=0;
   function wrap(name){
@@ -112,7 +115,7 @@
     portraitModel,applyPortrait,
     sections:Object.keys(SECTIONS),wrapped,
     interiorWrapped:!!prevInterior,
-    ambienceCapByFps:true,separateEntities:true,wholeImageOverMap:false,
+    ambienceCapByFps:true,ambienceSprite1433:true,containPerfLowOnly1433:true,separateEntities:true,wholeImageOverMap:false,
     get drawn(){return drawn1432},
     liveProven:false,newSql:false,extraButton:false};
 })();

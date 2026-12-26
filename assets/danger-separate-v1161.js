@@ -13259,7 +13259,7 @@ function st1233(){
   const q=S.sky1233;
   if(!Array.isArray(q.stones))q.stones=[];
   if(!Array.isArray(q.lanterns))q.lanterns=[];
-  q.scrolls=Math.max(0,Math.min(99,Math.floor(q.scrolls)||0));
+  q.scrolls=Math.max(0,Math.min(99,Math.floor(q.scrolls)||0));q.visits=Math.max(0,Math.floor(q.visits)||0); /* v1433 visits NaN when sky state partial */
   if(!isFinite(q.scrollCycle))q.scrollCycle=-1;
   return q;
 }
@@ -13291,23 +13291,31 @@ function startAscent1233(mode,side){
   closePanel();
   ascent1233={t0:performance.now(),mode,side,done:false};
   beep(mode==='up'?880:660);
+  /* v1433 root: ascentDraw1233 only ran inside drawSky/drawOutside,
+     so a scroll used from city/interior consumed the scroll and
+     never travelled (disposable west-window proof). Travel now
+     advances on its own timer from any scene; draw is visual only. */
+  setTimeout(()=>ascentStep1233(),1200);
+  setTimeout(()=>{if(ascent1233&&ascent1233.done)ascent1233=null},2600);
+}
+function ascentStep1233(){
+  if(!ascent1233||ascent1233.done)return;
+  ascent1233.done=true;
+  const q=st1233();
+  if(ascent1233.mode==='up'){
+    q.returnSide=ascent1233.side;q.visits++;save();
+    travelTo('sky',1024,1560,'n');
+    toast('☁️ از میان ابرها گذشتی و روی جزیرهٔ آسمانی فرود آمدی.');
+  }else{
+    const c=CIRCLES1233[q.returnSide]||CIRCLES1233[0];
+    travelTo('outside',c[0],c[1]+150,'s');
+    toast('☁️ از جزیره پایین آمدی و کنار حلقهٔ سنگی فرود آمدی.');
+  }
 }
 function ascentDraw1233(cam){
   if(!ascent1233)return;
   const p=Math.min(1,(performance.now()-ascent1233.t0)/2400);
-  if(p>=.5&&!ascent1233.done){
-    ascent1233.done=true;
-    const q=st1233();
-    if(ascent1233.mode==='up'){
-      q.returnSide=ascent1233.side;q.visits++;save();
-      travelTo('sky',1024,1560,'n');
-      toast('☁️ از میان ابرها گذشتی و روی جزیرهٔ آسمانی فرود آمدی.');
-    }else{
-      const c=CIRCLES1233[q.returnSide]||CIRCLES1233[0];
-      travelTo('outside',c[0],c[1]+150,'s');
-      toast('☁️ از جزیره پایین آمدی و کنار حلقهٔ سنگی فرود آمدی.');
-    }
-  }
+  if(p>=.5)ascentStep1233();
   if(p>=1){ascent1233=null;return}
   const a=Math.sin(p*Math.PI);
   x.save();
