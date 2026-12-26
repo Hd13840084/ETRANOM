@@ -1,0 +1,10 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const s=fs.readFileSync('assets/anim-skill-item-v1429.js','utf8');
+assert(!s.includes('_skin1456'),'white mask face plate deleted');
+assert(s.includes('srcW1463')&&s.includes('aspect-true crop'),'aspect-true centre crop, no squeeze');
+assert(s.includes('W=H*.52'),'NPC-like width ratio');
+assert(s.includes('natural head oval'),'head not round balloon');
+assert(s.includes('thick human legs')&&s.includes('shorter legs'),'legs thick/short');
+assert(s.includes('sat=1.12,con=1.05'),'gentle armour bake');
+assert(!/drawImage\(c,bb\.x0,bb\.y0,bw,bh,-W\/2,-H,W,H\)/.test(s),'no squeezed whole-cell draw');
+console.log('hero-human-v1463 PASS');

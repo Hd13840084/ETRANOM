@@ -35,8 +35,8 @@ function cell(idx){
        looking: bake solid contrast into every body pixel (saturation
        + contrast, pale blue deepened), alpha already 255. */
     {const r0=d[i*4],g0=d[i*4+1],b0=d[i*4+2],lum=(r0+g0+b0)/3;
-     let k=(lum>135&&b0>r0+10)?.60:(lum>170)?.82:1; /* v1461 phone v1458 dark blue mass: deep bake lightened, armour contrast kept */ /* v1457 pixel sim ice mean lum100.7->80.4 sat.398->.526 deep solid */ /* v1456 live v1455 armour still pale ghost, legs semi-transparent looking: deep solid blue-grey bake */
-     const sat=1.48,con=1.22; /* v1461 */
+     let k=(lum>135&&b0>r0+10)?.78:(lum>170)?.92:1; /* v1463 live v1462 blue armour stringy/furry: gentle bake, painted detail kept */ /* v1461 phone v1458 dark blue mass: deep bake lightened, armour contrast kept */ /* v1457 pixel sim ice mean lum100.7->80.4 sat.398->.526 deep solid */ /* v1456 live v1455 armour still pale ghost, legs semi-transparent looking: deep solid blue-grey bake */
+     const sat=1.12,con=1.05; /* v1463 */
      d[i*4]=Math.max(0,Math.min(255,((lum+(r0-lum)*sat)*k-128)*con+128));
      d[i*4+1]=Math.max(0,Math.min(255,((lum+(g0-lum)*sat)*k-128)*con+128));
      d[i*4+2]=Math.max(0,Math.min(255,((lum+(b0-lum)*sat)*k-128)*con+128))}
@@ -55,7 +55,7 @@ function cell(idx){
      The painted head is NOT at cell centre (ice head cx~111/242), so
      assumed-centre face features/hair landed on armour beside it. */
   /* v1457 dark outline bake: edge pixels (transparent neighbour) deepened, silhouette solid at final scale */
-  for(let y=1;y<Hd-1;y++)for(let xx=1;xx<Wd-1;xx++){const i=y*Wd+xx;if(d[i*4+3]>24&&(d[(i-1)*4+3]<=24||d[(i+1)*4+3]<=24||d[(i-Wd)*4+3]<=24||d[(i+Wd)*4+3]<=24)){d[i*4]*=.42;d[i*4+1]*=.42;d[i*4+2]*=.48}}
+  for(let y=1;y<Hd-1;y++)for(let xx=1;xx<Wd-1;xx++){const i=y*Wd+xx;if(d[i*4+3]>24&&(d[(i-1)*4+3]<=24||d[(i+1)*4+3]<=24||d[(i-Wd)*4+3]<=24||d[(i+Wd)*4+3]<=24)){d[i*4]*=.68;d[i*4+1]*=.68;d[i*4+2]*=.72 /* v1463 softer outline, no furry edge */}}
   let _hx=0,_hn=0;for(let y=0;y<Hd*.18;y++)for(let xx=0;xx<Wd;xx++)if(d[(y*Wd+xx)*4+3]>24){_hx+=xx;_hn++}
   c.__headCx=_hn?_hx/_hn:Wd/2;
   g.putImageData(id,0,0);
@@ -130,12 +130,9 @@ function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face
  /* v1456 live v1455 face unreadable back/bright helmet: explicit
     front face plate (skin by customization) + hair crown, drawn before
     eyes/brows/lips; helmet clip in danger module now crown-only. */
- {const _skin1456=['#f2c9a4','#e0ac82','#c68655','#8d5a3b','#9aa3a8','#7fae6d','#7fb2d9','#d98a7a'][ix.skin]||'#f2c9a4';
-  x.fillStyle=_skin1456;x.strokeStyle='rgba(35,22,16,.75)';x.lineWidth=2.6;
-  x.beginPath();x.ellipse(hx1453,-H*.872,W*.27*d.headW,H*.105,0,0,7) /* v1457 larger face plane */;x.fill();x.stroke();
-  x.fillStyle=d.hair;x.beginPath();x.ellipse(hx1453,-H*.952,W*.29*d.headW,H*.045,0,Math.PI,0);x.fill()}
+ /* v1463 live v1462 white mask + black eyes, round head: face plate and hair-crown ellipse DELETED; the painted cell face/hair is the human anime face, like NPCs. */
  /* eyes/brows/nose/lips/scar/marking: face design channels */
- for(const sd of[-1,1]){x.fillStyle='#fff8ec';x.beginPath();x.ellipse(hx1453+sd*W*.085*d.headW,-H*.892,5.4+ix.eyes*.7,4.2+ix.eyes*.5,0,0,7);x.fill();x.fillStyle='#14100c';x.beginPath();x.ellipse(hx1453+sd*W*.085*d.headW,-H*.892,2.9+ix.eyes*.4,3.2+ix.eyes*.4,0,0,7);x.fill();x.fillStyle=d.eye;x.beginPath();x.ellipse(hx1453+sd*W*.085*d.headW,-H*.892,1.5,1.7,0,0,7);x.fill()} /* v1457 white+dark high-contrast eyes */ /* v1455 face readable at live size: larger eyes */
+ for(const sd of[-1,1]){x.fillStyle='#fff8ec';x.beginPath();x.ellipse(hx1453+sd*W*.070*d.headW,-H*.892,W*(.030+ix.eyes*.004),H*(.020+ix.eyes*.003),0,0,7) /* v1463 proportional eyes */;x.fill();x.fillStyle='#14100c';x.beginPath();x.ellipse(hx1453+sd*W*.070*d.headW,-H*.892,W*(.016+ix.eyes*.002),H*(.015+ix.eyes*.002),0,0,7);x.fill();x.fillStyle=d.eye;x.beginPath();x.ellipse(hx1453+sd*W*.070*d.headW,-H*.892,W*.008,H*.008,0,0,7);x.fill()} /* v1457 white+dark high-contrast eyes */ /* v1455 face readable at live size: larger eyes */
  if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(hx1453+W*.075*d.headW,-H*.895,3.1,2.4,0,0,7);x.fill()}
  x.strokeStyle='rgba(20,12,8,.92)';x.lineWidth=1.8+ix.brows*.7; /* v1455 brows readable */
  for(const sd of[-1,1]){x.beginPath();x.moveTo(hx1453+sd*W*.045,-H*.925);x.lineTo(hx1453+sd*W*(.11+ix.brows*.012),-H*(.915+ix.brows*.006));x.stroke()}
@@ -231,8 +228,15 @@ drawHero=function(alpha){
      near-square (ice bw242/bh269 -> W~101 at H112) while NPCs read
      ~0.55-0.62H wide. Cap hero width at .64H (NPC proportions); the
      gown tails compress, head/torso/legs keep their height. */
-  const W=Math.min(bw*H/bh*wScale,H*.58); /* v1454 NPC width */
-  const hx1453=((c.__headCx||(bb.x0+bw/2))-bb.x0)/bw*W-W/2;
+  /* v1463 live v1462 wide furry torso, stringy armour, thin long legs:
+     wide gown cells (ice bw/bh=.89) were SQUEEZED to .58H, a 35%
+     horizontal crush that streaked every painted detail. Now the
+     source is centre-cropped around the measured head axis at the
+     target aspect (no distortion): mature human proportions like
+     NPCs, gown tails cropped, torso/face/legs painted true. */
+  const W=H*.52*Math.max(.94,Math.min(1.10,wScale));
+  const srcW1463=Math.min(bw,bh*W/H),srcX1463=Math.max(bb.x0,Math.min(bb.x1-srcW1463,(c.__headCx||(bb.x0+bw/2))-srcW1463/2));
+  const hx1453=((c.__headCx||(bb.x0+bw/2))-srcX1463)/srcW1463*W-W/2;
   const now=performance.now(),sp=skillPose(now);
   const moving=!!hero.moving,run=moving&&(hero.speed||0)>235;
   const phase=moving?((hero.phase||0)%1):(now/2400+(hero.t||0))%1;
@@ -257,7 +261,7 @@ drawHero=function(alpha){
   drawFeatures1442(d1442,W,H,now,'behind');
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   /* v1447 one whole opaque cell: no split bands/cuts across the body */
-  x.drawImage(c,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+  x.drawImage(c,srcX1463,bb.y0,srcW1463,bh,-W/2,-H,W,H); /* v1463 aspect-true crop */
   /* v1452 live v1451 label sat directly above torso, no distinct free
      head: in the approved cell the head is only ~12% of the wide
      gown/armour silhouette, so at world scale face/hair vanish into
@@ -269,15 +273,15 @@ drawHero=function(alpha){
   /* v1453 head crop centred on the MEASURED head centroid, narrower
      source (32% width) enlarged into a taller oval: face/hair fill
      the head zone instead of armour beside an assumed centre. */
-  x.save();x.beginPath();x.ellipse(hx1453,-H*.88,W*.36,H*.20,0,0,7);x.clip(); /* v1454 clear head: taller/wider oval */
-  x.drawImage(c,(c.__headCx||(bb.x0+bw/2))-bw*.17,bb.y0,bw*.34,bh*.24,hx1453-W*.36,-H*1.08,W*.72,H*.40);
+  x.save();x.beginPath();x.ellipse(hx1453,-H*.89,W*.27,H*.155,0,0,7);x.clip(); /* v1463 natural head oval, not round balloon */
+  x.drawImage(c,(c.__headCx||(bb.x0+bw/2))-bw*.14,bb.y0,bw*.28,bh*.24,hx1453-W*.27,-H*1.045,W*.54,H*.31); /* v1463 */
   x.restore();
   try{x.filter='none'}catch(_){}
   /* v1454 two readable legs + boots over the split gown columns */
-  x.save();x.strokeStyle='#22334e';x.lineWidth=Math.max(5,W*.145); /* v1461 legs same style/thickness as NPC, not thin sticks */x.lineCap='round';
-  const _sw1461=moving?Math.sin(frame*Math.PI*2)*(run?.16:.11):0;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.11,-H*.38);x.lineTo(sd*W*.18+sd*_sw1461*W,-H*.05-Math.max(0,sd*_sw1461)*H*.06);x.stroke()} /* v1461 walk limbs swing inside unified frame, body never sliced */
-  x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.20,-H*.028,W*.20,H*.048,0,0,7);x.fill();
-  x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=1.6;x.beginPath();x.ellipse(sd*W*.20,-H*.012,W*.15,H*.02,0,0,Math.PI);x.stroke()} /* v1455 boots solid dark + light sole, separate from robe */
+  x.save();x.strokeStyle='#22334e';x.lineWidth=Math.max(6,W*.20); /* v1463 thick human legs */x.lineCap='round';
+  const _sw1461=moving?Math.sin(frame*Math.PI*2)*(run?.16:.11):0;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.13,-H*.30);x.lineTo(sd*W*.17+sd*_sw1461*W,-H*.055-Math.max(0,sd*_sw1461)*H*.05) /* v1463 shorter legs */;x.stroke()} /* v1461 walk limbs swing inside unified frame, body never sliced */
+  x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.19,-H*.026,W*.17,H*.042,0,0,7);x.fill();
+  x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=1.6;x.beginPath();x.ellipse(sd*W*.19,-H*.011,W*.13,H*.018,0,0,Math.PI);x.stroke()} /* v1455 boots solid dark + light sole, separate from robe */
   x.restore();
   drawFeatures1442(d1442,W,H,now,'front',hx1453);
   drawUse1444(W,H,now);
