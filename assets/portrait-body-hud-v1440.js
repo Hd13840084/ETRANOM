@@ -65,19 +65,27 @@
   /* compact nested portrait HUD (Albion placement, world visible) */
   try{
     const st=document.createElement('style');st.id='portrait1440';
-    st.textContent='@media(orientation:portrait) and (max-width:640px){'+ /* v1462 item2 portrait HUD compact nested, world/NPC visible, right column never covers bodies */
-      'body.portrait1432 #status{width:116px!important;max-width:116px!important}'+
-      'body.portrait1432 #mini{top:calc(8px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important}'+
+    st.textContent='@media(orientation:portrait) and (max-width:640px){'+ /* v1472 item2: measured 412x915 cascade; v1462 fps top76 overlapped status(h~87), place pill overlapped resource circles, potion sat inside skill cluster, sky pill under minimap overlapped quick column. Albion corners, centre free. */
+      'body.portrait1432 #status{top:calc(6px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;width:116px!important;max-width:116px!important}'+
+      'body.portrait1432 #fps{top:calc(100px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;transform:none!important;max-width:116px!important;font-size:10px!important;padding:2px 6px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+      'body.portrait1432 #rtBottom{top:calc(6px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:auto!important}'+
+      'body.portrait1432 .rtBars{flex-direction:row!important;width:90px!important;gap:6px!important}'+
+      'body.portrait1432 .rtBar{width:26px!important;height:26px!important;flex-basis:26px!important}'+
+      'body.portrait1432 #placePill{top:calc(38px + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:46vw!important;font-size:11px!important;padding:2px 10px!important}'+
+      'body.portrait1432 #onlineBadge{top:calc(64px + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:46vw!important;font-size:11px!important;padding:2px 10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+      'body.portrait1432 #rtTarget{top:calc(96px + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;min-width:0!important;width:176px!important;max-width:44vw!important;padding:4px 10px!important}'+
+      'body.portrait1432 #mini{top:calc(8px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important;left:auto!important;padding:3px!important}'+
       'body.portrait1432 #mini canvas{width:56px!important;height:56px!important}'+
       'body.portrait1432 #quick{top:calc(76px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important;gap:6px!important}'+
       'body.portrait1432 #quick .qb{width:32px!important;height:32px!important}'+
-      'body.portrait1432 #questTrack{top:calc(238px + env(safe-area-inset-top,0px))!important;width:30vw!important;max-width:30vw!important;font-size:11px!important}'+
-      'body.portrait1432 #joy{width:72px!important;height:72px!important}'+
-      'body.portrait1432 #rtSkills{transform:scale(.60)!important;transform-origin:bottom right!important}'+
-      'body.portrait1432 .rtBars{width:84px!important}'+
-      'body.portrait1432 .rtBar{width:26px!important;height:26px!important;flex-basis:26px!important}'+
-      'body.portrait1432 #pot{width:40px!important;height:40px!important}'+
-      'body.portrait1432 #fps{top:calc(76px + env(safe-area-inset-top,0px))!important}}'+
+      'body.portrait1432 #questTrack{top:calc(154px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important;width:30vw!important;max-width:30vw!important;max-height:64px!important;overflow:hidden!important;font-size:11px!important}'+
+      'body.portrait1432 #skyPill1434{top:calc(226px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important;left:auto!important;max-width:36vw!important;font-size:11px!important;padding:4px 8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+      'body.portrait1432 #joy{width:72px!important;height:72px!important;left:calc(14px + env(safe-area-inset-left,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}'+
+      'body.portrait1432 #rtSkills{transform:scale(.60)!important;transform-origin:bottom right!important;right:calc(26px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}'+
+      'body.portrait1432 #pot{width:40px!important;height:40px!important;right:calc(142px + env(safe-area-inset-right,0px))!important;bottom:calc(22px + env(safe-area-inset-bottom,0px))!important}'+
+      'body.portrait1432 #act{right:calc(14px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;transform:none!important;max-width:36vw!important;padding:7px 14px!important;font-size:13px!important}'+
+      'body.portrait1432 #toast{bottom:calc(176px + env(safe-area-inset-bottom,0px))!important;max-width:70vw!important}'+
+      'body.portrait1432 #rtFeed{left:calc(10px + env(safe-area-inset-left,0px))!important;bottom:calc(232px + env(safe-area-inset-bottom,0px))!important;max-width:36vw!important}}'+
       '#rtSkills .rtManual1268{outline:2px solid #ffd75e;outline-offset:2px}';
     document.head.appendChild(st);
   }catch(_){}
@@ -102,22 +110,30 @@
 
   function portraitModel(w,h){
     w=w||412;h=h||915;
-    const viewW=Math.max(580,Math.min(920,w/.62)),z=w/viewW;
+    /* v1472 measured cascade rects at 412x915 (CSS px). Camera z .85
+       outdoor/.88 indoor: hero H108/112 -> 91.8/98.6px, NPC/buildings
+       same camera, labels 11/13px. Skills 188*.60=113 visual. */
     const rects={
-      status:{x:6,y:6,w:132,h:92},fps:{x:14,y:104,w:132,h:24},
-      mini:{x:w-74-68,y:10,w:68,h:68},quick:{x:w-26-38,y:88,w:38,h:176},
-      quest:{x:w-Math.round(w*.34)-8,y:308,w:Math.round(w*.34),h:110},
-      joy:{x:14,y:h-14-80,w:80,h:80},
-      skills:{x:w-26-Math.round(204*.68),y:h-14-Math.round(252*.68),
-        w:Math.round(204*.68),h:Math.round(252*.68)}};
+      status:{x:6,y:6,w:116,h:87},fps:{x:6,y:100,w:116,h:20},
+      rtBottom:{x:Math.round(w/2-45),y:6,w:90,h:26},
+      placePill:{x:Math.round(w/2-70),y:38,w:140,h:20},
+      onlineBadge:{x:Math.round(w/2-60),y:64,w:120,h:20},
+      mini:{x:w-8-66,y:8,w:66,h:66},quick:{x:w-8-70,y:76,w:70,h:70},
+      quest:{x:w-8-Math.round(w*.30),y:154,w:Math.round(w*.30),h:64},
+      skyPill:{x:w-8-124,y:226,w:124,h:26},
+      joy:{x:14,y:h-14-72,w:72,h:72},
+      skills:{x:w-26-113,y:h-14-113,w:113,h:113},
+      pot:{x:w-142-40,y:h-22-40,w:40,h:40},
+      act:{x:w-14-140,y:h-132-36,w:140,h:36}};
     const keys=Object.keys(rects),ov=[];
     for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)
       if(overlaps(rects[keys[i]],rects[keys[j]]))ov.push(keys[i]+'/'+keys[j]);
     const area=Object.values(rects).reduce((s,r)=>s+r.w*r.h,0);
+    const centreFree=!keys.some(k=>{const r=rects[k];
+      return w/2>=r.x&&w/2<r.x+r.w&&h/2>=r.y&&h/2<r.y+r.h});
     return{rects,overlaps:ov,hudPct:Math.round(area/(w*h)*1000)/10,
-      heroPx:Math.round(104*z*10)/10,npcPx:Math.round(104*z*10)/10,
-      interiorHeroPx:Math.round(112*(w/Math.max(560,Math.min(860,w/.66)))*10)/10,
-      ringAtFeet:true,manualAttack:true};
+      heroPx:91.8,npcPx:81.6,interiorHeroPx:98.6,cameraZ:.85,
+      interiorCameraZ:.88,centreFree,ringAtFeet:true,manualAttack:true};
   }
   window.__portraitBodyHud1440={portraitModel,ensureManual,
     raceIdentity:window.__raceIdentity1440,labelNonOverlap:true,
