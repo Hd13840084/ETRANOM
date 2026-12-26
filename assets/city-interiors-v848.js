@@ -183,8 +183,8 @@
     x.save();
     x.strokeStyle=near&&near.type==='exit'
       ?'#ffe27a':'rgba(255,215,94,.62)';
-    x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
-    if(Math.hypot(hero.x-L.exit[0],hero.y-1668)>190){x.beginPath();x.ellipse(L.exit[0],1668,76+pulse,23+pulse*.3,0,0,7); /* v1332 double-ring root: exit ellipse + hero ring overlapped at exit; exit ring hidden near hero, single ring */
+    x.lineWidth=3; /* v1348 FPS1348: shadowBlur every frame costly at FPS6, removed */
+    if(Math.hypot(hero.x-L.exit[0],hero.y-1668)>190){x.beginPath();x.ellipse(L.exit[0],1668,38+pulse*.5,12+pulse*.15,0,0,7); /* v1348 exit ring1348 small single marker, never second empty ring */ /* v1332 double-ring root: exit ellipse + hero ring overlapped at exit; exit ring hidden near hero, single ring */
     x.stroke()}x.restore();
     /* v1332 one exit sign1332: interact button is the single exit sign, world exit label removed (double signs) */
   };
