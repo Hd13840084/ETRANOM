@@ -409,7 +409,7 @@
      [820,1145,38,24],[955,1165,38,24],[1090,1085,95,34],
      [1245,1015,95,34]],
     depth:[[760,340,850,390],[900,510,1320,560],
-     [140,1190,580,1240],[790,1150,980,1200],[1030,1070,1330,1120]]}}; /* v903 front strips only */
+     [140,1190,580,1240],[790,1150,980,1200],[1030,1070,1331,1120]]}}; /* v903 front strips only */
   /* v905 garden-bed/pen gates: closed baked polygons trapped the
      hero and auto-walk; measured openings on the south/west fence
      lines let the path enter/leave, fence elsewhere stays solid. */
@@ -787,10 +787,10 @@
     let write1041=0;
     for(let read1041=0;read1041<labelQueue.length;read1041++){
       const l=labelQueue[read1041];
-      const _heroPlate1330=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1330 single hero label1330: world-anchor plate and screen-space final plate queued same frame with different coords, seen-key differed and both painted double; hero plate dedupes by identity, first world anchor wins */
-      const k=_heroPlate1330?'heroPlate1330':l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
+      const _heroPlate1331=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1331 single hero label1331: world-anchor plate and screen-space final plate queued same frame with different coords, seen-key differed and both painted double; hero plate dedupes by identity, first world anchor wins */
+      const k=_heroPlate1331?'heroPlate1331':l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
       if(seen929.has(k))continue;seen929.add(k);
-      if(!((l.d<620||_heroPlate1330)&&
+      if(!((l.d<620||_heroPlate1331)&&
         (!['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)||l===nearestCat)))continue;
       labelQueue[write1041++]=l}
     labelQueue.length=write1041;
@@ -801,7 +801,7 @@
     items.length=Math.min(items.length,
       (typeof perfScale!=='undefined'&&perfScale<.62)?8:16);
     for(const l of items){
-      const isHero=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1330 hero name+level plate is hero plate in flush, never clamped/hidden/double */
+      const isHero=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1331 hero name+level plate is hero plate in flush, never clamped/hidden/double */
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
       if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
       const cap918=isHero?21:l.size>=26?24:19; /* v918 quarter/street signs readable, not small/blurry */
@@ -891,7 +891,7 @@
       i?x.lineTo(qx,qy):x.moveTo(qx,qy)})};
   drawHeroRing=function(){
     x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
-    /* v1330 single shadow1330: ring follows hero.x/hero.y exactly every frame, no second black oval fill; one contact shadow in drawHero only */
+    /* v1331 single shadow1331: ring follows hero.x/hero.y exactly every frame, no second black oval fill; one contact shadow in drawHero only */
     x.strokeStyle='rgba(20,12,0,.8)';x.lineWidth=6;
     heroPath1033(false);x.stroke();
     x.strokeStyle='rgba(255,215,94,.9)';x.lineWidth=2.8;
