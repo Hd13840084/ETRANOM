@@ -125,10 +125,10 @@
   }
   let entered862='';
   function ensureOpen862(b){
-    if(entered862===b.id&&!solid862(hero.x,hero.y,b))return;entered862=b.id; /* v1347 spawn overlap1347: saved place already overlapping Ren resolved every entry, nudged south to open place, head never in Ren robe */
+    const _crate1364=b.id==='market'&&layout862(b).g.solids.some(r=>hero.x>px862(r[0])-52&&hero.x<px862(r[2])+52&&hero.y>py862(r[1])-20&&hero.y<py862(r[3])+52); /* v1364 crate-clear1364 live v1363 ring left on crate/cloak overlap: expanded footprint pushes aisle even when feet technically open */ if(entered862===b.id&&!solid862(hero.x,hero.y,b)&&!_crate1364)return;entered862=b.id; /* v1347 spawn overlap1347: saved place already overlapping Ren resolved every entry, nudged south to open place, head never in Ren robe */
     const L=layout862(b),g=guestPos862(b);
     /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
-    if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
+    if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b)&&!_crate1364)return;
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700){ /* v1332 reload exact1332: walked interior coords kept, solid overlap nudges to nearest open step, never entrance reset */
       if(b.id==='market')for(const[dx,dy]of[[256,160],[-256,160],[256,224],[-256,224],[0,320]]) /* v1363 aisle1363 live v1362 ring on barrel edge: aisle push beyond side barrel, ring on open floor */ /* v1362 aisle1362 crate overlap pushed south-east/west aisle beyond visual crate, ArrowUp stride lane open, ring on floor */
         if(!solid862(hero.x+dx,hero.y+dy,b)){hero.x+=dx;hero.y+=dy;return}
@@ -172,17 +172,23 @@
       label(gp.x,gp.y-(scale862(b)+6), /* v1332 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
-    window.__heroDepth1363=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1363 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
+    window.__heroDepth1364=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1364 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1363){drawHeroRing();drawHero(1)} /* v1363 depth1363 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1364){drawHeroRing();drawHero(1)} /* v1363 depth1364 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
       ents.push({y:py862(r[3]),f:()=>depthPiece862(b,r)});
-    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f()); /* v1286 market interior persists: keeper/guest/companion fault never erases the room */
+    ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
+    /* v1364 npc-label1364 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
+    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-146,(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-146,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role]]){
+      x.save();x.font='800 17px Vazirmatn,Tahoma';const _nw=x.measureText(nt).width+24;
+      x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
+      x.beginPath();x.roundRect(nx-_nw/2,ny-15,_nw,30,9);x.fill();x.stroke();
+      x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(nt,nx,ny+1);x.restore()} /* v1286 market interior persists: keeper/guest/companion fault never erases the room */
     const pulse=5+Math.sin(T*5)*3;
     x.save();
     x.strokeStyle=near&&near.type==='exit'
