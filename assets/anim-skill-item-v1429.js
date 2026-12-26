@@ -7,6 +7,7 @@ const img=new Image();img.decoding='async';img.src='assets/races-balanced-v1412.
 const mature1464=new Image();mature1464.decoding='async';mature1464.src='assets/hero-mature-v1373.webp?v=1378';
 const gunner1464=new Image();gunner1464.decoding='async';gunner1464.src='assets/hero-gunner-unified-v1373.webp?v=1378';
 const rifle1464=new Image();rifle1464.decoding='async';rifle1464.src='assets/gun-rifle-horizontal-v1375.webp?v=1378';
+const brute1469=new Image();brute1469.decoding='async';brute1469.src='assets/hero-gunner-brute-v1469.webp?v=1469'; /* v1469 brute gunner: armoured paladin body + proportionate rifle, no bare chest/huge gun/shield/sword */
 function row1464(race,cu){const female=cu&&cu.gender==='زن';
  return /^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
  :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
@@ -34,9 +35,19 @@ function gunBody1464(row){ /* erase painted diagonal gun, horizontal rifle held 
    downscale is clean, never fragmented armour. */
 const _base1465={};
 function base1465(img,src,key){if(_base1465[key])return _base1465[key];
- const c=document.createElement('canvas');c.height=192;c.width=Math.max(1,Math.round(src[2]*192/src[3]));
+ /* v1469 bbox-normalize: crop transparent padding once so drawn H is
+    crown-to-sole exactly (NPC bbox H104 + head redraw crown ~110;
+    hero crop padding made him read a head shorter than Ren) */
+ const t=document.createElement('canvas');t.width=src[2];t.height=src[3];
+ const tg=t.getContext('2d');tg.drawImage(img,src[0],src[1],src[2],src[3],0,0,src[2],src[3]);
+ let bx0=0,by0=0,bx1=src[2],by1=src[3];
+ try{const d=tg.getImageData(0,0,t.width,t.height).data;bx0=t.width;by0=t.height;bx1=0;by1=0;
+  for(let yy=0;yy<t.height;yy++)for(let xx=0;xx<t.width;xx++)if(d[(yy*t.width+xx)*4+3]>30){if(xx<bx0)bx0=xx;if(xx>bx1)bx1=xx;if(yy<by0)by0=yy;if(yy>by1)by1=yy}
+  bx1++;by1++;if(bx1<=bx0||by1<=by0){bx0=0;by0=0;bx1=src[2];by1=src[3]}}catch(_){}
+ const bw=bx1-bx0,bh=by1-by0;
+ const c=document.createElement('canvas');c.height=192;c.width=Math.max(1,Math.round(bw*192/bh));
  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(img,src[0],src[1],src[2],src[3],0,0,c.width,c.height);
+ g.drawImage(t,bx0,by0,bw,bh,0,0,c.width,c.height);
  return _base1465[key]=c}
 const cells=new Map();
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
@@ -229,7 +240,7 @@ drawHero=function(alpha){
   const cu=S.custom1257||{};
   const d1442=design1442(cu,S.cls,race);window.__heroDesign1442=d1442.sig;
   const hScale=d1442.hScale,wScale=d1442.wScale;
-  const H=((typeof scene!=='undefined'&&scene==='in')?108:104)*Math.max(.92,Math.min(1.08,hScale)); /* v1466 live v1465 hero shorter than NPCs (96 vs NPC 96 + head redraw, figure inside gun crop shorter): NPC-equal 100 outdoor / 104 interior, customization clamped */
+  const H=((typeof scene!=='undefined'&&scene==='in')?112:108)*Math.max(.97,Math.min(1.08,hScale)); /* v1469 NPC-equal crown: NPC bbox104+head110, hero bbox112, short customization clamped .97 never a head shorter */ /* v1466 live v1465 hero shorter than NPCs (96 vs NPC 96 + head redraw, figure inside gun crop shorter): NPC-equal 100 outdoor / 104 interior, customization clamped */
   /* v1453 live v1452 wide blue-grey armour mass: full-gown cells are
      near-square (ice bw242/bh269 -> W~101 at H112) while NPCs read
      ~0.55-0.62H wide. Cap hero width at .64H (NPC proportions); the
@@ -243,10 +254,13 @@ drawHero=function(alpha){
   const W=H*.52*Math.max(.94,Math.min(1.10,wScale)); /* feature/equip width, NPC proportions */
   const rowM1464=row1464(race,cu);
   const colM1464={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[S.cls]??0;
-  const srcM1464=gunner1464cls?[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]][rowM1464]
+  const brute1469use=gunner1464cls&&rowM1464===1&&brute1469.complete&&brute1469.naturalWidth;
+  const srcM1464=brute1469use?[0,0,brute1469.naturalWidth,brute1469.naturalHeight]
+   :gunner1464cls?[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]][rowM1464]
    :[colM1464*(mature1464.naturalWidth/6),rowM1464*(mature1464.naturalHeight/4),mature1464.naturalWidth/6,mature1464.naturalHeight/4];
-  const Wcrop1464=srcM1464[2]*H/srcM1464[3]*(gunner1464cls?.98:1);
-  const dx1464=gunner1464cls?-Wcrop1464*.374:-Wcrop1464/2;
+  const bc1469=base1465(brute1469use?brute1469:base1464,srcM1464,(brute1469use?'b1469':gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464));
+  const Wcrop1464=bc1469.width*H/bc1469.height;
+  const dx1464=brute1469use?-Wcrop1464*.60:gunner1464cls?-Wcrop1464*.374:-Wcrop1464/2;
   const hx1453=0; /* painted head axis centred by dx1464 */
   const now=performance.now(),sp=skillPose(now);
   const moving=!!hero.moving,run=moving&&(hero.speed||0)>235;
@@ -275,7 +289,7 @@ drawHero=function(alpha){
      plate or cloth, thick painted legs/boots. No crop/squeeze/recolor
      of the race gown, no head redraw, no synthetic leg strokes. */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-  {const bc1465=base1465(base1464,srcM1464,(gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464));x.drawImage(bc1465,0,0,bc1465.width,bc1465.height,dx1464,-H+H*.03,Wcrop1464,H)} /* v1465 clean prescaled mature base only, painted gun held, no tint/erase/overlay */
+  {x.drawImage(bc1469,0,0,bc1469.width,bc1469.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */ /* v1465 clean prescaled mature base only, painted gun held, no tint/erase/overlay */
   /* v1465 no synthetic horns over painted head */
   /* v1465 no synthetic front features */
   drawUse1444(W,H,now);
