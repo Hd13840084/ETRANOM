@@ -31,9 +31,9 @@ window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFr
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
  npcBands:true,pose:skillPose};
 if(!prev)return;
-drawHero=function(){
+drawHero=function(alpha){
  try{
-  const race=(typeof S!=='undefined'&&S.race)||'human';
+  const race=(typeof S!=='undefined'&&(S.race1257||S.race))||'human'; /* v1440 race1257 authoritative: stale S.race switched orc->ice body after modules loaded */ if(typeof S!=='undefined'){S.race1257=race;S.race=race}
   const idx=RACES.indexOf(race);
   if(idx<0||(race==='human'&&S.cls==='gunner'&&!(typeof hero!=='undefined'&&hero.skillAnim1429)))return prev.apply(this,arguments);
   const c=cell(idx);if(!c)return prev.apply(this,arguments);
@@ -41,7 +41,7 @@ drawHero=function(){
   const cu=S.custom1257||{};
   const hScale=cu.height==='tall'?1.07:cu.height==='short'?.93:1;
   const wScale=cu.build==='broad'?1.12:cu.build==='slim'?.9:1;
-  const H=104*hScale,W=bw*H/bh*wScale;
+  const H=((typeof scene!=='undefined'&&scene==='in')?112:104)*hScale /* v1440 interior hero=NPC 112 */,W=bw*H/bh*wScale;
   const now=performance.now(),sp=skillPose(now);
   const moving=!!hero.moving,run=moving&&(hero.speed||0)>235;
   const phase=moving?((hero.phase||0)%1):(now/2400+(hero.t||0))%1;
@@ -51,7 +51,7 @@ drawHero=function(){
   const atk=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
   const dir=hero.dir<0?-1:1;
   const lunge=atk*10+(sp?sp.lunge:0);
-  x.save();
+  x.save();x.globalAlpha=(alpha==null?1:alpha); /* v1440 honour ghost alpha, never forced opaque/transparent */
   x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(hero.x,hero.y-1.5,20,4.2,0,0,7);x.fill();
   if(cu.aura&&cu.aura!=='none'){x.save();x.globalAlpha=.28+.12*Math.sin(now/300);
    x.strokeStyle=cu.auraColor||'#b78cff';x.lineWidth=2.5;x.beginPath();
@@ -86,7 +86,7 @@ drawHero=function(){
     x.translate(hero.x+dir*(16-recoil+lunge),hero.y-H*.52+bob-(sp?sp.raise*.4:0));
     x.rotate(dir*(sp?sp.weaponAngle*.25:-.04));x.scale(dir,1);
     x.drawImage(gun,-14,-9,58,18);x.restore()}}
-  window.__heroPainted1332=true;
+  window.__heroPainted1332=performance.now(); /* v1440 timestamp, main repaint gate compares time */
   return true;
  }catch(_){return prev.apply(this,arguments)}
 };
