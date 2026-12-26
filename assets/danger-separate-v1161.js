@@ -16761,7 +16761,7 @@ function drawOverlay1255(){
       g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(c.x,c.y+4*c.z,sz*.30,sz*.08,0,0,7);g.fill();
       if(im.complete&&im.naturalWidth){const fr=f.hitFlash>0?9:Math.floor(performance.now()/180+f.id)%6;
        g.save();g.translate(c.x,c.y-bob);g.scale(hero.x>p.x?1:-1,1);
-       g.drawImage(im,fr*192,Math.min(8,slot)*192,192,192,-sz/2,-sz,sz,sz);g.restore()}
+       g.drawImage(im,fr*192,Math.min(Math.floor(im.naturalHeight/192)-1,slot)*192,192,192,-sz/2,-sz,sz,sz) /* v1497 item8: boss slot9 was capped to row8 miniboss body; z5 atlas has 10 rows, boss own body */;g.restore()}
       else{g.fillStyle='rgba(60,40,50,.9)';g.beginPath();g.ellipse(c.x,c.y-sz*.45,sz*.34,sz*.45,0,0,7);g.fill()}}
     g.restore()}
   /* hero ring + cape/sword arc hook (frame sheet held for approval) */

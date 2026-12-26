@@ -11,7 +11,7 @@ function livingMonsterDef(r,zi,slot){ /* slot 0-7 normal, 8 miniboss, 9 boss */
   const z=MONSTERS_ALL[r]&&MONSTERS_ALL[r][zi-1];if(!z)return null;
   if(slot<4){const d=z[slot];return{name:d[0],drop:d[1],region:r,zi,slot,rank:'normal',rankName:'معمولی',atlas:monsterAtlas(r),cell:(zi-1)*6+slot}}
   if(slot<8){const c=EXTRA_CREATURES[r-1][slot-4],e=EXTRA_EPITHET[(r*3+zi*2+slot)%10];
-    return{name:c+' '+e+' '+fa(zi),drop:EXTRA_DROPS1246[(r-1)*20+(zi-1)*4+(slot-4)],region:r,zi,slot,rank:'normal',rankName:'معمولی',atlas:monsterAtlas(r),cell:(zi-1)*6+(slot-4),variant:slot-3}}
+    return{name:c+' '+e+' '+['سوخته','پژواکی','آهن‌سرد','نمکی','شیشه‌ای','قارچی','ساعتی','گدازه‌ای','یخی','خاکستری'][r-1]+' '+fa(zi), /* v1497 item8: 15 duplicate extra names across regions; region word makes all 460 names distinct */drop:EXTRA_DROPS1246[(r-1)*20+(zi-1)*4+(slot-4)],region:r,zi,slot,rank:'normal',rankName:'معمولی',atlas:monsterAtlas(r),cell:(zi-1)*6+(slot-4),variant:slot-3}}
   const mi=slot===8?4:5,d=z[mi];if(!d)return null;
   return{name:d[0],drop:d[1],region:r,zi,slot,rank:slot===9?'boss':'miniboss',rankName:slot===9?'باس منطقه':'مینی‌باس',atlas:monsterAtlas(r),cell:(zi-1)*6+mi}}
 function livingTypeCount(){let n=0;for(let r=1;r<=10;r++)for(let zi=1;zi<=5;zi++)for(let s=0;s<(zi===5?10:9);s++)if(livingMonsterDef(r,zi,s))n++;return n}
