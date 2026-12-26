@@ -27,7 +27,7 @@
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
     guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
-    market:{keeper:[.50,.84] /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.42,.895] /* v1381 darya1381 live v1380 still on arch/crate edge: south-centre open floor */ /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
+    market:{keeper:[.50,.84] /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.46,.90] /* v1382 darya1382 live v1381 on arch/door edge: centre-south open floor */ /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
   const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
@@ -44,7 +44,7 @@
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
     const cyc=(T*.16+idx*.19)%1; /* v1377 guest ~44px/s, not 23px/s slide */
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*64, /* v1381 route stays on open floor */ /* v1380 guest route shortened, stays off crate and clear of keeper */y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
+    return{x:L.guest[0]+(travel-.5)*48, /* v1382 route short, stays centre open floor */ /* v1380 guest route shortened, stays off crate and clear of keeper */y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
       dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx,phase:(travel*110)/132};
   }
   function solid862(px,py,b){
@@ -85,11 +85,11 @@
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
       {x0:0,y0:0,x1:z.w,y1:1760};
     /* v1381 fps1381 live v1380 FPS 60-74 -> 35-48 + dark side strips: full-viewBox fillRect every frame removed; only margins outside plate bounds painted, stretched plate edge (scene colour, no dark bars), nothing when plate covers view */
-    x.fillStyle='#3a2a1c';
-    if(vb.x0<0)x.fillRect(vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0);
-    if(vb.x1>z.w)x.fillRect(z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0);
-    if(vb.y0<0)x.fillRect(Math.max(0,vb.x0),vb.y0,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),-vb.y0);
-    if(vb.y1>1760)x.fillRect(Math.max(0,vb.x0),1760,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),vb.y1-1760);
+    /* v1382 strips1382 live v1381 dark vertical side strips: margins are stretched plate edge (scene colour), never solid dark bars; 4 cheap blits, no full fill */
+    if(vb.x0<0)x.drawImage(backCanvas862,0,0,2,1760,vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0);
+    if(vb.x1>z.w)x.drawImage(backCanvas862,z.w-2,0,2,1760,z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0);
+    if(vb.y0<0)x.drawImage(backCanvas862,0,0,z.w,2,Math.max(0,vb.x0),vb.y0,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),-vb.y0);
+    if(vb.y1>1760)x.drawImage(backCanvas862,0,1758,z.w,2,Math.max(0,vb.x0),1760,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),vb.y1-1760);
     /* v1367 seam1367 live v1366 bottom seam: stretched plate (+16) under exact backCanvas left a seam at plate bottom; exact backCanvas only, backdrop fill beyond */
     const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
     const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
@@ -194,8 +194,7 @@
     x.strokeStyle=near&&near.type==='exit'
       ?'#ffe27a':'rgba(255,215,94,.62)';
     x.lineWidth=3; /* v1348 FPS1348: shadowBlur every frame costly at FPS6, removed */
-    if(Math.hypot(hero.x-L.exit[0],hero.y-1668)>190){x.beginPath();x.globalAlpha=.26;x.ellipse(L.exit[0],1668,17+pulse*.25,5+pulse*.08,0,0,7);x.globalAlpha=1; /* v1380 exit-ring1380 live v1379 second full empty ring on steps: faint small marker only */ /* v1367 exit-ring1367 live v1366 two yellow rings: exit marker faint/small, hero ring sole strong ring */ /* v1348 exit ring1348 small single marker, never second empty ring */ /* v1332 double-ring root: exit ellipse + hero ring overlapped at exit; exit ring hidden near hero, single ring */
-    x.stroke()}x.restore();
+    x.restore(); /* v1382 exit-ring1382 live v1381 faint second empty ring on steps: world exit ring deleted, interact button is sole exit sign, hero ring sole ring */
     /* v1332 one exit sign1332: interact button is the single exit sign, world exit label removed (double signs) */
   };
   const prevSolid862=solidAt;

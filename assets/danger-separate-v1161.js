@@ -16649,9 +16649,9 @@ function updateBar1255(){
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
     h+='<button data-slot="'+s.key+'" class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
       '" onclick="rtCast1255(\''+s.key+'\')">'+skillArt1259(s)+ /* v1380 no English key letter element in HUD render */
-      (S.lv<s.unlock?'<span class="lockBadge1261">'+fa(s.unlock)+'</span>':'') /* v1381 no text in skill buttons, level number only */+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
+      (S.lv<s.unlock?'<span class="lockBadge1261"></span>':'') /* v1382 tofu1382 empty lock dot, zero glyphs */+(cd>0?'<span class="cd">'+Math.ceil(cd)+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
-    '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
+    '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+Math.ceil(cd)+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
   h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
   h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
@@ -17209,13 +17209,18 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
  const g=c.getContext('2d');if(hue)g.filter='hue-rotate('+hue+'deg) saturate(1.08)';
  g.drawImage(im,(idx%4)*cw,Math.floor(idx/4)*ch,cw,ch,0,0,c.width,c.height);
  let bb={x0:0,y0:0,x1:c.width,y1:c.height};
- try{bb=denseBBox1279(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)}catch(e){}
+ try{const _d=g.getImageData(0,0,c.width,c.height).data;bb=denseBBox1279(_d,c.width,c.height);
+  /* v1382 npc-sole1382 live v1381 Ren shadow detached below feet: bbox bottom is coat tail, soles higher; measure bottommost dense row in central columns once */
+  let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
+  for(let yy=bb.y1-1;yy>bb.y0;yy--){let n=0;for(let xx=cx0;xx<cx1;xx++)if(_d[(yy*c.width+xx)*4+3]>24)n++;
+   if(n>(cx1-cx0)*.04){sole=yy+1;break}}
+  c.__soleY=sole}catch(e){}
  c.__bb=bb;return _npcCellCache1370[key]=c}
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny-0.5,27,5,0,0,7);x.fill();x.restore(); /* v1381 npc-shadow1381 live v1380 Ren shadow still detached: root was whole-sprite bob lifting soles off ground, bob clamped below + shadow at soles */
+ x.beginPath();x.ellipse(nx,ny-1.5,27,5,0,0,7);x.fill();x.restore(); /* v1382 npc-shadow1382 shadow centre on soles */
  if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
@@ -17223,13 +17228,19 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
  x.save();x.globalAlpha=1;
- x.translate(nx+(fp?fp.sway:0),ny+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
+ const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
+ x.translate(nx+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
  if(false&&fp) /* v1375 NPC strips deleted single sprite */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
   for(let bi=0;bi<5;bi++){const sh=bh*(yb[bi+1]-yb[bi])+(bi<4?3:0);
    x.drawImage(cell,bb.x0,bb.y0+bh*yb[bi],bw,sh,
     -W/2+fp.bands[bi],-H+H*yb[bi],W,H*(yb[bi+1]-yb[bi])+(bi<4?2:0))}}
- else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+ else if(action==='walk'){ /* v1382 npc-walk1382 alternating leg halves + counter upper, not sliding */
+  const sw=Math.sin((phase||0)*Math.PI*2)*5,split=.58,ov=bw*.03;
+  x.drawImage(cell,bb.x0,bb.y0,bw,bh*split,-W/2-sw*.4,-H,W,H*split);
+  x.drawImage(cell,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
+  x.drawImage(cell,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
+ }else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
  x.restore();return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
  const api=window.__animFrames1296;

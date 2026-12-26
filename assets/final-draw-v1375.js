@@ -13,7 +13,7 @@ const prevHero=typeof drawHero==='function'?drawHero:null;
 const prevNpc=typeof drawNpc==='function'?drawNpc:null;
 const prevMini=typeof drawMini==='function'?drawMini:null;
 const prevLabel=typeof label==='function'?label:null;
-const metrics={version:'v1375',moduleOrder:243,hero:null,npc:null,
+const metrics={version:'v1382',moduleOrder:243,hero:null,npc:null,
  ring:null,label:null,minimap:null,fpsRoot:'gunner-compose-bypass+single-sprite+label-cache+interior-minimap-bypass'};
 root.__finalDraw1375=metrics;
 function heroH(){return (typeof scene!=='undefined'&&scene==='in')?112:104}
@@ -26,12 +26,12 @@ function heroLabel(){
 drawHeroRing=function(){
  x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
  x.globalAlpha=1;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
- x.beginPath();x.ellipse(hero.x,hero.y,44,7,0,0,7);x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7);x.stroke();
  x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
- x.beginPath();x.ellipse(hero.x,hero.y,44,7,0,0,7); /* v1380 ring1380 centre exactly at feet ground point, independent of body bob */x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7); /* v1382 ring1382 live v1381 feet on upper edge, centre below soles: centre seated 2px up on soles, flatter */x.stroke();
  x.restore();
- metrics.ring={cx:hero.x,cy:hero.y,rx:44,ry:7,feetY:hero.y,
-  centreOffsetY:0,shadowCentreY:hero.y};
+ metrics.ring={cx:hero.x,cy:hero.y-2,rx:44,ry:6,feetY:hero.y,
+  centreOffsetY:-2,shadowCentreY:hero.y-2};
 };
 drawHero=function(alpha){
  x.globalAlpha=1;x.globalCompositeOperation='source-over';
