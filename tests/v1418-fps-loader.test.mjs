@@ -1,0 +1,11 @@
+import fs from 'fs';import assert from 'assert';
+const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main-v1418.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
+assert(idx.includes('etranom-v1418')&&idx.includes('main-v1418.js?v=1418'));
+assert(idx.includes("yield1393=()=>new Promise(r=>setTimeout(r,0))"));
+assert(idx.includes('__loader1418')&&idx.includes('?16:8'));
+assert(!idx.includes('requestAnimationFrame(()=>setTimeout(go,0))'));
+assert(main.includes("BUILD='2026-12-26-etranom-v1418'"));
+assert(main.includes('_warmGate1418')&&main.includes('__frameCost1418')&&main.includes('backBuilds'));
+assert(sw.includes('etranom-assets-v1418'));
+new Function(main.replace(/'use strict';/,''));
+console.log('v1418 PASS');
