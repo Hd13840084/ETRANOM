@@ -380,19 +380,16 @@
     const guestPhase=gp.phase;
     const guestF=gp.walking?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
-    ents.push({y:kp.y,f:()=>{
-      drawFrame(settlementNpcAnim,keeperF.idx,kp.x,kp.y,SCALE861,kp.dir,1,0,
-        kp.walking?.012*kp.dir:Math.sin(T*.45)*.004,
-        {cols:19,cell:160,phase:kp.phase,moving:kp.walking,
-         sway:kp.walking?Math.sin(kp.phase*Math.PI*2)*kp.dir:Math.sin(T*.55)*.7});
-      label(kp.x,kp.y-162,
+    ents.push({y:kp.y,f:()=>{ /* v1401 npc1401 settlement old 19x160 + unconditional label deleted; mature/early correct 4x3 cell, label only with body */
+      const body=(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(kp.x,kp.y,b.id,'',kp.dir,kp.walking,kp.phase))||
+        (window.__drawInteriorNpcEarly1400&&window.__drawInteriorNpcEarly1400(kp.x,kp.y,'settle:'+kRow,kp.dir,kp.walking,kp.phase));
+      if(body)label(kp.x,kp.y-118,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,SCALE861,gp.dir,1,0,
-        gp.walking?.012*gp.dir:0,{cols:19,cell:160,phase:guestPhase,
-          moving:gp.walking,sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
+      const body=(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking,gp.phase))||
+        (window.__drawInteriorNpcEarly1400&&window.__drawInteriorNpcEarly1400(gp.x,gp.y,'guest',gp.dir,gp.walking,gp.phase));
       const st=guestErrandState729(b);
-      label(gp.x,gp.y-162,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
+      if(body)label(gp.x,gp.y-118,(st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}});
     ents.push({y:hero.y,f:()=>{x.save();x.translate(hero.x,hero.y);x.scale(SCALE861/96,SCALE861/96);x.translate(-hero.x,-hero.y);drawHeroRing();drawHero(heroAlpha);x.restore()}}); /* v858 hero scale matches plate furniture */
     ents.push({y:compPos?compPos.y:hero.y+16,f:()=>{

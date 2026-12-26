@@ -17163,7 +17163,9 @@ const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1
    Settlement extras use cached hue/item variants of approved cells,
    never old fallback body. */
 const _npcImgs1370={};for(const _k of ['ash','settlements','sky','settlement-extras']){
- const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1379':'assets/npc-'+_k+'-v1370.webp?v=1378' /* v1398 fps1398 share index sheet URL, one download */; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
+ const _shared1401=window.__npcSheets1401&&window.__npcSheets1401[_k];
+ if(_shared1401){_npcImgs1370[_k]=_shared1401;continue} /* v1401 npc1401 same decoded Image as early path, no duplicate decode/FPS */
+ const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1379':'assets/npc-'+_k+'-v1370.webp?v=1378';
  _npcImgs1370[_k]=_im}
 const NPC_MAP1370={
  inn:['ash',0],clinic:['ash',1],alch:['ash',2],smith:['ash',3],
@@ -17297,11 +17299,11 @@ window.__drawMatureNpc1296=function(nx,ny,name){
  const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,96);
  if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||96)-10,name,'#ffe9a8',19,true);
  return true};
-window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking){
+window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',
-  walking?Math.abs(nx)/132:T*.18+nx*.001,role==='guest'?110:104); /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
+  walking?(phase||0):T*.18+nx*.001,role==='guest'?110:104); /* v1401 npc1401 real walk phase, was constant |nx|/132 */ /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
  if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
  return !!H}; /* v1396 npc1396 missing sheet cell must fall back, never label/shadow-only success */
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,

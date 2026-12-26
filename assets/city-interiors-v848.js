@@ -36,22 +36,22 @@
      warm lantern glow. Never whole design image over the room,
      no English captions. Positions on open floor edges, clear of
      keeper/guest/exit corridor. [sprite,x,y,width,rx,ry] */
-  const PROPS1397={
-    market:[['crates',196,1510,72,36,17],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['planter',1212,1240,76,38,17]],
-    inn:[['bench',220,1510,92,46,15],['lantern',1188,1510,34,15,10],['planter',196,1240,76,38,17],['barrel',1212,1240,62,30,15]],
-    smith:[['barrel',196,1510,62,30,15],['crates',1212,1510,72,36,17],['lantern',196,1240,34,15,10],['sign',1212,1240,58,15,10]],
-    guild:[['sign',196,1510,58,15,10],['bench',1188,1510,92,46,15],['lantern',196,1240,34,15,10],['lantern',1212,1240,34,15,10]],
-    pvp:[['fence',220,1510,96,48,15],['fence',1188,1510,96,48,15],['lantern',196,1240,34,15,10],['barrel',1212,1240,62,30,15]],
-    stable:[['barrel',196,1510,62,30,15],['crates',1212,1510,72,36,17],['planter',196,1240,76,38,17],['fence',1188,1240,96,48,15]],
-    alch:[['planter',196,1510,76,38,17],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['crates',1212,1240,72,36,17]],
-    clinic:[['planter',196,1510,76,38,17],['bench',1188,1510,92,46,15],['lantern',196,1240,34,15,10],['planter',1212,1240,76,38,17]],
-    ench:[['lantern',196,1510,34,15,10],['lantern',1212,1510,34,15,10],['sign',196,1240,58,15,10],['planter',1212,1240,76,38,17]],
-    temple:[['lantern',196,1510,34,15,10],['lantern',1212,1510,34,15,10],['planter',196,1240,76,38,17],['planter',1212,1240,76,38,17]],
-    guard:[['fence',220,1510,96,48,15],['barrel',1212,1510,62,30,15],['lantern',196,1240,34,15,10],['sign',1212,1240,58,15,10]]};
+  const PROPS1397={ /* v1401 collision1401 props on open south aisle floor beside carpet, not plate bottom crates/walls */
+    market:[['crates',430,1510,72,36,17],['barrel',978,1510,62,30,15]],
+    inn:[['bench',430,1510,92,46,15],['lantern',978,1510,34,15,10]],
+    smith:[['barrel',430,1510,62,30,15],['crates',978,1510,72,36,17]],
+    guild:[['sign',430,1510,58,15,10],['bench',978,1510,92,46,15]],
+    pvp:[['fence',430,1510,96,48,15],['fence',978,1510,96,48,15]],
+    stable:[['barrel',430,1510,62,30,15],['crates',978,1510,72,36,17]],
+    alch:[['planter',430,1510,76,38,17],['barrel',978,1510,62,30,15]],
+    clinic:[['planter',430,1510,76,38,17],['bench',978,1510,92,46,15]],
+    ench:[['lantern',430,1510,34,15,10],['sign',978,1510,58,15,10]],
+    temple:[['lantern',430,1510,34,15,10],['planter',978,1510,76,38,17]],
+    guard:[['fence',430,1510,96,48,15],['barrel',978,1510,62,30,15]]};
   const SPR1397={lantern:[214,812,36,115],sign:[254,812,73,110],
     crates:[331,812,81,105],barrel:[570,812,86,100],
     fence:[660,812,96,81],planter:[760,812,78,72],bench:[842,812,95,50]};
-  const atlas1397=new Image();atlas1397.src='assets/world-kit-v1392.webp?v=1392' /* v1398 fps1398 same atlas URL as world-ash, one download not two */;
+  const atlas1397=new Image();atlas1397.src='assets/world-kit-v1401.webp?v=1401' /* v1398 fps1398 same atlas URL as world-ash, one download not two */;
   let glow1397=null;
   function drawProp1397(pr){
     if(!atlas1397.complete||!atlas1397.naturalWidth)return;
@@ -94,13 +94,17 @@
   function solid862(px,py,b){
     const L=layout862(b||curB),z=L.z;
     if(px<54||px>z.w-54||py<260||py>1732)return true;
-    if(py>1600&&Math.abs(px-L.exit[0])<46){ /* v1400 collision1400 live v1399 ring overlapped wooden door edge inside arch: corridor 72->46 so footprint probes keep ring inside opening, pillars solid below */
+    /* v1401 collision1401 live v1400 hero/ring on east structure:
+       wide y>1510 bypass skipped solids; plate bottom crate/wall
+       bands had no solid. Lane = real doorway only; bottom bands
+       and gate pillars solid, centre carpet/exit open. */
+    if(py>1600&&Math.abs(px-L.exit[0])<46){
       const g0=guestPos862(b||curB);
-      return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
-        dist(px,py,g0.x,g0.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */}
-    if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<46 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+      return dist(px,py,L.keeper[0],L.keeper[1])<52||
+        dist(px,py,g0.x,g0.y)<46}
     if(py>1640)return true;
-    if(py>1580&&(Math.abs(px-(L.exit[0]-82))<34||Math.abs(px-(L.exit[0]+82))<34))return true; /* v1400 gate pillars exact solid, centre lane open */
+    if(py>1408&&(px<430||px>978))return true;
+    if(py>1580&&(Math.abs(px-(L.exit[0]-82))<34||Math.abs(px-(L.exit[0]+82))<34))return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
       const fy=r[1]; /* v1361 stall1361 live v1360 hero torso on fruit bowls legs over crate: top 22% of stall rect was walkable/savable, whole visible furniture rect solid now, path south of stall stays open */
@@ -113,66 +117,47 @@
     return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
       dist(px,py,g.x,g.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */;
   }
-  let backKey862='',backCanvas862=null;
+  /* v1401 strip1401+fps1401 live v1400 brown strip every frame +
+     FPS avg16: backdrop was a 1408x1760 intermediate canvas (plate
+     upscaled, then crop-blitted) plus a 9-copy mirrored ext canvas
+     built on first frame, and margins flat-filled #2a1c12. Now the
+     plate itself (1056x1320) is crop-blitted directly, margins are
+     mirrored real plate pixels on every side, no flat fill, no ext
+     canvas, no intermediate upscale. */
   function drawBack862(b,L){
     const z=L.z,im=interiorPhoto(b);
-    const key=b.id+'|'+(plateReady(im)?(im.currentSrc||im.src||'ready'):'wait'); /* v1396 interior1396 live v1395 giant dark panel/purple strands first frame+reload: reused backdrop canvas kept the previous building extended mirrored layer because only the key changed; ext layer is invalidated with the plate below */
-    if(backKey862!==key||!backCanvas862){
-      backCanvas862=backCanvas862||document.createElement('canvas');
-      backCanvas862.width=z.w;backCanvas862.height=1760;
-      backCanvas862.__ext1386=null;backCanvas862.__pad1386=0;
-      backKey862=key;
-      const g=backCanvas862.getContext('2d');
-      g.fillStyle='#1c1410';g.fillRect(0,0,z.w,1760);
-      if(plateReady(im)){ /* own plate exact ratio, drawn once */
-        g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-        g.drawImage(im,0,0,z.w,1760);
-      }
-    }
-    /* v1243 camera crop only + backdrop margins: no full-room
-       blit, no dark edge bands, FPS */
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
       {x0:0,y0:0,x1:z.w,y1:1760};
-    /* v1381 fps1381 live v1380 FPS 60-74 -> 35-48 + dark side strips: full-viewBox fillRect every frame removed; only margins outside plate bounds painted, stretched plate edge (scene colour, no dark bars), nothing when plate covers view */
-    /* v1382 strips1382 live v1381 dark vertical side strips: margins are stretched plate edge (scene colour), never solid dark bars; 4 cheap blits, no full fill */
-    /* v1386 fps1386 live v1384 FPS26 avg22 (v1382 mid60s): per-frame
-       createLinearGradient + huge margin fillRects were the regression.
-       Extended backdrop is built ONCE with mirrored plate edges (real
-       scene pixels, no stretched smear), then one crop blit per frame. */
-    if(!backCanvas862.__ext1386&&plateReady(im)){
-      const pad=320,ec=document.createElement('canvas'); /* v1389 fps1389 smaller extended backdrop, less memory/blit */
-      ec.width=(z.w+pad*2)/2;ec.height=(1760+pad*2)/2; /* v1392 fps1392 extended backdrop half-scale: 4.9Mpx->1.2Mpx blit source, hero/NPC stay sharp separate sprites */
-      const eg=ec.getContext('2d');
-      for(const mx of[-1,0,1])for(const my of[-1,0,1]){
-        eg.save();eg.scale(.5,.5);eg.translate(pad+mx*z.w+(mx?z.w:0),pad+my*1760+(my?1760:0));
-        eg.scale(mx?-1:1,my?-1:1);eg.drawImage(backCanvas862,0,0);eg.restore()}
-      backCanvas862.__ext1386=ec;backCanvas862.__pad1386=pad}
-    const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
-    /* v1396 fps1396+interior1396: direct 1:1 plate crop inside the
-       room (sharp, one blit); warm fill + mirrored edge strips only
-       for viewBox margins outside the room, never a full-viewBox
-       fill + half-scale extended blit every frame (FPS + purple
-       mirrored strands over the room). */
+    if(!plateReady(im)){
+      x.fillStyle='#241811';
+      x.fillRect(vb.x0-2,vb.y0-2,vb.x1-vb.x0+4,vb.y1-vb.y0+4);
+      return}
+    const kx=im.naturalWidth/z.w,ky=im.naturalHeight/1760;
     const ix0=Math.max(0,vb.x0),iy0=Math.max(0,vb.y0);
     const ix1=Math.min(z.w,vb.x1),iy1=Math.min(1760,vb.y1);
-    x.fillStyle='#2a1c12';
-    if(vb.x0<0)x.fillRect(vb.x0-2,vb.y0-2,-vb.x0+2,vb.y1-vb.y0+4);
-    if(vb.x1>z.w)x.fillRect(z.w,vb.y0-2,vb.x1-z.w+2,vb.y1-vb.y0+4);
-    if(vb.y0<0)x.fillRect(ix0,vb.y0-2,ix1-ix0,-vb.y0+2);
-    /* v1398 strip1398 live v1397 brown bottom strip: flat fill below room; mirror floor strip instead, flat only beyond 420px pad */
-    if(vb.y1>1760){const sh=Math.min(420,vb.y1-1760);x.save();x.translate(0,1760);x.scale(1,-1);x.drawImage(backCanvas862,ix0,1760-sh,ix1-ix0,sh,ix0,-sh,ix1-ix0,sh);x.restore();
-      if(vb.y1>2180)x.fillRect(ix0,2180,ix1-ix0,vb.y1-2180+2)}
-    if(vb.y0<0){const sh=Math.min(420,-vb.y0);x.save();x.scale(1,-1);x.drawImage(backCanvas862,ix0,0,ix1-ix0,sh,ix0,-sh,ix1-ix0,sh);x.restore()}
-    if(ix1>ix0&&iy1>iy0){x.save();x.imageSmoothingEnabled=false;
-      x.drawImage(backCanvas862,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+    x.save();x.imageSmoothingEnabled=true;
+    x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium';
+    if(ix1>ix0&&iy1>iy0)
+      x.drawImage(im,ix0*kx,iy0*ky,(ix1-ix0)*kx,(iy1-iy0)*ky,
+        ix0,iy0,ix1-ix0,iy1-iy0);
+    /* mirrored real pixels beyond every room edge, never flat strip */
+    if(vb.y1>1760){const sh=Math.min(560,vb.y1-1760);
+      x.save();x.translate(0,3520);x.scale(1,-1);
+      x.drawImage(im,ix0*kx,(1760-sh)*ky,(ix1-ix0)*kx,sh*ky,
+        ix0,1760-sh,ix1-ix0,sh);x.restore()}
+    if(vb.y0<0){const sh=Math.min(560,-vb.y0);
+      x.save();x.scale(1,-1);
+      x.drawImage(im,ix0*kx,0,(ix1-ix0)*kx,sh*ky,ix0,-sh,ix1-ix0,sh);
       x.restore()}
-    if(ext1386){x.save();x.imageSmoothingEnabled=true;
-      x.imageSmoothingQuality='medium';
-      if(vb.x0<0){const sw=Math.min(pad1386,-vb.x0);
-        x.drawImage(ext1386,(pad1386-sw)/2,(Math.max(-pad1386,vb.y0)+pad1386)/2,sw/2,(Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))/2,-sw,Math.max(-pad1386,vb.y0),sw,Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))}
-      if(vb.x1>z.w){const sw=Math.min(pad1386,vb.x1-z.w);
-        x.drawImage(ext1386,(pad1386+z.w)/2,(Math.max(-pad1386,vb.y0)+pad1386)/2,sw/2,(Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))/2,z.w,Math.max(-pad1386,vb.y0),sw,Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))}
+    if(vb.x0<0){const sw=Math.min(560,-vb.x0);
+      x.save();x.translate(0,0);x.scale(-1,1);
+      x.drawImage(im,0,iy0*ky,sw*kx,(iy1-iy0)*ky,-sw,iy0,sw,iy1-iy0);
       x.restore()}
+    if(vb.x1>z.w){const sw=Math.min(560,vb.x1-z.w);
+      x.save();x.translate(z.w*2,0);x.scale(-1,1);
+      x.drawImage(im,(z.w-sw)*kx,iy0*ky,sw*kx,(iy1-iy0)*ky,
+        z.w-sw,iy0,sw,iy1-iy0);x.restore()}
+    x.restore();
   }
   /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';
@@ -210,17 +195,12 @@
     ents.push({y:L.keeper[1],f:()=>{ /* v1332 Ren keeper body1332: mature detailed NPC body final draw in city interiors, never label-only/unseen keeper; attached contact shadow in mature draw */
       keeperBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,'',1,false));
       if(!keeperBody1398&&window.__drawInteriorNpcEarly1400)keeperBody1398=!!window.__drawInteriorNpcEarly1400(L.keeper[0],L.keeper[1],b.id,1,false); /* v1400 npc1400 correct 4x3 cell before danger module, no giant crop/label-only */
-      if(!keeperBody1398)keeperBody1398=drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
-        scale862(b),1,1,0,Math.sin(T*.45)*.004,
-        {cols:19,cell:160,sway:Math.sin(T*.55)*.7})===true;}});
+      /* v1401 npc1401 old fallback deleted: label only with real body */}});
     ents.push({y:gp.y,f:()=>{ /* v1332 guest detailed body1332: Darya mature detailed body, attached shadow, label glued */
       const st=guestErrandState729(b);
       guestBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking));
-      if(!guestBody1398&&window.__drawInteriorNpcEarly1400)guestBody1398=!!window.__drawInteriorNpcEarly1400(gp.x,gp.y,'guest',gp.dir,gp.walking);
-      if(!guestBody1398)guestBody1398=drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
-        gp.walking?.012*gp.dir:0,
-        {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
-         sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0})===true;}});
+      if(!guestBody1398&&window.__drawInteriorNpcEarly1400)guestBody1398=!!window.__drawInteriorNpcEarly1400(gp.x,gp.y,'guest',gp.dir,gp.walking,gp.phase);
+      /* v1401 npc1401 old fallback deleted */}});
     window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])-40&&hero.x<px862(r[2])+40&&hero.y>py862(r[1])&&hero.y<py862(r[3])+64); /* v1389 crate1389 live v1386 hero over crate: depth-sort before front piece until feet clear south edge+64 */ /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);

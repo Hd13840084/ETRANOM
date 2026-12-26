@@ -33,7 +33,7 @@ const SPR={forge:[0,0,351,525],temple:[355,0,395,485],guild:[754,0,380,445],
 const BUILDING_SPRITE={guild:'guild',smith:'forge',temple:'temple',
  market:'market',pvp:'house-red',inn:'house-blue',alch:'house-green',
  clinic:'house',ench:'house-purple',guard:'house-gold',stable:'house'};
-const atlas=new Image();atlas.src='assets/world-kit-v1392.webp?v=1392';
+const atlas=new Image();atlas.src='assets/world-kit-v1401.webp?v=1401';
 const ready=()=>atlas.complete&&atlas.naturalWidth>0;
 function blit(name,cx,baseY,w,alpha){
  const s=SPR[name];if(!s||!ready())return false;

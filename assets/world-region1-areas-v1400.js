@@ -10,10 +10,10 @@
    Honest scope: landmarks/ground preserved, not repainted from
    the design sheet; live proof owed. No SQL. */
 (function(){
-  const atlas=new Image();atlas.src='assets/world-kit-v1392.webp?v=1392';
-  const CELL={lantern:[940,812,44,96],crates:[988,812,88,72],
-    barrel:[1080,812,54,72],planter:[760,812,78,72],
-    bench:[842,812,95,50],fence:[660,812,96,81],sign:[566,812,90,81]};
+  const atlas=new Image();atlas.src='assets/world-kit-v1401.webp?v=1401';
+  const CELL={lantern:[214,812,36,115],sign:[254,812,73,110],
+    crates:[331,812,81,105],barrel:[570,812,86,100],
+    fence:[660,812,96,81],planter:[760,812,78,72],bench:[842,812,95,50]}; /* v1401 cage1401 CELL rects pointed at empty atlas space (fragments/specks); unified with world-ash SPR + clean v1401 atlas */
   /* [kind,x,y,w] open ground beside camp/ruins/shrine/gate/banks */
   const AREAS={
     z1_2:[['lantern',760,1660,56],['crates',820,1560,112],
