@@ -99,6 +99,13 @@
         eg.scale(mx?-1:1,my?-1:1);eg.drawImage(backCanvas862,0,0);eg.restore()}
       backCanvas862.__ext1386=ec;backCanvas862.__pad1386=pad}
     const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
+    /* v1393 edge1393 live v1392 navy strip bottom + dark smudge top
+       on the FIRST interior frame: extended backdrop only reaches
+       pad=320 beyond the room, viewBox margins beyond it showed the
+       navy CSS gradient. Warm ground covers the full viewBox every
+       frame first (one flat fillRect), backdrop blit over it. */
+    x.fillStyle='#2a1c12';
+    x.fillRect(vb.x0-2,vb.y0-2,vb.x1-vb.x0+4,vb.y1-vb.y0+4);
     if(ext1386){const sx=Math.max(-pad1386,vb.x0),sy=Math.max(-pad1386,vb.y0);
       const sw=Math.min(z.w+pad1386,vb.x1)-sx,sh=Math.min(1760+pad1386,vb.y1)-sy;
       if(sw>0&&sh>0){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(ext1386,(sx+pad1386)/2,(sy+pad1386)/2,sw/2,sh/2,sx-1,sy-1,sw+2,sh+2);x.restore()}} /* v1389 backdrop blit medium smoothing, never high per frame */

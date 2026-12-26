@@ -67,14 +67,31 @@ function interiorMini(){
  const z=typeof indoorSize==='function'?indoorSize():{w:1408,cx:704,keeper:[704,900],guest:[520,1200]};
  const X=v=>14+Math.max(0,Math.min(1,v/(z.w||1408)))*272;
  const Y=v=>38+Math.max(0,Math.min(1,v/1760))*184;
+ /* v1393 fps1393 interior minimap static floor/rug/title cached per
+    building once; per redraw only solids/dots/tags (live v1392
+    interior FPS 19 start, 36-51 after: full schematic repaint +
+    layout on every minimap tick). */
+ const _bgKey1393=(typeof curB!=='undefined'&&curB?curB.id:'')+'|'+
+  ((typeof curB!=='undefined'&&curB&&curB.name)||'');
+ let _bg1393=metrics._miniBg1393;
+ if(!_bg1393||metrics._miniBgKey1393!==_bgKey1393){
+  _bg1393=document.createElement('canvas');
+  _bg1393.width=300;_bg1393.height=232;
+  const g=_bg1393.getContext('2d');
+  g.direction='rtl';g.textAlign='center';
+  g.fillStyle='#171126';g.fillRect(0,0,300,232);
+  g.fillStyle='#3a2c20';g.fillRect(14,38,272,184);
+  g.fillStyle='#5a4630';g.fillRect(22,46,256,168);
+  g.strokeStyle='rgba(138,106,66,.65)';g.lineWidth=2;
+  for(let i=1;i<8;i++){g.beginPath();g.moveTo(22,46+i*21);g.lineTo(278,46+i*21);g.stroke()}
+  g.fillStyle='#7a2436';g.fillRect(105,120,90,70);
+  g.strokeStyle='#c9a86a';g.lineWidth=2;g.strokeRect(105,120,90,70);
+  g.fillStyle='rgba(23,17,38,.96)';g.fillRect(4,1,292,34);
+  g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
+  g.fillText((typeof curB!=='undefined'&&curB&&curB.name)||'داخل ساختمان',150,25);
+  metrics._miniBg1393=_bg1393;metrics._miniBgKey1393=_bgKey1393}
  m.save();m.direction='rtl';m.textAlign='center';
- m.fillStyle='#171126';m.fillRect(0,0,300,232);
- m.fillStyle='#3a2c20';m.fillRect(14,38,272,184);
- m.fillStyle='#5a4630';m.fillRect(22,46,256,168);
- m.strokeStyle='rgba(138,106,66,.65)';m.lineWidth=2;
- for(let i=1;i<8;i++){m.beginPath();m.moveTo(22,46+i*21);m.lineTo(278,46+i*21);m.stroke()}
- m.fillStyle='#7a2436';m.fillRect(105,120,90,70);
- m.strokeStyle='#c9a86a';m.lineWidth=2;m.strokeRect(105,120,90,70);
+ m.drawImage(_bg1393,0,0);
  let keeper=z.keeper||[704,900],guest=z.guest||[520,1200],solids=[];
  try{
   const api=root.__cityInteriors862;
@@ -123,10 +140,7 @@ function interiorMini(){
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,3,0,7);m.fill();
  m.strokeStyle='rgba(255,90,90,.7)';m.lineWidth=2;
  m.beginPath();m.arc(hx,hy,14,0,7);m.stroke();
- m.fillStyle='rgba(23,17,38,.96)';m.fillRect(4,1,292,34);
- m.fillStyle='#ffe9a8';m.font='900 19px Vazirmatn,Tahoma';
- m.fillText((typeof curB!=='undefined'&&curB&&curB.name)||'داخل ساختمان',150,25);
- m.restore();
+ m.restore(); /* v1393 title in cached bg */
  metrics.minimap={path:'final-interior-plan',scene:'in',
   player:{x:Math.round(hx),y:Math.round(hy)},keeper,guest,
   solids:solids.length,greenCross:false};
