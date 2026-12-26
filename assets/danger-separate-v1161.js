@@ -16455,7 +16455,12 @@ function foeTick1255(f,dt){
     snd1255(220);
   }
 }
-function gateCanvases1424(){ /* v1424 central canvas gate: live v1423 cv2 at entry then cv4 dom431 FPS7 avg11 js13 gap87 — modules reattached both fullscreen canvases after the tick gate (drawOverlay1255 unconditional append, world reattach when merely busy). Every append path now passes this gate; safe scene always detached. */
+let _gateKey1478='',_gateAt1478=0,_gateWant1478=false;
+function gateCanvases1424(){ /* v1478 fps1478 leak/decay hunt: gate ran querySelectorAll('canvas')+sceneInfo twice per rAF in second loop; full gate only on scene/busy change or 500ms recheck (module reattach still caught), cached want returned otherwise */
+ const _gk1478=scene+'|'+(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target?1:0);
+ const _gn1478=performance.now();
+ if(_gk1478===_gateKey1478&&_gn1478-_gateAt1478<500)return _gateWant1478;
+ _gateKey1478=_gk1478;_gateAt1478=_gn1478; /* v1424 central canvas gate: live v1423 cv2 at entry then cv4 dom431 FPS7 avg11 js13 gap87 — modules reattached both fullscreen canvases after the tick gate (drawOverlay1255 unconditional append, world reattach when merely busy). Every append path now passes this gate; safe scene always detached. */
  const _info=typeof sceneInfo==='function'?sceneInfo():null;
  const _zone=!!(_info&&_info.kind==='zone');
  const _node=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
@@ -16466,7 +16471,7 @@ function gateCanvases1424(){ /* v1424 central canvas gate: live v1423 cv2 at ent
  const _wc=window.__worldCanvas1423||document.getElementById('worldCanvas1257');
  if(_wc){if(_node){if(!_wc.isConnected)document.body.appendChild(_wc);if(_wc.style.display)_wc.style.display=''}else if(_wc.isConnected)_wc.remove()}
  window.__canvasGate1424={zone:_zone,node:_node,wantBattle:_wantBattle,canvases:document.querySelectorAll('canvas').length};
- return _wantBattle}
+ _gateWant1478=_wantBattle;return _wantBattle}
 function tick1255(){
   const t=nowS();let dt=Math.max(0,Math.min(.12,t-RT.lastTick));RT.lastTick=t;
   if(RT.hitstop>0){RT.hitstop-=dt;dt*=.15}
