@@ -73,7 +73,7 @@
       ':root{--hudU:clamp(23px,min(7.4svh,8.5svw),36px);--hudG:clamp(3px,1svh,6px) /* v1474 svh unit: dvh changed every Chrome-bar animation frame -> full HUD style recalc; svh stable, same compact model */;--hudMini:min(68px,calc(var(--hudU)*2.2))}'+
       'html,body{height:100dvh!important}#cv{height:100dvh!important}'+
       'body #status,body #rtTop{display:none!important}'+
-      'body #fps{top:calc(6px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;transform:none!important;max-width:34vw!important;font-size:10px!important;line-height:16px!important;padding:2px 7px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
+      'body #fps{top:calc(6px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;transform:none!important;width:max-content!important;max-width:min(46vw,330px)!important;font-size:10px!important;line-height:15px!important;padding:3px 8px!important;white-space:pre-line!important;overflow:visible!important;text-overflow:clip!important;text-align:left!important;border-radius:12px!important;box-sizing:border-box!important}'+ /* v1479 exact badge two lines never ellipsised (34vw+nowrap+ellipsis hid ms/توان/سقف in browser, 104px portrait hid most) */
       'body #rtBottom{position:fixed!important;top:calc(6px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;width:auto!important;pointer-events:none!important}'+
       'body .rtBars{flex-direction:row!important;width:auto!important;gap:var(--hudG)!important}'+
       'body .rtBar{width:calc(var(--hudU)*.92)!important;height:calc(var(--hudU)*.92)!important;flex:0 0 calc(var(--hudU)*.92)!important;border-radius:50%!important}'+
@@ -82,35 +82,26 @@
       'body #onlineBadge{top:calc(36px + var(--hudU) + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:42vw!important;font-size:10px!important;line-height:16px!important;padding:1px 8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
       'body #rtTarget{top:calc(60px + var(--hudU) + env(safe-area-inset-top,0px))!important;left:50%!important;transform:translateX(-50%)!important;min-width:0!important;width:min(176px,42vw)!important;max-width:42vw!important;padding:3px 8px!important}'+
       'body #skyPill1434{top:calc(96px + var(--hudU) + env(safe-area-inset-top,0px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:42vw!important;font-size:10px!important;line-height:16px!important;padding:2px 8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
-      'body #mini{top:calc(6px + env(safe-area-inset-top,0px))!important;right:calc(6px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:auto!important;padding:2px!important;border-radius:50%!important}'+
+      'body #mini{display:block!important;visibility:visible!important;position:fixed!important;width:calc(var(--hudMini) + 4px)!important;height:calc(var(--hudMini) + 4px)!important;top:calc(6px + env(safe-area-inset-top,0px))!important;right:calc(6px + env(safe-area-inset-right,0px))!important;left:auto!important;bottom:auto!important;padding:2px!important;border-radius:50%!important;box-sizing:border-box!important;overflow:hidden!important}'+ /* v1479 minimap root: old @media(max-height:500px){#mini{display:none}} hid it in every landscape phone and this rule never restored display; proper circular minimap top-right always */
       'body #mini canvas{width:var(--hudMini)!important;height:var(--hudMini)!important;border-radius:50%!important}'+
       'body #mini.miniClosed1247{width:calc(var(--hudU)*1.05)!important;height:calc(var(--hudU)*1.05)!important}'+
       'body #quick{top:calc(6px + env(safe-area-inset-top,0px))!important;right:calc(12px + var(--hudMini) + env(safe-area-inset-right,0px))!important;left:auto!important;display:grid!important;grid-template-columns:repeat(2,calc(var(--hudU)*.92))!important;gap:var(--hudG)!important}'+
       'body #quick .qb{display:block!important;width:calc(var(--hudU)*.92)!important;height:calc(var(--hudU)*.92)!important;border-radius:50%!important;overflow:hidden!important}'+
       'body #quick .qbLabel{display:none!important}'+
-      'body #questTrack{top:calc(34px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;width:min(150px,34vw)!important;max-width:34vw!important;max-height:44px!important;overflow:hidden!important;font-size:10px!important;line-height:1.3!important;padding:3px 6px!important}'+
-      'body #rtParty{top:calc(84px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;max-width:34vw!important}'+
+      'body #questTrack{top:calc(52px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;right:auto!important;width:min(150px,34vw)!important;max-width:34vw!important;max-height:44px!important;overflow:hidden!important;font-size:10px!important;line-height:1.3!important;padding:3px 6px!important}'+
+      'body #rtParty{top:calc(98px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;max-width:34vw!important}'+
       'body #rtParty .rtFrame{width:min(118px,34vw)!important;min-width:0!important;font-size:10px!important;padding:3px 6px!important}'+
-      'body #rtFeed{top:calc(134px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(6px + env(safe-area-inset-left,0px))!important;max-width:34vw!important;max-height:30px!important;overflow:hidden!important;font-size:10px!important;line-height:1.35!important}'+
+      'body #rtFeed{top:calc(140px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(6px + env(safe-area-inset-left,0px))!important;max-width:34vw!important;max-height:30px!important;overflow:hidden!important;font-size:10px!important;line-height:1.35!important}'+
       'body #joy{width:calc(var(--hudU)*2.2)!important;height:calc(var(--hudU)*2.2)!important;left:calc(8px + env(safe-area-inset-left,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}'+
       'body #joyKnob{width:calc(var(--hudU)*1.05)!important;height:calc(var(--hudU)*1.05)!important}'+
       'body #act{left:calc(8px + env(safe-area-inset-left,0px))!important;right:auto!important;bottom:calc(16px + var(--hudU)*2.2 + env(safe-area-inset-bottom,0px))!important;transform:none!important;max-width:36vw!important;padding:5px 11px!important;font-size:11px!important;line-height:16px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
-      'body #rtSkills{position:fixed!important;width:calc(var(--hudU)*3.4)!important;height:calc(var(--hudU)*3.4)!important;right:calc(8px + env(safe-area-inset-right,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:none!important;overflow:visible!important}'+
-      'body #rtSkills .rtSkill{position:absolute!important;width:calc(var(--hudU)*1.05)!important;height:calc(var(--hudU)*1.05)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-width:2px!important}'+
-      'body #rtSkills .rtSkill[data-slot="potion"]{left:0!important;top:0!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="Q"]{left:calc(var(--hudU)*1.25)!important;top:0!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="W"]{left:calc(var(--hudU)*2.5)!important;top:0!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="food"]{left:0!important;top:calc(var(--hudU)*1.25)!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="E"]{left:calc(var(--hudU)*1.25)!important;top:calc(var(--hudU)*1.25)!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="R"]{left:calc(var(--hudU)*2.5)!important;top:calc(var(--hudU)*1.25)!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="roll"]{left:0!important;top:calc(var(--hudU)*2.5)!important;bottom:auto!important}'+
-      'body #rtSkills .rtSkill[data-slot="manual"]{left:calc(var(--hudU)*1.22)!important;top:calc(var(--hudU)*2.42)!important;bottom:auto!important;width:calc(var(--hudU)*1.18)!important;height:calc(var(--hudU)*1.18)!important}'+
-      'body #rtSkills .rtSkill[data-slot="auto"]{left:calc(var(--hudU)*2.5)!important;top:calc(var(--hudU)*2.5)!important;bottom:auto!important}'+
-      'body #pot{width:calc(var(--hudU)*.95)!important;height:calc(var(--hudU)*.95)!important;right:calc(16px + var(--hudU)*3.4 + env(safe-area-inset-right,0px))!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}'+
-      'body #toast{bottom:calc(16px + var(--hudU)*3.4 + env(safe-area-inset-bottom,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:52vw!important;font-size:11px!important;padding:5px 10px!important}'+
+      'body #rtSkills{position:fixed!important;width:calc(var(--hudU)*3.55)!important;height:calc(var(--hudU)*3.55)!important;right:calc(10px + env(safe-area-inset-right,0px))!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;transform:none!important;overflow:visible!important}'+ /* v1479 exact cluster: old slot extents 3.55-3.6u overflowed 3.4u container past right/bottom edges (fullscreen screenshot clipped); mount had no position at all. Grid step1.18u slot1.02u, manual attack 1.42u thumb corner, mount neat left of bottom row, every extent inside viewport with 10px margin */
+      'body #rtSkills .rtSkill{position:absolute!important;width:calc(var(--hudU)*1.02)!important;height:calc(var(--hudU)*1.02)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border-width:2px!important;box-sizing:border-box!important}'+
+      'body #rtSkills .rtSkill[data-slot="potion"]{left:calc(var(--hudU)*0)!important;top:calc(var(--hudU)*0)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="Q"]{left:calc(var(--hudU)*1.18)!important;top:calc(var(--hudU)*0)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="W"]{left:calc(var(--hudU)*2.36)!important;top:calc(var(--hudU)*0)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="food"]{left:calc(var(--hudU)*0)!important;top:calc(var(--hudU)*1.18)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="E"]{left:calc(var(--hudU)*1.18)!important;top:calc(var(--hudU)*1.18)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="R"]{left:calc(var(--hudU)*2.36)!important;top:calc(var(--hudU)*1.18)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="roll"]{left:calc(var(--hudU)*0)!important;top:calc(var(--hudU)*2.36)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="auto"]{left:calc(var(--hudU)*1.05)!important;top:calc(var(--hudU)*2.36)!important;bottom:auto!important}'+      'body #rtSkills .rtSkill[data-slot="manual"]{left:calc(var(--hudU)*2.2)!important;top:calc(var(--hudU)*2.2)!important;bottom:auto!important;width:calc(var(--hudU)*1.35)!important;height:calc(var(--hudU)*1.35)!important}'+      'body #rtSkills .rtSkill[data-slot="mount"]{left:calc(var(--hudU)*-1.2)!important;top:calc(var(--hudU)*2.36)!important;bottom:auto!important}'+      'body #pot{display:none!important}'+ /* v1479 potion lives in skill grid; duplicate pot button removed from layout */
+      'body #toast{bottom:calc(18px + var(--hudU)*3.55 + env(safe-area-inset-bottom,0px))!important;left:50%!important;transform:translateX(-50%)!important;max-width:52vw!important;font-size:11px!important;padding:5px 10px!important}'+
       '@media(orientation:portrait){'+
-      'body #fps{max-width:104px!important}'+
-      'body #rtBottom{left:112px!important;transform:none!important}'+
+      'body #fps{max-width:44vw!important;font-size:9.5px!important}'+
+      'body #rtBottom{left:172px!important;transform:none!important}'+ /* v1479 portrait orbs clear of two-line badge */
       'body #placePill,body #onlineBadge,body #skyPill1434{left:141px!important;transform:none!important;width:130px!important;max-width:130px!important}'+
       'body #rtTarget{left:136px!important;transform:none!important;width:140px!important;max-width:140px!important}'+
       'body #quick{top:calc(80px + env(safe-area-inset-top,0px))!important;right:calc(6px + env(safe-area-inset-right,0px))!important}'+
@@ -165,9 +156,9 @@
   function hudModel(w,h){
     w=w||412;h=h||915;
     const u=Math.max(23,Math.min(36,h*.074,w*.085)),g=Math.max(3,Math.min(6,h*.01));
-    const mini=Math.min(68,u*2.2),qb=u*.92,quickW=qb*2+g,skill=u*3.4;
+    const mini=Math.min(68,u*2.2),qb=u*.92,quickW=qb*2+g,skill=u*3.55;
     const rects={
-      fps:{x:6,y:6,w:Math.min(150,w*.34),h:22},
+      fps:{x:6,y:6,w:172,h:36},
       orbs:{x:w/2-(qb*3+g*2)/2,y:6,w:qb*3+g*2,h:qb},
       placePill:{x:w/2-Math.min(150,w*.42)/2,y:12+u,w:Math.min(150,w*.42),h:20},
       onlineBadge:{x:w/2-Math.min(150,w*.42)/2,y:36+u,w:Math.min(150,w*.42),h:20},
@@ -175,28 +166,30 @@
       skyPill:{x:w/2-Math.min(150,w*.42)/2,y:96+u,w:Math.min(150,w*.42),h:20},
       mini:{x:w-6-mini-4,y:6,w:mini+4,h:mini+4},
       quick:{x:w-12-mini-quickW,y:6,w:quickW,h:quickW},
-      quest:{x:6,y:34,w:Math.min(150,w*.34),h:44},
-      party:{x:6,y:84,w:Math.min(118,w*.34),h:44},
-      feed:{x:6,y:134,w:Math.min(150,w*.34),h:30},
+      quest:{x:6,y:52,w:Math.min(140,w*.34),h:40},
+      party:{x:6,y:98,w:Math.min(118,w*.34),h:36},
+      feed:{x:6,y:140,w:Math.min(140,w*.34),h:24},
       joy:{x:8,y:h-8-u*2.2,w:u*2.2,h:u*2.2},
       act:{x:8,y:h-16-u*2.2-24,w:Math.min(170,w*.36),h:24},
-      skills:{x:w-8-skill,y:h-8-skill,w:skill,h:skill},
-      pot:{x:w-16-skill-u*.95,y:h-8-u*.95,w:u*.95,h:u*.95},
-      toast:{x:w/2-Math.min(220,w*.52)/2,y:h-16-skill-26,w:Math.min(220,w*.52),h:26}};
+      skills:{x:w-10-skill,y:h-10-skill,w:skill,h:skill},
+      mount:{x:w-10-skill-u*1.2,y:h-10-skill+u*2.36,w:u*1.02,h:u*1.02},
+      toast:{x:w/2-Math.min(220,w*.52)/2,y:h-18-skill-26,w:Math.min(220,w*.52),h:26}};
     if(h>w){Object.assign(rects,{
-      fps:{x:6,y:6,w:104,h:22},orbs:{x:112,y:6,w:qb*3+g*2,h:qb},
-      placePill:{x:141,y:48,w:130,h:20},onlineBadge:{x:141,y:72,w:130,h:20},
-      rtTarget:{x:136,y:96,w:140,h:32},skyPill:{x:141,y:132,w:130,h:20},
+      fps:{x:6,y:6,w:152,h:36},orbs:{x:172,y:6,w:qb*3+g*2,h:qb},
+      placePill:{x:141,y:48,w:118,h:20},onlineBadge:{x:141,y:72,w:118,h:20},
+      rtTarget:{x:136,y:96,w:124,h:32},skyPill:{x:141,y:132,w:118,h:20},
       quick:{x:w-6-quickW,y:80,w:quickW,h:quickW},
-      quest:{x:w-6-120,y:154,w:120,h:44},party:{x:6,y:44,w:118,h:44},
-      feed:{x:6,y:94,w:130,h:30}})}
+      quest:{x:w-6-120,y:154,w:120,h:36},party:{x:6,y:52,w:118,h:36},
+      feed:{x:6,y:96,w:118,h:24}})}
     const keys=Object.keys(rects),ov=[];
     for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)
       if(overlaps(rects[keys[i]],rects[keys[j]]))ov.push(keys[i]+'/'+keys[j]);
     const area=Object.values(rects).reduce((s,r)=>s+r.w*r.h,0);
     const centreFree=!keys.some(k=>{const r=rects[k];
       return w/2>=r.x&&w/2<r.x+r.w&&h/2>=r.y&&h/2<r.y+r.h});
-    return{rects,overlaps:ov,hudPct:Math.round(area/(w*h)*1000)/10,
+    const slots={potion:[0,0,1.02],Q:[1.18,0,1.02],W:[2.36,0,1.02],food:[0,1.18,1.02],E:[1.18,1.18,1.02],R:[2.36,1.18,1.02],roll:[0,2.36,1.02],auto:[1.05,2.36,1.02],manual:[2.2,2.2,1.35],mount:[-1.2,2.36,1.02]};
+    const slotRects={};for(const k in slots){const a=slots[k];slotRects[k]={x:rects.skills.x+a[0]*u,y:rects.skills.y+a[1]*u,w:a[2]*u,h:a[2]*u}}
+    return{rects,slots:slotRects,overlaps:ov,hudPct:Math.round(area/(w*h)*1000)/10,
       unit:Math.round(u*10)/10,mini:Math.round(mini),skill:Math.round(skill),
       heroPx:91.8,npcPx:81.6,interiorHeroPx:98.6,cameraZ:.85,
       interiorCameraZ:.88,centreFree,ringAtFeet:true,manualAttack:true,

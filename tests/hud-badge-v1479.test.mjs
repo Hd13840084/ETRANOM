@@ -1,0 +1,53 @@
+import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:vm';
+const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
+const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
+const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+assert(main.includes("BUILD='2026-12-27-etranom-v1479'"),'build v1479');
+assert(index.includes('assets/main.js?v=1479'),'main v1479');
+assert(index.includes('portrait-body-hud-v1440.js?v=1479'),'hud module v1479');
+assert(index.includes('content="2026-12-27-etranom-v1479"'),'meta v1479');
+// badge visible text: extract and execute the real formatter
+const fnSrc=main.match(/function badgeText1479\([^)]*\)\{[^}]*\}/)[0];
+const badgeText1479=vm.runInNewContext(fnSrc+';badgeText1479');
+assert.equal(badgeText1479(60,58,58,5.9,60,'v1479'),
+ 'FPS 60 ~58 ↓58\n5.9ms • توان 169 • سقف 60 • v1479');
+assert.equal(badgeText1479(12,11,7,2.4,0,'v1479'),
+ 'FPS 12 ~11 ↓7\n2.4ms • توان 417 • سقف — • v1479',
+ 'fields never omitted at low FPS before ceiling measured');
+assert(main.includes('__dispProbe1479'),'ceiling rAF probe');
+assert(main.includes('badgeText1479(f,'),'frame uses formatter');
+// layout model: every rect + slot inside viewport with margin, zero overlap
+let style='';
+const ctx={console,setInterval:()=>0,addEventListener:()=>{},
+ document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
+ head:{appendChild(){}},getElementById:()=>null,fullscreenElement:null,
+ documentElement:{requestFullscreen:()=>Promise.reject(new Error('denied'))}},window:{}};
+ctx.window=ctx;vm.createContext(ctx);vm.runInContext(hud,ctx);
+const sizes=[[915,412],[915,342],[844,390],[740,360],[412,915],[360,740],[1920,1080]];
+for(const [w,h] of sizes){
+ const m=ctx.__portraitBodyHud1440.hudModel(w,h);
+ assert.deepEqual(m.overlaps,[],`${w}x${h} overlaps ${m.overlaps}`);
+ assert.equal(m.centreFree,true,`${w}x${h} centre free`);
+ for(const [k,r] of Object.entries({...m.rects,...Object.fromEntries(
+   Object.entries(m.slots).map(([s,r])=>['slot:'+s,r]))})){
+  assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,
+   `${w}x${h} ${k} inside with margin ${JSON.stringify(r)}`);
+ }
+ // slot pairwise zero overlap (mount/manual included)
+ const sk=Object.entries(m.slots);
+ for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
+  const a=sk[i][1],b=sk[j][1];
+  assert(!(a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5&&a.y<b.y+b.h-.5&&b.y<a.y+a.h-.5),
+   `${w}x${h} slots ${sk[i][0]}/${sk[j][0]} overlap`);
+ }
+ assert(m.slots.manual.w>m.slots.Q.w,'manual attack largest');
+ assert(m.rects.mini.x+m.rects.mini.w>=w-12&&m.rects.mini.y<=8,'minimap top-right');
+ console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] allInside=true`);
+}
+for(const t of ['body #mini{display:block!important','white-space:pre-line!important',
+ 'max-width:min(46vw,330px)!important','data-slot="mount"','data-slot="manual"',
+ 'body #pot{display:none!important}'])
+ assert(style.includes(t),'css '+t);
+assert(!style.includes('max-width:104px'),'portrait badge not truncated');
+assert(main.includes('11*Math.sqrt'),'npc labels compact 11px');
+console.log('hud-badge-v1479 PASS badge two-line exact, minimap top-right, cluster inside');
