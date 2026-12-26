@@ -17293,9 +17293,10 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
       Carve centre V from 56% height, deepen lower robe contrast. */
    {const _cxm=(bb.x0+bb.x1)/2,_bh=Math.max(1,bb.y1-bb.y0);
     for(let yy=bb.y0;yy<bb.y1;yy++){const t=(yy-bb.y0)/_bh;if(t<.56)continue;
-     const notch=c.width*(.018+(t-.56)*.30);
+     const notch=c.width*(.018+(t-.56)*.22),_bw1457=bb.x1-bb.x0,_leg1457=Math.abs(xx-_cxm)>_bw1457*.06&&Math.abs(xx-_cxm)<_bw1457*.30; /* v1457 robe hem cut at 80%: sides cleared, only thick leg columns remain to boots */
      for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*c.width+xx)*4;if(_d[o+3]<=48)continue;
-      if(Math.abs(xx-_cxm)<notch){_d[o+3]=0;continue}
+      if(Math.abs(xx-_cxm)<notch||(t>.80&&!_leg1457)){_d[o+3]=0;continue}
+      if(t>.80){_d[o]*=.45;_d[o+1]*=.48;_d[o+2]*=.58;continue} /* solid dark leg column below hem */
       const lum=(_d[o]+_d[o+1]+_d[o+2])/3,k=lum<90?1.35:lum<150?1.15:1.02;
       _d[o]=Math.min(255,_d[o]*k+8);_d[o+1]=Math.min(255,_d[o+1]*k+8);_d[o+2]=Math.min(255,_d[o+2]*k+10)}}}
    g.putImageData(_img,0,0);bb=denseBBox1279(_d,c.width,c.height)}
@@ -17358,7 +17359,8 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   x.save();x.beginPath();x.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);x.clip();
   x.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
   x.restore();
-  x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.18,-H*.024,W*.16,H*.040,0,0,7);x.fill();
+  x.strokeStyle='#22334e';x.lineWidth=Math.max(4,W*.10);x.lineCap='round';for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.20);x.lineTo(sd*W*.18,-H*.04);x.stroke()} /* v1457 thick NPC legs below robe hem */
+  x.fillStyle='#101826';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.18,-H*.024,W*.20,H*.050,0,0,7);x.fill();
    x.strokeStyle='rgba(255,233,168,.9)';x.lineWidth=1.8;x.beginPath();x.ellipse(sd*W*.18,-H*.009,W*.14,H*.018,0,0,Math.PI);x.stroke()}}
  x.restore();return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
