@@ -27,7 +27,7 @@
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
     guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
-    market:{keeper:[.50,.80],guest:[.30,.86] /* v1362 darya-frame1362: guest north enough to stay in frame south of crates */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.35,.78],[.65,.48,.98,.78],[.37,.50,.63,.76] /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
+    market:{keeper:[.50,.80],guest:[.32,.82] /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
   const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
@@ -130,7 +130,7 @@
     /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700){ /* v1332 reload exact1332: walked interior coords kept, solid overlap nudges to nearest open step, never entrance reset */
-      if(b.id==='market')for(const[dx,dy]of[[192,128],[-192,128],[192,192],[-192,192],[0,256]]) /* v1362 aisle1362 crate overlap pushed south-east/west aisle beyond visual crate, ArrowUp stride lane open, ring on floor */
+      if(b.id==='market')for(const[dx,dy]of[[256,160],[-256,160],[256,224],[-256,224],[0,320]]) /* v1363 aisle1363 live v1362 ring on barrel edge: aisle push beyond side barrel, ring on open floor */ /* v1362 aisle1362 crate overlap pushed south-east/west aisle beyond visual crate, ArrowUp stride lane open, ring on floor */
         if(!solid862(hero.x+dx,hero.y+dy,b)){hero.x+=dx;hero.y+=dy;return}
       for(let d=16;d<=640;d+=16)for(const[dx,dy]of[[0,d],[d,d],[-d,d],[0,-d],[d,0],[-d,0]]) /* v1361 push-south1361 saved overlap inside stall pushed south past crate front first, search 640 not 240 (stall depth 370) */
         if(!solid862(hero.x+dx,hero.y+dy,b)){hero.x+=dx;hero.y+=dy;return}}
@@ -172,12 +172,12 @@
       label(gp.x,gp.y-(scale862(b)+6), /* v1332 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
-    window.__heroDepth1362=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1362 depth1362 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
+    window.__heroDepth1363=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1363 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1362){drawHeroRing();drawHero(1)} /* v1362 depth1362 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1363){drawHeroRing();drawHero(1)} /* v1363 depth1363 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
