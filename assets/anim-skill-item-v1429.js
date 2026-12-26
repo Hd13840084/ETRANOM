@@ -218,15 +218,24 @@ function skillPose(now){
  const sa=(typeof hero!=='undefined'&&hero.skillAnim1429)||null;if(!sa)return null;
  const total=Math.max(120,sa.dur||450),p=Math.min(1,(now-sa.start)/total);
  if(p>=1&&now-sa.start>total+320){hero.skillAnim1429=null;return null}
- const sig=hash(sa.id+'|'+sa.shape+'|'+sa.cls),dirSign=sig>.5?1:-1;
- const anti=p<.42?Math.sin(p/.42*Math.PI/2):1,rel=p>=.42&&p<.72?Math.sin((p-.42)/.3*Math.PI):0,rec=p>=.72?1-(p-.72)/.28:0;
- const amp=.6+sig*.7;
- return {sa,p,sig,lean:dirSign*(anti*.10+rel*.16)*amp*(sa.heal?-.5:1),
+ const tl=timeline1494(sa),sig=tl.sig,dirSign=tl.dirSign;
+ const anti=p<tl.antiEnd?Math.sin(p/tl.antiEnd*Math.PI/2):1,
+  rel=p>=tl.antiEnd&&p<tl.relEnd?Math.sin((p-tl.antiEnd)/(tl.relEnd-tl.antiEnd)*Math.PI):0,
+  rec=p>=tl.relEnd?1-(p-tl.relEnd)/(1-tl.relEnd):0;
+ const amp=tl.amp;
+ return {sa,p,sig,tl,phase:p<tl.antiEnd?'anticipation':p<tl.relEnd?'release':p<tl.impactEnd?'impact':'recovery',
+  lean:dirSign*(anti*.10+rel*.16)*amp*(sa.heal?-.5:1),
   lunge:(rel*14-anti*5)*amp*(sa.aoe?0.4:1),raise:anti*(sa.heal?16:10)+rel*8,
-  weaponAngle:dirSign*(anti*.9-rel*1.7)*amp,glow:Math.max(anti*.7,rel),rec}}
+  weaponAngle:dirSign*(anti*.9-rel*1.7)*amp+tl.spin*rel,glow:Math.max(anti*.7,rel),rec}}
+/* v1494 item5 deepen: every skill gets its OWN timeline (anticipation/release/impact/recovery boundaries, spin, trail, arc) derived from id+shape+class+heal+aoe, so no two skills share one generic animation; body/weapon/glow follow that timeline. Honest: still deformation of the exact cell, not separately painted sprite frames per combination. */
+function timeline1494(sa){const sig=hash((sa&&sa.id)+'|'+(sa&&sa.shape)+'|'+(sa&&sa.cls)+'|'+(sa&&sa.heal?1:0)+'|'+(sa&&sa.aoe?1:0));
+ const antiEnd=.30+sig*.18,relEnd=Math.min(.82,antiEnd+.24+((sig*7)%1)*.14);
+ return {sig,dirSign:sig>.5?1:-1,antiEnd,relEnd,impactEnd:Math.min(.92,relEnd+.08+((sig*13)%1)*.08),
+  amp:.6+sig*.7,spin:(((sig*17)%1)-.5)*1.6,trail:2+Math.floor(sig*6),arc:.4+((sig*23)%1)*1.2,
+  key:[antiEnd,relEnd].map(v=>v.toFixed(3)).join('/')+'/'+(2+Math.floor(sig*6))}}
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
- skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
+ skillSignature:true,timeline1494,skillTimeline1494:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
  npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true,frontFace1456:true,deepArmour1456:true,pixelSim1457:true,screenLabel1457:true,thickLegs1457:true};
 if(!prev)return;
 drawHero=function(alpha){
