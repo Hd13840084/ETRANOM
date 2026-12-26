@@ -17447,7 +17447,7 @@ const _drawHero1257=drawHero;drawHero=function(alpha){ /* v1320 no entry stamp: 
  const race=raceById1257(S.race1257),raceIdx=Math.max(0,RACES1257.indexOf(race));
  if(_lastHp1266!==null&&S.hp<_lastHp1266)_hitUntil1266=performance.now()+420;_lastHp1266=S.hp;
  if((!matureImg1295.complete||!raceAnimImg1266.complete)&&window.__drawDetailedHero1373&&window.__drawDetailedHero1373(hero.x,hero.y,scene==='in'?112:104,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){label(hero.x,hero.y-108,((typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان')+' • سطح '+fa(S.lv),'#ffd75e',17,true);return} /* v1373 early final draw same unified detailed sprite; vector fallback deleted */
-if(S.cls==='gunner'&&window.__drawDetailedHero1372&&window.__drawDetailedHero1372(hero.x,hero.y,scene==='in'?104:100,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){window.__heroPainted1332=performance.now();return} /* v1378 label sole index screen plate */ /* v1375 FPS gunner bypass unused compose/pose/equip */
+if(S.cls==='gunner'&&window.__drawDetailedHero1372&&window.__drawDetailedHero1372(hero.x,hero.y,scene==='in'?108:104,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){window.__heroPainted1332=performance.now();return} /* v1378 label sole index screen plate */ /* v1375 FPS gunner bypass unused compose/pose/equip */
 const now=performance.now(),dead=S.hp<=0,hit=now<_hitUntil1266,attack=hero.actionT>0;
  const state=dead?5:hit?4:attack?3:hero.moving?(hero.running?2:1):0 /* v1278 live walking fragmented: one walk body while moving, never alternate idle/walk cells */;
  const phase=hero.moving?hero.phase*6.283:T*2.2,bob=dead||hit?0:hero.moving?Math.abs(Math.sin(phase))*4:Math.sin(phase)*1.2;
