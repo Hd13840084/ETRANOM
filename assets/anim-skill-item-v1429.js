@@ -35,8 +35,8 @@ function cell(idx){
        looking: bake solid contrast into every body pixel (saturation
        + contrast, pale blue deepened), alpha already 255. */
     {const r0=d[i*4],g0=d[i*4+1],b0=d[i*4+2],lum=(r0+g0+b0)/3;
-     let k=(lum>135&&b0>r0+10)?.42:(lum>170)?.68:1; /* v1457 pixel sim ice mean lum100.7->80.4 sat.398->.526 deep solid */ /* v1456 live v1455 armour still pale ghost, legs semi-transparent looking: deep solid blue-grey bake */
-     const sat=1.72,con=1.36;
+     let k=(lum>135&&b0>r0+10)?.60:(lum>170)?.82:1; /* v1461 phone v1458 dark blue mass: deep bake lightened, armour contrast kept */ /* v1457 pixel sim ice mean lum100.7->80.4 sat.398->.526 deep solid */ /* v1456 live v1455 armour still pale ghost, legs semi-transparent looking: deep solid blue-grey bake */
+     const sat=1.48,con=1.22; /* v1461 */
      d[i*4]=Math.max(0,Math.min(255,((lum+(r0-lum)*sat)*k-128)*con+128));
      d[i*4+1]=Math.max(0,Math.min(255,((lum+(g0-lum)*sat)*k-128)*con+128));
      d[i*4+2]=Math.max(0,Math.min(255,((lum+(b0-lum)*sat)*k-128)*con+128))}
@@ -249,7 +249,7 @@ drawHero=function(alpha){
    x.strokeStyle=d1442.aura;x.lineWidth=2.5;x.beginPath();
    x.ellipse(hero.x,hero.y-4,26,7,0,0,7);x.stroke();x.restore()}
   const eqScale=H/116;
-  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x,hero.y,eqScale,dir,true);x.restore()}catch(_){}
+  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0),eqScale,dir,true) /* v1461 equip shares body transform, no fragment while moving */;x.restore()}catch(_){}
   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
@@ -274,8 +274,8 @@ drawHero=function(alpha){
   x.restore();
   try{x.filter='none'}catch(_){}
   /* v1454 two readable legs + boots over the split gown columns */
-  x.save();x.strokeStyle='#22334e';x.lineWidth=Math.max(4,W*.11); /* v1457 thick solid legs */x.lineCap='round';
-  for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.11,-H*.38);x.lineTo(sd*W*.18,-H*.05);x.stroke()}
+  x.save();x.strokeStyle='#22334e';x.lineWidth=Math.max(5,W*.145); /* v1461 legs same style/thickness as NPC, not thin sticks */x.lineCap='round';
+  const _sw1461=moving?Math.sin(frame*Math.PI*2)*(run?.16:.11):0;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.11,-H*.38);x.lineTo(sd*W*.18+sd*_sw1461*W,-H*.05-Math.max(0,sd*_sw1461)*H*.06);x.stroke()} /* v1461 walk limbs swing inside unified frame, body never sliced */
   x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.20,-H*.028,W*.20,H*.048,0,0,7);x.fill();
   x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=1.6;x.beginPath();x.ellipse(sd*W*.20,-H*.012,W*.15,H*.02,0,0,Math.PI);x.stroke()} /* v1455 boots solid dark + light sole, separate from robe */
   x.restore();
@@ -289,7 +289,7 @@ drawHero=function(alpha){
    else{x.arc(14,-H*.62,r*.7,sp.weaponAngle,sp.weaponAngle+2.1)}
    x.stroke();x.restore()}
   x.restore();
-  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob,eqScale,dir,false);x.restore()}catch(_){}
+  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0),eqScale,dir,false) /* v1461 */;x.restore()}catch(_){}
   if(S.cls==='gunner'){
    const gun=window.__gunPrecut1359;
    if(gun&&gun.complete&&gun.naturalWidth){x.save();x.globalAlpha=alpha;

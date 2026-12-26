@@ -17338,20 +17338,11 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
  x.translate(nx+headShift1384*(dir<0?-1:1)+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
- if(fp&&action!=='walk') /* v1429 npc1429 idle/work/talk band deformation restored: distinct NPCs breathe/sway/gesture, walk leg halves below */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
-  for(let bi=0;bi<5;bi++){const sh=bh*(yb[bi+1]-yb[bi])+(bi<4?3:0);
-   x.drawImage(cell,bb.x0,bb.y0+bh*yb[bi],bw,sh,
-    -W/2+fp.bands[bi],-H+H*yb[bi],W,H*(yb[bi+1]-yb[bi])+(bi<4?2:0))}}
- else if(action==='walk'){ /* v1382 npc-walk1382 alternating leg halves + counter upper, not sliding */
-  const _fr1443=Math.floor((((phase||0)%1)+1)%1*120)/120,sw=Math.sin(_fr1443*Math.PI*2)*9,split=.54,ov=bw*.03; /* v1443 walk 120 quantized frames */
-  x.drawImage(cell,bb.x0,bb.y0,bw,bh*split,-W/2-sw*.4,-H,W,H*split);
-  x.drawImage(cell,bb.x0+bw*.42,bb.y0+bh*split,bw*.16,bh*(1-split),-W*.08,-H+H*split,W*.16,H*(1-split)); /* v1400 cage1400 centre coat strip closes leg-half V gap showing counter verticals */
-  x.drawImage(cell,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
-  x.drawImage(cell,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
-  /* v1443 arm strips counter-swing against legs, real limb movement */
-  x.drawImage(cell,bb.x0,bb.y0+bh*.30,bw*.20,bh*.34,-W/2-sw*.55,-H+H*.30,W*.20,H*.34);
-  x.drawImage(cell,bb.x0+bw*.80,bb.y0+bh*.30,bw*.20,bh*.34,W*.30+sw*.55,-H+H*.30,W*.20,H*.34);
- }else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+ /* v1461 Eron: NPC fragmented into pieces while moving. Root was
+    band deformation (idle) + split leg halves/arm strips with phase
+    offsets (walk). Now ONE unified cell every frame; walk limb
+    animation is leg/boot strokes swinging inside the frame below. */
+ x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
  /* v1456 NPC readable face + boots on actual danger path: enlarged
     same-cell head crop at measured head axis, solid boots/light soles
     under shortened split robe. */
@@ -17359,7 +17350,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   x.save();x.beginPath();x.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);x.clip();
   x.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
   x.restore();
-  x.strokeStyle='#1b2942';x.lineWidth=Math.max(5,W*.13);x.lineCap='round';for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.24);x.lineTo(sd*W*.18,-H*.04);x.stroke()} /* v1458 thicker NPC legs from 76% hem */
+  x.strokeStyle='#1b2942';x.lineWidth=Math.max(5,W*.145);x.lineCap='round';const _nsw1461=action==='walk'?Math.sin((((phase||0)%1)+1)%1*Math.PI*2)*.13:0;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.24);x.lineTo(sd*W*.18+sd*_nsw1461*W,-H*.04-Math.max(0,sd*_nsw1461)*H*.05);x.stroke()} /* v1461 NPC legs swing inside unified frame, same style as hero */
   x.fillStyle='#0c1322';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.18,-H*.026,W*.24,H*.060,0,0,7);x.fill();
    x.strokeStyle='rgba(255,233,168,.95)';x.lineWidth=2.6;x.beginPath();x.ellipse(sd*W*.18,-H*.010,W*.17,H*.022,0,0,Math.PI);x.stroke()} /* v1458 bigger boots/light soles */}
  x.restore();return H}
