@@ -3,9 +3,9 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1476'"),'build v1476');
+assert(main.includes("BUILD='2026-12-27-etranom-v1477'"),'build v1477');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1474'),'hud module v1476');
+assert(index.includes('portrait-body-hud-v1440.js?v=1474'),'hud module v1477');
 assert(index.includes('city-interiors-v848.js?v=1473'),'interiors v1473');
 let style='',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
