@@ -179,11 +179,19 @@ function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face
 function equipped1444(){const out=[];try{const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
  for(const k of Object.keys(eq))if(eq[k])out.push(k+'='+eq[k]);
  const rg=(S.regionGear&&S.regionGear.equipped)||{};
- for(const k of Object.keys(rg))if(rg[k])out.push('rg:'+k+'='+rg[k])}catch(_){}
+ for(const k of Object.keys(rg))if(rg[k])out.push('rg:'+k+'='+rg[k]);
+ if(!out.length&&typeof window.__equipVisual1257==='function') /* v1495 starter gear lives in equipVisual, sourcePack empty: design sig must include worn starter weapon+armor */
+  for(const e of window.__equipVisual1257())out.push(e)}catch(_){}
  return out.sort()}
 function itemDesign1444(race,cls,customSig,dir,frame){
- const items=equipped1444();
- return{items,sig:race+'|'+cls+'|'+customSig+'|'+items.join(',')+'|dir'+dir+'|f'+frame}}
+ let items=equipped1444();
+ if(cls==='gunner')items=items.filter(i=>!/offhand|سپر|shield/i.test(i)); /* v1495 gunner never shield/offhand in design identity */
+ const worn=items.map(wornDesign1495);
+ return{items,worn,sig:race+'|'+cls+'|'+customSig+'|'+worn.map(w=>w.key).join(',')+'|dir'+dir+'|f'+frame}}
+/* v1495 item6 deepen: every equipped item carries its own worn-design parameters (hue shift, scale, glow, anchor lift) from its exact id, so changing any slot changes the whole character design; combined in the same unified draw, never a floating overlay. Honest: parameterised composition of exact atlas pieces, not a separately painted body per combination. */
+function wornDesign1495(item){const h=hash(item);
+ return{item,hue:Math.round((h-.5)*48),scale:.92+((h*7)%1)*.16,glow:['#ffd75e','#80d8ff','#b388ff','#69f0ae','#ff8a80'][Math.floor(h*997)%5],
+  lift:Math.round(((h*13)%1)*6-3),key:item+'@'+Math.round((h-.5)*48)+'/'+(.92+((h*7)%1)*.16).toFixed(2)}}
 function gunDesign1444(){const w=equipped1444().find(i=>/سلاح اصلی|weapon/.test(i));
  if(!w)return{len:58,hue:0,glow:null,starter:true};
  const h=hash(w);return{len:54+Math.round(h*10),hue:Math.round((h-.5)*36),
@@ -236,7 +244,7 @@ function timeline1494(sa){const sig=hash((sa&&sa.id)+'|'+(sa&&sa.shape)+'|'+(sa&
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,timeline1494,skillTimeline1494:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true,frontFace1456:true,deepArmour1456:true,pixelSim1457:true,screenLabel1457:true,thickLegs1457:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,wornDesign1495,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true,frontFace1456:true,deepArmour1456:true,pixelSim1457:true,screenLabel1457:true,thickLegs1457:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
