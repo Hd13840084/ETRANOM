@@ -52,7 +52,7 @@ label=function(px,py,text,acc,size,noStack){
       const ae=document.activeElement;
       /* v467 never reload during auto-login: that was the login page
          coming back. Wait until auth settles and the hero is in. */
-      return !!(window.__moved1228|| /* v1228 live v1227: deployed-build reload landed on first movement = full black frame + FPS dash; once the hero has moved, never reload mid-play, update applies on next manual reload */ (ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)||
+      return !!(window.__entered1272|| /* v1436 live v1435: older build entered fine, then stale-badge check cb-reloaded ~20s into idle play; once entered never reload mid-play, update lands on next manual reload */ window.__moved1228|| /* v1228 live v1227: deployed-build reload landed on first movement = full black frame + FPS dash; once the hero has moved, never reload mid-play, update applies on next manual reload */ (ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&ae.value)||
         (typeof authOpen!=='undefined'&&authOpen)||
         document.body.classList.contains('auth-checking')||
         document.body.classList.contains('auth-pending')||
