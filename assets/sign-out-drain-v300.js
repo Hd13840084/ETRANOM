@@ -105,10 +105,10 @@ if(typeof signOutAccount==='function'){
         cloudSaveTimer=null;
       }
       flushMirrors300();
-      await drainWrites300();
-      if(typeof saveCloudNow==='function')await saveCloudNow();
+      await Promise.race([drainWrites300(),new Promise(r=>setTimeout(r,300))]); /* auth1370 drain never hangs sign-out */
+      if(typeof saveCloudNow==='function')saveCloudNow({keepalive:true}).catch(()=>{}); /* auth1370 */
       flushMirrors300();
-      await drainWrites300();
+      await Promise.race([drainWrites300(),new Promise(r=>setTimeout(r,300))]); /* auth1370 drain never hangs sign-out */
       hardBlock300=true;
       allowOneFinalSave300=true;
       await _signOutAccount300();

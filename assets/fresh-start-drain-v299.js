@@ -86,7 +86,7 @@ if(typeof doResetSave==='function'){
         clearTimeout(cloudSaveTimer);
         cloudSaveTimer=null;
       }
-      await drainWrites299();
+      await Promise.race([drainWrites299(),new Promise(r=>setTimeout(r,300))]); /* auth1370 drain never hangs fresh */
       await _doResetSave299();
     }finally{
       accountTransition299=false;

@@ -54,7 +54,7 @@
     const cam=camera();
     const sx=(px-cam.x)*cam.z+W/2,sy=(py-cam.y)*cam.z+H/2;
     if(sx<-140||sx>W+140||sy<-70||sy>H+70){x.restore();return}
-    const fs=Math.max(13,Math.min(19,(size||19)*cam.z));
+    const fs=Math.max(W<H?11:13,Math.min(19,(size||19)*cam.z)); /* v1370 portrait1370 labels smaller in portrait, no Liora/hero/building overlap stack */
     x.font='900 '+fs+'px Vazirmatn,Tahoma';x.direction='rtl';
     const w=x.measureText(text).width+fs*1.05;
     x.fillStyle='rgba(43,28,18,.88)';
