@@ -3,8 +3,8 @@ import fs from 'node:fs';
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1482'"),'build v1478');
-assert(index.includes('assets/main.js?v=1482'),'main v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1483'"),'build v1478');
+assert(index.includes('assets/main.js?v=1483'),'main v1478');
 assert(index.includes('danger-separate-v1161.js?v=1478'),'danger v1478');
 // exact badge: visible FPS avg worst + frame-work ms + capacity 1000/ms
 assert(main.includes("'FPS '+f"),'visible fps');
