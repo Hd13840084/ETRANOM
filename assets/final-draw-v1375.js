@@ -26,12 +26,12 @@ function heroLabel(){
 drawHeroRing=function(){
  x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
  x.globalAlpha=1;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
- x.beginPath();x.ellipse(hero.x,hero.y-1,44,7,0,0,7);x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y,44,7,0,0,7);x.stroke();
  x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
- x.beginPath();x.ellipse(hero.x,hero.y-1,44,7,0,0,7); /* v1378 ring centre under soles */x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y,44,7,0,0,7); /* v1380 ring1380 centre exactly at feet ground point, independent of body bob */x.stroke();
  x.restore();
- metrics.ring={cx:hero.x,cy:hero.y-1,rx:44,ry:7,feetY:hero.y,
-  centreOffsetY:-1,shadowCentreY:hero.y-1};
+ metrics.ring={cx:hero.x,cy:hero.y,rx:44,ry:7,feetY:hero.y,
+  centreOffsetY:0,shadowCentreY:hero.y};
 };
 drawHero=function(alpha){
  x.globalAlpha=1;x.globalCompositeOperation='source-over';
@@ -91,14 +91,21 @@ function interiorMini(){
   m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
  const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
   m.arc(px,py,r,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2;m.stroke()};
+ /* v1380 minimap-tags1380 live v1379 tiny labels clung to player marker:
+    tags offset outward and pushed clear of the marker when hero is near */
+ const hx0=X(hero.x),hy0=Y(hero.y);
+ const clear1380=(tx,ty)=>{const dx=tx-hx0,dy=ty-hy0,d=Math.hypot(dx,dy);
+  if(d>=40)return[tx,ty];const a=d>1?Math.atan2(dy,dx):-Math.PI/2;
+  return[Math.max(34,Math.min(266,hx0+Math.cos(a)*42)),
+         Math.max(52,Math.min(214,hy0+Math.sin(a)*30))]}; 
  dot(X(keeper[0]),Y(keeper[1]),'#ffd75e',7);
- tag(X(keeper[0])-24,Y(keeper[1])-13,
-  (typeof curB!=='undefined'&&curB&&curB.npc)||'نگهبان','#ffe9a8');
+ let tp=clear1380(X(keeper[0])-30,Y(keeper[1])-16);
+ tag(tp[0],tp[1],(typeof curB!=='undefined'&&curB&&curB.npc)||'نگهبان','#ffe9a8');
  dot(X(guest[0]),Y(guest[1]),'#7de8ff',6);
- tag(X(guest[0])+24,Y(guest[1])-12,'مهمان','#c9f3ff');
+ tp=clear1380(X(guest[0])+30,Y(guest[1])-16);tag(tp[0],tp[1],'مهمان','#c9f3ff');
  m.fillStyle='rgba(122,255,168,.92)';
  m.fillRect(X((z.cx||704)-90),Y(1628),X((z.cx||704)+90)-X((z.cx||704)-90),9);
- tag(X(z.cx||704),Y(1660)-13,'خروج','#9fe8ff');
+ tp=clear1380(X(z.cx||704)-44,Y(1660)-16);tag(tp[0],tp[1],'خروج','#9fe8ff');
  /* Player marker last, ringed, exact interior mapping. */
  const hx=X(hero.x),hy=Y(hero.y);
  m.fillStyle='#ff3b30';m.beginPath();m.arc(hx,hy,9,0,7);m.fill();

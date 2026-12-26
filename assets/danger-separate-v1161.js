@@ -16648,7 +16648,7 @@ function updateBar1255(){
   let h='';
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
     h+='<button data-slot="'+s.key+'" class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
-      '" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
+      '" onclick="rtCast1255(\''+s.key+'\')">'+skillArt1259(s)+ /* v1380 no English key letter element in HUD render */
       (S.lv<s.unlock?'<span class="lockBadge1261">سطح '+fa(s.unlock)+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(['potion','food','mount','auto'].includes(slot)?'<span class="rtLabel1266">'+title+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1266 visible consumable labels */
@@ -17215,7 +17215,7 @@ function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny+3,27,7,0,0,7);x.fill();x.restore();
+ x.beginPath();x.ellipse(nx,ny-1,27,6,0,0,7);x.fill();x.restore(); /* v1380 npc-shadow1380 live v1379 Ren shadow detached below feet: centre seated at soles */
  if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */

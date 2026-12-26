@@ -27,7 +27,7 @@
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.27,.09,.73,.28],[0,.04,.25,.56],[.75,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.33,.03,.67,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
     guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.33,.48],[.65,.15,.98,.44],[.35,.43,.65,.62],[.70,.62,.98,.86],[0,.78,.29,.96]]},
-    market:{keeper:[.50,.84] /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.36,.85] /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
+    market:{keeper:[.50,.84] /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.40,.865] /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.02,.13,.34,.42],[.66,.13,.98,.42],[.02,.48,.36,.80],[.64,.48,.98,.80],[.36,.50,.64,.76] /* v1363 barrel1363 live v1362 ring/feet overlap barrel+crate edge: side crate/barrel footprint to .80 and centre widened .36-.64, aisle floor clear */ /* v1362 crate1362 live v1361 hero south edge on fruit crate after reload: visual crate front extends to .76, footprint beyond old .71 south edge */]}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
   const scale862=b=>b&&b.id==='clinic'?140:SCALE862; /* v871 clinic scale matches furniture */
@@ -44,7 +44,7 @@
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
     const cyc=(T*.16+idx*.19)%1; /* v1377 guest ~44px/s, not 23px/s slide */
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*110,y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
+    return{x:L.guest[0]+(travel-.5)*80, /* v1380 guest route shortened, stays off crate and clear of keeper */y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
       dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx,phase:(travel*110)/132};
   }
   function solid862(px,py,b){
@@ -84,8 +84,7 @@
        blit, no dark edge bands, FPS */
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
       {x0:0,y0:0,x1:z.w,y1:1760};
-    if(!plateReady(im)){x.fillStyle='#241a12';
-    x.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0)} /* v1370 fps1373: full-screen backdrop fill under opaque plate blit removed, fill only while plate waits */
+    x.fillStyle='#241a12';x.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0); /* v1380 strip1380 live v1379 bottom navy band -> stretched wavy streaks + right seam root: no base fill, plate crop covers only plate bounds, outside smeared stale frames; one cheap backdrop fill every frame */
     /* v1367 seam1367 live v1366 bottom seam: stretched plate (+16) under exact backCanvas left a seam at plate bottom; exact backCanvas only, backdrop fill beyond */
     const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
     const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
@@ -178,19 +177,19 @@
       ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
-    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-118,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
+    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x,gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
-      x.save();x.font='800 13px Vazirmatn,Tahoma' /* v1379 labels compact */;const _nw=(window.__npcLabelW1369||(window.__npcLabelW1369={}))[nt]||(window.__npcLabelW1369[nt]=x.measureText(nt).width+24); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
+      x.save();x.font='800 11px Vazirmatn,Tahoma' /* v1380 npc-label1380 live v1379 NPC plates much bigger than hero: down toward hero size */;const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[nt]||(window.__npcLabelW1380[nt]=x.measureText(nt).width+16); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
       const _cx=viewBox?Math.max(viewBox.x0+_nw/2+8,Math.min(viewBox.x1-_nw/2-8,nx)):nx,_cy=viewBox?Math.max(viewBox.y0+48,Math.min(viewBox.y1-31,ny)):ny; /* v1368 darya-label1368 live v1367 label top-left covering FPS: NPC plates clamped below HUD band, centred on head */ /* v1367 ren-frame1367 label top margin 23->31 */ /* v1365 label-clamp1365 live v1364 Darya label clipped top-left, central label clipped: plates clamped inside viewBox, never cut */
-      x.beginPath();x.roundRect(_cx-_nw/2,_cy-13,_nw,26,8);x.fill();x.stroke();
+      x.beginPath();x.roundRect(_cx-_nw/2,_cy-11,_nw,22,8);x.fill();x.stroke();
       x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(nt,_cx,_cy+1);x.restore()} /* v1286 market interior persists: keeper/guest/companion fault never erases the room */
     const pulse=5+Math.sin(T*5)*3;
     x.save();
     x.strokeStyle=near&&near.type==='exit'
       ?'#ffe27a':'rgba(255,215,94,.62)';
     x.lineWidth=3; /* v1348 FPS1348: shadowBlur every frame costly at FPS6, removed */
-    if(Math.hypot(hero.x-L.exit[0],hero.y-1668)>190){x.beginPath();x.globalAlpha=.45;x.ellipse(L.exit[0],1668,30+pulse*.4,9+pulse*.12,0,0,7);x.globalAlpha=1; /* v1367 exit-ring1367 live v1366 two yellow rings: exit marker faint/small, hero ring sole strong ring */ /* v1348 exit ring1348 small single marker, never second empty ring */ /* v1332 double-ring root: exit ellipse + hero ring overlapped at exit; exit ring hidden near hero, single ring */
+    if(Math.hypot(hero.x-L.exit[0],hero.y-1668)>190){x.beginPath();x.globalAlpha=.26;x.ellipse(L.exit[0],1668,17+pulse*.25,5+pulse*.08,0,0,7);x.globalAlpha=1; /* v1380 exit-ring1380 live v1379 second full empty ring on steps: faint small marker only */ /* v1367 exit-ring1367 live v1366 two yellow rings: exit marker faint/small, hero ring sole strong ring */ /* v1348 exit ring1348 small single marker, never second empty ring */ /* v1332 double-ring root: exit ellipse + hero ring overlapped at exit; exit ring hidden near hero, single ring */
     x.stroke()}x.restore();
     /* v1332 one exit sign1332: interact button is the single exit sign, world exit label removed (double signs) */
   };
