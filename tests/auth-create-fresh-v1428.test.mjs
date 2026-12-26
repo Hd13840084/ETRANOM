@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const main=fs.readFileSync('assets/main.js','utf8'),idx=fs.readFileSync('index.html','utf8'),out=fs.readFileSync('assets/outside-city-v996.js','utf8');
+assert(main.includes("BUILD='2026-12-26-etranom-v1428'"));
+assert(main.includes("__domEnsure1425('createGate')"),'renderCreate reattaches detached creation root');
+assert(main.includes("root.querySelector('#'+CSS.escape(id))"),'detached descendant lookup');
+assert(main.includes("rid==='authGate'||rid==='createGate'||rid==='panelWrap'"),'auth/create/panel reattach on use');
+assert(out.includes('write1072(kind1072,uid1072b,3000)'),'landed lease 3s');
+assert(out.includes('__accountTransition1071=null; /* v1428'),'expired lease clears flag');
+for(const f of['remaining-write-drain-v301','realtime-boss-drain-v302'])assert(fs.readFileSync(`assets/${f}.js`,'utf8').includes('Promise.race'),'bounded drain '+f);
+assert(idx.includes('outside-city-v996.js?v=1428'));
+console.log('v1428 auth/create/fresh roots ok');

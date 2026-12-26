@@ -46,7 +46,7 @@ if(typeof doResetSave==='function'){
     if(accountTransition301)return;
     accountTransition301=true;
     try{
-      await drainWrites301();
+      await Promise.race([drainWrites301(),new Promise(r=>setTimeout(r,300))]); /* v1428 fresh1428 disposable harness: unbounded drain hung delete forever on a never-settling tracked write, panel stayed on confirm; bounded like v299, delete proceeds */
       await _doResetSave301();
     }finally{accountTransition301=false}
   };
@@ -63,7 +63,7 @@ if(typeof signOutAccount==='function'){
     }
     accountTransition301=true;
     try{
-      await drainWrites301();
+      await Promise.race([drainWrites301(),new Promise(r=>setTimeout(r,300))]); /* v1428 fresh1428 disposable harness: unbounded drain hung delete forever on a never-settling tracked write, panel stayed on confirm; bounded like v299, delete proceeds */
       await _signOutAccount301();
     }finally{accountTransition301=false}
   };

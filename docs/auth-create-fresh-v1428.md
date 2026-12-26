@@ -1,0 +1,8 @@
+# v1428 disposable UI proof (jsdom harness, portrait 412x915, real Supabase)
+Roots found by driving the real page UI with a disposable account:
+1. v1425 DOM gate detached createGate after entry; renderCreate ran before show, classGrid descendant lookup returned null -> race/class/custom grids empty. Fix: renderCreate reattaches creation root; getElementById shim resolves descendants of detached roots, reattaching auth/create/panel on real use, hidden HUD stays detached (FPS preserved).
+2. Fresh-start delete never ran after signout+login: landed signout lease held 30s and transition flag stayed set forever; queue gave up at 20s. Fix: landed lease 3s, expired lease clears flag, queue 40s.
+3. Drain wrappers v301/v302 unbounded could hang delete/signout on a never-settling tracked write. Bounded 300ms like v299.
+Proof (one disposable run): signup 2.6s -> races 30/classes 10 rendered 2-53ms, orc picked, customization screen 30 races, confirm created hero ~0.8-1.2s, world city entered, auth/create/panel detached, canvases 2; signout 0.4s; wrong password exact Persian error ~0.6s; login 0.6s; menu fresh-start double confirm 2.4s, creation reopened races 30, server player_profiles=0 game_saves=0; recreate dragonkin 1.0s; reload entered 0.2s race dragonkin preserved.
+Portrait scale: camera viewW=max(580,min(920,412/.62))=665, z=.62, hero 104 world units -> ~64px screen, same scale NPC/buildings. HUD rects not measurable in jsdom (no layout); real phone/browser proof still owed. Balanced atlas in creation preview/world via races-balanced-v1412.
+No SQL. Eron/checker untouched, never signed out.

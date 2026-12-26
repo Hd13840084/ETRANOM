@@ -12009,6 +12009,7 @@ v1022 Eron bridges still warped/unnatural, too few,
     if(typeof window[name1072]!=='function')continue;
     const prev1072=window[name1072];
     window[name1072]=async function(...a1072){
+      if(window.__accountTransition1071&&window.__accountTransitionActive1072&&!window.__accountTransitionActive1072())window.__accountTransition1071=null; /* v1428 fresh1428 landed signout left transition flag set forever, fresh delete returned null with panel on confirm; expired lease clears flag */
       if(window.__accountTransition1071){
         /* v1286 live fresh-start failed silently root: a stale/
            running transition lease returned null with no message,
@@ -12031,7 +12032,7 @@ v1022 Eron bridges still warped/unnatural, too few,
               window.__freshQueued1286=false;return}
             if(window.__accountTransition1071||
                window.__accountTransitionActive1072()){
-              if(++triesQ1286<80)setTimeout(retryQ1286,250); /* v1293 queued fresh lands fast when lease clears */
+              if(++triesQ1286<160)setTimeout(retryQ1286,250); /* v1428 queue outlives lease */ /* v1293 queued fresh lands fast when lease clears */
               else{window.__freshQueued1286=false;
                 if(typeof toast==='function')
                   toast('حذف انجام نشد؛ دوباره «شروع تازه» را بزن.')}
@@ -12055,7 +12056,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(!landed1072){
           window.__accountTransition1071=null;
           clear1072();
-        }else write1072(kind1072,uid1072b,30000);
+        }else write1072(kind1072,uid1072b,3000); /* v1428 fresh1428 disposable harness root: landed signout lease held 30s, fresh-start queue gave up at 20s so delete never ran after signout+login; landed lease now 3s */
       }
     };
   }

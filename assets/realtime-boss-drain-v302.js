@@ -59,7 +59,7 @@ if(typeof doResetSave==='function'){
     if(accountTransition302)return;
     accountTransition302=true;
     try{
-      await drainWrites302();
+      await Promise.race([drainWrites302(),new Promise(r=>setTimeout(r,300))]); /* v1428 fresh1428 bounded drain, delete/signout never hang */
       await _doResetSave302();
     }finally{accountTransition302=false}
   };
@@ -70,7 +70,7 @@ if(typeof signOutAccount==='function'){
     if(accountTransition302)return;
     accountTransition302=true;
     try{
-      await drainWrites302();
+      await Promise.race([drainWrites302(),new Promise(r=>setTimeout(r,300))]); /* v1428 fresh1428 bounded drain, delete/signout never hang */
       await _signOutAccount302();
     }finally{accountTransition302=false}
   };
