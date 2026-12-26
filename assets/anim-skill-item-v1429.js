@@ -231,10 +231,14 @@ function skillPose(now){
   rel=p>=tl.antiEnd&&p<tl.relEnd?Math.sin((p-tl.antiEnd)/(tl.relEnd-tl.antiEnd)*Math.PI):0,
   rec=p>=tl.relEnd?1-(p-tl.relEnd)/(1-tl.relEnd):0;
  const amp=tl.amp;
+ /* v1500 fault: recovery kept anti=1 lean/lunge/raise until +320ms then
+    snapped upright. Recovery now eases every channel back to neutral
+    by p=1 (easeOut), so launch/flight/impact/recovery is continuous. */
+ const ease=p>=tl.relEnd?Math.pow(Math.max(0,rec),1.6):1;
  return {sa,p,sig,tl,phase:p<tl.antiEnd?'anticipation':p<tl.relEnd?'release':p<tl.impactEnd?'impact':'recovery',
-  lean:dirSign*(anti*.10+rel*.16)*amp*(sa.heal?-.5:1),
-  lunge:(rel*14-anti*5)*amp*(sa.aoe?0.4:1),raise:anti*(sa.heal?16:10)+rel*8,
-  weaponAngle:dirSign*(anti*.9-rel*1.7)*amp+tl.spin*rel,glow:Math.max(anti*.7,rel),rec}}
+  lean:dirSign*(anti*.10+rel*.16)*amp*(sa.heal?-.5:1)*ease,
+  lunge:(rel*14-anti*5)*amp*(sa.aoe?0.4:1)*ease,raise:(anti*(sa.heal?16:10)+rel*8)*ease,
+  weaponAngle:(dirSign*(anti*.9-rel*1.7)*amp+tl.spin*rel)*ease,glow:Math.max(anti*.7,rel)*ease,rec,ease}}
 /* v1494 item5 deepen: every skill gets its OWN timeline (anticipation/release/impact/recovery boundaries, spin, trail, arc) derived from id+shape+class+heal+aoe, so no two skills share one generic animation; body/weapon/glow follow that timeline. Honest: still deformation of the exact cell, not separately painted sprite frames per combination. */
 function timeline1494(sa){const sig=hash((sa&&sa.id)+'|'+(sa&&sa.shape)+'|'+(sa&&sa.cls)+'|'+(sa&&sa.heal?1:0)+'|'+(sa&&sa.aoe?1:0));
  const antiEnd=.30+sig*.18,relEnd=Math.min(.82,antiEnd+.24+((sig*7)%1)*.14);
@@ -310,13 +314,21 @@ drawHero=function(alpha){
   /* v1465 no synthetic horns over painted head */
   /* v1465 no synthetic front features */
   drawUse1444(W,H,now);
-  if(sp&&sp.glow>0){x.save();x.globalAlpha=.5*sp.glow;x.strokeStyle=sp.sa.color||'#ffe9a8';
-   x.lineWidth=3;x.beginPath();
+  if(sp&&sp.glow>0){x.save();x.strokeStyle=sp.sa.color||'#ffe9a8';
    const r=18+sp.p*26*(sp.sa.aoe?1.6:1);
-   if(sp.sa.shape==='ring'||sp.sa.aoe)x.ellipse(0,-H*.55,r,r*.42,0,0,7);
-   else if(sp.sa.heal){x.moveTo(0,-H-14);x.lineTo(0,-H*.35);x.moveTo(-12,-H*.72);x.lineTo(12,-H*.72)}
-   else{x.arc(14,-H*.62,r*.7,sp.weaponAngle,sp.weaponAngle+2.1)}
-   x.stroke();x.restore()}
+   /* v1500 tl.trail/tl.arc were computed but never drawn: each skill now
+      leaves its own trail count/arc sweep behind the weapon path. */
+   for(let ti=sp.tl.trail;ti>=0;ti--){x.globalAlpha=.5*sp.glow*(1-ti/(sp.tl.trail+1));
+    x.lineWidth=3-ti*.25;x.beginPath();
+    if(sp.sa.shape==='ring'||sp.sa.aoe)x.ellipse(0,-H*.55,r-ti*3,(r-ti*3)*.42,0,0,7);
+    else if(sp.sa.heal){x.moveTo(0,-H-14+ti*3);x.lineTo(0,-H*.35);x.moveTo(-12+ti*2,-H*.72);x.lineTo(12-ti*2,-H*.72)}
+    else x.arc(14,-H*.62,r*.7-ti*2.5,sp.weaponAngle-ti*.14,sp.weaponAngle-ti*.14+2.1*sp.tl.arc*.7);
+    x.stroke()}
+   x.restore()}
+  /* v1500 walk frame identity: 120 quantized frames each own leg/arm
+     swing + contact values (whole-body counter-sway, never bands). */
+  window.__walkFrame1500={frame:Math.floor(frame*120),legSwing:+(sw).toFixed(2),
+   armSwing:+(-sw*.8).toFixed(2),bob:+bob.toFixed(2),moving,run,face:hero.face||'s'};
   x.restore();
   /* v1465 no rifle overlay: painted gun is held in the sprite */
   window.__heroPainted1332=performance.now(); /* v1440 timestamp, main repaint gate compares time */
