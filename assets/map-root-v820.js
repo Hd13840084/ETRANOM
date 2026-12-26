@@ -808,8 +808,8 @@
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
       if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
       const cap918=isHero?21:l.size>=26?24:19; /* v918 quarter/street signs readable, not small/blurry */
-      const fs=Math.round(Math.max(14,Math.min(cap918,
-        (isHero?21:l.size)*cam.z))); /* v944 integer font size: fractional text rasterised blurry, width cache churned */
+      const fs=l.noStack?20:Math.round(Math.max(14,Math.min(cap918,
+        (isHero?21:l.size)*cam.z))); /* v1458 body plates screen-constant 20 CSS px at any camera (settlement 18/17 shrank to 14 portrait, city 28 ballooned); signs keep v944 integer cap */
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       /* v974 Persian plates read mirrored/reversed live when an
          emoji or Persian digit sat at a bidi boundary. Isolate
