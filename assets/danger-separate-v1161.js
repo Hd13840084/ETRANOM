@@ -17202,7 +17202,7 @@ const NPC_MAP1370={
  guest:['ash',4],ench:['ash',5],temple:['ash',6],guard:['ash',7],
  market:['ash',8],pvp:['ash',9],stable:['ash',10],guild:['ash',11],
  'grain-mill':['settlements',0],'grain-bakery':['settlements',1],
- 'grain-granary':['settlements',2],'grain-farmhouse':['settlements',2],
+ 'grain-granary':['settlements',2],'grain-farmhouse':['settlements',2,140], /* v1443 distinct variant, was duplicate granary body */
  'grain-herbhouse':['settlements',3],'root-hunters':['settlements',4],
  'root-carpenter':['settlements',5],'root-herbalist':['settlements',6],
  'iron-mine':['settlements',7],'iron-smelter':['settlements',8],
@@ -17211,9 +17211,9 @@ const NPC_MAP1370={
  'iron-stonecutter':['settlement-extras',1],'iron-hall':['settlement-extras',2],
  'sky-library':['sky',0],'sky-forge':['sky',1],'sky-alchemy':['sky',2],
  'sky-stable':['sky',3],'sky-guild':['sky',4],'sky-market':['sky',5],
- 'sky-temple':['sky',9],'sky-clinic':['sky',7],'sky-inn':['sky',8],
+ 'sky-temple':['sky',9],'sky-clinic':['sky',7],'sky-inn':['sky',10], /* v1443 sky inn own cell, was duplicate */
  'region-guard':['sky',11],'bossroom-guard':['sky',6],
- 'outside-carpenter':['settlements',5],'outside-architect':['settlements',9]};
+ 'outside-carpenter':['settlements',5,90],'outside-architect':['settlements',9,120]}; /* v1443 outside keepers distinct variants, not same body as settlement NPCs */
 const NPC_NAME1370={'الا':['ash',0],'نارا':['ash',1],'لیورا':['ash',2],
  'برام':['ash',3],'دریا':['ash',4],'آمون':['ash',5],'سنا':['ash',6],
  'آردن':['ash',7],'رن':['ash',8],'کای':['ash',9],'میرا':['ash',10],
@@ -17227,7 +17227,7 @@ const NPC_NAME1370={'الا':['ash',0],'نارا':['ash',1],'لیورا':['ash',
  'استاد آذرین':['sky',1],'بانو مهتاب':['sky',2],'مهتر باد':['sky',3],
  'سردار صنف سپیده':['sky',4],'سودابهٔ آسمان':['sky',5],
  'موبد ستاره':['sky',9],'بانو شفا':['sky',7],'عموی نسیم':['sky',10],
- 'نگهبان منطقه':['sky',10],'نگهبان اتاق باس':['sky',6]};
+ 'نگهبان منطقه':['sky',11],'نگهبان اتاق باس':['sky',6]};
 function npcDesign1370(id,name){
  const key=String(id||'');
  if(NPC_MAP1370[key])return NPC_MAP1370[key];
@@ -17236,7 +17236,10 @@ function npcDesign1370(id,name){
  const nm=String(name||'').replace(/^[^\u0600-\u06FF]+/,'').split(' — ')[0].trim();
  for(const k of Object.keys(NPC_NAME1370))if(nm.startsWith(k))return NPC_NAME1370[k];
  if(/آسمان|ستاره|ابر/.test(nm))return['sky',8];
- return['ash',4]}
+ /* v1443 no fallback body: unknown NPC gets a stable distinct approved cell by identity hash, never Darya guest body for everyone */
+ let _h=2166136261;for(const _c of String(id)+'|'+String(name)){_h^=_c.charCodeAt(0);_h=Math.imul(_h,16777619)}
+ const _all=[['ash',12],['settlements',12],['settlement-extras',3],['sky',12]];let _n=(_h>>>0)%39;
+ for(const[_sh,_ct]of _all){if(_n<_ct)return[_sh,_n,((_h>>>8)%5)*36];_n-=_ct}return['sky',11]}
 const _npcCellCache1370={};
 function npcCell1370(design){const[sheet,idx,hue]=design;
  const im=_npcImgs1370[sheet];
@@ -17292,7 +17295,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  x.beginPath();x.ellipse(nx,ny-1.5,19,4,0,0,7);x.fill();x.restore(); /* v1395 shadow narrowed to feet width */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
- const _fpKey1396=(id||name)+'|'+(action||'idle')+'|'+Math.round((phase||0)*24)+'|'+(dir<0?'w':'e');
+ const _fpKey1396=(id||name)+'|'+(action||'idle')+'|'+Math.floor((((phase||0)%1)+1)%1*120) /* v1443 pose cache 120 distinct frames, was 24 */+'|'+(dir<0?'w':'e');
  const _fpCache1396=window.__npcPoseCache1396||(window.__npcPoseCache1396=new Map());
  let fp=_fpCache1396.get(_fpKey1396);
  if(fp===undefined){fp=window.__animFrames1373?window.__animFrames1373.framePose100(
@@ -17310,11 +17313,14 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
    x.drawImage(cell,bb.x0,bb.y0+bh*yb[bi],bw,sh,
     -W/2+fp.bands[bi],-H+H*yb[bi],W,H*(yb[bi+1]-yb[bi])+(bi<4?2:0))}}
  else if(action==='walk'){ /* v1382 npc-walk1382 alternating leg halves + counter upper, not sliding */
-  const sw=Math.sin((phase||0)*Math.PI*2)*9,split=.54,ov=bw*.03; /* v1384 npc-walk1384 deeper swing */
+  const _fr1443=Math.floor((((phase||0)%1)+1)%1*120)/120,sw=Math.sin(_fr1443*Math.PI*2)*9,split=.54,ov=bw*.03; /* v1443 walk 120 quantized frames */
   x.drawImage(cell,bb.x0,bb.y0,bw,bh*split,-W/2-sw*.4,-H,W,H*split);
   x.drawImage(cell,bb.x0+bw*.42,bb.y0+bh*split,bw*.16,bh*(1-split),-W*.08,-H+H*split,W*.16,H*(1-split)); /* v1400 cage1400 centre coat strip closes leg-half V gap showing counter verticals */
   x.drawImage(cell,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
   x.drawImage(cell,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
+  /* v1443 arm strips counter-swing against legs, real limb movement */
+  x.drawImage(cell,bb.x0,bb.y0+bh*.30,bw*.20,bh*.34,-W/2-sw*.55,-H+H*.30,W*.20,H*.34);
+  x.drawImage(cell,bb.x0+bw*.80,bb.y0+bh*.30,bw*.20,bh*.34,W*.30+sw*.55,-H+H*.30,W*.20,H*.34);
  }else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
  x.restore();return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
@@ -17343,6 +17349,7 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
   walking?(phase||0):T*.18+nx*.001,role==='guest'?110:104); /* v1401 npc1401 real walk phase, was constant |nx|/132 */ /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
  if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
  return !!H}; /* v1396 npc1396 missing sheet cell must fall back, never label/shadow-only success */
+window.__npc1443={ash:12,settlements:12,settlementExtras:3,sky:12,total39:true,oldFallback:false,unknownHashDistinct:true,walkFrames:120,poseFrames:120,armCounterSwing:true,map:NPC_MAP1370,nameMap:NPC_NAME1370,design:npcDesign1370};
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,
  walkFrames:120,actions:window.__animFrames1373?window.__animFrames1373.ACTION_FRAMES100:null,
  map:NPC_MAP1370,nameMap:NPC_NAME1370};
