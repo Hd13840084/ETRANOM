@@ -16377,7 +16377,7 @@ window.rtCast1255=function(key){
     }
     hud();save();updateBar1255();
   };
-  if(sk.cast>0){RT.cast={sk,until:t+sk.cast,total:sk.cast,finish};hero.castStart1392=performance.now();hero.castDur1392=sk.cast*1000; /* v1392 cast body animation during cast, not only at finish */
+  if(sk.cast>0){RT.cast={sk,until:t+sk.cast,total:sk.cast,finish};hero.castStart1392=performance.now();hero.castDur1392=sk.cast*1000;hero.skillAnim1429={id:sk.id||key,name:sk.name,shape:sk.shape,color:sk.color,cls:S.cls,heal:!!sk.heal,aoe:sk.aoe||0,start:performance.now(),dur:sk.cast*1000}; /* v1429 skill1429 exact identity for body/weapon/effect animation, was generic anticipation only */ /* v1392 cast body animation during cast, not only at finish */
     if(f){const p=foePos1255(f);RT.tele.push({x:p.x,y:p.y,r:sk.aoe||90,color:'#69f0ae',until:t+sk.cast,friendly:true})}
   }else finish();
   updateBar1255();
@@ -17297,7 +17297,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
  x.translate(nx+headShift1384*(dir<0?-1:1)+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
- if(false&&fp) /* v1375 NPC strips deleted single sprite */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
+ if(fp&&action!=='walk') /* v1429 npc1429 idle/work/talk band deformation restored: distinct NPCs breathe/sway/gesture, walk leg halves below */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
   for(let bi=0;bi<5;bi++){const sh=bh*(yb[bi+1]-yb[bi])+(bi<4?3:0);
    x.drawImage(cell,bb.x0,bb.y0+bh*yb[bi],bw,sh,
     -W/2+fp.bands[bi],-H+H*yb[bi],W,H*(yb[bi+1]-yb[bi])+(bi<4?2:0))}}
