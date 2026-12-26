@@ -51,7 +51,7 @@
   const SPR1397={lantern:[214,812,36,115],sign:[254,812,73,110],
     crates:[331,812,81,105],barrel:[570,812,86,100],
     fence:[660,812,96,81],planter:[760,812,78,72],bench:[842,812,95,50]};
-  const atlas1397=new Image();atlas1397.src='assets/world-kit-v1392.webp?v=1397';
+  const atlas1397=new Image();atlas1397.src='assets/world-kit-v1392.webp?v=1392' /* v1398 fps1398 same atlas URL as world-ash, one download not two */;
   let glow1397=null;
   function drawProp1397(pr){
     if(!atlas1397.complete||!atlas1397.naturalWidth)return;
@@ -97,7 +97,7 @@
     if(py>1600&&Math.abs(px-L.exit[0])<72){ /* exit corridor always open */
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
-        dist(px,py,g0.x,g0.y)<84 /* v1346 guest collision1346 */}
+        dist(px,py,g0.x,g0.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */}
     if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<46 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
@@ -110,7 +110,7 @@
       if(ex*ex+ey*ey<1)return true} /* v1397 exact ellipse = visible prop body + feet */
     const g=guestPos862(b||curB);
     return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
-      dist(px,py,g.x,g.y)<84 /* v1346 guest collision1346 */;
+      dist(px,py,g.x,g.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */;
   }
   let backKey862='',backCanvas862=null;
   function drawBack862(b,L){
@@ -158,7 +158,10 @@
     if(vb.x0<0)x.fillRect(vb.x0-2,vb.y0-2,-vb.x0+2,vb.y1-vb.y0+4);
     if(vb.x1>z.w)x.fillRect(z.w,vb.y0-2,vb.x1-z.w+2,vb.y1-vb.y0+4);
     if(vb.y0<0)x.fillRect(ix0,vb.y0-2,ix1-ix0,-vb.y0+2);
-    if(vb.y1>1760)x.fillRect(ix0,1760,ix1-ix0,vb.y1-1760+2);
+    /* v1398 strip1398 live v1397 brown bottom strip: flat fill below room; mirror floor strip instead, flat only beyond 420px pad */
+    if(vb.y1>1760){const sh=Math.min(420,vb.y1-1760);x.save();x.translate(0,1760);x.scale(1,-1);x.drawImage(backCanvas862,ix0,1760-sh,ix1-ix0,sh,ix0,-sh,ix1-ix0,sh);x.restore();
+      if(vb.y1>2180)x.fillRect(ix0,2180,ix1-ix0,vb.y1-2180+2)}
+    if(vb.y0<0){const sh=Math.min(420,-vb.y0);x.save();x.scale(1,-1);x.drawImage(backCanvas862,ix0,0,ix1-ix0,sh,ix0,-sh,ix1-ix0,sh);x.restore()}
     if(ix1>ix0&&iy1>iy0){x.save();x.imageSmoothingEnabled=false;
       x.drawImage(backCanvas862,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
       x.restore()}
@@ -202,21 +205,19 @@
     const guestPhase=gp.travel*110/170;
     const guestF=gp.walking
       ?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
-    const ents=[];
+    const ents=[];let keeperBody1398=false,guestBody1398=false; /* v1398 npc1398 label only after body drew */
     ents.push({y:L.keeper[1],f:()=>{ /* v1332 Ren keeper body1332: mature detailed NPC body final draw in city interiors, never label-only/unseen keeper; attached contact shadow in mature draw */
-      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,'',1,false) /* v1369 npc-label1369 live v1368 Darya label double small-in-large: body draw label suppressed, direct plate sole */)){
-      drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
+      keeperBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,'',1,false));
+      if(!keeperBody1398)keeperBody1398=drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
         scale862(b),1,1,0,Math.sin(T*.45)*.004,
-        {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      /* v1369 npc-label1369 fallback keeper label removed, direct plate sole */}}});
+        {cols:19,cell:160,sway:Math.sin(T*.55)*.7})===true;}});
     ents.push({y:gp.y,f:()=>{ /* v1332 guest detailed body1332: Darya mature detailed body, attached shadow, label glued */
       const st=guestErrandState729(b);
-      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking) /* v1369 npc-label1369 guest body label suppressed, direct plate sole */)){
-      drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
+      guestBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking));
+      if(!guestBody1398)guestBody1398=drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
-         sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
-      /* v1369 npc-label1369 fallback guest label removed, direct plate sole */}}});
+         sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0})===true;}});
     window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])-40&&hero.x<px862(r[2])+40&&hero.y>py862(r[1])&&hero.y<py862(r[3])+64); /* v1389 crate1389 live v1386 hero over crate: depth-sort before front piece until feet clear south edge+64 */ /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
@@ -233,7 +234,7 @@
       ents.push({y:pr[2],f:()=>drawProp1397(pr)}); /* v1397 depth-sorted separate interior entities */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
-    for(const [nx,ny,nt] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
+    for(const [nx,ny,nt,body1398] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc,keeperBody1398],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name,guestBody1398]]){if(!body1398)continue; /* v1398 npc1398 no label without body */
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
       x.save();x.font='800 11px Vazirmatn,Tahoma' /* v1380 npc-label1380 live v1379 NPC plates much bigger than hero: down toward hero size */;const _nwKey1396=nt+'|'+((document.fonts&&document.fonts.check&&document.fonts.check('800 11px Vazirmatn','رن'))?'F':'f');const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[_nwKey1396]||(window.__npcLabelW1380[_nwKey1396]=Math.max(34,x.measureText(nt).width+16)); /* v1396 label1396 Ren plate showed only one letter: width cached pre-font/too narrow; font-state key + minimum plate width, full name always fits */ /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;

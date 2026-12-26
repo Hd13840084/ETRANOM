@@ -95,6 +95,7 @@
       const b=d.box[key];
       ents.push({y:b[3]*SY,x:(b[0]+b[2])/2*SX,
         f:()=>drawPiece(scene,key)});}
+    if(window.__settlementProps1398)for(const pr of window.__settlementProps1398(scene))ents.push({y:pr[2],x:pr[1],f:()=>window.__drawSettlementProp1398(pr)}); /* v1398 settlements1398 approved section: separate living props depth-sorted with buildings/hero/NPCs */
     for(const n of placeNpcs())
       ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
     for(const c of CATS)if(c.scene===scene)

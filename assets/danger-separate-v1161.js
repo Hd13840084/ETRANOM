@@ -17158,7 +17158,7 @@ const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1
    Settlement extras use cached hue/item variants of approved cells,
    never old fallback body. */
 const _npcImgs1370={};for(const _k of ['ash','settlements','sky','settlement-extras']){
- const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1379':'assets/npc-'+_k+'-v1370.webp?v=1379'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
+ const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1379':'assets/npc-'+_k+'-v1370.webp?v=1378' /* v1398 fps1398 share index sheet URL, one download */; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
  _npcImgs1370[_k]=_im}
 const NPC_MAP1370={
  inn:['ash',0],clinic:['ash',1],alch:['ash',2],smith:['ash',3],
@@ -17214,13 +17214,13 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
  try{const _img=g.getImageData(0,0,c.width,c.height),_d=_img.data;
   /* v1396 npc1396 live v1395 giant dark Darya panel/purple strands + black specks at feet + Ren label clipped by panel: sheet cells carry detached neighbour/shadow fragments; keep only the largest alpha component (the NPC body+held prop), clear every detached fragment, and clear the baked near-black shadow wings in the bottom band outside the boot columns (code contact shadow is the sole shadow). */
   {const Wc=c.width,Hc=c.height,seen=new Uint8Array(Wc*Hc);let best=null;
-   for(let i0=0;i0<Wc*Hc;i0++){if(seen[i0]||_d[i0*4+3]<=24)continue;
+   for(let i0=0;i0<Wc*Hc;i0++){if(seen[i0]||_d[i0*4+3]<=48 /* v1398 cage1398 faint strand bridges cleared */)continue;
     const comp=[i0];seen[i0]=1;let head=0;
     while(head<comp.length){const q=comp[head++],qx=q%Wc,qy=(q/Wc)|0;
-     if(qx>0&&!seen[q-1]&&_d[(q-1)*4+3]>24){seen[q-1]=1;comp.push(q-1)}
-     if(qx<Wc-1&&!seen[q+1]&&_d[(q+1)*4+3]>24){seen[q+1]=1;comp.push(q+1)}
-     if(qy>0&&!seen[q-Wc]&&_d[(q-Wc)*4+3]>24){seen[q-Wc]=1;comp.push(q-Wc)}
-     if(qy<Hc-1&&!seen[q+Wc]&&_d[(q+Wc)*4+3]>24){seen[q+Wc]=1;comp.push(q+Wc)}}
+     if(qx>0&&!seen[q-1]&&_d[(q-1)*4+3]>48){seen[q-1]=1;comp.push(q-1)}
+     if(qx<Wc-1&&!seen[q+1]&&_d[(q+1)*4+3]>48){seen[q+1]=1;comp.push(q+1)}
+     if(qy>0&&!seen[q-Wc]&&_d[(q-Wc)*4+3]>48){seen[q-Wc]=1;comp.push(q-Wc)}
+     if(qy<Hc-1&&!seen[q+Wc]&&_d[(q+Wc)*4+3]>48){seen[q+Wc]=1;comp.push(q+Wc)}}
     if(!best||comp.length>best.length)best=comp}
    if(best){const keep=new Uint8Array(Wc*Hc);for(const q of best)keep[q]=1;
     for(let i0=0;i0<Wc*Hc;i0++)if(!keep[i0])_d[i0*4+3]=0}
@@ -17228,16 +17228,16 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
    const cxb=(bb.x0+bb.x1)/2;
    for(let yy=Math.max(bb.y0,bb.y1-30);yy<bb.y1;yy++)
     for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*Wc+xx)*4;
-     if(_d[o+3]>24&&Math.max(_d[o],_d[o+1],_d[o+2])<44&&Math.abs(xx-cxb)>54)_d[o+3]=0}
+     if(_d[o+3]>48&&Math.max(_d[o],_d[o+1],_d[o+2])<44&&Math.abs(xx-cxb)>54)_d[o+3]=0}
    g.putImageData(_img,0,0);bb=denseBBox1279(_d,c.width,c.height)}
   /* v1382 npc-sole1382 live v1381 Ren shadow detached below feet: bbox bottom is coat tail, soles higher; measure bottommost dense row in central columns once */
   let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
-  for(let yy=bb.y1-1;yy>bb.y0;yy--){let n=0;for(let xx=cx0;xx<cx1;xx++)if(_d[(yy*c.width+xx)*4+3]>24)n++;
+  for(let yy=bb.y1-1;yy>bb.y0;yy--){let n=0;for(let xx=cx0;xx<cx1;xx++)if(_d[(yy*c.width+xx)*4+3]>48)n++;
    if(n>(cx1-cx0)*.04){sole=yy+1;break}}
   c.__soleY=sole;
   /* v1384 npc-head1384 live v1382 labels offset: measure head centroid in top 22% rows, shift body so head axis = nx */
   let hx=0,hn=0;const hy1=bb.y0+Math.floor((bb.y1-bb.y0)*.22);
-  for(let yy=bb.y0;yy<hy1;yy++)for(let xx=bb.x0;xx<bb.x1;xx++)if(_d[(yy*c.width+xx)*4+3]>24){hx+=xx;hn++}
+  for(let yy=bb.y0;yy<hy1;yy++)for(let xx=bb.x0;xx<bb.x1;xx++)if(_d[(yy*c.width+xx)*4+3]>48){hx+=xx;hn++}
   c.__headX=hn?hx/hn:(bb.x0+bb.x1)/2}catch(e){}
  c.__bb=bb;return _npcCellCache1370[key]=c}
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
