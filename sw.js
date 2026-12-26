@@ -2,7 +2,7 @@
    12s with "main not ready" — entry waited on the 478KB inline
    main inside the 674KB no-store document, then 248 modules were
    network-first on every reload. Main is now external versioned
-   assets/main-v1414.js?v=1414; versioned JS (main + modules) is
+   assets/main-v1415.js?v=1415; versioned JS (main + modules) is
    CACHE-FIRST here and immutable in _headers, so reload entry
    never re-downloads code. A changed file busts by its ?v= query
    (main file name also carries the version). Unversioned JS stays
