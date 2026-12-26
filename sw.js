@@ -1,24 +1,25 @@
-/* v1405 boot1405 stale-SW trap root: live v1404 sat >30s on the
-   saved-session note. The v1404 install handler put a 20s wait +
-   full precache inside e.waitUntil(), so the new SW could not
-   activate (and delete old caches / claim clients) until precache
-   finished; the OLD SW kept controlling the page and serving
-   cache-first modules meanwhile. Install now activates at once;
-   precache is background-only and never blocks activation.
-   JS modules are network-first (cache only as offline fallback),
-   so a changed module can never be trapped by an old cache entry;
-   versioned images stay cache-first. No index/auth/API caching. */
-const CACHE='etranom-assets-v1405';
+/* v1406 boot1406 entry-first root: live v1405 released at exactly
+   12s with "main not ready" — entry waited on the 478KB inline
+   main inside the 674KB no-store document, then 248 modules were
+   network-first on every reload. Main is now external versioned
+   assets/main-v1406.js?v=1406; versioned JS (main + modules) is
+   CACHE-FIRST here and immutable in _headers, so reload entry
+   never re-downloads code. A changed file busts by its ?v= query
+   (main file name also carries the version). Unversioned JS stays
+   network-first. Install activates at once; precache is
+   background-only and never blocks activation or entry.
+   No index/auth/API caching. */
+const CACHE='etranom-assets-v1406';
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  /* Background precache only: NOT in waitUntil, never blocks
-     activation, entry, or the document download. */
   setTimeout(async()=>{
     try{
       const res=await fetch('index.html',{cache:'no-store'});
       const html=await res.text();
       const urls=[...html.matchAll(/data-module1241="([^"]+)"/g)]
         .map(m=>m[1]);
+      const main=html.match(/<script src="(assets\/main-[^"]+)"/);
+      if(main)urls.unshift(main[1]);
       urls.push('assets/npc-ash-v1370.webp?v=1378',
         'assets/npc-settlements-v1370.webp?v=1378',
         'assets/hero-gunner-unified-v1373.webp?v=1378',
@@ -43,9 +44,8 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
-  if(u.pathname.endsWith('.js')){
-    /* Modules: network-first, cache is only an offline fallback.
-       A stale module can never trap boot/session entry again. */
+  if(u.pathname.endsWith('.js')&&!u.search.includes('v=')){
+    /* Unversioned JS only: network-first, cache offline fallback. */
     e.respondWith(fetch(e.request).then(res=>{
       if(res&&res.ok){const copy=res.clone();
         caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
@@ -53,6 +53,8 @@ self.addEventListener('fetch',e=>{
     }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
     return;
   }
+  /* Versioned JS (main + modules) and versioned images:
+     cache-first. Reload entry is served from cache, not network. */
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(e.request);
     if(hit)return hit;
