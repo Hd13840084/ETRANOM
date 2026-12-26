@@ -16357,7 +16357,7 @@ window.rtCast1255=function(key){
   if(f)RT.target=f;
   S.mp-=sk.mana;RT.cd[key]=t+sk.cd;hero.lastInput1253=Date.now();
   const finish=()=>{
-    RT.cast=null;hero.actionT=.45;
+    RT.cast=null;hero.castDur1392=0;hero.actionT=.45; /* v1392 cast1392 release frame syncs with projectile spawn in finish */
     if(sk.heal){const h=Math.min(Math.round(maxHp()*sk.heal/100),Math.max(0,maxHp()-S.hp));
       S.hp=clamp1255(S.hp+h,0,maxHp());num1255(hero.x,hero.y-124,'+'+fa(h),'#69f0ae',28);
       fx1255(hero.x,hero.y,'heal',sk.color,140)}
@@ -16372,7 +16372,7 @@ window.rtCast1255=function(key){
     }
     hud();save();updateBar1255();
   };
-  if(sk.cast>0){RT.cast={sk,until:t+sk.cast,total:sk.cast,finish};
+  if(sk.cast>0){RT.cast={sk,until:t+sk.cast,total:sk.cast,finish};hero.castStart1392=performance.now();hero.castDur1392=sk.cast*1000; /* v1392 cast body animation during cast, not only at finish */
     if(f){const p=foePos1255(f);RT.tele.push({x:p.x,y:p.y,r:sk.aoe||90,color:'#69f0ae',until:t+sk.cast,friendly:true})}
   }else finish();
   updateBar1255();

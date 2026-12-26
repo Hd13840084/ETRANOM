@@ -39,7 +39,7 @@ drawHero=function(alpha){
  const H=heroH(),gunner=typeof S!=='undefined'&&S.cls==='gunner';
  const direct=root.__drawDetailedHero1372||root.__drawDetailedHero1373;
  if(gunner&&direct&&direct(hero.x,hero.y,H,hero.dir,
-   hero.moving?hero.phase:T*.18,hero.moving)){
+   hero.moving?hero.phase:T*.18,hero.moving&&!hero.blocked1389,hero.running&&!hero.blocked1389)) /* v1392 treadmill1392 live v1389 cycle ran while blocked + run never reached final draw: displacement-blocked and running passed through */{
   const d=root.__heroDetailed1372||{};
   metrics.hero={path:'final-direct-detailed',H,W:d.W||null,
    bodyH:Math.round(H*.979*10)/10,npcInteriorH:104,

@@ -54,7 +54,7 @@
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
         dist(px,py,g0.x,g0.y)<84 /* v1346 guest collision1346 */}
-    if(py>1360&&Math.abs(px-L.exit[0])<96) /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<84 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+    if(py>1410&&Math.abs(px-L.exit[0])<96) /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<84 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
@@ -92,17 +92,17 @@
        scene pixels, no stretched smear), then one crop blit per frame. */
     if(!backCanvas862.__ext1386&&plateReady(im)){
       const pad=320,ec=document.createElement('canvas'); /* v1389 fps1389 smaller extended backdrop, less memory/blit */
-      ec.width=z.w+pad*2;ec.height=1760+pad*2;
+      ec.width=(z.w+pad*2)/2;ec.height=(1760+pad*2)/2; /* v1392 fps1392 extended backdrop half-scale: 4.9Mpx->1.2Mpx blit source, hero/NPC stay sharp separate sprites */
       const eg=ec.getContext('2d');
       for(const mx of[-1,0,1])for(const my of[-1,0,1]){
-        eg.save();eg.translate(pad+mx*z.w+(mx?z.w:0),pad+my*1760+(my?1760:0));
+        eg.save();eg.scale(.5,.5);eg.translate(pad+mx*z.w+(mx?z.w:0),pad+my*1760+(my?1760:0));
         eg.scale(mx?-1:1,my?-1:1);eg.drawImage(backCanvas862,0,0);eg.restore()}
       backCanvas862.__ext1386=ec;backCanvas862.__pad1386=pad}
     const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
     if(ext1386){const sx=Math.max(-pad1386,vb.x0),sy=Math.max(-pad1386,vb.y0);
       const sw=Math.min(z.w+pad1386,vb.x1)-sx,sh=Math.min(1760+pad1386,vb.y1)-sy;
-      if(sw>0&&sh>0){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(ext1386,sx+pad1386,sy+pad1386,sw,sh,sx-1,sy-1,sw+2,sh+2);x.restore()}} /* v1389 backdrop blit medium smoothing, never high per frame */
-    else{const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
+      if(sw>0&&sh>0){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(ext1386,(sx+pad1386)/2,(sy+pad1386)/2,sw/2,sh/2,sx-1,sy-1,sw+2,sh+2);x.restore()}} /* v1389 backdrop blit medium smoothing, never high per frame */
+    else{x.save();x.fillStyle='#2a1c12';x.fillRect(vb.x0-2,vb.y0-2,vb.x1-vb.x0+4,vb.y1-vb.y0+4);x.restore(); /* v1392 edge1392 live v1389 dark navy right strip first load/reload: plate not decoded yet, margins showed CSS navy gradient; warm interior ground until mirrored backdrop ready */const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
       const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
       if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx-1,sy-1,sw+2,sh+2)}
   }
@@ -190,7 +190,7 @@
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
-      ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
+      ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+64&&hero.x>px862(r[0])-70&&hero.x<px862(r[2])+70)depthPiece862(b,r)}}); /* v1392 depth1392+FPS: front piece only for the solid hero actually stands behind, not all five every frame */ /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
     for(const [nx,ny,nt] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
