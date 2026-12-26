@@ -153,28 +153,25 @@
       ?{idx:guestBase+3+(Math.floor(guestPhase*8)%8)}:{idx:guestBase};
     const ents=[];
     ents.push({y:L.keeper[1],f:()=>{ /* v1332 Ren keeper body1332: mature detailed NPC body final draw in city interiors, never label-only/unseen keeper; attached contact shadow in mature draw */
-      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,(near&&near.type==='keeper'?'✋ ':'')+b.npc,1,false))){
+      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,'',1,false) /* v1369 npc-label1369 live v1368 Darya label double small-in-large: body draw label suppressed, direct plate sole */)){
       drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
         scale862(b),1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7});
-      label(L.keeper[0],L.keeper[1]-(scale862(b)+6), /* v1332 keeper label glued to measured head top, never detached */
-        (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}}});
+      /* v1369 npc-label1369 fallback keeper label removed, direct plate sole */}}});
     ents.push({y:gp.y,f:()=>{ /* v1332 guest detailed body1332: Darya mature detailed body, attached shadow, label glued */
       const st=guestErrandState729(b);
-      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest',(st==='ready'?'✅ ':st==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role,gp.dir,gp.walking))){
+      if(!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking) /* v1369 npc-label1369 guest body label suppressed, direct plate sole */)){
       drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
-      label(gp.x,gp.y-(scale862(b)+6), /* v1332 guest/Darya label glued to measured head top, never detached */
-        (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
-        guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
-    window.__heroDepth1368=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1368 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
+      /* v1369 npc-label1369 fallback guest label removed, direct plate sole */}}});
+    window.__heroDepth1369=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1369 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1368){drawHeroRing();drawHero(1)} /* v1363 depth1368 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1369){drawHeroRing();drawHero(1)} /* v1363 depth1369 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
@@ -182,7 +179,8 @@
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
     for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-146,(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-146,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role]]){
-      x.save();x.font='800 17px Vazirmatn,Tahoma';const _nw=(window.__npcLabelW1368||(window.__npcLabelW1368={}))[nt]||(window.__npcLabelW1368[nt]=x.measureText(nt).width+24); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
+      const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
+      x.save();x.font='800 17px Vazirmatn,Tahoma';const _nw=(window.__npcLabelW1369||(window.__npcLabelW1369={}))[nt]||(window.__npcLabelW1369[nt]=x.measureText(nt).width+24); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
       const _cx=viewBox?Math.max(viewBox.x0+_nw/2+8,Math.min(viewBox.x1-_nw/2-8,nx)):nx,_cy=viewBox?Math.max(viewBox.y0+64,Math.min(viewBox.y1-31,ny)):ny; /* v1368 darya-label1368 live v1367 label top-left covering FPS: NPC plates clamped below HUD band, centred on head */ /* v1367 ren-frame1367 label top margin 23->31 */ /* v1365 label-clamp1365 live v1364 Darya label clipped top-left, central label clipped: plates clamped inside viewBox, never cut */
       x.beginPath();x.roundRect(_cx-_nw/2,_cy-15,_nw,30,9);x.fill();x.stroke();
