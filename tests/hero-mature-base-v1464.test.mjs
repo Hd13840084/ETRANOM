@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const a=fs.readFileSync('assets/anim-skill-item-v1429.js','utf8');
+const m=fs.readFileSync('assets/main.js','utf8');
+assert(a.includes('hero-mature-v1373')&&a.includes('hero-gunner-unified-v1373'),'mature base loaded');
+assert(!a.includes('srcX1463')&&!a.includes('fff8ec'),'no race-gown crop, no synthetic face');
+assert(!/drawImage\(c,/.test(a),'race cell never hero body');
+assert(a.includes('ice crystal horns'),'race identity accessory');
+assert(a.includes('rifle held at painted grip'),'gun held');
+assert(m.includes('v1464 item1')&&!m.includes('quad-drawn opaque'),'early path mature too');
+assert(m.includes("race==='زن'")||m.includes("gender==='زن'"),'gender row');
+console.log('hero-mature-base-v1464 PASS');

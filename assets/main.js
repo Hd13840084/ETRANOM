@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='2026-12-26-etranom-v1463';/* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
+const BUILD='2026-12-26-etranom-v1464';/* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
 try{window.__boot1409=window.__boot1409||{};window.__boot1409.mainExecStartAt=Math.round(performance.now())}catch(_){}/* v1193 served BUILD is badged exactly; competing self-update reload deleted *//* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 function tehranDay(now){return Math.floor(((now||Date.now())+126e5)/864e5)} /* v367 Asia/Tehran UTC+03:30 daily rotations reset at Tehran midnight */
@@ -1328,17 +1328,18 @@ function drawDetailedHero1372(px,py,targetH,dir,phase,moving,running){ /* v1390 
  const race=String((typeof S!=='undefined'&&(S.race1257||S.race))||'human').toLowerCase();
  const raceIds1441=['human','highelf','darkelf','dwarf','orc','goblin','troll','vampire','dragonkin','archdemon','angel','fairy','dryad','naga','kitsune','oni','minotaur','lizard','eagle','cat','rabbit','bear','wolf','fox','deer','mushroom','ice','shadow','star','lava'];
  const raceIdx1441=raceIds1441.indexOf(race);
- if(raceIdx1441>=0&&!(gunner&&race==='human')){ /* v1442 exact race design + opaque alpha in early AND late path; atlas pending = no wrong temporary body */
-  if(!heroRaceAtlas1441.complete||!heroRaceAtlas1441.naturalWidth)return false;
-  const H1441=targetH||96,W1441=H1441*.9,cw1441=heroRaceAtlas1441.naturalWidth/6,ch1441=heroRaceAtlas1441.naturalHeight/5;
-  const bob1441=moving?Math.abs(Math.sin((phase||0)*6.283))*3:Math.sin(T*2)*.7;
-  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(px,py-2,Math.min(34,W1441*.30),5,0,0,7);x.fill();x.restore();
-  x.save();x.globalAlpha=1;x.translate(px,py-bob1441);x.scale(dir<0?-1:1,1);x.imageSmoothingEnabled=true;
-  for(let _p1447=0;_p1447<4;_p1447++)x.drawImage(heroRaceAtlas1441,(raceIdx1441%6)*cw1441,Math.floor(raceIdx1441/6)*ch1441,cw1441,ch1441,-W1441/2,-H1441,W1441,H1441); /* v1447 sheer cell quad-drawn opaque early path too */
-  if(gunner&&heroRifle1373.complete&&heroRifle1373.naturalWidth){x.globalAlpha=1;x.drawImage(heroRifle1373,-W1441*.51,-H1441*.68,W1441*1.07,W1441*1.07*107/296*1.18)}
-  x.restore();window.__heroPainted1332=performance.now();window.__heroDetailed1372={gunner,race1441:race,H:H1441,W:Math.round(W1441),alpha1441:1,at:Date.now()};return true}
- let row=/orc/.test(race)?1:/elf/.test(race)?2:/demon|tiefling/.test(race)?3:0;
- if(!/human|orc|elf|demon|tiefling/.test(race)){let h=0;for(const ch of race)h=(h*31+ch.charCodeAt(0))>>>0;row=h%4}
+ /* v1464 item1 live v1463 panda-mask/wide torso/stick legs/blue feather
+    armour: the balanced race cell (ice = sheer female gown, alpha~56)
+    is no longer the hero body at all. Approved mature class body is the
+    base for every race (natural head, solid plate/cloth, thick legs and
+    boots painted in); race identity = body family row + subtle tint +
+    horns/ears/wings accessory in the late module, never a squeezed,
+    cropped or recoloured gown cell and never a synthetic face. */
+ const female1464=!!(S.custom1257&&S.custom1257.gender==='زن');
+ let row=/^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
+  :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
+  :/^(highelf|darkelf|angel|fairy|dryad|naga|kitsune|eagle|cat|rabbit|fox|deer|mushroom|ice|star)$/.test(race)?(female1464?2:0):0;
+ const tint1464={ice:'saturate(.80) brightness(1.07) hue-rotate(16deg)',lava:'saturate(1.18) brightness(1.02) hue-rotate(-8deg)',shadow:'saturate(.72) brightness(.86)',angel:'brightness(1.10) saturate(.92)',star:'brightness(1.06) saturate(1.05) hue-rotate(12deg)',dryad:'hue-rotate(18deg) saturate(1.05)',fairy:'brightness(1.08) saturate(1.08)',vampire:'saturate(.82) brightness(.94) hue-rotate(-10deg)'}[race]||'none';
  const col={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[(typeof S!=='undefined'&&S.cls)||'gunner']??0;
  const crops=[[2,158,468,476],[472,154,458,474],[952,160,388,474],[1308,152,482,488]]; /* v1373 crops end before neighbour figure: no green/dark sliver */
  const src=gunner?crops[row]:[col*(im.naturalWidth/6),row*(im.naturalHeight/4),im.naturalWidth/6,im.naturalHeight/4];
@@ -1362,8 +1363,8 @@ function drawDetailedHero1372(px,py,targetH,dir,phase,moving,running){ /* v1390 
    ONE drawImage per frame — cycle readable and FPS cost minimal. */
   const wf=walkFrame1386(body1380,[bsx,bsy,bw1420,bh1420],bsx,bsy,(gunner?'g'+row:'c'+col+'r'+row)+(atk1391!==null?'A'+col:running?'R':'W'),atk1391!==null?atk1391:ph,atk1391!==null?'attack':running); /* v1391 attack frames cached separately, release near frame 54 */
   const scx=dw/bw1420,scy=H/bh1420;
-  x.drawImage(wf.c,dx0-wf.pad*scx,dy0-wf.pad*scy,dw+wf.pad*2*scx,H+wf.pad*2*scy);
- }else x.drawImage(body1380,bsx,bsy,bw1420,bh1420,dx0,dy0,dw,H);
+  try{x.filter=tint1464}catch(_){}x.drawImage(wf.c,dx0-wf.pad*scx,dy0-wf.pad*scy,dw+wf.pad*2*scx,H+wf.pad*2*scy);try{x.filter='none'}catch(_){}
+ }else{try{x.filter=tint1464}catch(_){}x.drawImage(body1380,bsx,bsy,bw1420,bh1420,dx0,dy0,dw,H);try{x.filter='none'}catch(_){}}
  if(gunner&&heroRifle1373.complete&&heroRifle1373.naturalWidth){const gw=W*1.07,gh=gw*107/296*1.18,rax=(atk1391!==null?-Math.max(0,Math.sin(Math.max(0,atk1391-.42)/.58*Math.PI))*7:moving?pose1380.armSwing*2.7:0 /* v1392 rifle follows arm swing 3px->10px, hands stay on grip */); /* v1391 gunner recoil after release frame */x.globalAlpha=1;x.drawImage(heroRifle1373,-W*.51+rax,-H*.68,gw,gh); /* v1382 rifle1382 receiver seated on grip hand, support fingers under fore-end, follows arm swing */
   x.save();x.strokeStyle='rgba(24,16,10,.92)';x.lineWidth=2.6;x.beginPath();x.arc(-W*.055+rax,-H*.435,6,.15*Math.PI,.95*Math.PI);x.stroke(); /* v1384 trigger1384 live v1382 gold C sliver under receiver: dark guard arc only, no gold ring/blade */
   x.lineWidth=2.2;x.beginPath();x.moveTo(-W*.075+rax,-H*.462);x.quadraticCurveTo(-W*.05+rax,-H*.44,-W*.055+rax,-H*.422);x.stroke();x.restore() /* finger curve inside guard */}
