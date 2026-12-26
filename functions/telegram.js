@@ -1,4 +1,4 @@
-/* v1252 item 20 Telegram bot (Eron approved build).
+/* v1385 item 20 Telegram bot (Eron approved build).
    Webhook only: /start, /help, /play answer with a Mini App
    (web_app) button opening the same game; the player signs in
    inside with the SAME game account (email + password), so hero,
@@ -8,7 +8,7 @@
    chat, never in this repo, never logged. Without the token the
    endpoint honestly reports not-configured and sends nothing. */
 const DEFAULT_GAME_URL =
-  'https://etranom.pages.dev/?v=2026-12-25-etranom-v1252&tg=1';
+  'https://etranom.pages.dev/?v=2026-12-26-etranom-v1385&tg=1';
 
 function gameUrl(env) {
   const u = env && env.TELEGRAM_GAME_URL;
@@ -76,20 +76,29 @@ export async function onRequest(context) {
   if (request.method === 'GET') {
     return json(200, {
       ok: true, service: 'etranom-telegram',
-      configured: !!token,
+      configured: !!(token && env && env.TELEGRAM_WEBHOOK_SECRET),
       commands: ['/start', '/help', '/play'],
     });
   }
   if (request.method !== 'POST') return json(405, { ok: false });
-  if (!token) return json(503, { ok: false, configured: false });
+  if (!token || !(env && env.TELEGRAM_WEBHOOK_SECRET)) return json(503, { ok: false, configured: false });
   const secret = env && env.TELEGRAM_WEBHOOK_SECRET;
-  if (secret &&
-      request.headers.get('x-telegram-bot-api-secret-token') !== secret) {
+  if (request.headers.get('x-telegram-bot-api-secret-token') !== secret) {
     return json(401, { ok: false });
   }
   let update;
   try { update = await request.json(); } catch {
     return json(400, { ok: false });
+  }
+  const cb = update && update.callback_query;
+  if (cb && cb.id) {
+    try {
+      await fetch('https://api.telegram.org/bot' + token + '/answerCallbackQuery', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ callback_query_id: cb.id }),
+      });
+    } catch { return json(502, { ok: false }); }
+    return json(200, { ok: true });
   }
   const msg = update && (update.message || update.edited_message);
   const chatId = msg && msg.chat && msg.chat.id;
@@ -104,4 +113,4 @@ export async function onRequest(context) {
   return json(200, { ok: true });
 }
 
-export const __telegram1252 = { commandOf, replyFor, gameUrl };
+export const __telegram1385 = { commandOf, replyFor, gameUrl };

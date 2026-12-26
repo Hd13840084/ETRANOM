@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {onRequest,__telegram1385} from '../functions/telegram.js';
+assert.match(__telegram1385.gameUrl({}),/v1385/);
+assert.equal(__telegram1385.commandOf('/play@EtranomGameBot'),'play');
+let r=await onRequest({request:new Request('https://x/telegram'),env:{TELEGRAM_BOT_TOKEN:'t'}});
+assert.equal((await r.json()).configured,false);
+r=await onRequest({request:new Request('https://x/telegram',{method:'POST',body:'{}'}),env:{TELEGRAM_BOT_TOKEN:'t'}});
+assert.equal(r.status,503);
+r=await onRequest({request:new Request('https://x/telegram',{method:'POST',headers:{'x-telegram-bot-api-secret-token':'wrong'},body:'{}'}),env:{TELEGRAM_BOT_TOKEN:'t',TELEGRAM_WEBHOOK_SECRET:'s'}});
+assert.equal(r.status,401);
+console.log('v1385 telegram PASS');
