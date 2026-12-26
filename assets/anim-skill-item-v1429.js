@@ -281,7 +281,7 @@ drawHero=function(alpha){
   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
-  try{x.filter='none'}catch(_){} /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
+  try{if(x.filter&&x.filter!=='none')x.filter='none'}catch(_){} /* v1475 filter state write per hero frame forces raster state flush */ /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
   /* v1465 no synthetic behind features */
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   /* v1447 one whole opaque cell: no split bands/cuts across the body */

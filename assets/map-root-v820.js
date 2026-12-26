@@ -93,8 +93,8 @@
      after entry; the gate warm still loads the chosen destination
      immediately, so first paint there is never a void. */
   ['grainfield','rootwood','ironhollow'].forEach((k,i)=>
-    setTimeout(()=>{img(SETTLE.scenes[k].empty);
-      img(SETTLE.scenes[k].plate)},45000+i*15000 /* v1284 live FPS0-5 root: settlement decodes at 15s competed with entry and evicted scene bitmaps; warm later, gate warm still immediate */));
+    setTimeout(function _warmSettle1475(){if((window.__fpsNow1373||60)<50){setTimeout(_warmSettle1475,30000);return}
+      img(SETTLE.scenes[k].empty);img(SETTLE.scenes[k].plate)},90000+i*30000 /* v1475 six 2048px settlement plates decoded at 45-75s evicted scene bitmaps on phone; warm only sustained FPS>=50, gate warm still immediate */ /* v1284 live FPS0-5 root: settlement decodes at 15s competed with entry and evicted scene bitmaps; warm later, gate warm still immediate */));
   const pieceCache=new Map();
   function pieceCanvas(plate,box){
     const key=box._k1039||(box._k1039=plate.src+'|'+box.join(',')); /* v1039 no string build per piece per frame (city FPS) */
@@ -121,7 +121,7 @@
     grad.addColorStop(1,'rgba(0,0,0,0)');
     mg.fillStyle=grad;mg.fillRect(0,0,w,h);
     g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
-    pieceCache.set(key,c);return c}
+    pieceCache.set(key,c);while(pieceCache.size>48)pieceCache.delete(pieceCache.keys().next().value);return c} /* v1475 piece cache bounded: unbounded full-size building pieces accumulated across scenes */
   const pieceLowCache1047=new Map();
   function pieceLow1047(plate,box,dw,dh){
     /* v1047 live city FPS1-3: full-size building pieces were
@@ -196,7 +196,7 @@
       const g=c.getContext('2d');g.imageSmoothingEnabled=true;
       g.imageSmoothingQuality='high' /* v938 sharp */;g.drawImage(src,0,0,mw,mh);
       ground1042=c;drawGround._map1042.set(gk,c);
-      if(drawGround._map1042.size>6)
+      if(drawGround._map1042.size>2) /* v1475 each ground is a 2048px canvas (~16MiB); 6 kept = ~100MiB decoded pressure on phone, city+one settlement is enough, gate warm rebuilds */
         drawGround._map1042.delete(drawGround._map1042.keys().next().value)}
     const ix0=Math.max(0,vx),iy0=Math.max(0,vy);
     const ix1=Math.min(mw,vx+cam.viewW),iy1=Math.min(mh,vy+cam.viewH);

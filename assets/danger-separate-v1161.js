@@ -17335,13 +17335,26 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
     band deformation (idle) + split leg halves/arm strips with phase
     offsets (walk). Now ONE unified cell every frame; walk limb
     animation is leg/boot strokes swinging inside the frame below. */
- x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
- /* v1456 NPC readable face + boots on actual danger path: enlarged
-    same-cell head crop at measured head axis, painted boots untouched. */
- {const hcx=cell.__headX?((cell.__headX-bb.x0)/bw*W-W/2):0;
-  x.save();x.beginPath();x.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);x.clip();
-  x.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
-  x.restore();
+ /* v1475 fps1475 profile: every NPC cost 2 drawImage + clip +
+    save/restore every frame (9 NPC = 18 drawImage + 9 clips).
+    Body + enlarged head crop are composed ONCE per NPC/size into
+    one sprite at 2x; per frame is a single drawImage under the
+    same sway/bob/lean/flip transform, pixels unchanged. */
+ const _ck1475=(id||name)+'|'+H+'|'+Math.round(bw)+'x'+Math.round(bh);
+ const _cc1475=window.__npcComp1475||(window.__npcComp1475=new Map());
+ let _comp1475=_cc1475.get(_ck1475);
+ if(!_comp1475){_comp1475=document.createElement('canvas');
+  _comp1475.width=Math.max(2,Math.ceil(W*2));_comp1475.height=Math.max(2,Math.ceil(H*1.12*2));
+  const _g1475=_comp1475.getContext('2d');_g1475.scale(2,2);_g1475.translate(W/2,H*1.12);
+  _g1475.imageSmoothingEnabled=true;_g1475.imageSmoothingQuality='high';
+  _g1475.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+  const hcx=cell.__headX?((cell.__headX-bb.x0)/bw*W-W/2):0;
+  _g1475.save();_g1475.beginPath();_g1475.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);_g1475.clip();
+  _g1475.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
+  _g1475.restore();
+  if(_cc1475.size>48)_cc1475.clear();_cc1475.set(_ck1475,_comp1475)}
+ x.drawImage(_comp1475,-W/2,-H*1.12,W,H*1.12);
+ {
   /* v1466 no synthetic navy leg strokes / paddle boot ellipses over the
      painted legs/boots: one unified painted cell only, no stuck-on
      pieces, no fragmentation while moving. */}

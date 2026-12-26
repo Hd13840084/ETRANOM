@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='2026-12-27-etranom-v1474';/* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
+const BUILD='2026-12-27-etranom-v1475';/* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
 try{window.__boot1409=window.__boot1409||{};window.__boot1409.mainExecStartAt=Math.round(performance.now())}catch(_){}/* v1193 served BUILD is badged exactly; competing self-update reload deleted *//* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
 function tehranDay(now){return Math.floor(((now||Date.now())+126e5)/864e5)} /* v367 Asia/Tehran UTC+03:30 daily rotations reset at Tehran midnight */
@@ -1093,7 +1093,7 @@ const plateReady=im=>{if(im&&im._start&&!im._started){window.__platesStarted=(wi
    the outside module so decode is shared, never repeated. */
 const OUTSIDE_WARM1114=['assets/outside-ground-city-v990.webp','assets/outside-ground-root-v990.webp','assets/outside-ground-grain-v990.webp','assets/outside-ground-iron-v990.webp','assets/outside-ground-stone-v997.webp','assets/outside-ground-water-v997.webp','assets/env-props-detailed-v235.webp','assets/outside-new-houses-v1009.webp'];
 window.__outsideWarmImgs1114={};
-function warmOutside1114(){/* v1474 fps1474 warmOutside fired all 8 high-priority plates at once at 20s incl 2048x4276 houses atlas (33MiB decoded) = phone hang; stagger one low-priority plate per 400ms, recheck FPS, houses atlas last */const q1474=OUTSIDE_WARM1114.filter(s=>!window.__outsideWarmImgs1114[s]);let i1474=0;const step1474=()=>{if(i1474>=q1474.length)return;if((window.__fpsNow1373||60)<40){setTimeout(step1474,5000);return}const src1114=q1474[i1474++];if(!window.__outsideWarmImgs1114[src1114]){const im1114=loadPlate(new Image(),src1114,'low');window.__outsideWarmImgs1114[src1114]=im1114;plateReady(im1114)}setTimeout(step1474,400)};step1474()}
+function warmOutside1114(){/* v1474 fps1474 warmOutside fired all 8 high-priority plates at once at 20s incl 2048x4276 houses atlas (33MiB decoded) = phone hang; stagger one low-priority plate per 400ms, recheck FPS, houses atlas last */const q1474=OUTSIDE_WARM1114.filter(s=>s.indexOf('houses')<0&&!window.__outsideWarmImgs1114[s]) /* v1475 houses atlas 33MiB decoded never background-warmed; outside entry loads on demand */;let i1474=0;const step1474=()=>{if(i1474>=q1474.length)return;if((window.__fpsNow1373||60)<40){setTimeout(step1474,5000);return}const src1114=q1474[i1474++];if(!window.__outsideWarmImgs1114[src1114]){const im1114=loadPlate(new Image(),src1114,'low');window.__outsideWarmImgs1114[src1114]=im1114;plateReady(im1114)}setTimeout(step1474,400)};step1474()}
 window.__warmOutside1114=warmOutside1114;
 if(typeof S!=='undefined'&&S.pscene==='outside')warmOutside1114();
 const cityPhoto=loadPlate(new Image(),'assets/ash-city-wall-gates.webp','high');
@@ -1230,15 +1230,26 @@ if(hero.y>y1-6||hero.x<x0-30||hero.x>x1+30)return;
 const kx=photo.naturalWidth/mw,ky=photo.naturalHeight/mh;
 x.save();x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();
 x.imageSmoothingEnabled=true;x.drawImage(photo,x0*kx,y0*ky,(x1-x0)*kx,(y1-y0)*ky,x0,y0,x1-x0,y1-y0);x.restore()}
+let _fountainSprites1475=null;
 function drawFountain(){const f=FOUNTAIN;const cy=f.y+62;
-x.save();x.beginPath();x.ellipse(f.x,cy,92,26,0,0,7);x.clip();
-x.fillStyle='rgba(64,160,190,.20)';x.fillRect(f.x-96,cy-28,192,56);
-for(let i=0;i<16;i++){const px=f.x-72+((i*47+T*22)%144),py=cy-12+((i*23)%24);
-x.fillStyle='rgba(220,248,255,.38)';x.beginPath();x.ellipse(px,py,4.5,1.4,0,0,7);x.fill()}
-x.restore();
-x.strokeStyle='rgba(190,235,255,.5)';x.lineWidth=2;x.lineCap='round';
-for(const dx of[-34,-17,0,17,34]){x.beginPath();x.moveTo(f.x+dx*.3,f.y-58);
-x.quadraticCurveTo(f.x+dx*.8,f.y-8,f.x+dx*1.25,cy-14+Math.sin(T*6+dx)*1.5);x.stroke()}}
+ /* v1475 fps1475 profile: fountain redrew 74 vector ops (clip +
+    16 sparkle ellipses + 5 jet strokes) every frame. Same water
+    is pre-rendered once as a 12-frame sprite cycle; per frame is
+    one drawImage, animation and pixels preserved. */
+ if(!_fountainSprites1475){_fountainSprites1475=[];
+  for(let fr1475=0;fr1475<12;fr1475++){
+   const c=document.createElement('canvas');c.width=192;c.height=150;
+   const g=c.getContext('2d'),T0=fr1475/12*7.2;
+   g.save();g.beginPath();g.ellipse(96,122,92,26,0,0,7);g.clip();
+   g.fillStyle='rgba(64,160,190,.20)';g.fillRect(0,94,192,56);
+   for(let i=0;i<16;i++){const px=24+((i*47+T0*22)%144),py=110+((i*23)%24);
+    g.fillStyle='rgba(220,248,255,.38)';g.beginPath();g.ellipse(px,py,4.5,1.4,0,0,7);g.fill()}
+   g.restore();
+   g.strokeStyle='rgba(190,235,255,.5)';g.lineWidth=2;g.lineCap='round';
+   for(const dx of[-34,-17,0,17,34]){g.beginPath();g.moveTo(96+dx*.3,2);
+    g.quadraticCurveTo(96+dx*.8,52,96+dx*1.25,108+Math.sin(T0*6+dx)*1.5);g.stroke()}
+   _fountainSprites1475.push(c)}}
+ x.drawImage(_fountainSprites1475[Math.floor(T*10)%12],f.x-96,cy-122)}
 function drawFrame(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
 /* v937 NPC-invisible root: gathering callers pass the options
    object as tilt; opts stayed undefined, cell/cols fell back to
@@ -1548,7 +1559,7 @@ function drawPlateView(photo,cam,mw,mh,bg){
  else if(window.__plateCache1415)window.__plateCache1415.hits++;
  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
  x.drawImage(_plateCache1415,-PAD1420-(cam.x-_plateCam1420.x)*sc1420,-PAD1420-(cam.y-_plateCam1420.y)*sc1420);x.restore()}
-window.__safeEnt1286=e=>{x.save();try{e.f()}catch(err){window.__sceneFault1286=String(err&&err.message||err);window.__sceneFaultCount1286=(window.__sceneFaultCount1286||0)+1}finally{try{x.restore()}catch(_){}x.globalAlpha=1;x.globalCompositeOperation='source-over';x.shadowBlur=0}}; /* v1286 live environment disappears root: one faulting entity (NPC/companion/monster/label) threw through the whole scene draw seconds after modules settled, and the frame catch painted the brown/navy gradient over the already-drawn market/danger environment, leaving hero + floating labels on empty gradient. Entities are fault-isolated now; the environment persists. */
+window.__safeEnt1286=e=>{x.save();try{e.f()}catch(err){window.__sceneFault1286=String(err&&err.message||err);window.__sceneFaultCount1286=(window.__sceneFaultCount1286||0)+1}finally{try{x.restore()}catch(_){}x.globalAlpha=1;x.globalCompositeOperation='source-over';if(x.shadowBlur)x.shadowBlur=0}}; /* v1475 shadow state write only when set (25 entities/frame) */ /* v1286 live environment disappears root: one faulting entity (NPC/companion/monster/label) threw through the whole scene draw seconds after modules settled, and the frame catch painted the brown/navy gradient over the already-drawn market/danger environment, leaving hero + floating labels on empty gradient. Entities are fault-isolated now; the environment persists. */
 function drawCity(cam){
 if(plateReady(cityPhoto)){drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#141d18')} else{x.fillStyle='#1d2a22';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
 x.fillStyle='#ffe9a8';x.font='800 34px Vazirmatn,Tahoma';x.textAlign='center';x.textBaseline='middle';
