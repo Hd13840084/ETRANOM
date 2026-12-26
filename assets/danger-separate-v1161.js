@@ -14164,7 +14164,19 @@ const CITY1233=[
  {id:'temple',name:'معبد ستاره',npc:'موبد ستاره',x:1024,y:420,
   roof:'#2c3a6e',wall:'#d8dcf0',service:'برکت ستاره و آموزش پرواز',
   quest:'باس یک جزیره را شکست بده.'},
-];
+ {id:'library',name:'کتابخانهٔ ستاره‌ها',npc:'استاد دفتر آسمان',x:320,y:620,
+  roof:'#2c4a6e',wall:'#d8e4f0',service:'آموزش مهارت و نقشهٔ جزیره‌های آسمانی',
+  quest:'سه طومار آسمانی را بخوان.'},
+ {id:'clinic',name:'درمانگاه ابر',npc:'بانو شفا',x:1720,y:620,
+  roof:'#3a7a5e',wall:'#e4f0e0',service:'درمان کامل و رفع نفرین آسمانی',
+  quest:'یک گیاه ابر برای درمانگاه بیاور.'},
+ {id:'stable',name:'اصطبل پرندگان آسمان',npc:'مهتر باد',x:320,y:1620,
+  roof:'#6e4a2c',wall:'#e8d8b8',service:'پرندهٔ آسمان و سفر میان جزیره‌ها',
+  quest:'به یک پرندهٔ آسمان غذا بده.'},
+ {id:'guild',name:'تالار صنف آسمان‌روان',npc:'سردار صنف سپیده',x:1720,y:1620,
+  roof:'#5b2c6e',wall:'#e0d0f0',service:'مأموریت صنف و نشان آسمان‌رو',
+  quest:'باس پنهان تاج ستاره را پیدا کن.'},
+]; /* v1499 item10: Sky City complete 9 buildings/NPCs per approved design (was 5) */
 function qC(){const q=S.sky1233;
   if(!q.cityQuests||typeof q.cityQuests!=='object')q.cityQuests={};
   if(q.interior===undefined)q.interior='';
