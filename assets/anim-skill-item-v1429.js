@@ -28,7 +28,7 @@ function cell(idx){
   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
    if(d[i*4+3]>24){
     const legT=(y-Hd*.66)/(Hd*.34); /* 0 at thigh -> 1 at sole */
-    const notch=legT>.18?Wd*(.014+(legT-.18)*.16):0; /* v1453 wider/taller V split: two legs read apart */
+    const notch=legT>.05?Wd*(.020+(legT-.05)*.20):0; /* v1454 live v1453 legs short/merged: gown split starts higher, gap reaches .17Wd at soles */
     if(notch&&Math.abs(xx-cx1451)<notch){d[i*4+3]=0;continue}
     d[i*4+3]=255;colN[xx]++;rowN[y]++;
     if(y>Hd*.66){const dist=Math.abs(xx-cx1451)/Math.max(1,Wd*.30);
@@ -197,7 +197,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -209,12 +209,12 @@ drawHero=function(alpha){
   const cu=S.custom1257||{};
   const d1442=design1442(cu,S.cls,race);window.__heroDesign1442=d1442.sig;
   const hScale=d1442.hScale,wScale=d1442.wScale;
-  const H=((typeof scene!=='undefined'&&scene==='in')?112:104)*hScale /* v1440 interior hero=NPC 112 */;
+  const H=((typeof scene!=='undefined'&&scene==='in')?100:96)*Math.max(.92,Math.min(1.08,hScale)); /* v1454 live v1453 hero oversized vs NPCs, label detached: NPC-scale height, customization height clamped */
   /* v1453 live v1452 wide blue-grey armour mass: full-gown cells are
      near-square (ice bw242/bh269 -> W~101 at H112) while NPCs read
      ~0.55-0.62H wide. Cap hero width at .64H (NPC proportions); the
      gown tails compress, head/torso/legs keep their height. */
-  const W=Math.min(bw*H/bh*wScale,H*.64);
+  const W=Math.min(bw*H/bh*wScale,H*.58); /* v1454 NPC width */
   const hx1453=((c.__headCx||(bb.x0+bw/2))-bb.x0)/bw*W-W/2;
   const now=performance.now(),sp=skillPose(now);
   const moving=!!hero.moving,run=moving&&(hero.speed||0)>235;
@@ -252,10 +252,15 @@ drawHero=function(alpha){
   /* v1453 head crop centred on the MEASURED head centroid, narrower
      source (32% width) enlarged into a taller oval: face/hair fill
      the head zone instead of armour beside an assumed centre. */
-  x.save();x.beginPath();x.ellipse(hx1453,-H*.885,W*.27,H*.155,0,0,7);x.clip();
-  x.drawImage(c,(c.__headCx||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.20,hx1453-W*.27,-H*1.04,W*.54,H*.31);
+  x.save();x.beginPath();x.ellipse(hx1453,-H*.88,W*.36,H*.20,0,0,7);x.clip(); /* v1454 clear head: taller/wider oval */
+  x.drawImage(c,(c.__headCx||(bb.x0+bw/2))-bw*.17,bb.y0,bw*.34,bh*.24,hx1453-W*.36,-H*1.08,W*.72,H*.40);
   x.restore();
   try{x.filter='none'}catch(_){}
+  /* v1454 two readable legs + boots over the split gown columns */
+  x.save();x.strokeStyle='rgba(18,24,38,.78)';x.lineWidth=Math.max(2,W*.045);x.lineCap='round';
+  for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.10,-H*.36);x.lineTo(sd*W*.17,-H*.045);x.stroke()}
+  x.fillStyle='#26303f';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.19,-H*.025,W*.15,H*.035,0,0,7);x.fill()}
+  x.restore();
   drawFeatures1442(d1442,W,H,now,'front',hx1453);
   drawUse1444(W,H,now);
   if(sp&&sp.glow>0){x.save();x.globalAlpha=.5*sp.glow;x.strokeStyle=sp.sa.color||'#ffe9a8';
