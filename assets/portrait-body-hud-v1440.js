@@ -70,7 +70,7 @@
   try{
     const st=document.createElement('style');st.id='portrait1440';
     st.textContent=
-      ':root{--hudU:clamp(23px,min(7.4dvh,8.5dvw),36px);--hudG:clamp(3px,1dvh,6px);--hudMini:min(68px,calc(var(--hudU)*2.2))}'+
+      ':root{--hudU:clamp(23px,min(7.4svh,8.5svw),36px);--hudG:clamp(3px,1svh,6px) /* v1474 svh unit: dvh changed every Chrome-bar animation frame -> full HUD style recalc; svh stable, same compact model */;--hudMini:min(68px,calc(var(--hudU)*2.2))}'+
       'html,body{height:100dvh!important}#cv{height:100dvh!important}'+
       'body #status,body #rtTop{display:none!important}'+
       'body #fps{top:calc(6px + env(safe-area-inset-top,0px))!important;left:calc(6px + env(safe-area-inset-left,0px))!important;transform:none!important;max-width:34vw!important;font-size:10px!important;line-height:16px!important;padding:2px 7px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}'+
@@ -128,6 +128,7 @@
   function tryFullscreen(ev){
     try{
       if(fsTried||document.fullscreenElement)return;
+      if(!window.__entered1272||!window.__modules1241done)return; /* v1474 fullscreen transition never competes with entry/loader; next in-game touch requests it */
       const t=ev&&ev.target;
       if(t&&t.closest&&t.closest('input,textarea,select'))return;
       fsTried=true;
@@ -159,7 +160,7 @@
     }catch(_){return false}
   }
   ensureManual();
-  try{setInterval(ensureManual,700)}catch(_){}
+  try{setInterval(ensureManual,2500)}catch(_){}
 
   function hudModel(w,h){
     w=w||412;h=h||915;

@@ -3,9 +3,9 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1473'"),'build v1473');
+assert(main.includes("BUILD='2026-12-27-etranom-v1474'"),'build v1474');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1473'),'hud module v1473');
+assert(index.includes('portrait-body-hud-v1440.js?v=1474'),'hud module v1474');
 assert(index.includes('city-interiors-v848.js?v=1473'),'interiors v1473');
 let style='',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
@@ -23,7 +23,7 @@ for(const [w,h] of sizes){
  assert(m.mini<=68&&m.skill<=123,`${w}x${h} mini/skill bounded`);
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
 }
-for(const t of ['--hudU:clamp(23px,min(7.4dvh,8.5dvw),36px)','100dvh','env(safe-area-inset-top',
+for(const t of ['--hudU:clamp(23px,min(7.4svh,8.5svw),36px)','100dvh','env(safe-area-inset-top',
  'body #mini{','body #quick{','grid-template-columns:repeat(2','body #rtSkills{',
  'data-slot="manual"','data-slot="potion"','body #joy{','body .rtBar{',
  'body #skyPill1434{','body #questTrack{','body #act{'])
@@ -34,6 +34,7 @@ assert(interiors.includes('_fs1458*1.5'),'npc plate compact height');
 // fullscreen: first interaction only, denial graceful, inputs skipped
 ctx.__portraitBodyHud1440.tryFullscreen({target:{closest:()=>true}});
 assert.equal(fsCalls,0,'input interaction does not fullscreen');
+ctx.__entered1272=true;ctx.__modules1241done=true;
 ctx.__portraitBodyHud1440.tryFullscreen({target:{closest:()=>null}});
 ctx.__portraitBodyHud1440.tryFullscreen({target:{closest:()=>null}});
 assert.equal(fsCalls,1,'fullscreen requested once');
