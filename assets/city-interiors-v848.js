@@ -58,7 +58,7 @@
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
-      const fy=r[3]-(r[3]-r[1])*.78; /* v1360 stall1360 live v1359 hero feet inside fruit box: solid covered only lower 42% of stall, legs columns in box; block 78% depth, path south of stall stays open */
+      const fy=r[1]; /* v1361 stall1361 live v1360 hero torso on fruit bowls legs over crate: top 22% of stall rect was walkable/savable, whole visible furniture rect solid now, path south of stall stays open */
       if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
     }
     const g=guestPos862(b||curB);
@@ -130,7 +130,7 @@
     /* v1322 live v1321 interior exit bodiless shadows root: first interior draw teleported hero to bottom-edge 704,1680 even from exact saved place, body under bottom HUD/shadow-only at exit; exact open place kept, relocation only when solid/out-of-bounds, spawn at exit 1560 with body+label+gun visible, stride north open */
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700&&!solid862(hero.x,hero.y,b))return;
     if(hero.x>=60&&hero.x<=1348&&hero.y>=280&&hero.y<=1700){ /* v1332 reload exact1332: walked interior coords kept, solid overlap nudges to nearest open step, never entrance reset */
-      for(let d=16;d<=240;d+=16)for(const[dx,dy]of[[0,d],[0,-d],[d,0],[-d,0],[d,d],[-d,d]])
+      for(let d=16;d<=640;d+=16)for(const[dx,dy]of[[0,d],[d,d],[-d,d],[0,-d],[d,0],[-d,0]]) /* v1361 push-south1361 saved overlap inside stall pushed south past crate front first, search 640 not 240 (stall depth 370) */
         if(!solid862(hero.x+dx,hero.y+dy,b)){hero.x+=dx;hero.y+=dy;return}}
     for(const [px,py] of [[704,1560],[574,1540],[834,1540],[704,1460],[480,1500],[928,1500],[574,1620],[834,1620]])
       if(!solid862(px,py,b)&&dist(px,py,L.keeper[0],L.keeper[1])>115&&dist(px,py,g.x,g.y)>115){hero.x=px;hero.y=py;hero.face='n';return}
@@ -170,12 +170,12 @@
       label(gp.x,gp.y-(scale862(b)+6), /* v1332 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
-    window.__heroDepth1360=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1360 depth1360 live v1359 fragmented rectangular hero over stall: behind-stall hero depth-sorts before stall front piece, never repainted over fruit box */
+    window.__heroDepth1361=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1361 depth1361 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1360){drawHeroRing();drawHero(1)} /* v1360 depth1360 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1361){drawHeroRing();drawHero(1)} /* v1361 depth1361 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
