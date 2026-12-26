@@ -7403,6 +7403,7 @@ v1022 Eron bridges still warped/unnatural, too few,
 
   let pillKey1008='';
   function syncPlacePill1008(d,qa){
+    if(typeof scene!=='undefined'&&scene!=='outside'){pillKey1008='';return} /* v1496 item7: outside pill never stales settlements/zones/sky; key reset so return re-syncs */
     const key=d+'|'+qa.quarter;
     if(key===pillKey1008)return;
     pillKey1008=key;
