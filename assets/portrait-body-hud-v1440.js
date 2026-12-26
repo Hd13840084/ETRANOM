@@ -65,17 +65,19 @@
   /* compact nested portrait HUD (Albion placement, world visible) */
   try{
     const st=document.createElement('style');st.id='portrait1440';
-    st.textContent='@media(orientation:portrait) and (max-width:640px){'+
-      'body.portrait1432 #status{width:132px!important;max-width:132px!important}'+
-      'body.portrait1432 #mini canvas{width:68px!important;height:68px!important}'+
-      'body.portrait1432 #quick{top:calc(88px + env(safe-area-inset-top,0px))!important}'+
-      'body.portrait1432 #quick .qb{width:38px!important;height:38px!important}'+
-      'body.portrait1432 #questTrack{width:34vw!important;max-width:34vw!important}'+
-      'body.portrait1432 #joy{width:80px!important;height:80px!important}'+
-      'body.portrait1432 #rtSkills{transform:scale(.68)!important}'+
-      'body.portrait1432 .rtBars{width:96px!important}'+
-      'body.portrait1432 .rtBar{width:30px!important;height:30px!important;flex-basis:30px!important}'+
-      'body.portrait1432 #pot{width:48px!important;height:48px!important}}'+
+    st.textContent='@media(orientation:portrait) and (max-width:640px){'+ /* v1462 item2 portrait HUD compact nested, world/NPC visible, right column never covers bodies */
+      'body.portrait1432 #status{width:116px!important;max-width:116px!important}'+
+      'body.portrait1432 #mini{top:calc(8px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important}'+
+      'body.portrait1432 #mini canvas{width:56px!important;height:56px!important}'+
+      'body.portrait1432 #quick{top:calc(76px + env(safe-area-inset-top,0px))!important;right:calc(8px + env(safe-area-inset-right,0px))!important;gap:6px!important}'+
+      'body.portrait1432 #quick .qb{width:32px!important;height:32px!important}'+
+      'body.portrait1432 #questTrack{top:calc(238px + env(safe-area-inset-top,0px))!important;width:30vw!important;max-width:30vw!important;font-size:11px!important}'+
+      'body.portrait1432 #joy{width:72px!important;height:72px!important}'+
+      'body.portrait1432 #rtSkills{transform:scale(.60)!important;transform-origin:bottom right!important}'+
+      'body.portrait1432 .rtBars{width:84px!important}'+
+      'body.portrait1432 .rtBar{width:26px!important;height:26px!important;flex-basis:26px!important}'+
+      'body.portrait1432 #pot{width:40px!important;height:40px!important}'+
+      'body.portrait1432 #fps{top:calc(76px + env(safe-area-inset-top,0px))!important}}'+
       '#rtSkills .rtManual1268{outline:2px solid #ffd75e;outline-offset:2px}';
     document.head.appendChild(st);
   }catch(_){}
