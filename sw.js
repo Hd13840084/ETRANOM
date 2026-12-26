@@ -1,15 +1,20 @@
-/* v1406 boot1406 entry-first root: live v1405 released at exactly
-   12s with "main not ready" — entry waited on the 478KB inline
-   main inside the 674KB no-store document, then 248 modules were
-   network-first on every reload. Main is now external versioned
-   assets/main-v1415.js?v=1415; versioned JS (main + modules) is
-   CACHE-FIRST here and immutable in _headers, so reload entry
-   never re-downloads code. A changed file busts by its ?v= query
-   (main file name also carries the version). Unversioned JS stays
-   network-first. Install activates at once; precache is
-   background-only and never blocks activation or entry.
-   No index/auth/API caching. */
-const CACHE='etranom-assets-v1406';
+/* v1416 sw1416 live v1415: cold entry OK, ~35s reload landed on
+   login 'main load failed' and reload never recovered. Served
+   profile: a MISSING asset returns 200 text/html (SPA fallback)
+   with immutable headers; cache-first stored that HTML under the
+   main/module URL and kept serving it forever (nosniff blocks it
+   as a script). Now: only content-type-valid JS/images are ever
+   cached, a poisoned hit is evicted and refetched bypassing HTTP
+   cache, and the cache name bump purges poisoned entries in
+   existing clients on activate. Entry/auth/API never cached. */
+const CACHE='etranom-assets-v1416';
+const valid1416=(url,res)=>{
+  if(!res||!res.ok)return false;
+  const ct=(res.headers.get('content-type')||'').toLowerCase();
+  if(url.pathname.endsWith('.js'))return ct.includes('javascript')||ct.includes('ecmascript');
+  if(/\.(webp|png|jpe?g|gif|svg|ico)$/.test(url.pathname))return ct.startsWith('image/');
+  return !ct.includes('text/html');
+};
 self.addEventListener('install',e=>{
   self.skipWaiting();
   setTimeout(async()=>{
@@ -29,12 +34,15 @@ self.addEventListener('install',e=>{
       const c=await caches.open(CACHE);
       for(let i=0;i<urls.length;i+=4){
         await Promise.allSettled(urls.slice(i,i+4).map(async u=>{
-          if(await c.match(u))return;
+          const url=new URL(u,location.origin);
+          const hit=await c.match(u);
+          if(hit&&valid1416(url,hit))return;
+          if(hit)await c.delete(u);
           const r=await fetch(u);
-          if(r&&r.ok)await c.put(u,r)}));
+          if(valid1416(url,r))await c.put(u,r)}));
       }
     }catch(_){}
-  },45000); /* v1407 precache never competes with entry; fetched assets already HTTP/SW cached */
+  },45000); /* precache never competes with entry */
 });
 self.addEventListener('activate',e=>{e.waitUntil(
   caches.keys().then(ks=>Promise.all(
@@ -45,19 +53,24 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
   if(u.pathname.endsWith('.js')&&!u.search.includes('v=')){
-    /* Unversioned JS only: network-first, cache offline fallback. */
     e.respondWith(fetch(e.request).then(res=>{
-      if(res&&res.ok){const copy=res.clone();
+      if(valid1416(u,res)){const copy=res.clone();
         caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
       return res;
     }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
     return;
   }
-  /* Versioned JS (main + modules) and versioned images:
-     cache-first. Reload entry is served from cache, not network. */
+  /* Versioned JS/images: cache-first, poison-proof. */
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(e.request);
-    if(hit)return hit;
-    const res=await fetch(e.request);
-    if(res&&res.ok)c.put(e.request,res.clone());
+    if(hit&&valid1416(u,hit))return hit;
+    if(hit)await c.delete(e.request); /* poisoned HTML evicted */
+    let res=await fetch(e.request);
+    if(!valid1416(u,res)){
+      /* SPA-fallback HTML (deploy race / poisoned HTTP cache):
+         one bypass refetch; never cache the HTML. */
+      try{const r2=await fetch(e.request.url,{cache:'reload'});
+        if(valid1416(u,r2))res=r2}catch(_){}
+    }
+    if(valid1416(u,res))c.put(e.request,res.clone());
     return res}))});

@@ -171,8 +171,8 @@
     if(!plateReady(im)||typeof cv==='undefined')return paintBack862(b,L);
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:null;
     if(!vb)return paintBack862(b,L);
-    const key=b.id+'|'+Math.round(vb.x0*2)+'|'+Math.round(vb.y0*2)+'|'+
-      Math.round(vb.x1*2)+'|'+Math.round(vb.y1*2)+'|'+cv.width+'x'+cv.height;
+    const key=b.id+'|'+Math.round(vb.x0)+'|'+Math.round(vb.y0)+'|'+
+      Math.round(vb.x1)+'|'+Math.round(vb.y1)+'|'+cv.width+'x'+cv.height;
     if(key!==_backKey1414){
       _backKey1414=key;
       if(!_backCache1414)_backCache1414=document.createElement('canvas');
