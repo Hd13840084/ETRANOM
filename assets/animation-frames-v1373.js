@@ -21,7 +21,7 @@
    weapon and item anchors. Streamed/cached, never audit-only.
    Checker changes untouched, no SQL, no extra button, files kept. */
 (function(root){'use strict';
-const P=root.__animFrames1370||null;
+const P=()=>root.__animFrames1370||null; /* v1376 load-order root: 1373 runs before deferred 1370, predecessor must be lazy or pose/custom/attack stay null forever */
 const BODY100={opaque:true,alpha:1,wholeCharacter:true,overlay:false,
  spriteCut:true,blackFrame:false,thrownPicture:false,legsWhole:true,
  bootsWhole:true,shieldLikeOverlay:false,scatteredShadow:false,
@@ -33,23 +33,23 @@ const BODY100={opaque:true,alpha:1,wholeCharacter:true,overlay:false,
 const DIRS100=['e','se','s','sw','w','nw','n','ne'];
 const VEC100={e:[1,0],se:[.707,.707],s:[0,1],sw:[-.707,.707],
  w:[-1,0],nw:[-.707,-.707],n:[0,-1],ne:[.707,-.707]};
-const CUSTOM_FIELDS100=P?P.CUSTOM_FIELDS89:['gender','body','height',
+const CUSTOM_FIELDS100=(P()&&P().CUSTOM_FIELDS89)||['gender','body','height',
  'build','skin','face','eyes','eyeColor','hetero','brows','nose',
  'lips','ears','horns','hair','hairColor','highlights','beard',
  'mustache','scars','tattoos','markings','wings','tail','aura',
  'outfit','accessories','voice'];
 function customSignature100(cu){
- return P?P.customSignature92(cu):CUSTOM_FIELDS100.map(f=>
+ return P()?P().customSignature92(cu):CUSTOM_FIELDS100.map(f=>
   !cu||cu[f]===undefined?'':String(cu[f])).join('|')}
 function gun100(W,H){
- const g=P?P.gun92(W,H):{gripX:16,gripY:-48,angle:.52,centerX:14,
+ const g=P()?P().gun92(W,H):{gripX:16,gripY:-48,angle:.52,centerX:14,
   w:35,h:19,muzzleX:35,muzzleY:-48};
  return{...g,gripX:16,gripY:-41,centerX:11,w:34,h:19,muzzleX:34,
   muzzleY:-41,horizontal:true,onHand:true,shield:false,bow:false,
   projectile:'bullet',spriteCut:true,blackFrame:false,singleRifle:true,
   cell:'items-weapons:28',stockX:-10}}
 function proportion100(race,cls,bw,bh,dead,cu){
- const p=P?P.proportion92(race,cls,bw,bh,dead,cu):null;
+ const p=P()?P().proportion92(race,cls,bw,bh,dead,cu):null;
  if(!p)return null;
  const H=dead?p.H:Math.max(89,Math.min(94,p.H));
  const W=dead?p.W:Math.max(65,Math.min(76,p.W));
@@ -59,13 +59,13 @@ function proportion100(race,cls,bw,bh,dead,cu){
   labelClearance:BODY100.labelClearance,
   key:'prop98|'+race+'|'+cls+'|'+customSignature100(cu)+'|'+p.key}}
 function fit100(bw,bh,W,H){
- const f=P?P.fit92(bw,bh,W,H):null;if(!f)return null;
+ const f=P()?P().fit92(bw,bh,W,H):null;if(!f)return null;
  const sx=Math.min(f.sx,f.sy*1.000001);
  return{...f,sx:+sx.toFixed(4),dw:Math.round(bw*sx),
   widen:+(sx/f.sy).toFixed(3),legsWhole:true,bootsWhole:true,
   exactPlace:true}}
 function customBody100(race,cls,cu,state){
- const b=P?P.customBody92(race,cls,cu,state||0):null;
+ const b=P()?P().customBody92(race,cls,cu,state||0):null;
  return b?{...b,body100:BODY100,opaque:true,alpha:1,
   classWeaponSafe:true,bow:cls==='gunner'?false:b.bow,
   shield:cls==='gunner'?false:b.shield,
@@ -74,7 +74,7 @@ function customBody100(race,cls,cu,state){
   key:'custom98|'+race+'|'+cls+'|'+(state||0)+'|'+
    customSignature100(cu)+'|'+b.key}:null}
 function raceAnim100(race,anim,dir,phase){
- const a=P?P.raceAnim92(race,anim,dir,phase):null;
+ const a=P()?P().raceAnim92(race,anim,dir,phase):null;
  return a?{...a,body100:BODY100,contactFrame:true,passingFrame:true,
   framePose:framePose100(ACTION_FRAMES100[anim]?anim:'walk',phase,{race,dir}),
   key:'raceAnim100|'+race+'|'+anim+'|'+dir+'|'+a.key}:null}
@@ -83,14 +83,14 @@ function attack100(cls,progress,dir){
  const frame=Math.max(0,Math.min(275,Math.floor((progress||0)*276)));
  const ck=cls+'|'+(dir||'e')+'|'+frame;
  const hit=_atkCache100.get(ck);if(hit)return hit;
- const a=P?P.attack92(cls,frame/276,dir):null;
+ const a=P()?P().attack92(cls,frame/276,dir):null;
  if(!a)return null;
  const phase=frame<78?'prepare':frame<130?'aim':frame===130?'release':
   frame<189?'flight':frame<194?'impact':frame<244?'recover':'settle';
  const d=VEC100[dir]||VEC100.e;
  const origin=cls==='gunner'
   ?{x:Math.round(34*d[0]),y:Math.round(-41+34*d[1])}:a.origin;
- const out={...a,frame,frames:276,phase,spawn:frame===134,origin,
+ const out={...a,frame,frames:276,phase,spawn:frame===130 /* v1376 projectile release frame exact */,origin,
   muzzle:origin,shield:cls==='gunner'?false:a.shield,
   bow:cls==='gunner'?false:a.bow,
   projectile:cls==='gunner'?'bullet':a.projectile,
@@ -100,7 +100,7 @@ function attack100(cls,progress,dir){
   thrownPicture:false,key:'atk98|'+ck};
  _atkCache100.set(ck,out);while(_atkCache100.size>2048)_atkCache100.delete(_atkCache100.keys().next().value);return out}
 function itemDesign100(o){o=o||{};
- const d=P?P.itemDesign92(o):null;
+ const d=P()?P().itemDesign92(o):null;
  return{...(d||{}),body100:BODY100,opaque:true,alpha:1,
   attack:attack100(o.cls||'gunner',o.phase||0,o.dir),
   framePose:framePose100(ACTION_FRAMES100[o.anim]?o.anim:'walk',o.phase||0,o),
@@ -116,7 +116,7 @@ const _budgetCache100={};
 function fpsBudget100(fps){
  const tier=fps>=47?'full':fps>=20?'mid':'low';
  if(_budgetCache100[tier])return _budgetCache100[tier];
- const b=P?P.fpsBudget92(fps):{};
+ const b=P()?P().fpsBudget92(fps):{};
  const out={...b,tier,measuredFps:true,
   minimapMs:tier==='low'?4000:tier==='mid'?900:500 /* v1374 minimap1374 marker never 62s stale at low FPS; cached bg redraw cheap */,
   skyMinimapMs:tier==='low'?5000:1000,
@@ -247,7 +247,7 @@ function pose100(entity,live,phase,progress,fps){live=live||{};
  const hit=_poseCache100.get(key);
  if(hit){_poseHits100++;return hit}
  _poseMiss100++;
- const p=P?P.pose92(entity,live,phase,progress,fps):null;
+ const p=P()?P().pose92(entity,live,phase,progress,fps):null;
  if(!p)return null;
  const fp=framePose100(action,progress!==undefined&&
    (action==='attack'||action==='cast'||action==='hit'||action==='death')?
@@ -266,20 +266,20 @@ function pose100(entity,live,phase,progress,fps){live=live||{};
   _poseCache100.delete(_poseCache100.keys().next().value);
  return out}
 function design100(o){o=o||{};
- const d=P?P.design92(o):null;
+ const d=P()?P().design92(o):null;
  return{...(d||{}),body100:BODY100,opaque:true,alpha:1,
   key:'design100|'+(o.race||'')+'|'+(o.cls||'')+'|'+
    customSignature100(o.custom||o.cu)+'|'+(o.state||0)+'|'+(o.dir||'e')+'|'+(o.anim||'')+'|'+(d?d.key:'')}}
 function sky100(now){
- const s=P?P.sky92(now):null;if(!s)return null;
+ const s=P()?P().sky92(now):null;if(!s)return null;
  return{...s,nextSide:s.active?s.side:(s.side+1)%4,
   nextSideName:s.active?s.sideName:(s.nextSideName||s.sideName),readable:true,emoji:false,
   textFitsMinimap:true,
   label:{...(s.label||{}),readable:true,emoji:false}}}
 function shouldWritePosition100(oldPos,preStamp,current,userId){
- return P?P.shouldWritePosition92(oldPos,preStamp,current,userId):true}
+ return P()?P().shouldWritePosition92(oldPos,preStamp,current,userId):true}
 function reload100(candidates,userId){
- const r=P?P.reload92(candidates,userId):null;
+ const r=P()?P().reload92(candidates,userId):null;
  return r?{...r,exactPlace:true,solidSearchTeleport:false,
   boundsClampOnly:true,staleTabOverwrites:false,
   positionOwnStamp:true,buildingInPlace:true,facingInPlace:true}:null}
@@ -315,7 +315,7 @@ function skyRoute100(now){
   steps:['grant-scroll-disposable-clone','use-during-window',
    'consume-exactly-one','return-same-side']}}
 function audit(opts){
- const base=P?P.audit(opts||{}):{};
+ const base=P()?P().audit(opts||{}):{};
  const seen=new Set();let dup=0;
  const classes=(root.__animCombos1273||{}).CLASSES||
   ['warrior','wizard','assassin','gunner','monk','paladin','priest',
@@ -341,7 +341,7 @@ function audit(opts){
 const api={customSignature81:customSignature100,design81:design100,itemDesign81:itemDesign100,reload81:reload100,attack81:attack100,raceAnim81:raceAnim100,gun81:gun100,sky81:sky100,itemSignature81:itemSignature100,customBody81:customBody100,proportion81:proportion100,fit81:fit100,fpsBudget81:fpsBudget100,pose81:pose100,shouldWritePosition81:shouldWritePosition100,skyScrollProof81:skyScrollProof100,BODY81:BODY100,CUSTOM_FIELDS81:CUSTOM_FIELDS100,customSignature82:customSignature100,design82:design100,itemDesign82:itemDesign100,reload82:reload100,attack82:attack100,raceAnim82:raceAnim100,gun82:gun100,sky82:sky100,itemSignature82:itemSignature100,customBody82:customBody100,proportion82:proportion100,fit82:fit100,fpsBudget82:fpsBudget100,pose82:pose100,shouldWritePosition82:shouldWritePosition100,skyScrollProof82:skyScrollProof100,BODY82:BODY100,CUSTOM_FIELDS82:CUSTOM_FIELDS100,customSignature80:customSignature100,design80:design100,itemDesign80:itemDesign100,reload80:reload100,attack80:attack100,raceAnim80:raceAnim100,gun80:gun100,sky80:sky100,itemSignature80:itemSignature100,customBody80:customBody100,proportion80:proportion100,fit80:fit100,fpsBudget80:fpsBudget100,pose80:pose100,shouldWritePosition80:shouldWritePosition100,skyScrollProof80:skyScrollProof100,BODY80:BODY100,CUSTOM_FIELDS80:CUSTOM_FIELDS100,attack77:attack100,raceAnim77:raceAnim100,gun77:gun100,sky77:sky100,itemSignature77:itemSignature100,customBody77:customBody100,proportion77:proportion100,fit77:fit100,fpsBudget77:fpsBudget100,pose77:pose100,shouldWritePosition77:shouldWritePosition100,skyScrollProof77:skyScrollProof100,BODY77:BODY100,CUSTOM_FIELDS77:CUSTOM_FIELDS100,BODY100,attack74:attack100,raceAnim74:raceAnim100,gun74:gun100,sky74:sky100,itemSignature74:itemSignature100,customBody74:customBody100,proportion74:proportion100,fit74:fit100,fpsBudget74:fpsBudget100,pose74:pose100,shouldWritePosition74:shouldWritePosition100,skyScrollProof74:skyScrollProof100,BODY74:BODY100,CUSTOM_FIELDS74:CUSTOM_FIELDS100,attack73:attack100,raceAnim73:raceAnim100,gun73:gun100,sky73:sky100,itemSignature73:itemSignature100,customBody73:customBody100,proportion73:proportion100,fit73:fit100,fpsBudget73:fpsBudget100,pose73:pose100,shouldWritePosition73:shouldWritePosition100,skyScrollProof73:skyScrollProof100,BODY73:BODY100,CUSTOM_FIELDS73:CUSTOM_FIELDS100,CUSTOM_FIELDS100,customSignature100,gun100,proportion100,
  fit100,customBody100,raceAnim100,attack100,itemDesign100,itemSignature100,
  fpsBudget100,pose100,framePose100,poseDistance100,ACTION_FRAMES100,design100,sky100,skyScrollProof100,skyRoute100,reload100,shouldWritePosition100,audit,customSignature89:customSignature100,design89:design100,itemDesign89:itemDesign100,reload89:reload100,attack89:attack100,raceAnim89:raceAnim100,gun89:gun100,sky89:sky100,itemSignature89:itemSignature100,customBody89:customBody100,proportion89:proportion100,fit89:fit100,fpsBudget89:fpsBudget100,pose89:pose100,shouldWritePosition89:shouldWritePosition100,skyScrollProof89:skyScrollProof100,skyRoute89:skyRoute100,BODY89:BODY100,CUSTOM_FIELDS89:CUSTOM_FIELDS100,customSignature87:customSignature100,design87:design100,itemDesign87:itemDesign100,reload87:reload100,attack87:attack100,raceAnim87:raceAnim100,gun87:gun100,sky87:sky100,itemSignature87:itemSignature100,customBody87:customBody100,proportion87:proportion100,fit87:fit100,fpsBudget87:fpsBudget100,pose87:pose100,shouldWritePosition87:shouldWritePosition100,skyScrollProof87:skyScrollProof100,skyRoute87:skyRoute100,BODY87:BODY100,CUSTOM_FIELDS87:CUSTOM_FIELDS100,
- attack69:attack100,raceAnim69:raceAnim100,gun69:gun100,sky69:sky100,itemSignature69:itemSignature100,customBody69:customBody100,proportion69:proportion100,fit69:fit100,fpsBudget69:fpsBudget100,pose69:pose100,shouldWritePosition69:shouldWritePosition100,skyScrollProof69:skyScrollProof100,BODY69:BODY100,CUSTOM_FIELDS69:CUSTOM_FIELDS100,attack68:attack100,raceAnim68:raceAnim100,gun68:gun100,sky68:sky100,itemSignature68:itemSignature100,customBody68:customBody100,proportion68:proportion100,fit68:fit100,fpsBudget68:fpsBudget100,pose68:pose100,shouldWritePosition68:shouldWritePosition100,attack67:attack100,attack66:attack100,raceAnim67:raceAnim100,raceAnim66:raceAnim100,sky67:sky100,sky66:sky100,itemSignature67:itemSignature100,itemSignature66:itemSignature100,customBody67:customBody100,customBody66:customBody100,proportion67:proportion100,proportion66:proportion100,fit67:fit100,fit66:fit100,fpsBudget67:fpsBudget100,fpsBudget66:fpsBudget100,pose67:pose100,pose66:pose100,shouldWritePosition67:shouldWritePosition100,shouldWritePosition66:shouldWritePosition100,attack62:attack100,raceAnim62:raceAnim100,gun62:gun100,sky62:sky100,itemSignature62:itemSignature100,customBody62:customBody100,proportion62:proportion100,fit62:fit100,fpsBudget62:fpsBudget100,pose62:pose100,shouldWritePosition62:shouldWritePosition100,attack53:P?P.attack77:null,raceAnim53:P?P.raceAnim77:null,gun53:gun100,sky53:sky100,itemSignature53:itemSignature100,customBody53:customBody100,proportion53:proportion100,fit53:fit100,fpsBudget53:fpsBudget100,pose53:pose100,shouldWritePosition53:shouldWritePosition100,
+ attack69:attack100,raceAnim69:raceAnim100,gun69:gun100,sky69:sky100,itemSignature69:itemSignature100,customBody69:customBody100,proportion69:proportion100,fit69:fit100,fpsBudget69:fpsBudget100,pose69:pose100,shouldWritePosition69:shouldWritePosition100,skyScrollProof69:skyScrollProof100,BODY69:BODY100,CUSTOM_FIELDS69:CUSTOM_FIELDS100,attack68:attack100,raceAnim68:raceAnim100,gun68:gun100,sky68:sky100,itemSignature68:itemSignature100,customBody68:customBody100,proportion68:proportion100,fit68:fit100,fpsBudget68:fpsBudget100,pose68:pose100,shouldWritePosition68:shouldWritePosition100,attack67:attack100,attack66:attack100,raceAnim67:raceAnim100,raceAnim66:raceAnim100,sky67:sky100,sky66:sky100,itemSignature67:itemSignature100,itemSignature66:itemSignature100,customBody67:customBody100,customBody66:customBody100,proportion67:proportion100,proportion66:proportion100,fit67:fit100,fit66:fit100,fpsBudget67:fpsBudget100,fpsBudget66:fpsBudget100,pose67:pose100,pose66:pose100,shouldWritePosition67:shouldWritePosition100,shouldWritePosition66:shouldWritePosition100,attack62:attack100,raceAnim62:raceAnim100,gun62:gun100,sky62:sky100,itemSignature62:itemSignature100,customBody62:customBody100,proportion62:proportion100,fit62:fit100,fpsBudget62:fpsBudget100,pose62:pose100,shouldWritePosition62:shouldWritePosition100,attack53:P()?P().attack77:null,raceAnim53:P()?P().raceAnim77:null,gun53:gun100,sky53:sky100,itemSignature53:itemSignature100,customBody53:customBody100,proportion53:proportion100,fit53:fit100,fpsBudget53:fpsBudget100,pose53:pose100,shouldWritePosition53:shouldWritePosition100,
  customSignature90:customSignature100,design90:design100,itemDesign90:itemDesign100,reload90:reload100,attack90:attack100,raceAnim90:raceAnim100,gun90:gun100,sky90:sky100,itemSignature90:itemSignature100,customBody90:customBody100,proportion90:proportion100,fit90:fit100,fpsBudget90:fpsBudget100,pose90:pose100,shouldWritePosition90:shouldWritePosition100,skyScrollProof90:skyScrollProof100,skyRoute90:skyRoute100,BODY90:BODY100,CUSTOM_FIELDS90:CUSTOM_FIELDS100,
  customSignature91:customSignature100,design91:design100,itemDesign91:itemDesign100,reload91:reload100,attack91:attack100,raceAnim91:raceAnim100,gun91:gun100,sky91:sky100,itemSignature91:itemSignature100,customBody91:customBody100,proportion91:proportion100,fit91:fit100,fpsBudget91:fpsBudget100,pose91:pose100,shouldWritePosition91:shouldWritePosition100,skyScrollProof91:skyScrollProof100,skyRoute91:skyRoute100,BODY91:BODY100,CUSTOM_FIELDS91:CUSTOM_FIELDS100,
  customSignature92:customSignature100,design92:design100,itemDesign92:itemDesign100,reload92:reload100,attack92:attack100,raceAnim92:raceAnim100,gun92:gun100,sky92:sky100,itemSignature92:itemSignature100,customBody92:customBody100,proportion92:proportion100,fit92:fit100,fpsBudget92:fpsBudget100,pose92:pose100,shouldWritePosition92:shouldWritePosition100,skyScrollProof92:skyScrollProof100,skyRoute92:skyRoute100,BODY92:BODY100,CUSTOM_FIELDS92:CUSTOM_FIELDS100,
@@ -351,7 +351,7 @@ const api={customSignature81:customSignature100,design81:design100,itemDesign81:
  customSignature96:customSignature100,design96:design100,itemDesign96:itemDesign100,reload96:reload100,attack96:attack100,raceAnim96:raceAnim100,gun96:gun100,sky96:sky100,itemSignature96:itemSignature100,customBody96:customBody100,proportion96:proportion100,fit96:fit100,fpsBudget96:fpsBudget100,pose96:pose100,shouldWritePosition96:shouldWritePosition100,skyScrollProof96:skyScrollProof100,skyRoute96:skyRoute100,BODY96:BODY100,CUSTOM_FIELDS96:CUSTOM_FIELDS100,
 customSignature97:customSignature100,design97:design100,itemDesign97:itemDesign100,reload97:reload100,attack97:attack100,raceAnim97:raceAnim100,gun97:gun100,sky97:sky100,itemSignature97:itemSignature100,customBody97:customBody100,proportion97:proportion100,fit97:fit100,fpsBudget97:fpsBudget100,pose97:pose100,shouldWritePosition97:shouldWritePosition100,skyScrollProof97:skyScrollProof100,skyRoute97:skyRoute100,BODY97:BODY100,CUSTOM_FIELDS97:CUSTOM_FIELDS100,
 customSignature98:customSignature100,design98:design100,itemDesign98:itemDesign100,reload98:reload100,attack98:attack100,raceAnim98:raceAnim100,gun98:gun100,sky98:sky100,itemSignature98:itemSignature100,customBody98:customBody100,proportion98:proportion100,fit98:fit100,fpsBudget98:fpsBudget100,pose98:pose100,shouldWritePosition98:shouldWritePosition100,skyScrollProof98:skyScrollProof100,skyRoute98:skyRoute100,BODY98:BODY100,CUSTOM_FIELDS98:CUSTOM_FIELDS100,
-combinationCount:P?P.combinationCount:null};
+combinationCount:P()?P().combinationCount:null};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.__animFrames1373=api; /* registered exact: 99 paths run */
 root.__anim1373={gunnerShield:false,gunnerBow:false,opaqueBody:true,

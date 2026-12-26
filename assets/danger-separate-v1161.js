@@ -17138,7 +17138,7 @@ function approvedFrame1299(raceIdx,state){const api=window.__animFrames1299;if(!
  const custom=window.__animFrames1368?window.__animFrames1373.customBody100(race,S.cls,cu,state):window.__animFrames1310?window.__animFrames1310.customBody40(race,S.cls,cu,state):window.__animFrames1309?window.__animFrames1309.customBody39(race,S.cls,cu,state):window.__animFrames1308?window.__animFrames1308.customBody38(race,S.cls,cu,state):window.__animFrames1307?window.__animFrames1307.customBody37(race,S.cls,cu,state):window.__animFrames1306?window.__animFrames1306.customBody36(race,S.cls,cu,state):window.__animFrames1305?window.__animFrames1305.customBody35(race,S.cls,cu,state):window.__animFrames1304?window.__animFrames1304.customBody34(race,S.cls,cu,state):window.__animFrames1303?window.__animFrames1303.customBody33(race,S.cls,cu,state):window.__animFrames1302?window.__animFrames1302.customBody32(race,S.cls,cu,state):window.__animFrames1301?window.__animFrames1301.customBodyFor(race,S.cls,cu,state):api.customFor(race,S.cls,cu,state) /* v1302 every customization field visible body variant */,rc=api.raceCellFor(race,state);
  /* v1301 distinct customization body every race at idle and gunner
     every state: human race cell carries a shield, gunner never shows it */
- if(custom.row>=0&&state!==5){ /* v1302 customization body every state/class, race cell fallback; gunner never shield cell */
+ if(custom&&custom.row>=0 /* v1376 null custom never throws compose */&&state!==5){ /* v1302 customization body every state/class, race cell fallback; gunner never shield cell */
   const c=sheetCell1299(custom.file,custom.row,custom.col,custom.cols,custom.rows,custom.yScale); /* v1301 body cell from gender/body/height/build/skin/outfit */
   if(c)return c}
  return sheetCell1299(rc.file,rc.row,rc.col,rc.cols,rc.rows,1)}
@@ -17156,7 +17156,7 @@ const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1
    Settlement extras use cached hue/item variants of approved cells,
    never old fallback body. */
 const _npcImgs1370={};for(const _k of ['ash','settlements','sky','settlement-extras']){
- const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1375':'assets/npc-'+_k+'-v1370.webp?v=1375'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
+ const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1376':'assets/npc-'+_k+'-v1370.webp?v=1376'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
  _npcImgs1370[_k]=_im}
 const NPC_MAP1370={
  inn:['ash',0],clinic:['ash',1],alch:['ash',2],smith:['ash',3],
@@ -17172,8 +17172,8 @@ const NPC_MAP1370={
  'iron-stonecutter':['settlement-extras',1],'iron-hall':['settlement-extras',2],
  'sky-library':['sky',0],'sky-forge':['sky',1],'sky-alchemy':['sky',2],
  'sky-stable':['sky',3],'sky-guild':['sky',4],'sky-market':['sky',5],
- 'sky-temple':['sky',9],'sky-clinic':['sky',7],'sky-inn':['sky',10],
- 'region-guard':['sky',10],'bossroom-guard':['sky',6],
+ 'sky-temple':['sky',9],'sky-clinic':['sky',7],'sky-inn':['sky',8],
+ 'region-guard':['sky',11],'bossroom-guard':['sky',6],
  'outside-carpenter':['settlements',5],'outside-architect':['settlements',9]};
 const NPC_NAME1370={'الا':['ash',0],'نارا':['ash',1],'لیورا':['ash',2],
  'برام':['ash',3],'دریا':['ash',4],'آمون':['ash',5],'سنا':['ash',6],
@@ -17216,7 +17216,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
  x.beginPath();x.ellipse(nx,ny+3,27,7,0,0,7);x.fill();x.restore();
- if(!cell)return true; /* npc1373 loading: shadow only, old NPC body never returns */
+ if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
  const fp=window.__animFrames1373?window.__animFrames1373.framePose100(
@@ -17317,10 +17317,10 @@ function precomposedHero1271(raceIdx,state,swing,act,dead){
  else{const _fit1301=Math.min(W/Math.max(1,bw),H/Math.max(1,bh)),_dw1301=bw*_fit1301,_dh1301=bh*_fit1301;g.drawImage(frame,bb.x0,bb.y0,bw,bh,-_dw1301/2,-_dh1301,_dw1301,_dh1301)} /* v1301 live v1300 stretched body/gun root: aspect preserved, bottom anchored, never stretched diagonal */
  if(!dead&&S.cls!=='gunner'&&(_approved1299||_transform1296||_gunnerMature1309) /* v1339 tint blotch root: no source-atop rectangles over precut gunner */&&(window.__animFrames1303||window.__animFrames1302||window.__animFrames1301)){const _cu1301= /* v1309 first-frame fragmented semi-transparent root: customization tint never over partial fallback composition */window.__animFrames1368?window.__animFrames1373.customBody100((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1310?window.__animFrames1310.customBody40((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1309?window.__animFrames1309.customBody39((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1308?window.__animFrames1308.customBody38((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1307?window.__animFrames1307.customBody37((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1304?window.__animFrames1304.customBody34((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1303?window.__animFrames1303.customBody33((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1302?window.__animFrames1302.customBody32((RACES1257[raceIdx]||[])[0],S.cls,cu,state):window.__animFrames1301.customBodyFor((RACES1257[raceIdx]||[])[0],S.cls,cu,state);
   g.save();g.globalCompositeOperation='source-atop';
-  g.globalAlpha=.10;g.fillStyle=_cu1301.tint.outfit||'#111';g.fillRect(-W/2,-H*.72,W,H*.72);
-  g.globalAlpha=.08;g.fillStyle=_cu1301.tint.skin||'#e8c39a';g.fillRect(-W/2,-H,W,H*.34);
-  g.globalAlpha=.12;g.fillStyle=_cu1301.tint.hairColor||'#111';g.fillRect(-W/2,-H,W,H*.18);
-  g.globalAlpha=.10;g.fillStyle=_cu1301.tint.eyeColor||'#6d4c41';g.fillRect(-W*.18,-H*.86,W*.36,H*.05);
+  g.globalAlpha=.10;g.fillStyle=(_cu1301&&_cu1301.tint&&_cu1301.tint.outfit)||'#111';g.fillRect(-W/2,-H*.72,W,H*.72);
+  g.globalAlpha=.08;g.fillStyle=(_cu1301&&_cu1301.tint&&_cu1301.tint.skin)||'#e8c39a';g.fillRect(-W/2,-H,W,H*.34);
+  g.globalAlpha=.12;g.fillStyle=(_cu1301&&_cu1301.tint&&_cu1301.tint.hairColor)||'#111';g.fillRect(-W/2,-H,W,H*.18);
+  g.globalAlpha=.10;g.fillStyle=(_cu1301&&_cu1301.tint&&_cu1301.tint.eyeColor)||'#6d4c41';g.fillRect(-W*.18,-H*.86,W*.36,H*.05);
   g.restore()} /* v1301 customization tints inside whole character, no overlay piece */ /* v1299 customization tint inside whole character, no overlay piece */
  if(!dead&&!_transform1296&&S.cls!=='gunner'){const _es1279= /* v1339 no equip overlay black on precut gunner */Math.max(.82,Math.min(1.05,_dw35/104)); /* v1305 front equip exact place on drawn body */g.save();g.scale(_es1279,_es1279);drawEquipRaw1257(g,false,swing,act,_mature1296,false) /* v1313 live v1312 second diagonal barrel root: wholeWeapon flag was false, overlay drew second gun over inherent rifle; exactly one gun total */ /* v1311 live v1310 very long diagonal gun: mature cell cropped to body, one short horizontal rifle on hand */;g.restore()} /* v1298 no duplicate long gun over transform design */
  try{if(_gunnerMature1309){c.__vis1320=99;c.__head1320=9;c.__torso1320=9;c.__leg1320=9;c.__forceDetailed1332=true;c.__sheetReady1332=_sheets1308;c.__detailed1320=true} /* v1366 fps1367 live v1365 FPS6 avg4: mature sheet ready already forces detailed body, getImageData audit on every compose miss was pure cost, skipped */else{const _px1320=g.getImageData(35,140,150,125).data;let _vis1320=0,_head1320=0,_torso1320=0,_leg1320=0;for(let i=3;i<_px1320.length;i+=64)if(_px1320[i]>24) /* v1359 audit-sample1360 FPS: live v1357 guarantee flip root1359, audit sampled 4x coarser (stride64) not 6-8x, head/leg zones reliably hit, detailed decision stable cheap */{const _x1319=35+(i/4)%150,_y1319=140+(((i/4)/150)|0);if(_x1319>55&&_x1319<165){_vis1320++;if(_y1319<192&&_x1319>78&&_x1319<142)_head1320++;else if(_y1319<230)_torso1320++;else if(_x1319>68&&_x1319<152)_leg1320++}} /* v1332 detailed visibility audit pixel sample matched to drawn body head/torso/leg zones */c.__vis1320=_vis1320;c.__head1320=_head1320;c.__torso1320=_torso1320;c.__leg1320=_leg1320;c.__forceDetailed1332=!!_gunnerMature1309 /* v1359 detailed1359: mature sheet ready is enough, coarse sample vis never vetoes detailed body into guarantee */ /* v1332 live v1326 blocky guarantee root: mature sheet ready => detailed design is final draw, guarantee removed, audit never vetoes ready mature cell */;c.__sheetReady1332=_sheets1308;c.__detailed1320=(_vis1320>=14&&_head1320>=2&&_torso1320>=4&&_leg1320>=2)||c.__forceDetailed1332 /* v1332 live v1325 blocky trapezoid root: audit zones rejected ready detailed mature gunner cell; ready mature cell drawn detailed, guarantee only truly empty */}}catch(e){c.__vis1320=0;c.__detailed1320=false} /* v1318 live pillar root: old stride16px sampled central zone max ~88 yet threshold was 300, so detailed design was always cleared and simple body drawn; reachable head/torso/leg metrics at 4px stride, design never cleared here */
