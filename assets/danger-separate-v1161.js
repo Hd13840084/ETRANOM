@@ -16463,11 +16463,11 @@ function tick1255(){
     const _idle1419=_safe1419&&!RT.foes.length&&!RT.proj.length&&!RT.tele.length&&!RT.fx.length&&!RT.nums.length&&!RT.cast;
     {const _want1420=_idle1419?'none':'';
      if(window.__overlayHidden1419!==_idle1419)window.__overlayHidden1419=_idle1419;
-     if(RT.oc&&RT.oc.style.display!==_want1420)RT.oc.style.display=_want1420;
-     const wc=document.getElementById('worldCanvas1257');
+     if(RT.oc){if(_idle1419){if(RT.oc.isConnected)RT.oc.remove()}else{if(!RT.oc.isConnected)document.body.appendChild(RT.oc);if(RT.oc.style.display)RT.oc.style.display=''}} /* v1423 detach hidden fullscreen canvases: display:none still in DOM/composite audit cv4; reattach only combat/node scenes */
+     const wc=window.__worldCanvas1423||document.getElementById('worldCanvas1257');
      const _nodeScene1420=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
      const _wwant1420=(_idle1419&&!_nodeScene1420)?'none':'';
-     if(wc&&wc.style.display!==_wwant1420)wc.style.display=_wwant1420} /* v1420 node canvas stays visible outside/sky where nodes exist, hidden market/city/interior */ /* v1420 fps1420 v1419 hid overlays only on state CHANGE: worldCanvas created ~1.2s after module load (after the idle toggle) stayed a visible 1920x1080 transparent layer composited every frame in market; actual display now enforced every tick, creation also starts hidden */
+     if(wc){if(_wwant1420==='none'){if(wc.isConnected)wc.remove()}else if(!wc.isConnected)document.body.appendChild(wc)}} /* v1420 node canvas stays visible outside/sky where nodes exist, hidden market/city/interior */ /* v1420 fps1420 v1419 hid overlays only on state CHANGE: worldCanvas created ~1.2s after module load (after the idle toggle) stayed a visible 1920x1080 transparent layer composited every frame in market; actual display now enforced every tick, creation also starts hidden */
     if(_idle1419){if(t-(RT.barT1256||0)>1){RT.barT1256=t;updateBar1255()}requestAnimationFrame(tick1255);return} /* v1419 idle combat tick early-out, HUD 1Hz */
     if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
     RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
@@ -16531,7 +16531,7 @@ function buildUi1255(){
   if($id('rt1255')){ /* v1256 static HUD already in city from first paint; adopt it, only overlay canvas is module-owned */
     if(!$id('rtCanvas1255')){const oc=document.createElement('canvas');oc.id='rtCanvas1255';
       oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
-      document.body.appendChild(oc);RT.oc=oc}
+      if(!window.__overlayHidden1419)document.body.appendChild(oc);RT.oc=oc}
     updateBar1255();return}
   const st=document.createElement('style');st.textContent=`
 #mini{top:calc(10px + env(safe-area-inset-top,0px))!important;left:auto!important;
@@ -16612,7 +16612,7 @@ function buildUi1255(){
   document.body.appendChild(d);
   const oc=document.createElement('canvas');oc.id='rtCanvas1255';
   oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
-  document.body.appendChild(oc);RT.oc=oc;
+  if(!window.__overlayHidden1419)document.body.appendChild(oc);RT.oc=oc;
 }
 let barCache1255='';
 function updateBar1255(){
@@ -16684,7 +16684,7 @@ function updateBar1255(){
 function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
   return{x:r.left+r.width/2+(wx-cam.x)*cam.z,y:r.top+r.height/2+(wy-cam.y)*cam.z,z:cam.z}}
 function drawOverlay1255(){
-  if(!RT.oc)return;const oc=RT.oc;
+  if(!RT.oc)return;const oc=RT.oc;if(!oc.isConnected)document.body.appendChild(oc);if(oc.style.display)oc.style.display='';
   const _k1420=Math.min(1,(typeof DPR!=='undefined'&&DPR)||1); /* v1420 overlay backing follows main canvas ratio, not full 1920x1080 */
   const _ow1420=Math.max(1,Math.round(innerWidth*_k1420)),_oh1420=Math.max(1,Math.round(innerHeight*_k1420));
   if(oc.width!==_ow1420||oc.height!==_oh1420){oc.width=_ow1420;oc.height=_oh1420;RT.ocx1256=null}
@@ -17483,10 +17483,10 @@ function updateWorldChip1257(){if(!worldChip1257)return;const z=zone1257(),w=bag
  worldChip1257.style.borderColor=z.color}
 let _nodeKey1258='';function drawNodes1257(){if(!worldCanvas1257)return;
  if(!(/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene))){ /* v1420 fps1420 nodes exist only outside/sky/zone; market/city/interior never sizes/clears/composites the full-screen node canvas */
-  if(worldCanvas1257.style.display!=='none')worldCanvas1257.style.display='none';
+  if(worldCanvas1257.isConnected)worldCanvas1257.remove();
   window.__nodeCanvasHidden1420=true;_nodeKey1258='';return}
  window.__nodeCanvasHidden1420=false;
- if(worldCanvas1257.style.display==='none')worldCanvas1257.style.display='';
+ if(!worldCanvas1257.isConnected)document.body.appendChild(worldCanvas1257);if(worldCanvas1257.style.display)worldCanvas1257.style.display='';
  const key1258=scene+'|'+Math.round(hero.x/24)+'|'+Math.round(hero.y/24)+'|'+innerWidth+'x'+innerHeight;
  if(key1258===_nodeKey1258)return;_nodeKey1258=key1258; /* v1258 FPS root: full-screen canvas realloc+clear every 450ms */
  const g=worldCanvas1257.getContext('2d');
@@ -17506,8 +17506,7 @@ setTimeout(()=>{worldChip1257=document.createElement('div');
  worldChip1257.style.cssText='position:fixed;bottom:196px;left:50%;transform:translateX(-50%);z-index:40;display:none;background:rgba(12,8,24,.82);border:1px solid #ffd75e;border-radius:12px;padding:5px 12px;color:#fff;font:13px Tahoma;pointer-events:none;max-width:94vw;text-align:center';
  document.body.appendChild(worldChip1257);
  worldCanvas1257=document.createElement('canvas');
- worldCanvas1257.id='worldCanvas1257';worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none;display:none'; /* v1420 starts hidden, shown only in node scenes */
- document.body.appendChild(worldCanvas1257);
+ worldCanvas1257.id='worldCanvas1257';worldCanvas1257.style.cssText='position:fixed;inset:0;z-index:5;pointer-events:none';window.__worldCanvas1423=worldCanvas1257; /* v1423 created detached, attached only node scenes */
  setInterval(()=>{try{if(document.hidden)return;
   if(!(/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene))){drawNodes1257();return} /* v1420 safe scene: no chip/world work */
   updateWorldChip1257();drawNodes1257()}catch(e){}},900) /* v1258 FPS */},1200);
