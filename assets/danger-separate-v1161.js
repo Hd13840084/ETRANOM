@@ -17288,17 +17288,10 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
    for(let yy=Math.max(bb.y0,bb.y1-30);yy<bb.y1;yy++)
     for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*Wc+xx)*4;
      if(_d[o+3]>48&&Math.max(_d[o],_d[o+1],_d[o+2])<44&&Math.abs(xx-cxb)>54)_d[o+3]=0}
-   /* v1456 live v1455 NPC robe to ground, no legs/boots: actual NPC
-      path is this danger cell (v1455 split only hit main early cell).
-      Carve centre V from 56% height, deepen lower robe contrast. */
-   {const _cxm=(bb.x0+bb.x1)/2,_bh=Math.max(1,bb.y1-bb.y0);
-    for(let yy=bb.y0;yy<bb.y1;yy++){const t=(yy-bb.y0)/_bh;if(t<.56)continue;
-     const notch=c.width*(.018+(t-.56)*.22),_bw1457=bb.x1-bb.x0,_leg1457=Math.abs(xx-_cxm)>_bw1457*.05&&Math.abs(xx-_cxm)<_bw1457*.34; /* v1458 robe hem cut at 76%, wider leg columns (left NPC legs unclear beside arch live v1457) */
-     for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*c.width+xx)*4;if(_d[o+3]<=48)continue;
-      if(Math.abs(xx-_cxm)<notch||(t>.76&&!_leg1457)){_d[o+3]=0;continue}
-      if(t>.76){_d[o]*=.38;_d[o+1]*=.42;_d[o+2]*=.52;continue} /* solid dark leg column below hem */
-      const lum=(_d[o]+_d[o+1]+_d[o+2])/3,k=lum<90?1.35:lum<150?1.15:1.02;
-      _d[o]=Math.min(255,_d[o]*k+8);_d[o+1]=Math.min(255,_d[o+1]*k+8);_d[o+2]=Math.min(255,_d[o+2]*k+10)}}}
+   /* v1466 live v1465: painted NPC cells already carry styled legs and
+      boots (Ren/Darya inspected pixel-true); the v1456 V-carve plus
+      below-hem navy darkening mutilated robe/boots into flat navy
+      rectangles. Removed: whole painted cell untouched below head. */
    g.putImageData(_img,0,0);bb=denseBBox1279(_d,c.width,c.height)}
   /* v1382 npc-sole1382 live v1381 Ren shadow detached below feet: bbox bottom is coat tail, soles higher; measure bottommost dense row in central columns once */
   let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
@@ -17344,15 +17337,14 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
     animation is leg/boot strokes swinging inside the frame below. */
  x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
  /* v1456 NPC readable face + boots on actual danger path: enlarged
-    same-cell head crop at measured head axis, solid boots/light soles
-    under shortened split robe. */
+    same-cell head crop at measured head axis, painted boots untouched. */
  {const hcx=cell.__headX?((cell.__headX-bb.x0)/bw*W-W/2):0;
   x.save();x.beginPath();x.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);x.clip();
   x.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
   x.restore();
-  x.strokeStyle='#1b2942';x.lineWidth=Math.max(5,W*.145);x.lineCap='round';const _nsw1461=action==='walk'?Math.sin((((phase||0)%1)+1)%1*Math.PI*2)*.13:0;for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.24);x.lineTo(sd*W*.18+sd*_nsw1461*W,-H*.04-Math.max(0,sd*_nsw1461)*H*.05);x.stroke()} /* v1461 NPC legs swing inside unified frame, same style as hero */
-  x.fillStyle='#0c1322';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.18,-H*.026,W*.24,H*.060,0,0,7);x.fill();
-   x.strokeStyle='rgba(255,233,168,.95)';x.lineWidth=2.6;x.beginPath();x.ellipse(sd*W*.18,-H*.010,W*.17,H*.022,0,0,Math.PI);x.stroke()} /* v1458 bigger boots/light soles */}
+  /* v1466 no synthetic navy leg strokes / paddle boot ellipses over the
+     painted legs/boots: one unified painted cell only, no stuck-on
+     pieces, no fragmentation while moving. */}
  x.restore();return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
  const api=window.__animFrames1296;
@@ -17455,7 +17447,7 @@ const _drawHero1257=drawHero;drawHero=function(alpha){ /* v1320 no entry stamp: 
  const race=raceById1257(S.race1257),raceIdx=Math.max(0,RACES1257.indexOf(race));
  if(_lastHp1266!==null&&S.hp<_lastHp1266)_hitUntil1266=performance.now()+420;_lastHp1266=S.hp;
  if((!matureImg1295.complete||!raceAnimImg1266.complete)&&window.__drawDetailedHero1373&&window.__drawDetailedHero1373(hero.x,hero.y,scene==='in'?112:104,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){label(hero.x,hero.y-108,((typeof profileName!=='undefined'&&profileName)||S.heroName||'قهرمان')+' • سطح '+fa(S.lv),'#ffd75e',17,true);return} /* v1373 early final draw same unified detailed sprite; vector fallback deleted */
-if(S.cls==='gunner'&&window.__drawDetailedHero1372&&window.__drawDetailedHero1372(hero.x,hero.y,scene==='in'?112:104,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){window.__heroPainted1332=performance.now();return} /* v1378 label sole index screen plate */ /* v1375 FPS gunner bypass unused compose/pose/equip */
+if(S.cls==='gunner'&&window.__drawDetailedHero1372&&window.__drawDetailedHero1372(hero.x,hero.y,scene==='in'?104:100,hero.dir,hero.moving?hero.phase:T*.18,hero.moving)){window.__heroPainted1332=performance.now();return} /* v1378 label sole index screen plate */ /* v1375 FPS gunner bypass unused compose/pose/equip */
 const now=performance.now(),dead=S.hp<=0,hit=now<_hitUntil1266,attack=hero.actionT>0;
  const state=dead?5:hit?4:attack?3:hero.moving?(hero.running?2:1):0 /* v1278 live walking fragmented: one walk body while moving, never alternate idle/walk cells */;
  const phase=hero.moving?hero.phase*6.283:T*2.2,bob=dead||hit?0:hero.moving?Math.abs(Math.sin(phase))*4:Math.sin(phase)*1.2;

@@ -229,7 +229,7 @@ drawHero=function(alpha){
   const cu=S.custom1257||{};
   const d1442=design1442(cu,S.cls,race);window.__heroDesign1442=d1442.sig;
   const hScale=d1442.hScale,wScale=d1442.wScale;
-  const H=((typeof scene!=='undefined'&&scene==='in')?100:96)*Math.max(.92,Math.min(1.08,hScale)); /* v1454 live v1453 hero oversized vs NPCs, label detached: NPC-scale height, customization height clamped */
+  const H=((typeof scene!=='undefined'&&scene==='in')?104:100)*Math.max(.92,Math.min(1.08,hScale)); /* v1466 live v1465 hero shorter than NPCs (96 vs NPC 96 + head redraw, figure inside gun crop shorter): NPC-equal 100 outdoor / 104 interior, customization clamped */
   /* v1453 live v1452 wide blue-grey armour mass: full-gown cells are
      near-square (ice bw242/bh269 -> W~101 at H112) while NPCs read
      ~0.55-0.62H wide. Cap hero width at .64H (NPC proportions); the
