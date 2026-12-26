@@ -91,7 +91,7 @@
        Extended backdrop is built ONCE with mirrored plate edges (real
        scene pixels, no stretched smear), then one crop blit per frame. */
     if(!backCanvas862.__ext1386&&plateReady(im)){
-      const pad=480,ec=document.createElement('canvas');
+      const pad=320,ec=document.createElement('canvas'); /* v1389 fps1389 smaller extended backdrop, less memory/blit */
       ec.width=z.w+pad*2;ec.height=1760+pad*2;
       const eg=ec.getContext('2d');
       for(const mx of[-1,0,1])for(const my of[-1,0,1]){
@@ -101,7 +101,7 @@
     const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
     if(ext1386){const sx=Math.max(-pad1386,vb.x0),sy=Math.max(-pad1386,vb.y0);
       const sw=Math.min(z.w+pad1386,vb.x1)-sx,sh=Math.min(1760+pad1386,vb.y1)-sy;
-      if(sw>0&&sh>0)x.drawImage(ext1386,sx+pad1386,sy+pad1386,sw,sh,sx-1,sy-1,sw+2,sh+2)}
+      if(sw>0&&sh>0){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(ext1386,sx+pad1386,sy+pad1386,sw,sh,sx-1,sy-1,sw+2,sh+2);x.restore()}} /* v1389 backdrop blit medium smoothing, never high per frame */
     else{const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
       const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
       if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx-1,sy-1,sw+2,sh+2)}
@@ -181,7 +181,7 @@
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       /* v1369 npc-label1369 fallback guest label removed, direct plate sole */}}});
-    window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
+    window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])-40&&hero.x<px862(r[2])+40&&hero.y>py862(r[1])&&hero.y<py862(r[3])+64); /* v1389 crate1389 live v1386 hero over crate: depth-sort before front piece until feet clear south edge+64 */ /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(1,1) /* v1373 hero/NPC same interior scale */ /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
