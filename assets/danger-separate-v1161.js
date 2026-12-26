@@ -1009,7 +1009,7 @@ AREAS.z1_2={
     for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
       if(dist(px,py,430+Math.cos(a)*168,1460+Math.sin(a)*72)<26)return true}
     if(px>282&&px<448&&py>356&&py<516)return true;
-    return false;
+    return !!(window.__region1AreaSolid1400&&window.__region1AreaSolid1400('z1_2',px,py)); /* v1400 region1 area2 prop exact collision */
   },
   draw(cam,ents){
     groundThorn(cam);richThornDetail1181(cam);
@@ -1028,6 +1028,7 @@ AREAS.z1_2={
       signPost(1320,1660,'اردوگاه خارپیمایان ←'),
       signPost(1320,680,'ویرانهٔ باغ خار ←'),
       signPost(700,1400,'زیارتگاه رز خار ↙'));
+    if(window.__region1AreaProps1400)ents.push(...window.__region1AreaProps1400('z1_2'));
   }
 };
 
@@ -1364,7 +1365,7 @@ AREAS.z1_3={
       if(dist(px,py,360+Math.cos(a)*168,1120+Math.sin(a)*72)<26)return true}
     if(dist(px,py,232,1158)<38||dist(px,py,488,1158)<38)return true;
     if(px>730&&px<850&&py>390&&py<470)return true; /* watch footprint, climb clear */
-    return false;
+    return !!(window.__region1AreaSolid1400&&window.__region1AreaSolid1400('z1_3',px,py));
   },
   draw(cam,ents){
     groundGen(cam,'#46352a','rgba(96,74,52,.55)','rgba(64,48,36,.6)',
@@ -1383,6 +1384,7 @@ AREAS.z1_3={
     ROCKS1182.forEach((r,k)=>ents.push(rock(r[0],r[1],r[2],k+29)));
     LANTERNS1182.forEach((l,k)=>ents.push(ashLantern1182(l[0],l[1],k*1.9+3)));
     ents.push(ashCamp1182(),ashRuins1182(),ashShrine1182(),ashWatch1182());
+    if(window.__region1AreaProps1400)ents.push(...window.__region1AreaProps1400('z1_3'));
   }
 };
 const STONES4=[[690,1196],[782,1118],[700,1038],[792,958],[716,884]];
@@ -1858,7 +1860,7 @@ AREAS.z1_4={
     if(px>1540&&px<1740&&py>500&&py<670)return true; /* hut footprint */
     for(const c of[[1492,640],[1792,636]])
       if(dist(px,py,c[0],c[1])<38)return true;
-    return false;
+    return !!(window.__region1AreaSolid1400&&window.__region1AreaSolid1400('z1_4',px,py));
   },
   draw(cam,ents){
     groundGen(cam,'#4a5a34','rgba(104,128,66,.55)','rgba(70,92,46,.6)',
@@ -1876,6 +1878,7 @@ AREAS.z1_4={
     TREES1183.forEach((t,k)=>ents.push(plainTree1183(t[0],t[1],t[2],k*1.37+47)));
     ROCKS1183.forEach((r,k)=>ents.push(plainRock1183(r[0],r[1],r[2],k+37)));
     LANTERNS1183.forEach((l,k)=>ents.push(ashLantern1182(l[0],l[1],k*1.9+7)));
+    if(window.__region1AreaProps1400)ents.push(...window.__region1AreaProps1400('z1_4'));
   }
 };
 
@@ -2329,7 +2332,7 @@ AREAS.z1_5={
     for(const px2 of[1196,1644])for(const py2 of[500,628])
       if(dist(px,py,px2,py2)<38)return true;
     if(dist(px,py,1260,626)<38||dist(px,py,1580,626)<38)return true;
-    return false;
+    return !!(window.__region1AreaSolid1400&&window.__region1AreaSolid1400('z1_5',px,py));
   },
   draw(cam,ents){
     groundGen(cam,'#3d3226','rgba(88,72,50,.55)','rgba(56,46,34,.6)',null);
@@ -2348,6 +2351,7 @@ AREAS.z1_5={
     ROCKS1184.forEach((r,k)=>ents.push(rootRock1184(r[0],r[1],r[2],k+47)));
     LANTERNS1184.forEach((l,k)=>ents.push(ashLantern1182(l[0],l[1],k*1.9+11)));
     VENTS.forEach((v,k)=>ents.push(vent(v[0]+500,v[1]+300,k*3.1+6)));
+    if(window.__region1AreaProps1400)ents.push(...window.__region1AreaProps1400('z1_5'));
   }
 };
 
@@ -17269,6 +17273,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  else if(action==='walk'){ /* v1382 npc-walk1382 alternating leg halves + counter upper, not sliding */
   const sw=Math.sin((phase||0)*Math.PI*2)*9,split=.54,ov=bw*.03; /* v1384 npc-walk1384 deeper swing */
   x.drawImage(cell,bb.x0,bb.y0,bw,bh*split,-W/2-sw*.4,-H,W,H*split);
+  x.drawImage(cell,bb.x0+bw*.42,bb.y0+bh*split,bw*.16,bh*(1-split),-W*.08,-H+H*split,W*.16,H*(1-split)); /* v1400 cage1400 centre coat strip closes leg-half V gap showing counter verticals */
   x.drawImage(cell,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
   x.drawImage(cell,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
  }else x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);

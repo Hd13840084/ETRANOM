@@ -94,12 +94,13 @@
   function solid862(px,py,b){
     const L=layout862(b||curB),z=L.z;
     if(px<54||px>z.w-54||py<260||py>1732)return true;
-    if(py>1600&&Math.abs(px-L.exit[0])<72){ /* exit corridor always open */
+    if(py>1600&&Math.abs(px-L.exit[0])<46){ /* v1400 collision1400 live v1399 ring overlapped wooden door edge inside arch: corridor 72->46 so footprint probes keep ring inside opening, pillars solid below */
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
         dist(px,py,g0.x,g0.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */}
     if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<46 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
+    if(py>1580&&(Math.abs(px-(L.exit[0]-82))<34||Math.abs(px-(L.exit[0]+82))<34))return true; /* v1400 gate pillars exact solid, centre lane open */
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
       const fy=r[1]; /* v1361 stall1361 live v1360 hero torso on fruit bowls legs over crate: top 22% of stall rect was walkable/savable, whole visible furniture rect solid now, path south of stall stays open */
@@ -208,12 +209,14 @@
     const ents=[];let keeperBody1398=false,guestBody1398=false; /* v1398 npc1398 label only after body drew */
     ents.push({y:L.keeper[1],f:()=>{ /* v1332 Ren keeper body1332: mature detailed NPC body final draw in city interiors, never label-only/unseen keeper; attached contact shadow in mature draw */
       keeperBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(L.keeper[0],L.keeper[1],b.id,'',1,false));
+      if(!keeperBody1398&&window.__drawInteriorNpcEarly1400)keeperBody1398=!!window.__drawInteriorNpcEarly1400(L.keeper[0],L.keeper[1],b.id,1,false); /* v1400 npc1400 correct 4x3 cell before danger module, no giant crop/label-only */
       if(!keeperBody1398)keeperBody1398=drawFrame(npcGrounded,keeperF.idx,L.keeper[0],L.keeper[1],
         scale862(b),1,1,0,Math.sin(T*.45)*.004,
         {cols:19,cell:160,sway:Math.sin(T*.55)*.7})===true;}});
     ents.push({y:gp.y,f:()=>{ /* v1332 guest detailed body1332: Darya mature detailed body, attached shadow, label glued */
       const st=guestErrandState729(b);
       guestBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking));
+      if(!guestBody1398&&window.__drawInteriorNpcEarly1400)guestBody1398=!!window.__drawInteriorNpcEarly1400(gp.x,gp.y,'guest',gp.dir,gp.walking);
       if(!guestBody1398)guestBody1398=drawFrame(npcGrounded,guestF.idx,gp.x,gp.y,scale862(b),gp.dir,1,0,
         gp.walking?.012*gp.dir:0,
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,

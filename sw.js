@@ -1,10 +1,28 @@
-/* v1398 fps1398 reload root: 244 versioned modules + multi-MB sheets
-   refetched/revalidated every reload (bodies absent 10s, FPS 8-19).
-   Cache-first ONLY for versioned asset URLs (changed files cache-bust
-   by ?v= query, so stale code cannot win); page/network-first else.
+/* v1400 fps1400 live v1399 reload labels+shadows bodies absent,
+   FPS10->13 avg21: SW registered only on window load, first visit
+   module fetches were uncontrolled and reload refetched 246 modules.
+   Register immediately (index), precache versioned modules on
+   install in background batches, cache-first ONLY versioned assets.
    No auth/API caching, no credentials. */
-const CACHE='etranom-assets-v1398';
-self.addEventListener('install',e=>{self.skipWaiting()});
+const CACHE='etranom-assets-v1400';
+self.addEventListener('install',e=>{
+  self.skipWaiting();
+  e.waitUntil((async()=>{
+    try{
+      const res=await fetch('index.html',{cache:'no-store'});
+      const html=await res.text();
+      const urls=[...html.matchAll(/data-module1241="([^"]+)"/g)]
+        .map(m=>m[1]);
+      const c=await caches.open(CACHE);
+      for(let i=0;i<urls.length;i+=24){
+        await Promise.allSettled(urls.slice(i,i+24).map(async u=>{
+          if(await c.match(u))return;
+          const r=await fetch(u);
+          if(r&&r.ok)await c.put(u,r)}));
+      }
+    }catch(_){}
+  })());
+});
 self.addEventListener('activate',e=>{e.waitUntil(
   caches.keys().then(ks=>Promise.all(
     ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
