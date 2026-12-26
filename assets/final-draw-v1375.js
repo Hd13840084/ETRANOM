@@ -21,18 +21,17 @@ function heroLabel(){
  const name=(typeof profileName!=='undefined'&&profileName)||
   (typeof S!=='undefined'&&S.heroName)||'قهرمان';
  const H=heroH(),y=hero.y-(H+12);
- metrics.label={x:hero.x,y,headY:hero.y-H,gap:12,text:name};
- if(prevLabel)prevLabel(hero.x,y,name+' • سطح '+fa(S.lv),'#ffd75e',17,true);
+ metrics.label={x:hero.x,y,headY:hero.y-H,gap:12,text:name,path:'index-final-screen-sole'}; /* v1378 double label root: queued world plate + index screen plate; final layer never labels, index screen plate sole */
 }
 drawHeroRing=function(){
  x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
  x.globalAlpha=1;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
- x.beginPath();x.ellipse(hero.x,hero.y+1,46,9,0,0,7);x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-1,44,7,0,0,7);x.stroke();
  x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
- x.beginPath();x.ellipse(hero.x,hero.y+1,46,9,0,0,7);x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-1,44,7,0,0,7); /* v1378 ring centre under soles */x.stroke();
  x.restore();
- metrics.ring={cx:hero.x,cy:hero.y+1,rx:46,ry:9,feetY:hero.y,
-  centreOffsetY:1,shadowCentreY:hero.y+1};
+ metrics.ring={cx:hero.x,cy:hero.y-1,rx:44,ry:7,feetY:hero.y,
+  centreOffsetY:-1,shadowCentreY:hero.y-1};
 };
 drawHero=function(alpha){
  x.globalAlpha=1;x.globalCompositeOperation='source-over';
