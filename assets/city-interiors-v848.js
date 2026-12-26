@@ -104,14 +104,14 @@
         dist(px,py,g0.x,g0.y)<46}
     if(py>1640)return true;
     if(py>1408&&(px<430||px>978))return true;
-    if(py>1580&&(Math.abs(px-(L.exit[0]-82))<34||Math.abs(px-(L.exit[0]+82))<34))return true;
+    if(py>1540&&(Math.abs(px-(L.exit[0]-82))<46||Math.abs(px-(L.exit[0]+82))<46))return true; /* v1471 arch pillars solid to visible body, hero never clips arch */
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
       const fy=r[1]; /* v1361 stall1361 live v1360 hero torso on fruit bowls legs over crate: top 22% of stall rect was walkable/savable, whole visible furniture rect solid now, path south of stall stays open */
       if(u>r[0]-.055&&u<r[2]+.055&&v>fy-.01&&v<r[3]+.055) /* v1367 crate-push1367 live v1366 ring overlaps crate corner: margin .04->.055 */return true; /* v1365 crate-margin1365 live v1364 ring overlaps crate edge: furniture solid expanded by ring radius, feet+ring stay on open floor, exit lane exception above kept */
     }
     for(const pr of PROPS1397[(b||curB).id]||[]){
-      const ex=(px-pr[1])/(pr[4]+16),ey=(py-pr[2])/(pr[5]+12);
+      const ex=(px-pr[1])/(pr[4]+26),ey=(py-pr[2])/(pr[5]+14); /* v1471 prop ellipse = visible crate/barrel body + feet */
       if(ex*ex+ey*ey<1)return true} /* v1397 exact ellipse = visible prop body + feet */
     const g=guestPos862(b||curB);
     return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||

@@ -7,7 +7,7 @@ const img=new Image();img.decoding='async';img.src='assets/races-balanced-v1412.
 const mature1464=new Image();mature1464.decoding='async';mature1464.src='assets/hero-mature-v1373.webp?v=1378';
 const gunner1464=new Image();gunner1464.decoding='async';gunner1464.src='assets/hero-gunner-unified-v1373.webp?v=1378';
 const rifle1464=new Image();rifle1464.decoding='async';rifle1464.src='assets/gun-rifle-horizontal-v1375.webp?v=1378';
-const brute1469=window.__heroBrute1470||(window.__heroBrute1470=new Image());brute1469.decoding='async';let _bruteRetry1470=0;brute1469.onerror=()=>{if(_bruteRetry1470++<6)setTimeout(()=>{brute1469.src='assets/hero-gunner-brute-v1470.webp?v=1470&cb='+Date.now()},400*_bruteRetry1470)};if(!brute1469.src)brute1469.src='assets/hero-gunner-brute-v1470.webp?v=1470'; /* v1470 shared preloaded full-plate brute gunner, retry deploy race */
+const brute1469=window.__heroBrute1471||(window.__heroBrute1471=new Image());brute1469.decoding='async';let _bruteRetry1471=0;brute1469.onerror=()=>{if(_bruteRetry1471++<6)setTimeout(()=>{brute1469.src='assets/hero-gunner-brute-v1471.webp?v=1471&cb='+Date.now()},400*_bruteRetry1471)};if(!brute1469.src)brute1469.src='assets/hero-gunner-brute-v1471.webp?v=1471'; /* v1470 shared preloaded full-plate brute gunner, retry deploy race */
 function row1464(race,cu){const female=cu&&cu.gender==='زن';
  return /^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
  :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
@@ -254,11 +254,11 @@ drawHero=function(alpha){
   const W=H*.52*Math.max(.94,Math.min(1.10,wScale)); /* feature/equip width, NPC proportions */
   const rowM1464=row1464(race,cu);
   const colM1464={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[S.cls]??0;
-  const brute1469use=gunner1464cls&&rowM1464===1&&brute1469.complete&&brute1469.naturalWidth;
+  const brute1469use=gunner1464cls&&rowM1464===1&&brute1469.complete&&brute1469.naturalWidth;if(gunner1464cls&&rowM1464===1&&!brute1469use)return true; /* v1471 never old bare crop while full-plate sprite loads */
   const srcM1464=brute1469use?[0,0,brute1469.naturalWidth,brute1469.naturalHeight]
    :gunner1464cls?[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]][rowM1464]
    :[colM1464*(mature1464.naturalWidth/6),rowM1464*(mature1464.naturalHeight/4),mature1464.naturalWidth/6,mature1464.naturalHeight/4];
-  const bc1469=base1465(brute1469use?brute1469:base1464,srcM1464,(brute1469use?'b1470':gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464));
+  const bc1469=base1465(brute1469use?brute1469:base1464,srcM1464,(brute1469use?'b1471':gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464));
   const Wcrop1464=bc1469.width*H/bc1469.height;
   const dx1464=brute1469use?-Wcrop1464*.60:gunner1464cls?-Wcrop1464*.374:-Wcrop1464/2;
   const hx1453=0; /* painted head axis centred by dx1464 */
