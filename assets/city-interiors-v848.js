@@ -58,7 +58,7 @@
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
-      const fy=r[3]-(r[3]-r[1])*.42;
+      const fy=r[3]-(r[3]-r[1])*.78; /* v1360 stall1360 live v1359 hero feet inside fruit box: solid covered only lower 42% of stall, legs columns in box; block 78% depth, path south of stall stays open */
       if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
     }
     const g=guestPos862(b||curB);
@@ -170,10 +170,12 @@
       label(gp.x,gp.y-(scale862(b)+6), /* v1332 guest/Darya label glued to measured head top, never detached */
         (st==='ready'?'✅ ':st==='active'?'📜 ':'')+
         guestOf721(b).name+' — '+guestOf721(b).role,b.acc,17,true)}}});
+    window.__heroDepth1360=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1360 depth1360 live v1359 fragmented rectangular hero over stall: behind-stall hero depth-sorts before stall front piece, never repainted over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
       x.scale(76/96,76/96) /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
+      if(window.__heroDepth1360){drawHeroRing();drawHero(1)} /* v1360 depth1360 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
