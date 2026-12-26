@@ -176,13 +176,22 @@ function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face
    rifle design (length/grade/glow) and stays a horizontal rifle, bullet
    only, never shield/bow. Non-equippable potion/scroll use gets its own
    exact in-hand design animation. */
-function equipped1444(){const out=[];try{const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
- for(const k of Object.keys(eq))if(eq[k])out.push(k+'='+eq[k]);
- const rg=(S.regionGear&&S.regionGear.equipped)||{};
- for(const k of Object.keys(rg))if(rg[k])out.push('rg:'+k+'='+rg[k]);
- if(!out.length&&typeof window.__equipVisual1257==='function') /* v1495 starter gear lives in equipVisual, sourcePack empty: design sig must include worn starter weapon+armor */
-  for(const e of window.__equipVisual1257())out.push(e)}catch(_){}
+function equipped1444(){const out=[];try{
+ /* v1501 item6 fault: old path used raw sourcePack/regionGear whenever
+    ANY item was equipped, so starter weapon/armor still worn (per
+    equipVisual1257, which merges starter+source+region per kind) vanished
+    from the design identity, and source+region same-kind double-counted.
+    equipVisual1257 is the one worn-set truth on every path. */
+ if(typeof window.__equipVisual1257==='function')
+  for(const e of window.__equipVisual1257())out.push(e.kind+'='+e.id);
+ else{const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
+  for(const k of Object.keys(eq))if(eq[k])out.push(k+'='+eq[k])}}catch(_){}
  return out.sort()}
+function wornAgg1501(worn){if(!worn.length)return{scale:1,lift:0,glows:[]};
+ const avg=k=>worn.reduce((a,w)=>a+w[k],0)/worn.length;
+ return{scale:Math.max(.97,Math.min(1.05,avg('scale'))),
+  lift:Math.max(-3,Math.min(3,Math.round(avg('lift')))),
+  glows:[...new Set(worn.map(w=>w.glow))].slice(0,3)}}
 function itemDesign1444(race,cls,customSig,dir,frame){
  let items=equipped1444();
  if(cls==='gunner')items=items.filter(i=>!/offhand|سپر|shield/i.test(i)); /* v1495 gunner never shield/offhand in design identity */
@@ -254,6 +263,9 @@ drawHero=function(alpha){
  try{
   const race=(typeof S!=='undefined'&&(S.race1257||S.race))||'human'; /* v1440 race1257 authoritative: stale S.race switched orc->ice body after modules loaded */ if(typeof S!=='undefined'){S.race1257=race;S.race=race}
   const idx=RACES.indexOf(race);try{window.__heroDesign1442=design1442(S.custom1257||{},S.cls,race).sig}catch(_){} /* v1442 design identity even while atlas decodes */
+  try{const _id1501=itemDesign1444(race,S.cls,window.__heroDesign1442,(typeof hero!=='undefined'&&hero.dir<0)?-1:1,0);
+   const _wa1501=wornAgg1501(_id1501.worn);window.__heroItemDesign1444=_id1501.sig;
+   window.__wornApplied1501={items:_id1501.items,scale:+_wa1501.scale.toFixed(3),lift:_wa1501.lift,glows:_wa1501.glows}}catch(_){} /* v1501 worn identity even while sprite decodes, never stale */
   if(idx<0)return prev.apply(this,arguments);
   const gunner1464cls=S.cls==='gunner';
   const base1464=gunner1464cls?gunner1464:mature1464;
@@ -299,12 +311,21 @@ drawHero=function(alpha){
    x.strokeStyle=d1442.aura;x.lineWidth=2.5;x.beginPath();
    x.ellipse(hero.x,hero.y-4,26,7,0,0,7);x.stroke();x.restore()}
   /* v1465 no equipment overlay on mature base */
-  x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
+  const id1501=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120));
+  const wa1501=wornAgg1501(id1501.worn);
+  window.__heroItemDesign1444=id1501.sig;
+  window.__wornApplied1501={items:id1501.items,scale:+wa1501.scale.toFixed(3),lift:wa1501.lift,glows:wa1501.glows};
+  /* v1501 worn set glow is part of the whole figure: ground rings in the
+     exact worn items' glow colours, integrated with contact shadow,
+     never a floating overlay piece or colour wash over the body. */
+  wa1501.glows.forEach((g,i)=>{x.save();x.globalAlpha=.34-i*.08;
+   x.strokeStyle=g;x.lineWidth=2;x.beginPath();
+   x.ellipse(hero.x,hero.y-3.5-i*1.6,23+i*3.5,5+i*1.1,0,0,7);x.stroke();x.restore()});
+  x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0)-wa1501.lift);
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
-  x.scale(dir,1);
+  x.scale(dir*wa1501.scale,wa1501.scale); /* v1501 feet-anchored: worn scale changes whole character, feet stay grounded */
   try{if(x.filter&&x.filter!=='none')x.filter='none'}catch(_){} /* v1475 filter state write per hero frame forces raster state flush */ /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
   /* v1465 no synthetic behind features */
-  window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   /* v1447 one whole opaque cell: no split bands/cuts across the body */
   /* v1464 one whole approved mature body: natural head/face, solid
      plate or cloth, thick painted legs/boots. No crop/squeeze/recolor

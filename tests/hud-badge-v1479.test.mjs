@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1500'"),'build v1481');
-assert(index.includes('assets/main.js?v=1500'),'main v1481');
-assert(index.includes('portrait-body-hud-v1440.js?v=1500'),'hud module v1481');
-assert(index.includes('content="2026-12-27-etranom-v1500"'),'meta v1481');
+assert(main.includes("BUILD='2026-12-27-etranom-v1501'"),'build v1481');
+assert(index.includes('assets/main.js?v=1501'),'main v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1501'),'hud module v1481');
+assert(index.includes('content="2026-12-27-etranom-v1501"'),'meta v1481');
 // badge visible text: extract and execute the real formatter
 const fnSrc=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
 const badgeText1481=vm.runInNewContext(fnSrc+';badgeText1481');
