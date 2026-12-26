@@ -3,11 +3,11 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1481'"),'build v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1482'"),'build v1478');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1481'),'hud module v1478');
+assert(index.includes('portrait-body-hud-v1440.js?v=1482'),'hud module v1478');
 assert(index.includes('city-interiors-v848.js?v=1473'),'interiors v1473');
-let style=(index.match(/<style id="hudFinal1481">([\s\S]*?)<\/style>/)||[])[1]||'',fsCalls=0,listeners={};
+let style=(index.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
  document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
  head:{appendChild(){}},getElementById:()=>null,fullscreenElement:null,
@@ -23,7 +23,7 @@ for(const [w,h] of sizes){
  assert(m.mini<=148&&m.skill<=232,`${w}x${h} mini/skill bounded`);
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
 }
-for(const t of ['--hudU:clamp(23px,min(7.4svh,8.5svw),64px)','100dvh','env(safe-area-inset-top',
+for(const t of ['--hudU:clamp(28px,8.2svw,36px)','100dvh','env(safe-area-inset-top',
  'body #mini{','body #quick{','grid-template-columns:repeat(2','body #rtSkills{',
  'data-slot="manual"','data-slot="potion"','body #joy{','body .rtBar{',
  'body #skyPill1434{','body #questTrack{','body #act{'])

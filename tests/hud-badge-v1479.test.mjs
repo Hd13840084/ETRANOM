@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1481'"),'build v1481');
-assert(index.includes('assets/main.js?v=1481'),'main v1481');
-assert(index.includes('portrait-body-hud-v1440.js?v=1481'),'hud module v1481');
-assert(index.includes('content="2026-12-27-etranom-v1481"'),'meta v1481');
+assert(main.includes("BUILD='2026-12-27-etranom-v1482'"),'build v1481');
+assert(index.includes('assets/main.js?v=1482'),'main v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1482'),'hud module v1481');
+assert(index.includes('content="2026-12-27-etranom-v1482"'),'meta v1481');
 // badge visible text: extract and execute the real formatter
 const fnSrc=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
 const badgeText1481=vm.runInNewContext(fnSrc+';badgeText1481');
@@ -17,7 +17,7 @@ assert.equal(badgeText1481(12,11,7,2.4,0,'v1481'),
 assert(main.includes('__dispProbe1479'),'ceiling rAF probe');
 assert(main.includes('badgeText1481(f,'),'frame uses formatter');
 // layout model: every rect + slot inside viewport with margin, zero overlap
-let style=(index.match(/<style id="hudFinal1481">([\s\S]*?)<\/style>/)||[])[1]||'';
+let style=(index.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'';
 const ctx={console,setInterval:()=>0,addEventListener:()=>{},
  document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
  head:{appendChild(){}},getElementById:()=>null,fullscreenElement:null,
@@ -45,7 +45,7 @@ for(const [w,h] of sizes){
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] allInside=true`);
 }
 for(const t of ['body #mini{display:block!important','white-space:pre-line!important',
- 'max-width:min(46vw,380px)!important','data-slot="mount"','data-slot="manual"',
+ 'max-width:var(--badgeW)!important','data-slot="mount"','data-slot="manual"',
  'body #pot{display:none!important}'])
  assert(style.includes(t),'css '+t);
 assert(!style.includes('max-width:104px'),'portrait badge not truncated');

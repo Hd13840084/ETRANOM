@@ -5,34 +5,34 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 // authoritative layer: last <style> in <head>, present from first paint
 const head=index.slice(0,index.indexOf('</head>'));
 const styles=[...head.matchAll(/<style[^>]*>/g)].map(m=>m[0]);
-assert(styles[styles.length-1].includes('hudFinal1481'),'final HUD style is last in head: '+styles.join(','));
-const css=(head.match(/<style id="hudFinal1481">([\s\S]*?)<\/style>/)||[])[1]||'';
+assert(styles[styles.length-1].includes('hudFinal1482'),'final HUD style is last in head: '+styles.join(','));
+const css=(head.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'';
 assert(css.length>8000,'final css present');
 // module no longer injects a diverging style layer
 assert(!hud.includes("createElement('style')"),'portrait module style injection removed');
 // parse actual CSS constants (model cannot diverge from stylesheet)
 const num=(re)=>{const m=css.match(re);assert(m,'css '+re);return parseFloat(m[1])};
-const uCap=num(/--hudU:clamp\(23px,min\(7\.4svh,8\.5svw\),([\d.]+)px\)/);
-const miniCap=num(/--hudMini:min\(([\d.]+)px,calc\(var\(--hudU\)\*2\.3\)\)/);
+const uCap=num(/--hudU:clamp\(28px,min\(7\.6svh,8\.5svw\),([\d.]+)px\)/);
+const miniCap=num(/--hudMini:min\((148)px,calc\(var\(--hudU\)\*2\.9\)\)/);
 const skillU=num(/#rtSkills\{[^}]*width:calc\(var\(--hudU\)\*([\d.]+)\)/);
 const skillBottom=num(/#rtSkills\{[^}]*bottom:calc\(([\d.]+)px/);
 const manual=num(/data-slot="manual"\]\{left:calc\(var\(--hudU\)\*([\d.]+)\)!important;top:calc\(var\(--hudU\)\*[\d.]+\)!important;bottom:auto!important;width:calc\(var\(--hudU\)\*([\d.]+)\)/);
-assert(css.includes('body #toast{position:fixed!important;top:calc(14px + var(--hudU)*.92'),'toast top pill');
+assert(css.includes('body #toast{position:fixed!important;top:var(--toastTop)!important;bottom:var(--toastBottom)!important'),'toast pill');
 assert(css.includes('max-height:46px!important'),'toast max-height');
 assert((index.match(/id="toast"/g)||[]).length===1,'single toast element');
 assert(main.includes('setTimeout(()=>e.style.opacity=0,2600)'),'toast auto-dismiss');
 // rects computed from parsed CSS at required sizes
 for(const [w,h] of [[1920,959],[1920,1080],[915,412],[915,342],[412,915]]){
-  const u=Math.max(23,Math.min(uCap,h*.074,w*.085));
-  const mini=h>w?Math.min(68,u*2.3):Math.min(miniCap,u*2.3);
-  const orb=u*.92,skill=u*skillU;
+  const u=h>w?Math.max(28,Math.min(36,w*.082)):h<400?Math.max(24,Math.min(30,h*.074)):Math.max(28,Math.min(uCap,h*.076,w*.085));
+  const mini=h>w?Math.min(74,w*.20):Math.min(miniCap,u*2.9);
+  const orb=u*.95,skill=u*skillU;
   const rects={mini:{x:w-6-mini,y:6,w:mini,h:mini},
-    quick:{x:w-18-mini-(orb*2+6),y:6,w:orb*2+6,h:orb*2+6},
+    quick:{x:w-16-mini-(orb*2+5),y:8,w:orb*2+5,h:orb*2+5},
     orbs:{x:w/2-(orb*3+12)/2,y:6,w:orb*3+12,h:orb},
     skills:{x:w-14-skill,y:h-skillBottom-skill,w:skill,h:skill},
     manual:{x:w-14-skill+u*2.2,y:h-skillBottom-skill+u*2.2,w:u*1.35,h:u*1.35},
     joy:{x:8,y:h-8-u*2.2,w:u*2.2,h:u*2.2}};
-  if(h>w)rects.quick={x:w-6-(orb*2+6),y:14+mini,w:orb*2+6,h:orb*2+6};
+  if(h>w)rects.quick={x:w-8-(u*.92*2+5),y:16+mini,w:u*.92*2+5,h:u*.92*2+5};
   for(const [k,r] of Object.entries(rects))
     assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,`${w}x${h} ${k} inside ${JSON.stringify(r)}`);
   assert(!(w/2>=rects.skills.x&&h/2>=rects.skills.y),'centre free '+w+'x'+h);
@@ -41,7 +41,7 @@ for(const [w,h] of [[1920,959],[1920,1080],[915,412],[915,342],[412,915]]){
 }
 // honest badge: served build shown, never want version
 assert(!index.includes("+want[0]+' ⟳'")&&!index.includes("+w[0]+' ⟳'"),'index badge never claims want build');
-assert(main.includes("(BUILD.match(/v\\d+$/)||[''])[0]+(window.__badgeOlder1203?' \\u27f3':'')"),'frame badge served build');
+assert(main.includes('badgeOlder1482(BUILD,window.__badgeWant1220)'),'frame badge older recomputed from BUILD');
 // strict ceiling + median ms executed for real
 const src=main.match(/function badgeText1481[\s\S]*?function smoothMs1481\(prev,raw\)\{[^}]*\}/)[0];
 const {badgeText1481,snapHz1481,medianMs1481,smoothMs1481}=vm.runInNewContext(src+';({badgeText1481,snapHz1481,medianMs1481,smoothMs1481})');
