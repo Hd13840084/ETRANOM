@@ -16222,7 +16222,7 @@ startBattle=function(mob){
         }
       }
     }
-    toast((mob&&mob.mob?mob.mob:'حریف')+' — روی نقشه بجنگ؛ دکمه‌های مهارت و غلت پایین صفحه‌اند');
+    toast('روی نقشه بجنگ؛ دکمه‌های مهارت و غلت پایین صفحه‌اند'); /* v1448 no monster name shown */
     snd1255(520);return f;
   }catch(e){return null}
 };
@@ -16238,7 +16238,7 @@ window.rtManual1268=function(){if(calm1255())return;
  if(d>range){if(typeof moveTarget!=='undefined')moveTarget={x:p.x-(p.x-hero.x)/d*range*.8,y:p.y-(p.y-hero.y)/d*range*.8};
   return toast('به سوی هدف می‌روی؛ وقتی رسیدی شمشیر را بزن.')}
  const t=nowS();if(t<(RT.manualCd1268||0))return;RT.manualCd1268=t+(range>=300?1.15:.92);
- hero.actionT=.45;
+ hero.actionT=.45;hero.skillAnim1429={id:'manual1448',name:'حمله دستی',shape:window.__autoShape1257?window.__autoShape1257():'orb',color:'#ffe9a8',cls:S.cls,heal:false,aoe:0,start:performance.now(),dur:450}; /* v1448 manual attack exact body/weapon animation */
  if(range>=300){RT.proj.push({x:hero.x+(S.cls==='gunner'?hero.dir*52:(hero.dir<0?-31:31)),y:hero.y-(S.cls==='gunner'?48:54), /* v1309 bullet spawns at composed rifle muzzle, never bow/body centre */ /* v1292 launch from weapon hand, not body centre picture */tx:p.x,ty:p.y-50,t:0,life:.34,foe:f,
    sk:{mult:1,color:'#ffe9a8',name:'حمله دستی',shape:window.__autoShape1257?window.__autoShape1257():'orb'},
    color:'#ffe9a8',shape:window.__autoShape1257?window.__autoShape1257():'orb'});
@@ -16520,7 +16520,7 @@ function tick1255(){
         moveTarget={x:p.x-(p.x-hero.x)/d*range*.8,y:p.y-(p.y-hero.y)/d*range*.8};
       RT.atkT-=dt;
       if(d<=range&&RT.atkT<=0&&!RT.cast){
-        RT.atkT=range>=300?1.15:.92;hero.actionT=.45;hero.lastInput1253=Date.now();
+        RT.atkT=range>=300?1.15:.92;hero.actionT=.45;hero.lastInput1253=Date.now();hero.skillAnim1429={id:'auto1448',name:'حمله خودکار',shape:window.__autoShape1257?window.__autoShape1257():'orb',color:'#ffe9a8',cls:S.cls,heal:false,aoe:0,start:performance.now(),dur:450}; /* v1448 auto attack exact body/weapon animation */
         if(range>=300)RT.proj.push({x:hero.x+(S.cls==='gunner'?hero.dir*52:(hero.dir<0?-31:31)),y:hero.y-(S.cls==='gunner'?48:54), /* v1309 bullet spawns at composed rifle muzzle, never bow/body centre */ /* v1292 launch from weapon hand, not body centre picture */tx:p.x,ty:p.y-50,t:0,life:.34,foe:f,
           sk:{mult:1,color:'#ffe9a8',name:'حمله خودکار',shape:window.__autoShape1257?window.__autoShape1257():'orb'},color:'#ffe9a8',shape:window.__autoShape1257?window.__autoShape1257():'orb'});if(window.__autoFx1257)window.__autoFx1257(p);
         else{fx1255((hero.x+p.x)/2,(hero.y+p.y)/2-40,'slash','#ffffff',110);damageFoe1255(f,1,null)}
@@ -16742,7 +16742,22 @@ function drawOverlay1255(){
     g.fillStyle=hp>.35?'#ff5252':'#ff1744';g.fillRect(c.x-w/2+1,c.y-103*c.z,(w-2)*hp,5)}
     if(f.hitFlash>0){g.fillStyle='rgba(255,255,255,.35)';
       g.beginPath();g.ellipse(c.x,c.y-46*c.z,44*c.z,58*c.z,0,0,7);g.fill()}
-    if(f.kind==='virtual'){g.font='64px serif';g.fillText((f.mob&&f.mob.mobIcon)||'👹',c.x,c.y-16*c.z)}
+    if(f.kind==='virtual'){/* v1448 virtual foe was an emoji picture; now the
+       exact painted full-frame monster body of its region/area/slot,
+       animated frames + bob + contact shadow, no name plate */
+      const rg=(f.mob&&(f.mob.region||(f.mob.def&&f.mob.def.region)))||1;
+      const zi=(f.mob&&(f.mob.zi||(f.mob.def&&f.mob.def.zi)))||1;
+      const slot=(f.mob&&f.mob.def&&f.mob.def.slot!==undefined)?f.mob.def.slot:((f.mob&&f.mob.mi)||0);
+      const ver={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[rg]||263;
+      const key=rg+'-'+zi;window.__vfoe1448=window.__vfoe1448||{};
+      let im=window.__vfoe1448[key];
+      if(!im){im=new Image();im.src='assets/monsters-r'+rg+'z'+zi+'-painted-v'+ver+'.webp';window.__vfoe1448[key]=im}
+      const sz=118*c.z,bob=Math.abs(Math.sin(performance.now()/240+f.id))*5*c.z;
+      g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(c.x,c.y+4*c.z,sz*.30,sz*.08,0,0,7);g.fill();
+      if(im.complete&&im.naturalWidth){const fr=f.hitFlash>0?9:Math.floor(performance.now()/180+f.id)%6;
+       g.save();g.translate(c.x,c.y-bob);g.scale(hero.x>p.x?1:-1,1);
+       g.drawImage(im,fr*192,Math.min(8,slot)*192,192,192,-sz/2,-sz,sz,sz);g.restore()}
+      else{g.fillStyle='rgba(60,40,50,.9)';g.beginPath();g.ellipse(c.x,c.y-sz*.45,sz*.34,sz*.45,0,0,7);g.fill()}}
     g.restore()}
   /* hero ring + cape/sword arc hook (frame sheet held for approval) */
   if(!RT.foes.length&&!RT.target){/* v1396 ring1396 stale overlay ring floated separate from hero in safe scenes; sole hero ring is the world depth ring */}else{

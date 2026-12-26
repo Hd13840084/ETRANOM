@@ -20,11 +20,17 @@ function cell(idx){
      mid-way, and the body draws as ONE whole cell, never bands. */
   const colN=new Uint32Array(Wd),rowN=new Uint32Array(Hd);
   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
-   if(d[i*4+3]>24){d[i*4+3]=255;colN[xx]++;rowN[y]++}else d[i*4+3]=0}
+   if(d[i*4+3]>24){d[i*4+3]=255;colN[xx]++;rowN[y]++;
+    /* v1448 live v1447 torso opaque but pale shins/feet let stairs show:
+       lower-leg pixels baked darker+more saturated, fully opaque, clean
+       separation from light steps for every race */
+    if(y>Hd*.70){const k=.58;const r=d[i*4],g2=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g2,b);
+     d[i*4]=Math.min(255,(r*k+(mx-r)*.35));d[i*4+1]=Math.min(255,(g2*k+(mx-g2)*.35));d[i*4+2]=Math.min(255,(b*k+(mx-b)*.35))}}
+   else d[i*4+3]=0}
   g.putImageData(id,0,0);
   let x0=0,y0=0,x1=Wd,y1=Hd;
   while(x0<x1&&colN[x0]<Hd*.005)x0++;while(x1>x0&&colN[x1-1]<Hd*.005)x1--;
-  while(y0<y1&&rowN[y0]<Wd*.005)y0++;while(y1>y0&&rowN[y1-1]<Wd*.005)y1--;
+  while(y0<y1&&rowN[y0]<Wd*.005)y0++;while(y1>y0&&rowN[y1-1]<Wd*.001)y1--; /* v1448 keep narrow feet, never trim soles */
   if(x1>x0&&y1>y0)bb={x0,y0,x1,y1}}catch(_){}
  c.__bb=bb;cells.set(idx,c);return c}
 
@@ -156,7 +162,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
