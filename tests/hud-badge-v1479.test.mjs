@@ -2,22 +2,22 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1480'"),'build v1480');
-assert(index.includes('assets/main.js?v=1480'),'main v1480');
-assert(index.includes('portrait-body-hud-v1440.js?v=1480'),'hud module v1480');
-assert(index.includes('content="2026-12-27-etranom-v1480"'),'meta v1480');
+assert(main.includes("BUILD='2026-12-27-etranom-v1481'"),'build v1481');
+assert(index.includes('assets/main.js?v=1481'),'main v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1481'),'hud module v1481');
+assert(index.includes('content="2026-12-27-etranom-v1481"'),'meta v1481');
 // badge visible text: extract and execute the real formatter
-const fnSrc=main.match(/function badgeText1480\([^)]*\)\{[^}]*\}/)[0];
-const badgeText1480=vm.runInNewContext(fnSrc+';badgeText1480');
-assert.equal(badgeText1480(60,58,58,5.9,60,'v1480'),
- 'FPS 60 ~58 ↓58\n5.9ms • توان 169 • سقف 60 • v1480');
-assert.equal(badgeText1480(12,11,7,2.4,0,'v1480'),
- 'FPS 12 ~11 ↓7\n2.4ms • توان 417 • سقف — • v1480',
+const fnSrc=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
+const badgeText1481=vm.runInNewContext(fnSrc+';badgeText1481');
+assert.equal(badgeText1481(60,58,58,5.9,60,'v1481'),
+ 'FPS 60 ~58 ↓58\n5.9ms • توان 169 • سقف 60 • v1481');
+assert.equal(badgeText1481(12,11,7,2.4,0,'v1481'),
+ 'FPS 12 ~11 ↓7\n2.4ms • توان 417 • سقف — • v1481',
  'fields never omitted at low FPS before ceiling measured');
 assert(main.includes('__dispProbe1479'),'ceiling rAF probe');
-assert(main.includes('badgeText1480(f,'),'frame uses formatter');
+assert(main.includes('badgeText1481(f,'),'frame uses formatter');
 // layout model: every rect + slot inside viewport with margin, zero overlap
-let style='';
+let style=(index.match(/<style id="hudFinal1481">([\s\S]*?)<\/style>/)||[])[1]||'';
 const ctx={console,setInterval:()=>0,addEventListener:()=>{},
  document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
  head:{appendChild(){}},getElementById:()=>null,fullscreenElement:null,
@@ -50,4 +50,4 @@ for(const t of ['body #mini{display:block!important','white-space:pre-line!impor
  assert(style.includes(t),'css '+t);
 assert(!style.includes('max-width:104px'),'portrait badge not truncated');
 assert(main.includes('11*Math.sqrt'),'npc labels compact 11px');
-console.log('hud-badge-v1480 PASS badge two-line exact, minimap top-right, cluster inside');
+console.log('hud-badge-v1481 PASS badge two-line exact, minimap top-right, cluster inside');
