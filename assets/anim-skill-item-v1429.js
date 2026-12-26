@@ -25,7 +25,7 @@ function cell(idx){
      if(Math.abs((j%Wd)-cx)>1)continue;if(d[j*4+3]<=24)continue;seen[j]=1;stack.push(j)}}
    if(!best||comp.length>best.comp.length)best={comp,x0,y0,x1,y1}}
   if(best){const keep=new Uint8Array(Wd*Hd);for(const i of best.comp)keep[i]=1;
-   for(let i=0;i<Wd*Hd;i++)if(!keep[i])d[i*4+3]=0;g.putImageData(id,0,0);
+   for(let i=0;i<Wd*Hd;i++)d[i*4+3]=(!keep[i]||d[i*4+3]<128)?0:255; /* v1444 live v1442 pale ghost root: sheet halo alpha56 + hue wash; body pixels opaque, halo cleared */g.putImageData(id,0,0);
    bb={x0:best.x0,y0:best.y0,x1:best.x1+1,y1:best.y1+1}}}catch(_){}
  c.__bb=bb;cells.set(idx,c);return c}
 
@@ -42,22 +42,24 @@ function design1442(cu,cls,race){cu=cu||{};const ix={};for(const[k]of FIELDS1442
  const hScale=[.90,1,1.08,1.16][ix.height]*(CLASS1442[cls]?CLASS1442[cls][1]:1);
  const wScale=[1,.94,1.10,.90][ix.gender?0:0]*[1,1.07,.93,1.13,.91][ix.body]*[.94,1,1.09,1.15][ix.build]*(ix.gender?.94:1.04)*(CLASS1442[cls]?CLASS1442[cls][0]:1);
  const headW=[1,.94,1.08,.90,1.04,.96][ix.face]*(ix.gender?.95:1.02);
- const hue=(ix.skin-3)*7+(ix.hairColor-3)*4+(ix.outfit-3)*5+(ix.eyeColor-3)*2+(ix.highlights)*3;
- const filter='hue-rotate('+hue+'deg) saturate('+(0.88+ix.skin*.035+ix.outfit*.02).toFixed(2)+') brightness('+(0.94+ix.skin*.018+ix.markings*.012).toFixed(2)+') contrast('+(0.96+ix.eyes*.02+ix.brows*.012).toFixed(2)+')';
+ const hueRaw=(ix.skin-3)*7+(ix.hairColor-3)*4+(ix.outfit-3)*5+(ix.eyeColor-3)*2+(ix.highlights)*3;
+ const hue=Math.max(-10,Math.min(10,hueRaw)); /* v1444 v1442 hue up to 87deg turned green orc pale blue ghost; race identity colour preserved, customization colours live in features */
+ const filter='hue-rotate('+hue+'deg) saturate('+(0.97+ix.skin*.008+ix.outfit*.004).toFixed(3)+') brightness('+(0.99+ix.skin*.003+ix.markings*.002).toFixed(3)+') contrast('+(0.99+ix.eyes*.004+ix.brows*.002).toFixed(3)+')';
  return{ix,sig,h,hScale,wScale,headW,filter,
   hair:['#111','#f5f5f5','#cfd8dc','#6d4c41','#ffd54f','#e53935','#42a5f5','#ab47bc'][ix.hairColor],
   eye:['#6d4c41','#42a5f5','#66bb6a','#ffb300','#e53935','#ab47bc','#ffd54f','#fff'][ix.eyeColor],
   aura:[null,'#ff7043','#80d8ff','#ffee58','#7c4dff','#fff1aa','#b388ff'][ix.aura],
   voicePulse:1+ix.voice*.35,featureSeed:h}}
-function drawFeatures1442(d,W,H,now){const ix=d.ix;x.save();x.lineCap='round';
+function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='round';const behind=part!=='front';
  /* wings + tail behind body, integrated at shoulder/hip anchors */
- if(ix.wings){x.fillStyle=['','#3a1030','#f5ead0','#5a1a1a','#9be7c4','#222'][ix.wings];x.globalAlpha=.88;
+ if(behind&&ix.wings){x.fillStyle=['','#3a1030','#f5ead0','#5a1a1a','#9be7c4','#222'][ix.wings];x.globalAlpha=.88;
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.78);
    x.quadraticCurveTo(sd*W*.72,-H*(.92+ix.wings*.02),sd*W*.62,-H*.48);
    x.quadraticCurveTo(sd*W*.34,-H*.60,sd*W*.14,-H*.52);x.closePath();x.fill()}}
- if(ix.tail){x.strokeStyle=['','#7a1f3d','#6d4c41','#e07b39','#8e24aa','#424242'][ix.tail];x.lineWidth=4+ix.tail;
+ if(behind&&ix.tail){x.strokeStyle=['','#7a1f3d','#6d4c41','#e07b39','#8e24aa','#424242'][ix.tail];x.lineWidth=4+ix.tail;
   x.beginPath();x.moveTo(-W*.18,-H*.34);x.quadraticCurveTo(-W*.62,-H*.30,-W*.58,-H*(.10+ix.tail*.03));x.stroke()}
  x.globalAlpha=1;
+ if(behind){x.restore();return} /* v1444 face/hair features draw over body, wings/tail behind */
  /* ears + horns at head anchors */
  if(ix.ears){x.fillStyle=d.hair;for(const sd of[-1,1]){x.beginPath();
    x.moveTo(sd*W*.20*d.headW,-H*.90);x.lineTo(sd*W*(.34+ix.ears*.035),-H*(.98+ix.ears*.02));x.lineTo(sd*W*.18*d.headW,-H*.80);x.closePath();x.fill()}}
@@ -99,6 +101,49 @@ function drawFeatures1442(d,W,H,now){const ix=d.ix;x.save();x.lineCap='round';
  x.globalAlpha=.16+.08*Math.sin(now/(420/d.voicePulse));x.strokeStyle=d.aura||'#ffe9a8';x.lineWidth=1.6;
  x.beginPath();x.ellipse(0,-H*.84,W*(.24+ix.voice*.025),H*.05,0,0,7);x.stroke();
  x.restore()}
+/* v1444 item7: equipped set is part of whole design identity across
+   race/class/customization/animation/direction; gunner weapon changes the
+   rifle design (length/grade/glow) and stays a horizontal rifle, bullet
+   only, never shield/bow. Non-equippable potion/scroll use gets its own
+   exact in-hand design animation. */
+function equipped1444(){const out=[];try{const eq=(S.sourcePack&&S.sourcePack.equipped)||{};
+ for(const k of Object.keys(eq))if(eq[k])out.push(k+'='+eq[k]);
+ const rg=(S.regionGear&&S.regionGear.equipped)||{};
+ for(const k of Object.keys(rg))if(rg[k])out.push('rg:'+k+'='+rg[k])}catch(_){}
+ return out.sort()}
+function itemDesign1444(race,cls,customSig,dir,frame){
+ const items=equipped1444();
+ return{items,sig:race+'|'+cls+'|'+customSig+'|'+items.join(',')+'|dir'+dir+'|f'+frame}}
+function gunDesign1444(){const w=equipped1444().find(i=>/سلاح اصلی|weapon/.test(i));
+ if(!w)return{len:58,hue:0,glow:null,starter:true};
+ const h=hash(w);return{len:54+Math.round(h*10),hue:Math.round((h-.5)*36),
+  glow:['#ffd75e','#80d8ff','#b388ff','#69f0ae'][Math.floor(h*997)%4],starter:false}}
+function drawUse1444(W,H,now){const u=(typeof hero!=='undefined'&&hero.useAnim1444)||null;
+ if(!u)return;const p=(now-u.start)/900;if(p>=1){hero.useAnim1444=null;return}
+ const lift=Math.sin(Math.min(1,p)*Math.PI),hx=W*.30,hy=-H*(.52+lift*.34);
+ x.save();x.globalAlpha=1;
+ if(u.kind==='scroll'){x.fillStyle='#f3e2b3';x.strokeStyle='#8d6e63';x.lineWidth=2;
+  x.beginPath();x.rect(hx-13,hy-17,26,34);x.fill();x.stroke();
+  x.strokeStyle='#7c4dff';x.beginPath();x.arc(hx,hy,7+lift*5,0,7);x.stroke();
+  x.fillStyle='#7c4dff';x.beginPath();x.arc(hx,hy,2.6,0,7);x.fill()}
+ else{x.fillStyle='rgba(160,230,255,.55)';x.strokeStyle='#37474f';x.lineWidth=2;
+  x.beginPath();x.moveTo(hx-4,hy-16);x.lineTo(hx+4,hy-16);x.lineTo(hx+4,hy-8);
+  x.quadraticCurveTo(hx+11,hy,hx+9,hy+11);x.quadraticCurveTo(hx,hy+17,hx-9,hy+11);
+  x.quadraticCurveTo(hx-11,hy,hx-4,hy-8);x.closePath();x.fill();x.stroke();
+  x.fillStyle=u.kind==='food'?'#ffb74d':'#66bb6a';
+  x.beginPath();x.ellipse(hx,hy+7,7.5,6,0,0,7);x.fill();
+  x.fillStyle='#8d6e63';x.fillRect(hx-4.5,hy-20,9,5)}
+ x.strokeStyle=u.kind==='scroll'?'#b388ff':'#a5d6a7';x.lineWidth=2;
+ for(let i=0;i<5;i++){const a=i/5*Math.PI*2+now/240;
+  x.beginPath();x.arc(hx+Math.cos(a)*(15+lift*8),hy+Math.sin(a)*(15+lift*8),2,0,7);x.stroke()}
+ x.restore()}
+try{if(typeof drink==='function'&&!drink.__use1444){const _drink1444=drink;
+ drink=function(){const before=(typeof S!=='undefined'&&S.pot)||0;const r=_drink1444.apply(this,arguments);
+  if(typeof S!=='undefined'&&S.pot<before&&typeof hero!=='undefined')
+   hero.useAnim1444={kind:'potion',start:performance.now()};return r};drink.__use1444=true}}catch(_){}
+try{if(typeof useSkyScroll1237==='function'&&!useSkyScroll1237.__use1444){const _scroll1444=useSkyScroll1237;
+ useSkyScroll1237=function(){if(typeof hero!=='undefined')hero.useAnim1444={kind:'scroll',start:performance.now()};
+  return _scroll1444.apply(this,arguments)};useSkyScroll1237.__use1444=true}}catch(_){}
 function skillPose(now){
  const sa=(typeof hero!=='undefined'&&hero.skillAnim1429)||null;if(!sa)return null;
  const total=Math.max(120,sa.dur||450),p=Math.min(1,(now-sa.start)/total);
@@ -112,7 +157,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0])};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -146,7 +191,8 @@ drawHero=function(alpha){
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
   try{x.filter=d1442.filter}catch(_){}
-  drawFeatures1442(d1442,W,H,now);
+  drawFeatures1442(d1442,W,H,now,'behind');
+  window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   const split=.54,ov=bw*.03,upperSway=-sw*.45;
   /* upper body counter-sway, centre coat strip, alternating leg halves with lift: real gait, soles stay grounded */
   x.drawImage(c,bb.x0,bb.y0,bw,bh*split,-W/2+upperSway,-H,W,H*split);
@@ -154,6 +200,8 @@ drawHero=function(alpha){
   x.drawImage(c,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
   x.drawImage(c,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
   try{x.filter='none'}catch(_){}
+  drawFeatures1442(d1442,W,H,now,'front');
+  drawUse1444(W,H,now);
   if(sp&&sp.glow>0){x.save();x.globalAlpha=.5*sp.glow;x.strokeStyle=sp.sa.color||'#ffe9a8';
    x.lineWidth=3;x.beginPath();
    const r=18+sp.p*26*(sp.sa.aoe?1.6:1);
@@ -169,7 +217,13 @@ drawHero=function(alpha){
     const recoil=atk*5+(sp?sp.glow*6:0);
     x.translate(hero.x+dir*(16-recoil+lunge),hero.y-H*.52+bob-(sp?sp.raise*.4:0));
     x.rotate(dir*(sp?sp.weaponAngle*.25:-.04));x.scale(dir,1);
-    x.drawImage(gun,-14,-9,58,18);x.restore()}}
+    const gd=gunDesign1444();window.__gunDesign1444=gd;
+    try{x.filter='hue-rotate('+gd.hue+'deg)'}catch(_){}
+    x.drawImage(gun,-14,-9,gd.len,18);
+    try{x.filter='none'}catch(_){}
+    if(gd.glow){x.strokeStyle=gd.glow;x.lineWidth=2;x.beginPath();
+     x.moveTo(-10,7);x.lineTo(gd.len-18,7);x.stroke()}
+    x.restore()}}
   window.__heroPainted1332=performance.now(); /* v1440 timestamp, main repaint gate compares time */
   return true;
  }catch(_){return prev.apply(this,arguments)}
