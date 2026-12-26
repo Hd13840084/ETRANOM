@@ -93,22 +93,11 @@ root.__drawWorldProp1393=function(p){
  if(p.name==='lantern') /* living flame flicker, sprite alpha only */
   glow(p.x,p.y-86,74,.16+.06*Math.sin(T*11+p.x));
 };
-/* v1393 ring1393 hero ring depth-fades with the hero behind a
-   building (same behind test as the building fade), never full
-   bright floating on the faded roof; label stays readable on top. */
-const prevRing=typeof drawHeroRing==='function'?drawHeroRing:null;
-if(prevRing)drawHeroRing=function(){
- let behind=false;
- if(typeof scene!=='undefined'&&scene==='city'&&typeof B!=='undefined')
-  for(const b of B){if(!BUILDING_SPRITE[b.id])continue;
-   const f=b.fp||[b.x-150,b.x+150,b.y-200];
-   const w=Math.min(430,(f[1]-f[0])*1.18),baseY=b.y+66;
-   if(hero.y<baseY-10&&hero.y>b.y-190&&
-      hero.x>b.x-w*.40&&hero.x<b.x+w*.40){behind=true;break}}
- root.__heroBehind1393=behind;
- if(behind){x.save();x.globalAlpha=.30;prevRing();x.restore()}
- else prevRing();
-};
+/* v1394 ring1394: the v1393 alpha wrapper here was defeated live
+   (final ring reset globalAlpha=1 and map-root repainted the ring
+   bright above the faded front piece). Removed: the single hero
+   ring now draws in the hero depth pass and the exact front piece
+   fades over ring+body together. No second ring path here. */
 const prevSolid=typeof solidAt==='function'?solidAt:null;
 if(prevSolid)solidAt=function(px,py){
  if(typeof scene!=='undefined'&&scene==='city')

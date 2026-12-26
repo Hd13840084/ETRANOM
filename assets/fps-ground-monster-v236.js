@@ -46,11 +46,7 @@ window.__bandCacheReport=()=>({size:_bandCache.size,max:_bandCacheMax,
 const _drawFrame236=drawFrame;
 drawFrame=function(img,idx,px,py,h,dir,alpha,bob,tilt,opts){
   const o=opts||{};
-  if(o.moving){const ph=o.phase||0;
-    for(const k of[0,1]){const a=ph*Math.PI*2+k*Math.PI;
-      const lift=Math.max(0,Math.cos(a)),dx=Math.sin(a)*h*(o.running?.115:.085)*(dir<0?-1:1); /* v1180 shadow under the real foot */
-      x.fillStyle='rgba(0,0,0,'+(.18-lift*.08)+')';x.beginPath();
-      x.ellipse(px+dx+3,py+5,h*(.115+lift*.04),h*(.038+lift*.014),0,0,7);x.fill()}}
+  /* v1394 speck1394 live v1393 black blob at Mira feet: this wrapper stacked a second twin foot-shadow over the v229 shadow layer (plus base feet shadows); one shadow layer only now */
   _drawFrame236(img,idx,px,py+3,h,dir,alpha,bob,tilt,o)};
 /* preload monster atlases (region 1 first, then the rest idle) */
 /* v264: no all-region preload; atlases lazy-load on first draw in their region */

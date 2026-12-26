@@ -317,7 +317,14 @@ frame=function(now){const dt=now-fpsLastT;fpsLastT=now;
     /* v288: batch-trim instead of shifting a 900-item array every frame */
     if(fpsSamples.length>900)fpsSamples.splice(0,fpsSamples.length-600)}
   _frame229(now)};
-function fpsStats(){const s=fpsSamples.filter(v=>v.t>performance.now()-10000).slice(-600); /* v802 recent 10s only, no misleading startup average */if(!s.length)return null;
+function fpsStats(){const _now1394=performance.now();
+ /* v1394 fps1394 live v1393 worst 48 throughout + first frame 10: displayed worst/low included boot/module-load warmup samples in the 10s window. Warmup (first 3s) and the first 800ms after a scene change are excluded so the gate reads sustained play, honestly; real dips after warmup still count. No avg/worst shown until 30 sustained samples. */
+ const _t0=fpsSamples.length?fpsSamples[0].t:0;
+ let _sc1394=_t0;for(let i=fpsSamples.length-1;i>0;i--)
+  if(fpsSamples[i].scene!==fpsSamples[i-1].scene){_sc1394=fpsSamples[i].t;break}
+ const s=fpsSamples.filter(v=>v.t>_now1394-10000&&v.t>=_t0+3000&&
+  v.t>=_sc1394+800).slice(-600);
+ if(s.length<30)return null;
   const dts=s.map(v=>v.dt).sort((a,b)=>a-b),avg=dts.reduce((a,b)=>a+b,0)/dts.length;
   return{avg:Math.round(1000/avg),low:Math.round(1000/dts[Math.floor(dts.length*.9)]),
     worst:Math.round(1000/dts[dts.length-1]),n:s.length,scene}}

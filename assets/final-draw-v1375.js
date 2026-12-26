@@ -24,8 +24,10 @@ function heroLabel(){
  metrics.label={x:hero.x,y,headY:hero.y-H,gap:12,text:name,path:'index-final-screen-sole'}; /* v1378 double label root: queued world plate + index screen plate; final layer never labels, index screen plate sole */
 }
 drawHeroRing=function(){
+ /* v1394 ring1394 live v1393 bright ring on roof: this ring reset globalAlpha=1, defeating every depth fade; it now multiplies the caller's alpha and is drawn in the hero depth pass, occluded exactly with the body, never repainted above a building/gate */
+ const _a1394=x.globalAlpha;
  x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
- x.globalAlpha=1;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
+ x.globalAlpha=_a1394;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
  x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7);x.stroke();
  x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
  x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7); /* v1382 ring1382 live v1381 feet on upper edge, centre below soles: centre seated 2px up on soles, flatter */x.stroke();
@@ -33,6 +35,13 @@ drawHeroRing=function(){
  metrics.ring={cx:hero.x,cy:hero.y-2,rx:44,ry:6,feetY:hero.y,
   centreOffsetY:-2,shadowCentreY:hero.y-2};
 };
+if(prevLabel)label=function(px,py,text,acc,size,noStack){
+ /* v1394 label1394 single hero plate stamp incl. fallback+final paths: world hero plate swallowed, screen hero plate unqueued (index direct plate sole painter + stamp), everything else through */
+ const hn=(typeof profileName!=='undefined'&&profileName)||
+  (typeof S!=='undefined'&&S.heroName)||'قهرمان';
+ if(text===hn||text.startsWith(hn+' • سطح '))
+  return !root.__heroLabelScreen1332;
+ return prevLabel(px,py,text,acc,size,noStack)};
 drawHero=function(alpha){
  x.globalAlpha=1;x.globalCompositeOperation='source-over';
  x.shadowBlur=0;x.setLineDash([]);
@@ -71,8 +80,11 @@ function interiorMini(){
     building once; per redraw only solids/dots/tags (live v1392
     interior FPS 19 start, 36-51 after: full schematic repaint +
     layout on every minimap tick). */
+ const _fontOk1394=typeof document!=='undefined'&&document.fonts&&
+  document.fonts.check?document.fonts.check('900 19px Vazirmatn'):true;
  const _bgKey1393=(typeof curB!=='undefined'&&curB?curB.id:'')+'|'+
-  ((typeof curB!=='undefined'&&curB&&curB.name)||'');
+  ((typeof curB!=='undefined'&&curB&&curB.name)||'')+
+  (_fontOk1394?'|F':'|f'); /* v1394 tofu1394 live v1393 minimap labels tofu squares first frame: bg cache baked text before Vazirmatn was ready and the key never invalidated; font state in key rebuilds it, Tahoma fallback readable meanwhile, never tofu */
  let _bg1393=metrics._miniBg1393;
  if(!_bg1393||metrics._miniBgKey1393!==_bgKey1393){
   _bg1393=document.createElement('canvas');
@@ -87,7 +99,7 @@ function interiorMini(){
   g.fillStyle='#7a2436';g.fillRect(105,120,90,70);
   g.strokeStyle='#c9a86a';g.lineWidth=2;g.strokeRect(105,120,90,70);
   g.fillStyle='rgba(23,17,38,.96)';g.fillRect(4,1,292,34);
-  g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
+  g.fillStyle='#ffe9a8';g.font=_fontOk1394?'900 19px Vazirmatn,Tahoma':'900 19px Tahoma';
   g.fillText((typeof curB!=='undefined'&&curB&&curB.name)||'داخل ساختمان',150,25);
   metrics._miniBg1393=_bg1393;metrics._miniBgKey1393=_bgKey1393}
  m.save();m.direction='rtl';m.textAlign='center';
@@ -103,7 +115,7 @@ function interiorMini(){
  }catch(e){metrics.minimapError=String(e&&e.message||e)}
  m.fillStyle='rgba(90,64,40,.95)';m.strokeStyle='rgba(255,207,122,.75)';m.lineWidth=1;
  for(const r of solids){const _x=X(r[0]*1408),_y=Y(r[1]*1760),_w=Math.max(4,X(r[2]*1408)-_x),_h=Math.max(4,Y(r[3]*1760)-_y);m.fillRect(_x,_y,_w,_h);m.strokeRect(_x,_y,_w,_h)} /* v1379 furniture outlined, never cream blocks */
- const tag=(px,py,t,c)=>{m.font='900 13px Vazirmatn,Tahoma';
+ const tag=(px,py,t,c)=>{m.font=_fontOk1394?'900 13px Vazirmatn,Tahoma':'900 13px Tahoma';
   m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.95)';
   m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
  const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();

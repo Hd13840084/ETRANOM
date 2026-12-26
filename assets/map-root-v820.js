@@ -145,6 +145,7 @@
     while(pieceLowCache1047.size>80)
       pieceLowCache1047.delete(pieceLowCache1047.keys().next().value);
     return c}
+  let frontExact1394=false;
   function drawPiece(plate,box,sx,sy){
     if(!plateReady(plate))return;
     const [x0,y0,x1,y1]=box,dx=x0*sx,dy=y0*sy,dw=(x1-x0)*sx,dh=(y1-y0)*sy;
@@ -152,7 +153,7 @@
       hero.y>dy+dh*.30&&hero.y<dy+dh-6;
     const alpha1039=x.globalAlpha;
     if(behind&&!box.noFade902&&!box.fountain1180)x.globalAlpha=box.gate903?.30:.52; /* v1180 fountain never transparent rectangle, hero readable */ /* v903 east rock/gate never hides hero; buildings .42 */
-    const low1047=typeof perfScale!=='undefined'&&perfScale<.62;
+    const low1047=!frontExact1394&&typeof perfScale!=='undefined'&&perfScale<.62; /* v1394 panel1394 front redraw must blit the exact full piece: the 35% low piece resampled over the static layer showed as green/red grid panels + fragmented body behind gate/building */
     x.imageSmoothingEnabled=true;x.imageSmoothingQuality=low1047?'low':'medium'; /* v1039 live city FPS0-4: high smoothing+save/restore per piece */
     x.drawImage(low1047?pieceLow1047(plate,box,dw,dh):pieceCanvas(plate,box),dx,dy,dw,dh);
     x.globalAlpha=alpha1039}
@@ -226,9 +227,7 @@
     else if(near.type==='center'&&SETTLEMENTS[scene]){
       const st=SETTLEMENTS[scene];
       p=[st.center[0],st.center[1]+st.center[2]+35]}
-    else if(near.type==='npc'){
-      const n=placeNpcs().find(v=>v.b.id===near.b.id);
-      if(n)p=[n.x,n.y+6]}
+    else if(near.type==='npc')return; /* v1394 ring1394 live v1393 second bright ring at Arden feet: this live nearRing still drew the NPC target ring (v1393 removed it only in the dead index drawCity); NPC plate + hero ring are the markers, target ring only entrance/gate/centre */
     else return;
     if(dist(hero.x,hero.y,p[0],p[1])>=340)return;
     /* v1033 live: yellow ellipse floated separate at the north
@@ -361,10 +360,12 @@
         const hx1251=hero.x,hy1251=hero.y;
         hero.x=-99999;hero.y=-99999;
         x.save();x.globalAlpha=.38; /* v1261 front piece fades over hero: depth readable, no green/red rectangle, hero visible */
-        try{e.f()}finally{x.restore();hero.x=hx1251;hero.y=hy1251}
+        /* v1394 ring1394/panel1394 live v1393 bright ring detached on guardhouse roof + gate arch and body fragmented: front piece redrawn WHOLE with the low-res piece (panel mismatch vs static layer), then drawHeroRing() repainted the ring full-bright ON TOP of the faded roof/arch. Now the exact full piece redraws clipped to the hero bounds (identical pixels outside the body, so no panel edge; cheaper raster), fading ring+body together in the same depth pass, and the ring is never repainted above the piece: exactly one hero ring, occluded exactly with the body. */
+        x.beginPath();x.rect(hx1251-76,hy1251-142,152,160);x.clip();
+        frontExact1394=true;
+        try{e.f()}finally{frontExact1394=false;x.restore();hero.x=hx1251;hero.y=hy1251}
         front1245++}
     }
-    if(front1245)drawHeroRing(); /* v1251 feet ring readable behind a stall/building */
     if(window.__staticLayer1245)
       window.__staticLayer1245.front=front1245;
   }
@@ -619,7 +620,7 @@
       const alt1282=settlementPhoto(scene);
       if(alt1282&&plateReady(alt1282))plate=alt1282}
     const bothReady=plateReady(empty)&&plateReady(plate);
-    nearRing();
+    /* v1394 ring1394 settlement nearRing was called before AND after the entity pass: two stacked target rings; sole call after the pass below */
     const ents=cachedStatic1039(scene+'|'+(bothReady?1:0),()=>{
       const out=[];
       for(const key in d.boxes){
@@ -738,6 +739,11 @@
   const labelQueue=[],labelPool1041=[];
   const rawLabel=label;
   label=function(px,py,text,acc,size,noStack){
+    /* v1394 label1394 live v1393 double hero label first frame ('Eron' + 'Eron \u2022 \u0633\u0637\u062d \u06f3'): this queue returned undefined, so the world plate queued AND index direct-painted the screen plate because label() looked refused. Hero plate is single-stamp from frame one: world call swallowed (return true, never queued), screen call returns false unqueued so the index direct plate is the sole painter and stamps the frame. */
+    const _hn1394=(typeof profileName!=='undefined'&&profileName)||
+      (typeof S!=='undefined'&&S.heroName)||'\u0642\u0647\u0631\u0645\u0627\u0646';
+    if(text===_hn1394||text.startsWith(_hn1394+' \u2022 \u0633\u0637\u062d '))
+      return !window.__heroLabelScreen1332;
     let l=labelPool1041[labelQueue.length];
     if(!l){l={};labelPool1041.push(l)}
     l.px=px;l.py=py;l.text=text;l.acc=acc;l.size=size||19;
