@@ -28,9 +28,18 @@ function cell(idx){
   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
    if(d[i*4+3]>24){
     const legT=(y-Hd*.66)/(Hd*.34); /* 0 at thigh -> 1 at sole */
-    const notch=legT>.05?Wd*(.020+(legT-.05)*.20):0; /* v1454 live v1453 legs short/merged: gown split starts higher, gap reaches .17Wd at soles */
+    const notch=legT>.02?Wd*(.026+(legT-.02)*.24):0; /* v1455 live v1454 legs still hidden under robe: split higher/wider, gap .24Wd at soles */
     if(notch&&Math.abs(xx-cx1451)<notch){d[i*4+3]=0;continue}
     d[i*4+3]=255;colN[xx]++;rowN[y]++;
+    /* v1455 live v1454 hero light-blue armour washed/semi-transparent
+       looking: bake solid contrast into every body pixel (saturation
+       + contrast, pale blue deepened), alpha already 255. */
+    {const r0=d[i*4],g0=d[i*4+1],b0=d[i*4+2],lum=(r0+g0+b0)/3;
+     let k=(lum>150&&b0>r0+18)?.80:1; /* pale sheer blue -> solid */
+     const sat=1.28,con=1.14;
+     d[i*4]=Math.max(0,Math.min(255,((lum+(r0-lum)*sat)*k-128)*con+128));
+     d[i*4+1]=Math.max(0,Math.min(255,((lum+(g0-lum)*sat)*k-128)*con+128));
+     d[i*4+2]=Math.max(0,Math.min(255,((lum+(b0-lum)*sat)*k-128)*con+128))}
     if(y>Hd*.66){const dist=Math.abs(xx-cx1451)/Math.max(1,Wd*.30);
      const seam=Math.max(0,1-dist*2.2); /* dark centre seam between legs */
      /* v1453 live v1452 black horizontal band + merged leg bumps: the
@@ -118,12 +127,12 @@ function drawFeatures1442(d,W,H,now,part,hx1453){hx1453=hx1453||0; /* v1453 face
   x.moveTo(hx1453-W*.09,-H*.825);x.quadraticCurveTo(hx1453,-H*.81,hx1453+W*.09,-H*.825);x.stroke()}
  /* eyes/brows/nose/lips/scar/marking: face design channels */
  x.fillStyle=d.eye;for(const sd of[-1,1]){x.beginPath();
-  x.ellipse(hx1453+sd*W*.075*d.headW,-H*.895,2.3+ix.eyes*.6,1.8+ix.eyes*.45,0,0,7);x.fill()}
+  x.ellipse(hx1453+sd*W*.075*d.headW,-H*.895,3.4+ix.eyes*.7,2.6+ix.eyes*.5,0,0,7);x.fill()} /* v1455 face readable at live size: larger eyes */
  if(ix.hetero){x.fillStyle=['','#42a5f5','#ab47bc','#ffb300'][ix.hetero];x.beginPath();x.ellipse(hx1453+W*.075*d.headW,-H*.895,3.1,2.4,0,0,7);x.fill()}
- x.strokeStyle='rgba(20,12,8,.85)';x.lineWidth=1+ix.brows*.55;
+ x.strokeStyle='rgba(20,12,8,.92)';x.lineWidth=1.8+ix.brows*.7; /* v1455 brows readable */
  for(const sd of[-1,1]){x.beginPath();x.moveTo(hx1453+sd*W*.045,-H*.925);x.lineTo(hx1453+sd*W*(.11+ix.brows*.012),-H*(.915+ix.brows*.006));x.stroke()}
  x.lineWidth=1.4;x.beginPath();x.moveTo(hx1453,-H*.89);x.lineTo(hx1453+(ix.nose-2)*1.4,-H*.855);x.stroke();
- x.strokeStyle=['','#8d6e63','#e57373','#4a148c'][ix.lips];x.lineWidth=1.6+ix.lips*.8;
+ x.strokeStyle=['','#8d6e63','#e57373','#4a148c'][ix.lips];x.lineWidth=2.4+ix.lips*.9; /* v1455 lips readable */
  x.beginPath();x.moveTo(hx1453-W*.05,-H*.835);x.quadraticCurveTo(hx1453,-H*(.828+ix.lips*.004),hx1453+W*.05,-H*.835);x.stroke();
  if(ix.scars){x.strokeStyle='rgba(255,205,190,.9)';x.lineWidth=1.8;x.beginPath();
   const sx=(ix.scars%3-1)*W*.09,sy=-H*(.96-ix.scars*.035);x.moveTo(sx,sy);x.lineTo(sx+W*.07,sy+H*.05);x.stroke()}
@@ -197,7 +206,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true,headVisible1452:true,headMeasured1453:true,npcWidth1453:true,legBandGone1453:true,npcScale1454:true,clearHead1454:true,twoLegs1454:true,compactLabel1454:true,readable1455:true,solidArmour1455:true,boots1455:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -259,7 +268,8 @@ drawHero=function(alpha){
   /* v1454 two readable legs + boots over the split gown columns */
   x.save();x.strokeStyle='rgba(18,24,38,.78)';x.lineWidth=Math.max(2,W*.045);x.lineCap='round';
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.10,-H*.36);x.lineTo(sd*W*.17,-H*.045);x.stroke()}
-  x.fillStyle='#26303f';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.19,-H*.025,W*.15,H*.035,0,0,7);x.fill()}
+  x.fillStyle='#141c28';for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*W*.20,-H*.028,W*.17,H*.042,0,0,7);x.fill();
+  x.strokeStyle='rgba(255,233,168,.85)';x.lineWidth=1.6;x.beginPath();x.ellipse(sd*W*.20,-H*.012,W*.15,H*.02,0,0,Math.PI);x.stroke()} /* v1455 boots solid dark + light sole, separate from robe */
   x.restore();
   drawFeatures1442(d1442,W,H,now,'front',hx1453);
   drawUse1444(W,H,now);
