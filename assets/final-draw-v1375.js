@@ -28,11 +28,11 @@ drawHeroRing=function(){
  const _a1394=x.globalAlpha;
  x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
  x.globalAlpha=_a1394;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
- x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7);x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-2,40,11,0,0,7) /* v1447 ring not flattened line */;x.stroke();
  x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
- x.beginPath();x.ellipse(hero.x,hero.y-2,44,6,0,0,7); /* v1382 ring1382 live v1381 feet on upper edge, centre below soles: centre seated 2px up on soles, flatter */x.stroke();
+ x.beginPath();x.ellipse(hero.x,hero.y-2,40,11,0,0,7) /* v1447 ring not flattened line */; /* v1382 ring1382 live v1381 feet on upper edge, centre below soles: centre seated 2px up on soles, flatter */x.stroke();
  x.restore();
- metrics.ring={cx:hero.x,cy:hero.y-2,rx:44,ry:6,feetY:hero.y,
+ metrics.ring={cx:hero.x,cy:hero.y-2,rx:40,ry:11,feetY:hero.y,
   centreOffsetY:-2,shadowCentreY:hero.y-2};
 };
 if(prevLabel)label=function(px,py,text,acc,size,noStack){

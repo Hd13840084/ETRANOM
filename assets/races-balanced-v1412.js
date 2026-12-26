@@ -26,7 +26,7 @@ drawHero=function(alpha){
  const lunge=hero.actionT>0?Math.sin((1-hero.actionT/.45)*3.1416)*7*(hero.dir<0?-1:1):0;
  x.save();x.globalAlpha=1; /* v1446 fallback race body opaque too, never ghost */x.translate(hero.x+lunge,hero.y-bob);x.rotate(lean);x.scale(hero.dir<0?-1:1,1);
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium'; /* v1420 race resample tier, design unchanged */
- x.drawImage(img,(i%6)*cw,Math.floor(i/6)*ch,cw,ch,-W/2,-H,W,H);x.drawImage(img,(i%6)*cw,Math.floor(i/6)*ch,cw,ch,-W/2,-H,W,H); /* v1446 double-draw sheer cell to opaque */
+ for(let _p=0;_p<4;_p++)x.drawImage(img,(i%6)*cw,Math.floor(i/6)*ch,cw,ch,-W/2,-H,W,H); /* v1447 sheer halo alpha~56 quad-drawn to opaque */
  if(gunner){ /* rifle in hands, never shield/bow, balanced race body kept */
   x.fillStyle='#2b1c10';x.fillRect(2,-H*.52,42,6);x.fillStyle='#8a5a2a';x.fillRect(-8,-H*.5,16,8);
   x.fillStyle='#c9a86a';x.fillRect(38,-H*.53,7,3);}

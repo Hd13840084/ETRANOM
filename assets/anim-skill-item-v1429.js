@@ -13,45 +13,19 @@ function cell(idx){
  const g=c.getContext('2d');g.drawImage(img,col*cw,row*ch,cw,ch,0,0,c.width,c.height);
  let bb={x0:0,y0:0,x1:c.width,y1:c.height};
  try{const id=g.getImageData(0,0,c.width,c.height),d=id.data,Wd=c.width,Hd=c.height;
-  /* v1442 approved-sheet cells bleed into neighbours; keep only the largest
-     connected body so each of the 30 races is one distinct design */
-  const seen=new Uint8Array(Wd*Hd);let best=null;
-  for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i0=y*Wd+xx;
-   if(seen[i0]||d[i0*4+3]<=24)continue;const stack=[i0];seen[i0]=1;const comp=[];
-   let x0=xx,y0=y,x1=xx,y1=y;
-   while(stack.length){const i=stack.pop();comp.push(i);const cx=i%Wd,cy=(i/Wd)|0;
-    if(cx<x0)x0=cx;if(cx>x1)x1=cx;if(cy<y0)y0=cy;if(cy>y1)y1=cy;
-    for(const j of[i-1,i+1,i-Wd,i+Wd]){if(j<0||j>=Wd*Hd||seen[j])continue;
-     if(Math.abs((j%Wd)-cx)>1)continue;if(d[j*4+3]<=24)continue;seen[j]=1;stack.push(j)}}
-   if(!best||comp.length>best.comp.length)best={comp,x0,y0,x1,y1}}
-  if(best){/* v1446 live v1444 turquoise transparent whole body, stairs through
-     legs: largest-component-only deletion (v1442) kept just 17-50% of many
-     race bodies (dragonkin 17%, vampire 22%, orc 84%) because painted
-     bodies split at alpha<=24 seams, and alpha<128 clearing (v1444) ate
-     sheer limbs/gown. Keep every real body component; delete only small
-     neighbour-bleed fragments touching the cell edge. Boost body alpha so
-     sheer painted design reads opaque, never ghost. */
-   const comps=[];const seen2=new Uint8Array(Wd*Hd);
-   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i0=y*Wd+xx;
-    if(seen2[i0]||d[i0*4+3]<=24)continue;const stack=[i0];seen2[i0]=1;const comp=[];let edge=false;
-    while(stack.length){const i=stack.pop();comp.push(i);const cx=i%Wd,cy=(i/Wd)|0;
-     if(cx===0||cy===0||cx===Wd-1||cy===Hd-1)edge=true;
-     for(const j of[i-1,i+1,i-Wd,i+Wd]){if(j<0||j>=Wd*Hd||seen2[j])continue;
-      if(Math.abs((j%Wd)-cx)>1)continue;if(d[j*4+3]<=24)continue;seen2[j]=1;stack.push(j)}}
-    comps.push({comp,edge})}
-   const vis=comps.reduce((a,c)=>a+c.comp.length,0)||1;
-   const keep=new Uint8Array(Wd*Hd);
-   for(const c of comps){if(c.edge&&c.comp.length<vis*.02&&c.comp.length<best.comp.length)continue;
-    for(const i of c.comp)keep[i]=1}
-   for(let i=0;i<Wd*Hd;i++){if(!keep[i]){d[i*4+3]=0;continue}
-    const a=d[i*4+3];d[i*4+3]=a<=24?0:Math.min(255,Math.round(90+a*1.5))} /* v1446 sheer design -> opaque body */
-   g.putImageData(id,0,0);
-   bb={x0:best.x0,y0:best.y0,x1:best.x1+1,y1:best.y1+1};
-   /* bbox over kept body, not only largest component */
-   let x0=Wd,y0=Hd,x1=0,y1=0;
-   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++)if(keep[y*Wd+xx]){
-    if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
-   if(x1>x0&&y1>y0)bb={x0,y0,x1:x1+1,y1:y1+1}}}catch(_){}
+  /* v1447 live v1446 pale-blue ghost + horizontal bands, stairs through
+     legs: the ice design itself is a sheer pale gown (halo alpha ~56) and
+     split-band drawing cut the body. Every kept body pixel is now fully
+     opaque (alpha 255), extraction is one simple pass that cannot throw
+     mid-way, and the body draws as ONE whole cell, never bands. */
+  const colN=new Uint32Array(Wd),rowN=new Uint32Array(Hd);
+  for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
+   if(d[i*4+3]>24){d[i*4+3]=255;colN[xx]++;rowN[y]++}else d[i*4+3]=0}
+  g.putImageData(id,0,0);
+  let x0=0,y0=0,x1=Wd,y1=Hd;
+  while(x0<x1&&colN[x0]<Hd*.005)x0++;while(x1>x0&&colN[x1-1]<Hd*.005)x1--;
+  while(y0<y1&&rowN[y0]<Wd*.005)y0++;while(y1>y0&&rowN[y1-1]<Wd*.005)y1--;
+  if(x1>x0&&y1>y0)bb={x0,y0,x1,y1}}catch(_){}
  c.__bb=bb;cells.set(idx,c);return c}
 
 /* v1442 item4: every one of the 28 customization fields + class changes the
@@ -77,7 +51,7 @@ function design1442(cu,cls,race){cu=cu||{};const ix={};for(const[k]of FIELDS1442
   voicePulse:1+ix.voice*.35,featureSeed:h}}
 function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='round';const behind=part!=='front';
  /* wings + tail behind body, integrated at shoulder/hip anchors */
- if(behind&&ix.wings){x.fillStyle=['','#3a1030','#f5ead0','#5a1a1a','#9be7c4','#222'][ix.wings];x.globalAlpha=.88;
+ if(behind&&ix.wings){x.fillStyle=['','#3a1030','#f5ead0','#5a1a1a','#9be7c4','#222'][ix.wings];x.globalAlpha=1;
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.16,-H*.78);
    x.quadraticCurveTo(sd*W*.72,-H*(.92+ix.wings*.02),sd*W*.62,-H*.48);
    x.quadraticCurveTo(sd*W*.34,-H*.60,sd*W*.14,-H*.52);x.closePath();x.fill()}}
@@ -92,7 +66,7 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.13,-H*.97);
    x.quadraticCurveTo(sd*W*(.24+ix.horns*.03),-H*1.10,sd*W*(.16+ix.horns*.045),-H*(1.04+ix.horns*.025));x.stroke()}}
  /* hair mass / beard / mustache in chosen colours */
- if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=.92;x.beginPath();
+ if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=1;x.beginPath();
   x.ellipse(0,-H*.94,W*(.20+ix.hair*.012)*d.headW,H*(.055+ix.hair*.008),0,Math.PI,0);x.fill();
   if(ix.hair===0||ix.hair===2||ix.hair===3){x.fillRect(-W*.24,-H*.94,W*.09,H*(.20+ix.hair*.05));x.fillRect(W*.15,-H*.94,W*.09,H*(.20+ix.hair*.05))}}
  x.globalAlpha=1;
@@ -120,7 +94,7 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
  if(ix.accessories){x.strokeStyle='#ffd54f';x.lineWidth=2.4;
   if(ix.accessories===3){x.beginPath();x.moveTo(-W*.15,-H*1.0);x.lineTo(-W*.08,-H*1.08);x.lineTo(0,-H*1.01);x.lineTo(W*.08,-H*1.08);x.lineTo(W*.15,-H*1.0);x.stroke()}
   else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';x.fillRect(-W*.17,-H*.93,W*.34,H*.07)}
-  else if(ix.accessories===6){x.fillStyle='rgba(40,24,60,.75)';x.beginPath();x.moveTo(-W*.30,-H*.82);x.lineTo(W*.30,-H*.82);x.lineTo(W*.38,-H*.12);x.lineTo(-W*.38,-H*.12);x.closePath();x.fill()}
+  else if(ix.accessories===6){x.fillStyle='rgba(40,24,60,.96)';x.beginPath();x.moveTo(-W*.30,-H*.82);x.lineTo(W*.30,-H*.82);x.lineTo(W*.38,-H*.12);x.lineTo(-W*.38,-H*.12);x.closePath();x.fill()}
   else{x.beginPath();x.arc(0,-H*.78,5+ix.accessories*1.5,.3,2.8);x.stroke()}}
  /* voice: visible breath/aura pulse cadence, distinct per option */
  x.globalAlpha=.16+.08*Math.sin(now/(420/d.voicePulse));x.strokeStyle=d.aura||'#ffe9a8';x.lineWidth=1.6;
@@ -182,7 +156,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
@@ -218,13 +192,8 @@ drawHero=function(alpha){
   try{x.filter='none'}catch(_){} /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
   drawFeatures1442(d1442,W,H,now,'behind');
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
-  const split=.54,ov=bw*.03,upperSway=-sw*.45;
-  /* upper body counter-sway, centre coat strip, alternating leg halves with lift: real gait, soles stay grounded */
-  for(let pass1446=0;pass1446<2;pass1446++){ /* v1446 double-draw: sheer painted alpha composites to opaque, stairs never show through legs */
-  x.drawImage(c,bb.x0,bb.y0,bw,bh*split,-W/2+upperSway,-H,W,H*split);
-  x.drawImage(c,bb.x0+bw*.42,bb.y0+bh*split,bw*.16,bh*(1-split),-W*.08,-H+H*split,W*.16,H*(1-split));
-  x.drawImage(c,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
-  x.drawImage(c,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split))}
+  /* v1447 one whole opaque cell: no split bands/cuts across the body */
+  x.drawImage(c,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
   try{x.filter='none'}catch(_){}
   drawFeatures1442(d1442,W,H,now,'front');
   drawUse1444(W,H,now);
