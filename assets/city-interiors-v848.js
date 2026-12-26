@@ -52,9 +52,9 @@
     if(px<54||px>z.w-54||py<260||py>1732)return true;
     if(py>1600&&Math.abs(px-L.exit[0])<72){ /* exit corridor always open */
       const g0=guestPos862(b||curB);
-      return dist(px,py,L.keeper[0],L.keeper[1])<34||
-        dist(px,py,g0.x,g0.y)<32}
-    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<34||dist(px,py,g1.x,g1.y)<32} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+      return dist(px,py,L.keeper[0],L.keeper[1])<72 /* v1343 keeper collision1343 sprite-width radius, no Ren lower overlap */||
+        dist(px,py,g0.x,g0.y)<68}
+    if(py>1240&&Math.abs(px-L.exit[0])<96){const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<72 /* v1343 keeper collision1343 sprite-width radius, no Ren lower overlap */||dist(px,py,g1.x,g1.y)<68} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
@@ -62,8 +62,8 @@
       if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
     }
     const g=guestPos862(b||curB);
-    return dist(px,py,L.keeper[0],L.keeper[1])<34||
-      dist(px,py,g.x,g.y)<32;
+    return dist(px,py,L.keeper[0],L.keeper[1])<72 /* v1343 keeper collision1343 sprite-width radius, no Ren lower overlap */||
+      dist(px,py,g.x,g.y)<68;
   }
   let backKey862='',backCanvas862=null;
   function drawBack862(b,L){
