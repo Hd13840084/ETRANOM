@@ -104,7 +104,7 @@ if(typeof document!=='undefined'&&typeof x!=='undefined'){
        Math.abs(px-hero.x)<220&&Math.abs(py-hero.y)<220){
      px=hero.x; /* glued to the head, lift already in py */
     }else if(typeof placeNpcs==='function'){
-     const n=placeNpcs().find(v=>v&&v.name&&
+     const _pn1375=(root.__placeNpcsCache1375&&root.__placeNpcsCache1375.frame===(typeof _frame919!=='undefined'?_frame919:-1))?root.__placeNpcsCache1375.list:(root.__placeNpcsCache1375={frame:(typeof _frame919!=='undefined'?_frame919:-1),list:placeNpcs()}).list; const n=_pn1375.find(v=>v&&v.name&&
        (text===v.name||text.startsWith(v.name+' ')||
         text.startsWith(v.name+' —')));
      if(n&&Math.abs(px-n.x)<260&&Math.abs(py-n.y)<260){

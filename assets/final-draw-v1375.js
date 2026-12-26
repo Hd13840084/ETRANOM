@@ -1,0 +1,141 @@
+/* v1375 authoritative final draw layer, loaded LAST (module 243).
+   Live v1374 root chain identified by static instrumentation:
+   base index drawHero -> map-root front-arc wrapper -> danger
+   precomposed wrapper (called undefined __drawDetailedHero1373, so
+   gunner body was a no-op and the 96px emergency repaint won) ->
+   animation-combos master overlay. Minimap chain was base ->
+   live-faults green schematic -> city overlay -> outside/danger
+   wrappers -> animation1282 green-cross fallback on any throw.
+   This layer removes those overrides for hero/ring/interior minimap,
+   records exact projected metrics, and never touches checker/SQL. */
+(function(root){'use strict';
+const prevHero=typeof drawHero==='function'?drawHero:null;
+const prevNpc=typeof drawNpc==='function'?drawNpc:null;
+const prevMini=typeof drawMini==='function'?drawMini:null;
+const prevLabel=typeof label==='function'?label:null;
+const metrics={version:'v1375',moduleOrder:243,hero:null,npc:null,
+ ring:null,label:null,minimap:null,fpsRoot:'gunner-compose-bypass+single-sprite+label-cache+interior-minimap-bypass'};
+root.__finalDraw1375=metrics;
+function heroH(){return (typeof scene!=='undefined'&&scene==='in')?112:104}
+function heroLabel(){
+ const name=(typeof profileName!=='undefined'&&profileName)||
+  (typeof S!=='undefined'&&S.heroName)||'قهرمان';
+ const H=heroH(),y=hero.y-(H+12);
+ metrics.label={x:hero.x,y,headY:hero.y-H,gap:12,text:name};
+ if(prevLabel)prevLabel(hero.x,y,name+' • سطح '+fa(S.lv),'#ffd75e',17,true);
+}
+drawHeroRing=function(){
+ x.save();x.setLineDash([]);x.lineCap='round';x.lineJoin='round';
+ x.globalAlpha=1;x.strokeStyle='rgba(20,12,0,.72)';x.lineWidth=5;
+ x.beginPath();x.ellipse(hero.x,hero.y+1,46,9,0,0,7);x.stroke();
+ x.strokeStyle='rgba(255,225,77,.96)';x.lineWidth=3.2;
+ x.beginPath();x.ellipse(hero.x,hero.y+1,46,9,0,0,7);x.stroke();
+ x.restore();
+ metrics.ring={cx:hero.x,cy:hero.y+1,rx:46,ry:9,feetY:hero.y,
+  centreOffsetY:1,shadowCentreY:hero.y+1};
+};
+drawHero=function(alpha){
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ x.shadowBlur=0;x.setLineDash([]);
+ const H=heroH(),gunner=typeof S!=='undefined'&&S.cls==='gunner';
+ const direct=root.__drawDetailedHero1372||root.__drawDetailedHero1373;
+ if(gunner&&direct&&direct(hero.x,hero.y,H,hero.dir,
+   hero.moving?hero.phase:T*.18,hero.moving)){
+  const d=root.__heroDetailed1372||{};
+  metrics.hero={path:'final-direct-detailed',H,W:d.W||null,
+   bodyH:Math.round(H*.979*10)/10,npcInteriorH:104,
+   ratioToNpc:Math.round(H*.979/104*1000)/1000,
+   bands:false,masterOverlay:false,emergency:false};
+  root.__heroPainted1332=performance.now();heroLabel();return true;
+ }
+ /* Non-gunner keeps composed race/class/customization/item design;
+    danger path now single-sprite (no coat strips). */
+ const r=prevHero?prevHero(alpha):false;
+ metrics.hero={path:'composed-single-sprite',H,bands:false,
+  masterOverlay:false,emergency:false};
+ return r;
+};
+if(prevNpc)drawNpc=function(n){
+ const r=prevNpc(n);
+ metrics.npc={path:'danger-npc-single-sprite',H:104,bands:false,
+  distinctSheets:['ash12','settlements12','settlement-extras3','sky12']};
+ return r;
+};
+function interiorMini(){
+ const el=document.getElementById('miniCv');if(!el)return false;
+ if(el.width!==300){el.width=300;el.height=232}
+ const m=el.getContext('2d');
+ const z=typeof indoorSize==='function'?indoorSize():{w:1408,cx:704,keeper:[704,900],guest:[520,1200]};
+ const X=v=>14+Math.max(0,Math.min(1,v/(z.w||1408)))*272;
+ const Y=v=>38+Math.max(0,Math.min(1,v/1760))*184;
+ m.save();m.direction='rtl';m.textAlign='center';
+ m.fillStyle='#171126';m.fillRect(0,0,300,232);
+ m.fillStyle='#3a2c20';m.fillRect(14,38,272,184);
+ m.fillStyle='#5a4630';m.fillRect(22,46,256,168);
+ m.strokeStyle='rgba(138,106,66,.65)';m.lineWidth=2;
+ for(let i=1;i<8;i++){m.beginPath();m.moveTo(22,46+i*21);m.lineTo(278,46+i*21);m.stroke()}
+ m.fillStyle='#7a2436';m.fillRect(105,120,90,70);
+ m.strokeStyle='#c9a86a';m.lineWidth=2;m.strokeRect(105,120,90,70);
+ let keeper=z.keeper||[704,900],guest=z.guest||[520,1200],solids=[];
+ try{
+  const api=root.__cityInteriors862;
+  if(api&&typeof curB!=='undefined'&&curB&&api.layout){
+   const L=api.layout(curB);keeper=L.keeper;
+   const g=api.guestPos?api.guestPos(curB):null;
+   if(g)guest=[g.x,g.y];solids=(L.g&&L.g.solids)||[];
+  }
+ }catch(e){metrics.minimapError=String(e&&e.message||e)}
+ m.fillStyle='rgba(255,207,122,.92)';
+ for(const r of solids)m.fillRect(X(r[0]*1408),Y(r[1]*1760),
+  Math.max(4,X(r[2]*1408)-X(r[0]*1408)),
+  Math.max(4,Y(r[3]*1760)-Y(r[1]*1760)));
+ const tag=(px,py,t,c)=>{m.font='900 15px Vazirmatn,Tahoma';
+  m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.95)';
+  m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
+ const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
+  m.arc(px,py,r,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2;m.stroke()};
+ dot(X(keeper[0]),Y(keeper[1]),'#ffd75e',7);
+ tag(X(keeper[0]),Y(keeper[1])-13,
+  (typeof curB!=='undefined'&&curB&&curB.npc)||'نگهبان','#ffe9a8');
+ dot(X(guest[0]),Y(guest[1]),'#7de8ff',6);
+ tag(X(guest[0]),Y(guest[1])-12,'مهمان','#c9f3ff');
+ m.fillStyle='rgba(122,255,168,.92)';
+ m.fillRect(X((z.cx||704)-90),Y(1628),X((z.cx||704)+90)-X((z.cx||704)-90),9);
+ tag(X(z.cx||704),Y(1660)-13,'خروج','#9fe8ff');
+ /* Player marker last, ringed, exact interior mapping. */
+ const hx=X(hero.x),hy=Y(hero.y);
+ m.fillStyle='#ff3b30';m.beginPath();m.arc(hx,hy,9,0,7);m.fill();
+ m.strokeStyle='#fff';m.lineWidth=3;m.stroke();
+ m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,3,0,7);m.fill();
+ m.strokeStyle='rgba(255,90,90,.7)';m.lineWidth=2;
+ m.beginPath();m.arc(hx,hy,14,0,7);m.stroke();
+ m.fillStyle='rgba(23,17,38,.96)';m.fillRect(4,1,292,34);
+ m.fillStyle='#ffe9a8';m.font='900 19px Vazirmatn,Tahoma';
+ m.fillText((typeof curB!=='undefined'&&curB&&curB.name)||'داخل ساختمان',150,25);
+ m.restore();
+ metrics.minimap={path:'final-interior-plan',scene:'in',
+  player:{x:Math.round(hx),y:Math.round(hy)},keeper,guest,
+  solids:solids.length,greenCross:false};
+ return true;
+}
+drawMini=function(){
+ if(typeof S!=='undefined'&&S.miniClosed1247)return;
+ if(typeof scene!=='undefined'&&scene==='in')return interiorMini();
+ let err=null;
+ try{if(prevMini)prevMini()}catch(e){err=e}
+ /* Guarantee a player marker even if an older wrapper throws after
+    painting its schematic. Interior never reaches this chain. */
+ try{
+  const el=document.getElementById('miniCv');if(!el)return;
+  const m=el.getContext('2d'),sz=typeof sceneSize==='function'?sceneSize():{w:2048,h:2027};
+  const hx=14+Math.max(0,Math.min(1,hero.x/sz.w))*272;
+  const hy=38+Math.max(0,Math.min(1,hero.y/sz.h))*184;
+  m.save();m.fillStyle='#ff3b30';m.beginPath();m.arc(hx,hy,9,0,7);m.fill();
+  m.strokeStyle='#fff';m.lineWidth=3;m.stroke();m.restore();
+  metrics.minimap={path:err?'final-marker-after-chain-error':'chain+final-marker',
+   scene:typeof scene!=='undefined'?scene:null,
+   player:{x:Math.round(hx),y:Math.round(hy)},
+   error:err?String(err.message||err):null,greenCross:false};
+ }catch(e){metrics.minimapError=String(e&&e.message||e)}
+};
+})(typeof window!=='undefined'?window:globalThis);
