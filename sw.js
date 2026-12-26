@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1424';
+const CACHE='etranom-assets-v1425';
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
   const ct=(res.headers.get('content-type')||'').toLowerCase();
