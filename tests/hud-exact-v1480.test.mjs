@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1486'"),'build v1481');
-assert(index.includes('assets/main.js?v=1486'),'main v1481 (script+preload)');
+assert(main.includes("BUILD='2026-12-27-etranom-v1487'"),'build v1481');
+assert(index.includes('assets/main.js?v=1487'),'main v1481 (script+preload)');
 assert(!index.includes('assets/main.js?v=1478'),'stale main query gone');
-assert(index.includes('portrait-body-hud-v1440.js?v=1486'),'hud module v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1487'),'hud module v1481');
 // real snap/smooth/badge functions executed
 const src=main.match(/function badgeText1481[\s\S]*?function smoothMs1481\(prev,raw\)\{[^}]*\}/)[0];
 const {badgeText1481,snapHz1481,smoothMs1481}=vm.runInNewContext(src+';({badgeText1481,snapHz1481,smoothMs1481})');
