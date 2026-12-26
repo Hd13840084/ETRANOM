@@ -17156,7 +17156,7 @@ const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1
    Settlement extras use cached hue/item variants of approved cells,
    never old fallback body. */
 const _npcImgs1370={};for(const _k of ['ash','settlements','sky','settlement-extras']){
- const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1376':'assets/npc-'+_k+'-v1370.webp?v=1376'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
+ const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1377':'assets/npc-'+_k+'-v1370.webp?v=1377'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
  _npcImgs1370[_k]=_im}
 const NPC_MAP1370={
  inn:['ash',0],clinic:['ash',1],alch:['ash',2],smith:['ash',3],
@@ -17254,7 +17254,7 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking){
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',
-  walking?T*.9:T*.18+nx*.001,104);
+  walking?Math.abs(nx)/132:T*.18+nx*.001,104); /* v1377 interior phase from distance, not time */
  if(name)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
  return true};
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,

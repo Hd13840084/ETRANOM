@@ -42,10 +42,10 @@
   /* v1286 live market vanished ~8s + FPS1-4 root: all 11 interior plates (3MB+) decoded at once at 8s, stalling/evicting the live scene. Only the entered/approached building warms (warmNear), temple included. */
   function guestPos862(b){
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
-    const cyc=(T*.085+idx*.19)%1;
+    const cyc=(T*.16+idx*.19)%1; /* v1377 guest ~44px/s, not 23px/s slide */
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*110,y:L.guest[1],
-      dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx};
+    return{x:L.guest[0]+(travel-.5)*110,y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
+      dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx,phase:(travel*110)/132};
   }
   function solid862(px,py,b){
     const L=layout862(b||curB),z=L.z;
