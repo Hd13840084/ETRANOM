@@ -16447,6 +16447,18 @@ function foeTick1255(f,dt){
     snd1255(220);
   }
 }
+function gateCanvases1424(){ /* v1424 central canvas gate: live v1423 cv2 at entry then cv4 dom431 FPS7 avg11 js13 gap87 — modules reattached both fullscreen canvases after the tick gate (drawOverlay1255 unconditional append, world reattach when merely busy). Every append path now passes this gate; safe scene always detached. */
+ const _info=typeof sceneInfo==='function'?sceneInfo():null;
+ const _zone=!!(_info&&_info.kind==='zone');
+ const _node=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
+ const _busy=!!(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target);
+ const _wantBattle=_zone&&_busy;
+ window.__overlayHidden1419=!_wantBattle;
+ if(RT.oc){if(_wantBattle){if(!RT.oc.isConnected)document.body.appendChild(RT.oc);if(RT.oc.style.display)RT.oc.style.display=''}else if(RT.oc.isConnected)RT.oc.remove()}
+ const _wc=window.__worldCanvas1423||document.getElementById('worldCanvas1257');
+ if(_wc){if(_node){if(!_wc.isConnected)document.body.appendChild(_wc);if(_wc.style.display)_wc.style.display=''}else if(_wc.isConnected)_wc.remove()}
+ window.__canvasGate1424={zone:_zone,node:_node,wantBattle:_wantBattle,canvases:document.querySelectorAll('canvas').length};
+ return _wantBattle}
 function tick1255(){
   const t=nowS();let dt=Math.max(0,Math.min(.12,t-RT.lastTick));RT.lastTick=t;
   if(RT.hitstop>0){RT.hitstop-=dt;dt*=.15}
@@ -16457,17 +16469,10 @@ function tick1255(){
       if(RT.target&&RT.target.dead)RT.target=null}
     {const _si1286=typeof sceneInfo==='function'?sceneInfo():null;
      if(!_si1286||_si1286.kind!=='zone'){ /* safe scene: market/temple/city never hosts combat */
-       if(RT.foes.length||RT.tele.length||RT.proj.length){
-         RT.foes=[];RT.target=null;RT.tele=[];RT.proj=[];RT.cast=null;RT.startedAt=0}}}
+       if(RT.foes.length||RT.tele.length||RT.proj.length||RT.fx.length||RT.nums.length||RT.cast||RT.target){
+         RT.foes=[];RT.target=null;RT.tele=[];RT.proj=[];RT.fx=[];RT.nums=[];RT.cast=null;RT.overlayDirty1256=0;RT.startedAt=0} /* v1424 safe scene clears every overlay source so nothing reattaches the battle canvas */}}
     const _safe1419=!sceneInfoSafe1419();function sceneInfoSafe1419(){const i=typeof sceneInfo==='function'?sceneInfo():null;return i&&i.kind==='zone'}
-    const _idle1419=_safe1419&&!RT.foes.length&&!RT.proj.length&&!RT.tele.length&&!RT.fx.length&&!RT.nums.length&&!RT.cast;
-    {const _want1420=_idle1419?'none':'';
-     if(window.__overlayHidden1419!==_idle1419)window.__overlayHidden1419=_idle1419;
-     if(RT.oc){if(_idle1419){if(RT.oc.isConnected)RT.oc.remove()}else{if(!RT.oc.isConnected)document.body.appendChild(RT.oc);if(RT.oc.style.display)RT.oc.style.display=''}} /* v1423 detach hidden fullscreen canvases: display:none still in DOM/composite audit cv4; reattach only combat/node scenes */
-     const wc=window.__worldCanvas1423||document.getElementById('worldCanvas1257');
-     const _nodeScene1420=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
-     const _wwant1420=(_idle1419&&!_nodeScene1420)?'none':'';
-     if(wc){if(_wwant1420==='none'){if(wc.isConnected)wc.remove()}else if(!wc.isConnected)document.body.appendChild(wc)}} /* v1420 node canvas stays visible outside/sky where nodes exist, hidden market/city/interior */ /* v1420 fps1420 v1419 hid overlays only on state CHANGE: worldCanvas created ~1.2s after module load (after the idle toggle) stayed a visible 1920x1080 transparent layer composited every frame in market; actual display now enforced every tick, creation also starts hidden */
+    const _idle1419=_safe1419;gateCanvases1424(); /* v1424 one central gate, enforced again after drawOverlay below */
     if(_idle1419){if(t-(RT.barT1256||0)>1){RT.barT1256=t;updateBar1255()}requestAnimationFrame(tick1255);return} /* v1419 idle combat tick early-out, HUD 1Hz */
     if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
     RT.stamina=clamp1255(RT.stamina+dt*(RT.foes.some(f=>!f.dead)?9:16),0,100);
@@ -16521,6 +16526,7 @@ function tick1255(){
     if(busy1256||RT.overlayDirty1256)drawOverlay1255();
     if(t-(RT.barT1256||0)>.25){RT.barT1256=t;updateBar1255()} /* v1265 FPS: HUD DOM max ~8Hz even in combat */ /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
   }catch(e){}
+  try{gateCanvases1424()}catch(e){} /* v1424 modules cannot undo the gate within the same tick */
   requestAnimationFrame(tick1255);
 }
 
@@ -16531,7 +16537,7 @@ function buildUi1255(){
   if($id('rt1255')){ /* v1256 static HUD already in city from first paint; adopt it, only overlay canvas is module-owned */
     if(!$id('rtCanvas1255')){const oc=document.createElement('canvas');oc.id='rtCanvas1255';
       oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
-      if(!window.__overlayHidden1419)document.body.appendChild(oc);RT.oc=oc}
+      RT.oc=oc /* v1424 created detached; gate attaches only zone combat */}
     updateBar1255();return}
   const st=document.createElement('style');st.textContent=`
 #mini{top:calc(10px + env(safe-area-inset-top,0px))!important;left:auto!important;
@@ -16612,7 +16618,7 @@ function buildUi1255(){
   document.body.appendChild(d);
   const oc=document.createElement('canvas');oc.id='rtCanvas1255';
   oc.style.cssText='position:fixed;inset:0;z-index:40;pointer-events:none'+(window.__overlayHidden1419?';display:none':''); /* v1420 creation-after-toggle */
-  if(!window.__overlayHidden1419)document.body.appendChild(oc);RT.oc=oc;
+  RT.oc=oc /* v1424 created detached; gate attaches only zone combat */;
 }
 let barCache1255='';
 function updateBar1255(){
@@ -16684,7 +16690,10 @@ function updateBar1255(){
 function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
   return{x:r.left+r.width/2+(wx-cam.x)*cam.z,y:r.top+r.height/2+(wy-cam.y)*cam.z,z:cam.z}}
 function drawOverlay1255(){
-  if(!RT.oc)return;const oc=RT.oc;if(!oc.isConnected)document.body.appendChild(oc);if(oc.style.display)oc.style.display='';
+  if(!RT.oc)return;const oc=RT.oc;
+  const _info1424=typeof sceneInfo==='function'?sceneInfo():null;
+  if(!_info1424||_info1424.kind!=='zone'){if(oc.isConnected)oc.remove();RT.overlayDirty1256=0;return} /* v1424 draw path itself respects the gate, never reattaches in safe scene */
+  if(!oc.isConnected)document.body.appendChild(oc);if(oc.style.display)oc.style.display='';
   const _k1420=Math.min(1,(typeof DPR!=='undefined'&&DPR)||1); /* v1420 overlay backing follows main canvas ratio, not full 1920x1080 */
   const _ow1420=Math.max(1,Math.round(innerWidth*_k1420)),_oh1420=Math.max(1,Math.round(innerHeight*_k1420));
   if(oc.width!==_ow1420||oc.height!==_oh1420){oc.width=_ow1420;oc.height=_oh1420;RT.ocx1256=null}
