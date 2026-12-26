@@ -136,7 +136,7 @@ if(typeof document!=='undefined'&&typeof x!=='undefined'){
    const RT=root.__rt1255;
    const attacking=!!(RT&&RT.target&&!RT.target.dead);
    const ev=E?E.eventsFor('companion',attacking?'attack':'follow',
-    typeof compPos!=='undefined'?(compPos.phase||0):0)
+    typeof compPos!=='undefined'&&compPos?(compPos.phase||0):0 /* v1430 compPos null without companion faulted entity every frame */)
     :{phase:'idle',impact:false};
    x.save();x.globalAlpha=1;
    x.translate(ev.impact?2:ev.phase==='windup'?-1:0,0);

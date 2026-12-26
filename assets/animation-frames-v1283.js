@@ -163,7 +163,7 @@ if(typeof document!=='undefined'&&typeof x!=='undefined'){
    const RT=root.__rt1255;
    const attacking=!!(RT&&RT.target&&!RT.target.dead);
    const bt=battleFor('companion',attacking?'attack':'follow',
-    typeof compPos!=='undefined'?(compPos.phase||0):0);
+    typeof compPos!=='undefined'&&compPos?(compPos.phase||0):0 /* v1430 compPos null without companion faulted entity every frame */);
    x.save();x.globalAlpha=1;
    x.translate(bt.phase==='windup'?-2:bt.hitStop?2:
     bt.phase==='impact'?1:0,0);
