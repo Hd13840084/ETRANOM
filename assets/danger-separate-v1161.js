@@ -574,7 +574,7 @@ AREAS.z1_1={
     if(dist(px,py,874,620)<54||dist(px,py,1174,620)<54)return true;
     for(let k=0;k<10;k++){const a=k/10*Math.PI*2;
       if(dist(px,py,420+Math.cos(a)*168,1246+Math.sin(a)*72)<26)return true}
-    return false;
+    return !!(window.__region1Solid1399&&window.__region1Solid1399(px,py)); /* v1399 region1 prop exact collision */
   },
   draw(cam,ents){
     groundAsh(cam);richAshDetail1180(cam);ravine(cam);
@@ -592,6 +592,7 @@ AREAS.z1_1={
     LANTERNS1180.forEach((l,k)=>ents.push(lanternPost1180(l[0],l[1],k*1.9)));
     ents.push(ashCamp1180(),ashRuins1180(),ashWatchtower1180(),
       rootGate1180(),shrineRing1180());
+    if(window.__region1Props1399)ents.push(...window.__region1Props1399()); /* v1399 region1 approved sprite props depth-sorted */
   }
 };
 /* v1162 region1 area2 Thorn Grove separate: thorn hedge walls with

@@ -1,0 +1,13 @@
+import {readFileSync} from 'node:fs';import assert from 'node:assert';
+const idx=readFileSync('index.html','utf8');
+const danger=readFileSync('assets/danger-separate-v1161.js','utf8');
+const region=readFileSync('assets/world-region1-v1399.js','utf8');
+assert.ok(idx.includes("BUILD='2026-12-26-etranom-v1399'"));
+assert.ok(idx.includes('danger-separate-v1161.js?v=1399'));
+assert.ok(idx.includes('world-region1-v1399.js?v=1399'));
+new Function(danger);new Function(region);
+assert.ok(danger.includes('__region1Props1399'),'props in area1 depth pass');
+assert.ok(danger.includes('__region1Solid1399'),'prop collision in area1 solid');
+assert.ok(region.includes('exact ellipse = visible prop body'));
+assert.ok(region.includes('lanternGlow:true'));
+console.log('v1399 region1 PASS');
