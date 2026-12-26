@@ -1860,13 +1860,13 @@ if(!force1177&&isFinite(city.lv)&&isFinite(S.lv)&&city.lv<S.lv&&!_recreate1438&&
    quests/position/plot/construction changed, stamp not yet
    flushed) wins whole over any cloud copy landing in that
    window; only an explicit newer-local adopt bypasses. */
-if(!force1177&&typeof saveDirty1046!=='undefined'&&saveDirty1046&&
+if(!force1177&&_localProven1459&&typeof saveDirty1046!=='undefined'&&saveDirty1046&&
   (!city.heroName||!S.heroName||city.heroName===S.heroName)&&
   (!S.posUser||!currentUser||S.posUser===currentUser.id)){
   if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
   if(window.scheduleCloudSave)window.scheduleCloudSave();
   return false}
-if((S.savedAt1046||0)>(city.savedAt1046||0)&&
+if(_localProven1459&&(S.savedAt1046||0)>(city.savedAt1046||0)&&
   (!city.heroName||!S.heroName||city.heroName===S.heroName)&&
   (!S.posUser||!currentUser||S.posUser===currentUser.id)){
   if(city.heroCreated||validHeroName(city.heroName))heroExists=true;
