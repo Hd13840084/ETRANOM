@@ -11,7 +11,7 @@ assert.match(main, /const BUILD='2026-12-26-etranom-v1412'/);
 assert.match(html, /<script src="assets\/main-v1412\.js\?v=1412"/);
 assert.ok(!fs.existsSync(new URL('../assets/main-v1409.js', import.meta.url)), 'old main removed');
 assert.match(sw, /assets\/main-v1412\.js\?v=1412/);
-assert.equal((html.match(/data-module1241=/g) || []).length, 248);
+assert.equal((html.match(/data-module1241=/g) || []).length, 249);
 
 // ROOT REGRESSION: live v1407 released at 12s 'main-executing' with
 // mainLoadedAt set = main aborted before auth-ready. Cause: TDZ —
