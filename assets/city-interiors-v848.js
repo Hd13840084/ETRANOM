@@ -124,7 +124,7 @@
      plate itself (1056x1320) is crop-blitted directly, margins are
      mirrored real plate pixels on every side, no flat fill, no ext
      canvas, no intermediate upscale. */
-  function drawBack862(b,L){
+  function paintBack862(b,L){
     const z=L.z,im=interiorPhoto(b);
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
       {x0:0,y0:0,x1:z.w,y1:1760};
@@ -136,7 +136,7 @@
     const ix0=Math.max(0,vb.x0),iy0=Math.max(0,vb.y0);
     const ix1=Math.min(z.w,vb.x1),iy1=Math.min(1760,vb.y1);
     x.save();x.imageSmoothingEnabled=true;
-    x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium';
+    x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':(window.__fpsNow1373||60)>=25?'medium':'low'; /* v1414 fps1414 collapse resample low, clarity returns sustained */
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(im,ix0*kx,iy0*ky,(ix1-ix0)*kx,(iy1-iy0)*ky,
         ix0,iy0,ix1-ix0,iy1-iy0);
@@ -158,6 +158,36 @@
       x.drawImage(im,(z.w-sw)*kx,iy0*ky,sw*kx,(iy1-iy0)*ky,
         z.w-sw,iy0,sw,iy1-iy0);x.restore()}
     x.restore();
+  }
+  /* v1414 fps1414 live v1413 interior avg12-13 worst8 after45s:
+     JS frame measured 0.93ms in harness (249 modules executed);
+     raster root = full-screen plate+margins resampled with
+     smoothing every frame. Static backdrop now renders once per
+     exact camera/building/backing size and blits 1:1 with no
+     smoothing; any camera move repaints exactly as before. */
+  let _backCache1414=null,_backKey1414='';
+  function drawBack862(b,L){
+    const im=interiorPhoto(b);
+    if(!plateReady(im)||typeof cv==='undefined')return paintBack862(b,L);
+    const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:null;
+    if(!vb)return paintBack862(b,L);
+    const key=b.id+'|'+Math.round(vb.x0*2)+'|'+Math.round(vb.y0*2)+'|'+
+      Math.round(vb.x1*2)+'|'+Math.round(vb.y1*2)+'|'+cv.width+'x'+cv.height;
+    if(key!==_backKey1414){
+      _backKey1414=key;
+      if(!_backCache1414)_backCache1414=document.createElement('canvas');
+      if(_backCache1414.width!==cv.width)_backCache1414.width=cv.width;
+      if(_backCache1414.height!==cv.height)_backCache1414.height=cv.height;
+      const g=_backCache1414.getContext('2d');
+      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
+      try{g.setTransform(x.getTransform())}catch(e){}
+      const mainCtx1414=x;x=g;
+      try{paintBack862(b,L)}finally{x=mainCtx1414}
+      window.__backCache1414={key,builds:(window.__backCache1414?.builds||0)+1};
+    }
+    x.save();x.setTransform(1,0,0,1,0,0);
+    x.imageSmoothingEnabled=false;
+    x.drawImage(_backCache1414,0,0);x.restore();
   }
   /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';
