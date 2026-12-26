@@ -1,0 +1,14 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const a=fs.readFileSync('assets/anim-skill-item-v1429.js','utf8');
+const m=fs.readFileSync('assets/main.js','utf8');
+const draw=a.slice(a.indexOf('drawHero=function'));
+assert(draw.includes('base1465(base1464'),'prescaled clean base drawn');
+assert(!draw.includes('drawEquip1257(x,hero'),'no equipment overlay');
+assert(!draw.includes('drawFeatures1442(d1442,W,H,now'),'no synthetic features');
+assert(!draw.includes('rifle1464.complete'),'no rifle overlay');
+assert(!draw.includes('gunBody1464(rowM1464)'),'no gun erase');
+assert(!draw.includes('TINT1464[race]'),'no tint filter');
+assert(a.includes('[952,160,362,474]')&&m.includes('[952,160,362,474]'),'neighbour sliver cut both paths');
+assert(m.includes('__heroBase1465')&&m.includes("tint1464='none'"),'early path clean too');
+assert(!m.includes('heroRifle1373,-W*.51'),'early rifle overlay gone');
+console.log('hero-clean-composite-v1465 PASS');

@@ -1339,9 +1339,9 @@ function drawDetailedHero1372(px,py,targetH,dir,phase,moving,running){ /* v1390 
  let row=/^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
   :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
   :/^(highelf|darkelf|angel|fairy|dryad|naga|kitsune|eagle|cat|rabbit|fox|deer|mushroom|ice|star)$/.test(race)?(female1464?2:0):0;
- const tint1464={ice:'saturate(.80) brightness(1.07) hue-rotate(16deg)',lava:'saturate(1.18) brightness(1.02) hue-rotate(-8deg)',shadow:'saturate(.72) brightness(.86)',angel:'brightness(1.10) saturate(.92)',star:'brightness(1.06) saturate(1.05) hue-rotate(12deg)',dryad:'hue-rotate(18deg) saturate(1.05)',fairy:'brightness(1.08) saturate(1.08)',vampire:'saturate(.82) brightness(.94) hue-rotate(-10deg)'}[race]||'none';
+ const tint1464='none'; /* v1465 tint filter washed armour blue-grey, removed */
  const col={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[(typeof S!=='undefined'&&S.cls)||'gunner']??0;
- const crops=[[2,158,468,476],[472,154,458,474],[952,160,388,474],[1308,152,482,488]]; /* v1373 crops end before neighbour figure: no green/dark sliver */
+ const crops=[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]]; /* v1373 crops end before neighbour figure: no green/dark sliver */
  const src=gunner?crops[row]:[col*(im.naturalWidth/6),row*(im.naturalHeight/4),im.naturalWidth/6,im.naturalHeight/4];
  const H=targetH||96,W=src[2]*H/src[3];
  const ph=phase||0,pose1380=window.__walkPose1380(ph,moving),bob=pose1380.bob,sway=pose1380.sway;
@@ -1353,21 +1353,17 @@ function drawDetailedHero1372(px,py,targetH,dir,phase,moving,running){ /* v1390 
  x.save();x.globalAlpha=1;x.translate(px+sway,py-bob);x.rotate(pose1380.lean*(dir<0?-1:1));x.scale(dir<0?-1:1,1);
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium';
  const dw=gunner?W*.98:W,dx0=gunner?-dw*.374:-dw/2 /* v1384 width1384 live v1382 too broad/heavy body150 shoulders85 vs Ren95/65: dw .98W body~108 shoulders~60 same height */,dy0=-H+H*.03; /* v1382 width1382 live v1381 shoulders narrower than Ren/Darya: crop body is only 200/468 of crop width, 1.38W body=69px at H112; dx0 puts head axis (crop .374) exactly on px so label centres */
- const body1380=gunner?gunnerBody1380(im,src,row):im; /* v1381 body1381 erased copy or plain sprite fallback, never nothing */
- const bsx=body1380===im?src[0]:0,bsy=body1380===im?src[1]:0;
- const bw1420=body1380===im?src[2]:body1380.width,bh1420=body1380===im?src[3]:body1380.height; /* v1420 prescaled gunner body dims */
- const atk1391=(typeof hero!=='undefined'&&hero.actionT>0)?Math.max(0,Math.min(1,1-hero.actionT/.45)):(typeof hero!=='undefined'&&hero.castDur1392>0)?Math.min(.42,Math.max(0,(performance.now()-(hero.castStart1392||0))/hero.castDur1392)*.42):null; /* v1392 cast1392 anticipation frames play through the whole cast in final draw, release at finish with projectile */ /* v1391 attack1391: 120 distinct attack frames in final detailed draw, anticipation/strike/recovery, class recoil/swing */
- if(moving||atk1391!==null){ /* v1386 walk1386 live v1384 sliding static split-leg + FPS26:
-   120 distinct walk frames lazily pre-rendered per body (40-entry LRU) (legs rotate around
-   hips opposite, shin bends, upper counter-sways, bob), then exactly
-   ONE drawImage per frame — cycle readable and FPS cost minimal. */
-  const wf=walkFrame1386(body1380,[bsx,bsy,bw1420,bh1420],bsx,bsy,(gunner?'g'+row:'c'+col+'r'+row)+(atk1391!==null?'A'+col:running?'R':'W'),atk1391!==null?atk1391:ph,atk1391!==null?'attack':running); /* v1391 attack frames cached separately, release near frame 54 */
-  const scx=dw/bw1420,scy=H/bh1420;
-  try{x.filter=tint1464}catch(_){}x.drawImage(wf.c,dx0-wf.pad*scx,dy0-wf.pad*scy,dw+wf.pad*2*scx,H+wf.pad*2*scy);try{x.filter='none'}catch(_){}
- }else{try{x.filter=tint1464}catch(_){}x.drawImage(body1380,bsx,bsy,bw1420,bh1420,dx0,dy0,dw,H);try{x.filter='none'}catch(_){}}
- if(gunner&&heroRifle1373.complete&&heroRifle1373.naturalWidth){const gw=W*1.07,gh=gw*107/296*1.18,rax=(atk1391!==null?-Math.max(0,Math.sin(Math.max(0,atk1391-.42)/.58*Math.PI))*7:moving?pose1380.armSwing*2.7:0 /* v1392 rifle follows arm swing 3px->10px, hands stay on grip */); /* v1391 gunner recoil after release frame */x.globalAlpha=1;x.drawImage(heroRifle1373,-W*.51+rax,-H*.68,gw,gh); /* v1382 rifle1382 receiver seated on grip hand, support fingers under fore-end, follows arm swing */
-  x.save();x.strokeStyle='rgba(24,16,10,.92)';x.lineWidth=2.6;x.beginPath();x.arc(-W*.055+rax,-H*.435,6,.15*Math.PI,.95*Math.PI);x.stroke(); /* v1384 trigger1384 live v1382 gold C sliver under receiver: dark guard arc only, no gold ring/blade */
-  x.lineWidth=2.2;x.beginPath();x.moveTo(-W*.075+rax,-H*.462);x.quadraticCurveTo(-W*.05+rax,-H*.44,-W*.055+rax,-H*.422);x.stroke();x.restore() /* finger curve inside guard */}
+ /* v1465 clean final composite: prescaled whole mature sprite only.
+    No gun erase, no rifle overlay, no walk bands, no tint: painted
+    face/armour/legs/boots/gun exactly as approved, bob/lean unified. */
+ const _bc1465=window.__heroBase1465||(window.__heroBase1465={});
+ const _bk1465=gunner?'g'+row:'m'+row+'c'+col;
+ let body1380=_bc1465[_bk1465];
+ if(!body1380){body1380=document.createElement('canvas');body1380.height=192;body1380.width=Math.max(1,Math.round(src[2]*192/src[3]));
+  const _bg1465=body1380.getContext('2d');_bg1465.imageSmoothingEnabled=true;_bg1465.imageSmoothingQuality='high';
+  _bg1465.drawImage(im,src[0],src[1],src[2],src[3],0,0,body1380.width,body1380.height);_bc1465[_bk1465]=body1380}
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(body1380,0,0,body1380.width,body1380.height,dx0,dy0,dw,H);
  x.restore();window.__heroPainted1332=performance.now();window.__heroDetailed1372={gunner,row,col,H,W:Math.round(W),at:Date.now()};return true}
 
 const _walkFrames1386={},_walkOrder1387=[];

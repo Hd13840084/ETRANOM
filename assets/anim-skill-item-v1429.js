@@ -15,7 +15,7 @@ const TINT1464={ice:'saturate(.80) brightness(1.07) hue-rotate(16deg)',lava:'sat
 const _gunErase1464={};
 function gunBody1464(row){ /* erase painted diagonal gun, horizontal rifle held instead (same polygons as main v1382) */
  if(_gunErase1464[row])return _gunErase1464[row];
- const crops=[[2,158,468,476],[472,154,458,474],[952,160,388,474],[1308,152,482,488]],src=crops[row];
+ const crops=[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]],src=crops[row];
  const c=document.createElement('canvas');c.width=src[2];c.height=src[3];const g=c.getContext('2d');
  g.drawImage(gunner1464,src[0],src[1],src[2],src[3],0,0,src[2],src[3]);
  g.globalCompositeOperation='destination-out';
@@ -23,6 +23,21 @@ function gunBody1464(row){ /* erase painted diagonal gun, horizontal rifle held 
  poly([[205,225],[468,272],[468,320],[306,264],[304,230],[254,230],[252,250],[215,245]]);
  poly([[215,190],[282,198],[268,242],[220,242]]);
  c.__src=src;return _gunErase1464[row]=c}
+/* v1465 final-composite pixel diagnosis: mature base alone at exact
+   backing scale (landscape H80, portrait H136) reads natural face,
+   solid armour, thick legs/boots, painted gun held. Destructive layers
+   were: equipment atlas pieces at 116px anchors over the mature body,
+   synthetic wings/tail/ears/horns/cloak/accessory, ice tint filter,
+   diagonal-gun erase polygons (wrong per row, left stock/barrel), and
+   a 98x42 rifle overlay covering torso with floating stock. All removed
+   from hero base; source prescaled once to 192px high so the final
+   downscale is clean, never fragmented armour. */
+const _base1465={};
+function base1465(img,src,key){if(_base1465[key])return _base1465[key];
+ const c=document.createElement('canvas');c.height=192;c.width=Math.max(1,Math.round(src[2]*192/src[3]));
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(img,src[0],src[1],src[2],src[3],0,0,c.width,c.height);
+ return _base1465[key]=c}
 const cells=new Map();
 function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
 function cell(idx){
@@ -228,7 +243,7 @@ drawHero=function(alpha){
   const W=H*.52*Math.max(.94,Math.min(1.10,wScale)); /* feature/equip width, NPC proportions */
   const rowM1464=row1464(race,cu);
   const colM1464={gunner:0,warrior:1,wizard:2,assassin:3,paladin:4,ranger:5,monk:3,priest:2,shaman:2,summoner:2}[S.cls]??0;
-  const srcM1464=gunner1464cls?[[2,158,468,476],[472,154,458,474],[952,160,388,474],[1308,152,482,488]][rowM1464]
+  const srcM1464=gunner1464cls?[[2,158,468,476],[472,154,458,474],[952,160,362,474],[1308,152,482,488]][rowM1464]
    :[colM1464*(mature1464.naturalWidth/6),rowM1464*(mature1464.naturalHeight/4),mature1464.naturalWidth/6,mature1464.naturalHeight/4];
   const Wcrop1464=srcM1464[2]*H/srcM1464[3]*(gunner1464cls?.98:1);
   const dx1464=gunner1464cls?-Wcrop1464*.374:-Wcrop1464/2;
@@ -248,26 +263,21 @@ drawHero=function(alpha){
   if(d1442.aura){x.save();x.globalAlpha=.28+.12*Math.sin(now/300);
    x.strokeStyle=d1442.aura;x.lineWidth=2.5;x.beginPath();
    x.ellipse(hero.x,hero.y-4,26,7,0,0,7);x.stroke();x.restore()}
-  const eqScale=H/116;
-  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0),eqScale,dir,true) /* v1461 equip shares body transform, no fragment while moving */;x.restore()}catch(_){}
+  /* v1465 no equipment overlay on mature base */
   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
   try{x.filter='none'}catch(_){} /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
-  drawFeatures1442(d1442,W,H,now,'behind');
+  /* v1465 no synthetic behind features */
   window.__heroItemDesign1444=itemDesign1444(race,S.cls,d1442.sig,dir,Math.floor(frame*120)).sig;
   /* v1447 one whole opaque cell: no split bands/cuts across the body */
   /* v1464 one whole approved mature body: natural head/face, solid
      plate or cloth, thick painted legs/boots. No crop/squeeze/recolor
      of the race gown, no head redraw, no synthetic leg strokes. */
-  try{x.filter=TINT1464[race]||'none'}catch(_){}
-  if(gunner1464cls){const gb=gunBody1464(rowM1464);x.drawImage(gb,0,0,gb.width,gb.height,dx1464,-H+H*.03,Wcrop1464,H)}
-  else x.drawImage(mature1464,srcM1464[0],srcM1464[1],srcM1464[2],srcM1464[3],dx1464,-H+H*.03,Wcrop1464,H);
-  try{x.filter='none'}catch(_){}
-  /* race identity accessory: ice crystal horns / lava horns, subtle */
-  if(race==='ice'||race==='lava'){x.save();x.fillStyle=race==='ice'?'rgba(170,225,255,.95)':'rgba(255,120,60,.95)';
-   for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*W*.10,-H*.985);x.lineTo(sd*W*.20,-H*1.06);x.lineTo(sd*W*.045,-H*.955);x.closePath();x.fill()}x.restore()}
-  drawFeatures1442(d1442,W,H,now,'front',hx1453);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  {const bc1465=base1465(base1464,srcM1464,(gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464));x.drawImage(bc1465,0,0,bc1465.width,bc1465.height,dx1464,-H+H*.03,Wcrop1464,H)} /* v1465 clean prescaled mature base only, painted gun held, no tint/erase/overlay */
+  /* v1465 no synthetic horns over painted head */
+  /* v1465 no synthetic front features */
   drawUse1444(W,H,now);
   if(sp&&sp.glow>0){x.save();x.globalAlpha=.5*sp.glow;x.strokeStyle=sp.sa.color||'#ffe9a8';
    x.lineWidth=3;x.beginPath();
@@ -277,17 +287,7 @@ drawHero=function(alpha){
    else{x.arc(14,-H*.62,r*.7,sp.weaponAngle,sp.weaponAngle+2.1)}
    x.stroke();x.restore()}
   x.restore();
-  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0),eqScale,dir,false) /* v1461 */;x.restore()}catch(_){}
-  if(S.cls==='gunner'&&rifle1464.complete&&rifle1464.naturalWidth){
-   x.save();x.globalAlpha=alpha;
-   const recoil=atk*5+(sp?sp.glow*6:0);
-   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));x.scale(dir,1);
-   const gd=gunDesign1444();window.__gunDesign1444=gd;
-   const gw=Wcrop1464*1.07*(gd.len/58),gh=gw*107/296*1.18;
-   try{x.filter='hue-rotate('+gd.hue+'deg)'}catch(_){}
-   x.drawImage(rifle1464,-Wcrop1464*.51-recoil,-H*.68,gw,gh); /* v1464 rifle held at painted grip, same geometry as main */
-   try{x.filter='none'}catch(_){}
-   x.restore()}
+  /* v1465 no rifle overlay: painted gun is held in the sprite */
   window.__heroPainted1332=performance.now(); /* v1440 timestamp, main repaint gate compares time */
   return true;
  }catch(_){return prev.apply(this,arguments)}
