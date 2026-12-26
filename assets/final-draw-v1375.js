@@ -84,20 +84,18 @@ function interiorMini(){
    if(g)guest=[g.x,g.y];solids=(L.g&&L.g.solids)||[];
   }
  }catch(e){metrics.minimapError=String(e&&e.message||e)}
- m.fillStyle='rgba(255,207,122,.92)';
- for(const r of solids)m.fillRect(X(r[0]*1408),Y(r[1]*1760),
-  Math.max(4,X(r[2]*1408)-X(r[0]*1408)),
-  Math.max(4,Y(r[3]*1760)-Y(r[1]*1760)));
- const tag=(px,py,t,c)=>{m.font='900 15px Vazirmatn,Tahoma';
+ m.fillStyle='rgba(90,64,40,.95)';m.strokeStyle='rgba(255,207,122,.75)';m.lineWidth=1;
+ for(const r of solids){const _x=X(r[0]*1408),_y=Y(r[1]*1760),_w=Math.max(4,X(r[2]*1408)-_x),_h=Math.max(4,Y(r[3]*1760)-_y);m.fillRect(_x,_y,_w,_h);m.strokeRect(_x,_y,_w,_h)} /* v1379 furniture outlined, never cream blocks */
+ const tag=(px,py,t,c)=>{m.font='900 13px Vazirmatn,Tahoma';
   m.lineWidth=5;m.strokeStyle='rgba(10,8,20,.95)';
   m.strokeText(t,px,py);m.fillStyle=c;m.fillText(t,px,py)};
  const dot=(px,py,c,r)=>{m.fillStyle=c;m.beginPath();
   m.arc(px,py,r,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2;m.stroke()};
  dot(X(keeper[0]),Y(keeper[1]),'#ffd75e',7);
- tag(X(keeper[0]),Y(keeper[1])-13,
+ tag(X(keeper[0])-24,Y(keeper[1])-13,
   (typeof curB!=='undefined'&&curB&&curB.npc)||'نگهبان','#ffe9a8');
  dot(X(guest[0]),Y(guest[1]),'#7de8ff',6);
- tag(X(guest[0]),Y(guest[1])-12,'مهمان','#c9f3ff');
+ tag(X(guest[0])+24,Y(guest[1])-12,'مهمان','#c9f3ff');
  m.fillStyle='rgba(122,255,168,.92)';
  m.fillRect(X((z.cx||704)-90),Y(1628),X((z.cx||704)+90)-X((z.cx||704)-90),9);
  tag(X(z.cx||704),Y(1660)-13,'خروج','#9fe8ff');

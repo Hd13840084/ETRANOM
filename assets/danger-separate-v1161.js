@@ -16209,7 +16209,7 @@ startBattle=function(mob){
         }
       }
     }
-    toast('⚔️ '+(mob&&mob.mob?mob.mob:'حریف')+' — روی نقشه بجنگ؛ Q/W/E/R مهارت، Space غلت');
+    toast((mob&&mob.mob?mob.mob:'حریف')+' — روی نقشه بجنگ؛ دکمه‌های مهارت و غلت پایین صفحه‌اند');
     snd1255(520);return f;
   }catch(e){return null}
 };
@@ -16648,11 +16648,11 @@ function updateBar1255(){
   let h='';
   for(const s of sk){const cd=Math.max(0,(RT.cd[s.key]||0)-t);
     h+='<button data-slot="'+s.key+'" class="rtSkill'+(S.lv<s.unlock?' locked':'')+'" title="'+escHtml(s.name)+
-      ' ('+s.key+')" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
+      '" onclick="rtCast1255(\''+s.key+'\')"><small>'+s.key+'</small>'+skillArt1259(s)+
       (S.lv<s.unlock?'<span class="lockBadge1261">سطح '+fa(s.unlock)+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'}
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(['potion','food','mount','auto'].includes(slot)?'<span class="rtLabel1266">'+title+'</span>':'')+(cd>0?'<span class="cd">'+fa(Math.ceil(cd))+'</span>':'')+'</button>'; /* v1266 visible consumable labels */
-  h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت (Space)',Math.max(0,RT.rollCd-t),false,'roll');
+  h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
   h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
   h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
   h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted,'mount');
@@ -17000,11 +17000,11 @@ window.learnSkill1257=function(id){const q=ensure1257(),c=CAT1257.find(v=>v.id==
 function skillRow1257(id){const o=skillObj1257(id);if(!o)return '';const q=ensure1257(),lv=q.levels[id]|0||1;
  return IT+o.icon+' <b>'+o.name+'</b> — سطح مهارت '+fa(lv)+'/۵ — '+(o.heal?'درمان '+fa(o.heal)+'٪':'آسیب ×'+fa(o.mult))+
  ' — 🔷'+fa(o.mana)+' — کول‌داون '+fa(Math.ceil(o.cd))+'ث'+(S.lv<o.unlock?' — 🔒 سطح '+fa(o.unlock):'')+
- '<br><button class="btn" onclick="assignSkill1257(\''+id+'\')">نشاندن روی Q/W/E/R</button> '+
+ '<br><button class="btn" onclick="assignSkill1257(\''+id+'\')">نشاندن روی جای مهارت</button> '+
  '<button class="btn gold" onclick="upgradeSkill1257(\''+id+'\')">ارتقا با '+fa(lv)+' امتیاز</button></div>'}
 showSkills=function(){ensure1257();const q=S.skill1257,he=heroStats(),race=raceById1257(S.race1257);
  let h='<h2>✨ مهارت‌های '+he.className+' — '+race[2]+' '+race[1]+'</h2>'+
- '<div class="sub">امتیاز آمار آزاد: <b>'+fa(q.statPts)+'</b> از مجموع '+fa(q.earnedStat1258||0)+' (خرج‌شده '+fa(q.spentStat1258||0)+') • امتیاز مهارت آزاد: <b>'+fa(q.skillPts)+'</b> از مجموع '+fa(q.earnedSkill1258||0)+' (خرج‌شده '+fa(q.spentSkill1258||0)+')<br>هر سطح: +۵ امتیاز آمار و +۲ امتیاز مهارت. چهار مهارت روی Q/W/E/R می‌نشینند.</div>'+
+ '<div class="sub">امتیاز آمار آزاد: <b>'+fa(q.statPts)+'</b> از مجموع '+fa(q.earnedStat1258||0)+' (خرج‌شده '+fa(q.spentStat1258||0)+') • امتیاز مهارت آزاد: <b>'+fa(q.skillPts)+'</b> از مجموع '+fa(q.earnedSkill1258||0)+' (خرج‌شده '+fa(q.spentSkill1258||0)+')<br>هر سطح: +۵ امتیاز آمار و +۲ امتیاز مهارت. چهار مهارت روی چهار جای مهارت می‌نشینند.</div>'+
  '<h3>📊 تخصیص آمار</h3>'+STAT_KEYS.map(k=>IT+STAT_DEFS[k][0]+' '+STAT_DEFS[k][1]+': <b>'+fa(he.stats[k])+'</b> (+'+fa(q.alloc[k]|0)+') <button class="btn" onclick="allocStat1257(\''+k+'\')">+۱</button></div>').join('')+
  '<h3>⚔️ ۷ مهارت کلاس '+he.className+'</h3>'+[0,1,2,3,4,5,6].map(i=>skillRow1257('cls:'+i)).join('')+
  '<h3>'+race[2]+' ۲ مهارت نژادی '+race[1]+'</h3>'+skillRow1257('race:0')+skillRow1257('race:1')+
@@ -17156,7 +17156,7 @@ const _matureCache1295={};function matureCell1295(raceIdx,cls){const race=RACES1
    Settlement extras use cached hue/item variants of approved cells,
    never old fallback body. */
 const _npcImgs1370={};for(const _k of ['ash','settlements','sky','settlement-extras']){
- const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1378':'assets/npc-'+_k+'-v1370.webp?v=1378'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
+ const _im=new Image();_im.src=_k==='settlement-extras'?'assets/npc-settlement-extras-v1372.webp?v=1379':'assets/npc-'+_k+'-v1370.webp?v=1379'; /* v1373 three settlement NPCs truly distinct bodies, no hue variants */
  _npcImgs1370[_k]=_im}
 const NPC_MAP1370={
  inn:['ash',0],clinic:['ash',1],alch:['ash',2],smith:['ash',3],
