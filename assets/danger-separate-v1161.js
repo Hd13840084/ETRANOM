@@ -16710,12 +16710,13 @@ function drawOverlay1255(){
     if(f.kind==='virtual'){g.font='64px serif';g.fillText((f.mob&&f.mob.mobIcon)||'👹',c.x,c.y-16*c.z)}
     g.restore()}
   /* hero ring + cape/sword arc hook (frame sheet held for approval) */
+  if(!RT.foes.length&&!RT.target){/* v1396 ring1396 stale overlay ring floated separate from hero in safe scenes; sole hero ring is the world depth ring */}else{
   const hc=w2s1255(hero.x,hero.y);g.save();g.translate(shx,shy);
   g.strokeStyle='rgba(105,240,174,.9)';g.lineWidth=3;
   g.beginPath();g.ellipse(hc.x,hc.y,46*hc.z,19*hc.z,0,0,7);g.stroke();
   if(hero.actionT>0){g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;
     g.beginPath();g.arc(hc.x,hc.y-46*hc.z,66*hc.z,-.4,1.5);g.stroke()}
-  g.restore();
+  g.restore()}
   for(const pr of RT.proj){const c=w2s1255(pr.cx||pr.x,pr.cy||pr.y);
     if(window.__drawProj1257){window.__drawProj1257(g,c,pr);continue}
     g.save();g.fillStyle=pr.color;g.shadowBlur=0; /* v1265 FPS */
@@ -16771,6 +16772,7 @@ document.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{
   const tag=e.target&&e.target.tagName;
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||calm1255())return;
+  if(!(/^z/.test(scene)||scene==='bossroom'||scene==='sky'))return; /* v1396 input1396 live v1395 W did not move: this capture-phase combat handler ate Q/W/E/R whenever a stale target/foe survived into city/interior; WASD is movement in safe scenes, skill keys only in combat scenes */
   const inCombat=RT.foes.some(f=>!f.dead)||RT.target;
   const map={KeyQ:'Q',KeyW:'W',KeyE:'E',KeyR:'R'};
   if(map[e.code]&&(inCombat||e.code==='KeyQ'||e.code==='KeyR')){
@@ -17209,7 +17211,25 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
  const g=c.getContext('2d');if(hue)g.filter='hue-rotate('+hue+'deg) saturate(1.08)';
  g.drawImage(im,(idx%4)*cw,Math.floor(idx/4)*ch,cw,ch,0,0,c.width,c.height);
  let bb={x0:0,y0:0,x1:c.width,y1:c.height};
- try{const _d=g.getImageData(0,0,c.width,c.height).data;bb=denseBBox1279(_d,c.width,c.height);
+ try{const _img=g.getImageData(0,0,c.width,c.height),_d=_img.data;
+  /* v1396 npc1396 live v1395 giant dark Darya panel/purple strands + black specks at feet + Ren label clipped by panel: sheet cells carry detached neighbour/shadow fragments; keep only the largest alpha component (the NPC body+held prop), clear every detached fragment, and clear the baked near-black shadow wings in the bottom band outside the boot columns (code contact shadow is the sole shadow). */
+  {const Wc=c.width,Hc=c.height,seen=new Uint8Array(Wc*Hc);let best=null;
+   for(let i0=0;i0<Wc*Hc;i0++){if(seen[i0]||_d[i0*4+3]<=24)continue;
+    const comp=[i0];seen[i0]=1;let head=0;
+    while(head<comp.length){const q=comp[head++],qx=q%Wc,qy=(q/Wc)|0;
+     if(qx>0&&!seen[q-1]&&_d[(q-1)*4+3]>24){seen[q-1]=1;comp.push(q-1)}
+     if(qx<Wc-1&&!seen[q+1]&&_d[(q+1)*4+3]>24){seen[q+1]=1;comp.push(q+1)}
+     if(qy>0&&!seen[q-Wc]&&_d[(q-Wc)*4+3]>24){seen[q-Wc]=1;comp.push(q-Wc)}
+     if(qy<Hc-1&&!seen[q+Wc]&&_d[(q+Wc)*4+3]>24){seen[q+Wc]=1;comp.push(q+Wc)}}
+    if(!best||comp.length>best.length)best=comp}
+   if(best){const keep=new Uint8Array(Wc*Hc);for(const q of best)keep[q]=1;
+    for(let i0=0;i0<Wc*Hc;i0++)if(!keep[i0])_d[i0*4+3]=0}
+   bb=denseBBox1279(_d,c.width,c.height);
+   const cxb=(bb.x0+bb.x1)/2;
+   for(let yy=Math.max(bb.y0,bb.y1-30);yy<bb.y1;yy++)
+    for(let xx=bb.x0;xx<bb.x1;xx++){const o=(yy*Wc+xx)*4;
+     if(_d[o+3]>24&&Math.max(_d[o],_d[o+1],_d[o+2])<44&&Math.abs(xx-cxb)>54)_d[o+3]=0}
+   g.putImageData(_img,0,0);bb=denseBBox1279(_d,c.width,c.height)}
   /* v1382 npc-sole1382 live v1381 Ren shadow detached below feet: bbox bottom is coat tail, soles higher; measure bottommost dense row in central columns once */
   let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
   for(let yy=bb.y1-1;yy>bb.y0;yy--){let n=0;for(let xx=cx0;xx<cx1;xx++)if(_d[(yy*c.width+xx)*4+3]>24)n++;
@@ -17223,14 +17243,18 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
+ if(!cell)return false; /* v1396 npc1396 live v1395 Ren body missing with separate shadow + label only: shadow painted before the sheet-cell check and the interior wrapper reported success, so fallback never drew; no body = no shadow, caller fallback owns the frame */
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny-1.5,19,4,0,0,7);x.fill();x.restore(); /* v1395 speck1395 live v1394 wide black blob at Mira feet: measured ash cell10 baked dark hem ~200px wide in a 448 cell (61px on screen at H96) plus this 54px code shadow stacked into one wide blob; code shadow narrowed to feet width, baked hem is the sprite's own dress. Nara coloured pixels = baked hem pixels in cell1, same stack reduced */
- if(!cell)return false; /* v1376 missing cell lets interior fallback draw, never permanent shadow-only */
+ x.beginPath();x.ellipse(nx,ny-1.5,19,4,0,0,7);x.fill();x.restore(); /* v1395 shadow narrowed to feet width */
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
  const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
- const fp=window.__animFrames1373?window.__animFrames1373.framePose100(
+ const _fpKey1396=(id||name)+'|'+(action||'idle')+'|'+Math.round((phase||0)*24)+'|'+(dir<0?'w':'e');
+ const _fpCache1396=window.__npcPoseCache1396||(window.__npcPoseCache1396=new Map());
+ let fp=_fpCache1396.get(_fpKey1396);
+ if(fp===undefined){fp=window.__animFrames1373?window.__animFrames1373.framePose100(
   action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
+  if(_fpCache1396.size>160)_fpCache1396.clear();_fpCache1396.set(_fpKey1396,fp)} /* v1396 fps1396 framePose allocated per NPC per frame; quantized pose cache, animation phases preserved */
  x.save();x.globalAlpha=1;
  const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
  const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
@@ -17272,8 +17296,8 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking){
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',
   walking?Math.abs(nx)/132:T*.18+nx*.001,role==='guest'?110:104); /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
- if(name)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
- return true};
+ if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',18,true);
+ return !!H}; /* v1396 npc1396 missing sheet cell must fall back, never label/shadow-only success */
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,
  walkFrames:120,actions:window.__animFrames1373?window.__animFrames1373.ACTION_FRAMES100:null,
  map:NPC_MAP1370,nameMap:NPC_NAME1370};

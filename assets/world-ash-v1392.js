@@ -102,10 +102,10 @@ const prevSolid=typeof solidAt==='function'?solidAt:null;
 if(prevSolid)solidAt=function(px,py){
  if(typeof scene!=='undefined'&&scene==='city')
   for(const p of PROPS){ /* v1393 exact ellipse, hero feet stop beside the visible body, never on top; behind-lane north of a fence stays open */
-   const ex=(px-p[1])/(p[4]+9),ey=(py-p[2])/(p[5]+9);
+   const ex=(px-p[1])/(p[4]+16),ey=(py-p[2])/(p[5]+12);
    if(ex*ex+ey*ey<1)return true}
  return prevSolid(px,py)};
-root.__worldAsh1393={version:'v1393',propCollision:'ellipse',ringFade:true,glowSprite:true};
+root.__worldAsh1393={version:'v1396',propsDrawnInCity:true /* v1396 visible props match collision */,propCollision:'ellipse',ringFade:true,glowSprite:true};
 root.__worldAsh1392={section:'ash-city+building-kit',approved:true,
  buildings:11,props:PROPS.length,separateEntities:true,
  wholeImageOverMap:false,englishCaptions:false,

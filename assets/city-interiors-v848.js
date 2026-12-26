@@ -54,7 +54,7 @@
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
         dist(px,py,g0.x,g0.y)<84 /* v1346 guest collision1346 */}
-    if(py>1410&&Math.abs(px-L.exit[0])<96) /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<84 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
+    if(py>1510&&Math.abs(px-L.exit[0])<96) /* v1396 collision1396 exit-lane bypass began at y1410 inside side crate/planter fronts+margin, ring entered furniture; lane opens south of every front */ /* v1392 collision1392 live v1389 ring/coat/rifle overlapped planter/crate/wall, hero stood on low wall: exit-lane bypass began inside centre-stall front (1338) so hero walked onto the stall; lane now starts south of every furniture front, ring margin kept */ /* v1362 crate1362 exit lane starts south of visual crate front, solids block crate top */{const g1=guestPos862(b||curB);return dist(px,py,L.keeper[0],L.keeper[1])<92 /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||dist(px,py,g1.x,g1.y)<84 /* v1346 guest collision1346 */} /* v1332 exit north lane open: ArrowUp from exit always displaces/stride, furniture solids never block corridor */
     if(py>1640)return true;
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
@@ -68,10 +68,11 @@
   let backKey862='',backCanvas862=null;
   function drawBack862(b,L){
     const z=L.z,im=interiorPhoto(b);
-    const key=b.id+'|'+(plateReady(im)?'ready':'wait');
+    const key=b.id+'|'+(plateReady(im)?(im.currentSrc||im.src||'ready'):'wait'); /* v1396 interior1396 live v1395 giant dark panel/purple strands first frame+reload: reused backdrop canvas kept the previous building extended mirrored layer because only the key changed; ext layer is invalidated with the plate below */
     if(backKey862!==key||!backCanvas862){
       backCanvas862=backCanvas862||document.createElement('canvas');
       backCanvas862.width=z.w;backCanvas862.height=1760;
+      backCanvas862.__ext1386=null;backCanvas862.__pad1386=0;
       backKey862=key;
       const g=backCanvas862.getContext('2d');
       g.fillStyle='#1c1410';g.fillRect(0,0,z.w,1760);
@@ -99,49 +100,30 @@
         eg.scale(mx?-1:1,my?-1:1);eg.drawImage(backCanvas862,0,0);eg.restore()}
       backCanvas862.__ext1386=ec;backCanvas862.__pad1386=pad}
     const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
-    /* v1393 edge1393 live v1392 navy strip bottom + dark smudge top
-       on the FIRST interior frame: extended backdrop only reaches
-       pad=320 beyond the room, viewBox margins beyond it showed the
-       navy CSS gradient. Warm ground covers the full viewBox every
-       frame first (one flat fillRect), backdrop blit over it. */
+    /* v1396 fps1396+interior1396: direct 1:1 plate crop inside the
+       room (sharp, one blit); warm fill + mirrored edge strips only
+       for viewBox margins outside the room, never a full-viewBox
+       fill + half-scale extended blit every frame (FPS + purple
+       mirrored strands over the room). */
+    const ix0=Math.max(0,vb.x0),iy0=Math.max(0,vb.y0);
+    const ix1=Math.min(z.w,vb.x1),iy1=Math.min(1760,vb.y1);
     x.fillStyle='#2a1c12';
-    x.fillRect(vb.x0-2,vb.y0-2,vb.x1-vb.x0+4,vb.y1-vb.y0+4);
-    if(ext1386){const sx=Math.max(-pad1386,vb.x0),sy=Math.max(-pad1386,vb.y0);
-      const sw=Math.min(z.w+pad1386,vb.x1)-sx,sh=Math.min(1760+pad1386,vb.y1)-sy;
-      if(sw>0&&sh>0){x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';x.drawImage(ext1386,(sx+pad1386)/2,(sy+pad1386)/2,sw/2,sh/2,sx-1,sy-1,sw+2,sh+2);x.restore()}} /* v1389 backdrop blit medium smoothing, never high per frame */
-    else{x.save();x.fillStyle='#2a1c12';x.fillRect(vb.x0-2,vb.y0-2,vb.x1-vb.x0+4,vb.y1-vb.y0+4);x.restore(); /* v1392 edge1392 live v1389 dark navy right strip first load/reload: plate not decoded yet, margins showed CSS navy gradient; warm interior ground until mirrored backdrop ready */const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
-      const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
-      if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx-1,sy-1,sw+2,sh+2)}
+    if(vb.x0<0)x.fillRect(vb.x0-2,vb.y0-2,-vb.x0+2,vb.y1-vb.y0+4);
+    if(vb.x1>z.w)x.fillRect(z.w,vb.y0-2,vb.x1-z.w+2,vb.y1-vb.y0+4);
+    if(vb.y0<0)x.fillRect(ix0,vb.y0-2,ix1-ix0,-vb.y0+2);
+    if(vb.y1>1760)x.fillRect(ix0,1760,ix1-ix0,vb.y1-1760+2);
+    if(ix1>ix0&&iy1>iy0){x.save();x.imageSmoothingEnabled=false;
+      x.drawImage(backCanvas862,ix0,iy0,ix1-ix0,iy1-iy0,ix0,iy0,ix1-ix0,iy1-iy0);
+      x.restore()}
+    if(ext1386){x.save();x.imageSmoothingEnabled=true;
+      x.imageSmoothingQuality='medium';
+      if(vb.x0<0){const sw=Math.min(pad1386,-vb.x0);
+        x.drawImage(ext1386,(pad1386-sw)/2,(Math.max(-pad1386,vb.y0)+pad1386)/2,sw/2,(Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))/2,-sw,Math.max(-pad1386,vb.y0),sw,Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))}
+      if(vb.x1>z.w){const sw=Math.min(pad1386,vb.x1-z.w);
+        x.drawImage(ext1386,(pad1386+z.w)/2,(Math.max(-pad1386,vb.y0)+pad1386)/2,sw/2,(Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))/2,z.w,Math.max(-pad1386,vb.y0),sw,Math.min(1760+pad1386,vb.y1)-Math.max(-pad1386,vb.y0))}
+      x.restore()}
   }
-  const depthCache862=new Map();
-  function depthPiece862(b,r){
-    const im=interiorPhoto(b);if(!plateReady(im))return false;
-    const key=b.id+'|'+r.join(',');
-    let cv=depthCache862.get(key);
-    if(!cv){
-      const sx=r[0]*im.naturalWidth,sy=r[1]*im.naturalHeight;
-      const sw=(r[2]-r[0])*im.naturalWidth,sh=(r[3]-r[1])*im.naturalHeight;
-      cv=document.createElement('canvas');
-      cv.width=Math.max(2,Math.round(sw));
-      cv.height=Math.max(2,Math.round(sh));
-      const g=cv.getContext('2d');
-      g.drawImage(im,sx,sy,sw,sh,0,0,cv.width,cv.height);
-      g.globalCompositeOperation='destination-in';
-      const grad=g.createRadialGradient(cv.width/2,cv.height/2,
-        Math.min(cv.width,cv.height)*.30,cv.width/2,cv.height/2,
-        Math.max(cv.width,cv.height)*.72);
-      grad.addColorStop(0,'rgba(0,0,0,1)');
-      grad.addColorStop(.86,'rgba(0,0,0,1)');
-      grad.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=grad;g.fillRect(0,0,cv.width,cv.height);
-      depthCache862.set(key,cv);
-    }
-    x.save();x.imageSmoothingEnabled=true;
-    x.imageSmoothingQuality='medium';
-    x.drawImage(cv,px862(r[0]),py862(r[1]),
-      (r[2]-r[0])*1408,(r[3]-r[1])*1760);
-    x.restore();return true;
-  }
+  /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';
   function ensureOpen862(b){
     const _crate1364=b.id==='market'&&layout862(b).g.solids.some(r=>hero.x>px862(r[0])-112&&hero.x<px862(r[2])+112&&hero.y>py862(r[1])-20&&hero.y<py862(r[3])+112 /* v1367 crate-push1367 expanded footprint 88->112 */); /* v1364 crate-clear1365 live v1363 ring left on crate/cloak overlap: expanded footprint pushes aisle even when feet technically open */ if(entered862===b.id&&!solid862(hero.x,hero.y,b)&&!_crate1364)return;entered862=b.id; /* v1347 spawn overlap1347: saved place already overlapping Ren resolved every entry, nudged south to open place, head never in Ren robe */
@@ -193,16 +175,18 @@
       x.translate(hero.x,hero.y);
       x.scale(1,1) /* v1373 hero/NPC same interior scale */ /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1373){drawHeroRing();drawHero(1)} /* v1363 depth1373 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1373){x.globalAlpha=.55;try{drawHeroRing();drawHero(1)}finally{x.globalAlpha=1}} /* v1396 interior1396 hero+ring ghost as one unit behind furniture, label never covered */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
-    for(const r of L.g.solids)
-      ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+64&&hero.x>px862(r[0])-70&&hero.x<px862(r[2])+70)depthPiece862(b,r)}}); /* v1392 depth1392+FPS: front piece only for the solid hero actually stands behind, not all five every frame */ /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
+    /* v1396 interior1396 live v1395 giant dark panel/purple strands:
+       radial-masked rectangular furniture depth piece redrawn over
+       hero/NPCs (same root as city clip-rect panel v1395). Deleted;
+       ghost hero above is the depth cue, no panel/strands, FPS saved. */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
     for(const [nx,ny,nt] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
-      x.save();x.font='800 11px Vazirmatn,Tahoma' /* v1380 npc-label1380 live v1379 NPC plates much bigger than hero: down toward hero size */;const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[nt]||(window.__npcLabelW1380[nt]=x.measureText(nt).width+16); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
+      x.save();x.font='800 11px Vazirmatn,Tahoma' /* v1380 npc-label1380 live v1379 NPC plates much bigger than hero: down toward hero size */;const _nwKey1396=nt+'|'+((document.fonts&&document.fonts.check&&document.fonts.check('800 11px Vazirmatn','رن'))?'F':'f');const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[_nwKey1396]||(window.__npcLabelW1380[_nwKey1396]=Math.max(34,x.measureText(nt).width+16)); /* v1396 label1396 Ren plate showed only one letter: width cached pre-font/too narrow; font-state key + minimum plate width, full name always fits */ /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
       const _cx=viewBox?Math.max(viewBox.x0+_nw/2+8,Math.min(viewBox.x1-_nw/2-8,nx)):nx,_cy=viewBox?Math.max(viewBox.y0+48,Math.min(viewBox.y1-31,ny)):ny; /* v1368 darya-label1368 live v1367 label top-left covering FPS: NPC plates clamped below HUD band, centred on head */ /* v1367 ren-frame1367 label top margin 23->31 */ /* v1365 label-clamp1365 live v1364 Darya label clipped top-left, central label clipped: plates clamped inside viewBox, never cut */
       x.beginPath();x.roundRect(_cx-_nw/2,_cy-11,_nw,22,8);x.fill();x.stroke();

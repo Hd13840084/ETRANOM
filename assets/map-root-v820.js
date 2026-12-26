@@ -261,6 +261,10 @@
     for(const rp of remotePlayers.values())if(rp.scene===sceneId){
       if(!rp._ent1039)rp._ent1039={y:rp.y,x:rp.x,player1247:true,f:()=>drawRemotePlayer(rp)};
       rp._ent1039.x=rp.x;rp._ent1039.y=rp.y;ents.push(rp._ent1039)}
+    if(sceneId==='city'&&window.__worldProps1393&&window.__drawWorldProp1393)
+      for(const wp of window.__worldProps1393){ /* v1396 collision1396 live v1395 ring on crate/planter + stuck on invisible bodies: world-kit props had collision but never drew in city; separate depth-sorted entities now, visible body = collision body */
+        if(!wp._ent1396)wp._ent1396={y:wp.y,x:wp.x,f:()=>window.__drawWorldProp1393(wp)};
+        ents.push(wp._ent1396)}
     heroEnt1039.x=hero.x;heroEnt1039.y=hero.y;heroEnt1039.player1247=true;ents.push(heroEnt1039);
     /* v1249 no phantom companion entity: it forced front-piece
        redraws and a draw call for players with no companion/mount */
@@ -673,7 +677,7 @@
            Math.abs(py-g.y)>=46)return true; /* v903 drawn east/west rock body */
         for(const s of[-82,82]){
           const gx=side?g.x:g.x+s,gy=side?g.y+s:g.y+16;
-          if(dist(px,py,gx,gy)<25)return true}}
+          if(dist(px,py,gx,gy)<38)return true}} /* v1396 collision1396 gate pillar circle r25 was centre-only, ring/feet stood on pillar and wedged; pillar body + hero footprint */
       for(const b of B)
         if(buildingSolid(px,py,CITY.boxes[b.id],sx,sy,b))return true;
       /* v905 entrance platform/path: baked hedge/bench/lantern
