@@ -17234,6 +17234,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  x.save();x.globalAlpha=1;
  const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
  const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
+ (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
  x.translate(nx+headShift1384*(dir<0?-1:1)+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
  if(false&&fp) /* v1375 NPC strips deleted single sprite */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */

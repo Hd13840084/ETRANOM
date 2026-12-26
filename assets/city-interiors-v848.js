@@ -86,19 +86,25 @@
       {x0:0,y0:0,x1:z.w,y1:1760};
     /* v1381 fps1381 live v1380 FPS 60-74 -> 35-48 + dark side strips: full-viewBox fillRect every frame removed; only margins outside plate bounds painted, stretched plate edge (scene colour, no dark bars), nothing when plate covers view */
     /* v1382 strips1382 live v1381 dark vertical side strips: margins are stretched plate edge (scene colour), never solid dark bars; 4 cheap blits, no full fill */
-    /* v1384 edge1384 live v1382 smear strips at camera extremes: 24px edge sample + warm fade overlay hides streaks */
-    if(vb.x0<0){x.drawImage(backCanvas862,0,0,24,1760,vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0);
-     const gr=x.createLinearGradient(vb.x0,0,0,0);gr.addColorStop(0,'rgba(26,18,14,.88)');gr.addColorStop(1,'rgba(26,18,14,0)');
-     x.fillStyle=gr;x.fillRect(vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0)}
-    if(vb.x1>z.w){x.drawImage(backCanvas862,z.w-24,0,24,1760,z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0);
-     const gr=x.createLinearGradient(z.w,0,vb.x1,0);gr.addColorStop(0,'rgba(26,18,14,0)');gr.addColorStop(1,'rgba(26,18,14,.88)');
-     x.fillStyle=gr;x.fillRect(z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0)}
-    if(vb.y0<0)x.drawImage(backCanvas862,0,0,z.w,2,Math.max(0,vb.x0),vb.y0,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),-vb.y0);
-    if(vb.y1>1760)x.drawImage(backCanvas862,0,1758,z.w,2,Math.max(0,vb.x0),1760,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),vb.y1-1760);
-    /* v1367 seam1367 live v1366 bottom seam: stretched plate (+16) under exact backCanvas left a seam at plate bottom; exact backCanvas only, backdrop fill beyond */
-    const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
-    const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
-    if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx-1,sy-1,sw+2,sh+2); /* v1368 seam1368 live v1367 faint seam: exact plate overdrawn 1px past crop edge, no backdrop line */
+    /* v1386 fps1386 live v1384 FPS26 avg22 (v1382 mid60s): per-frame
+       createLinearGradient + huge margin fillRects were the regression.
+       Extended backdrop is built ONCE with mirrored plate edges (real
+       scene pixels, no stretched smear), then one crop blit per frame. */
+    if(!backCanvas862.__ext1386&&plateReady(im)){
+      const pad=480,ec=document.createElement('canvas');
+      ec.width=z.w+pad*2;ec.height=1760+pad*2;
+      const eg=ec.getContext('2d');
+      for(const mx of[-1,0,1])for(const my of[-1,0,1]){
+        eg.save();eg.translate(pad+mx*z.w+(mx?z.w:0),pad+my*1760+(my?1760:0));
+        eg.scale(mx?-1:1,my?-1:1);eg.drawImage(backCanvas862,0,0);eg.restore()}
+      backCanvas862.__ext1386=ec;backCanvas862.__pad1386=pad}
+    const ext1386=backCanvas862.__ext1386,pad1386=backCanvas862.__pad1386||0;
+    if(ext1386){const sx=Math.max(-pad1386,vb.x0),sy=Math.max(-pad1386,vb.y0);
+      const sw=Math.min(z.w+pad1386,vb.x1)-sx,sh=Math.min(1760+pad1386,vb.y1)-sy;
+      if(sw>0&&sh>0)x.drawImage(ext1386,sx+pad1386,sy+pad1386,sw,sh,sx-1,sy-1,sw+2,sh+2)}
+    else{const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
+      const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
+      if(sw>0&&sh>0)x.drawImage(backCanvas862,sx,sy,sw,sh,sx-1,sy-1,sw+2,sh+2)}
   }
   const depthCache862=new Map();
   function depthPiece862(b,r){
@@ -187,7 +193,7 @@
       ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
-    for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x,gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
+    for(const [nx,ny,nt] of [[L.keeper[0]+((window.__npcHeadShift1386||{})[b.id]||0),L.keeper[1]-118, /* v1374 ren-label1374 live v1373 Ren label detached high: plate centre 18px above 104px head */b.npc /* v1380 npc plate name only, no glyph */],[gp.x+((window.__npcHeadShift1386||{}).guest||0),gp.y-118,guestOf721(b).name /* v1378 Darya plate name only, never huge */]]){
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
       x.save();x.font='800 11px Vazirmatn,Tahoma' /* v1380 npc-label1380 live v1379 NPC plates much bigger than hero: down toward hero size */;const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[nt]||(window.__npcLabelW1380[nt]=x.measureText(nt).width+16); /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
