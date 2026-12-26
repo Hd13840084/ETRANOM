@@ -1,0 +1,17 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8');
+const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+const interiors=fs.readFileSync('assets/city-interiors-v848.js','utf8');
+assert(idx.includes("BUILD='2026-12-26-etranom-v1384'"));
+assert(idx.includes('W*.98')&&!idx.includes('W*1.38'),'hero width back to Ren scale');
+assert(!idx.includes("strokeStyle='#e8c877'"),'gold C trigger gone');
+assert(idx.includes('if(moving){ /* v1384 walk1384'),'walk cycle all classes');
+const m=idx.match(/window\.__walkPose1380=function[\s\S]*?lean:0\}\}/);
+const window={};eval(m[0]);
+const a=window.__walkPose1380(0.25,true),b=window.__walkPose1380(0.75,true);
+assert(a.legSwing>=10&&b.legSwing<=-10,'leg swing deep opposite');
+assert(a.armSwing<=-4&&b.armSwing>=4,'arm counter-swing');
+assert(window.__walkPose1380(0.25,false).legSwing===0,'idle planted');
+assert(danger.includes('__headX')&&danger.includes('headShift1384'),'NPC head axis');
+assert(interiors.includes('edge1384')&&interiors.includes('createLinearGradient'),'edge fade');
+console.log('v1384 PASS leg',a.legSwing,b.legSwing,'arm',a.armSwing,b.armSwing);

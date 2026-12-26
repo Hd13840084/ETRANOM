@@ -86,8 +86,13 @@
       {x0:0,y0:0,x1:z.w,y1:1760};
     /* v1381 fps1381 live v1380 FPS 60-74 -> 35-48 + dark side strips: full-viewBox fillRect every frame removed; only margins outside plate bounds painted, stretched plate edge (scene colour, no dark bars), nothing when plate covers view */
     /* v1382 strips1382 live v1381 dark vertical side strips: margins are stretched plate edge (scene colour), never solid dark bars; 4 cheap blits, no full fill */
-    if(vb.x0<0)x.drawImage(backCanvas862,0,0,2,1760,vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0);
-    if(vb.x1>z.w)x.drawImage(backCanvas862,z.w-2,0,2,1760,z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0);
+    /* v1384 edge1384 live v1382 smear strips at camera extremes: 24px edge sample + warm fade overlay hides streaks */
+    if(vb.x0<0){x.drawImage(backCanvas862,0,0,24,1760,vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0);
+     const gr=x.createLinearGradient(vb.x0,0,0,0);gr.addColorStop(0,'rgba(26,18,14,.88)');gr.addColorStop(1,'rgba(26,18,14,0)');
+     x.fillStyle=gr;x.fillRect(vb.x0,vb.y0,-vb.x0,vb.y1-vb.y0)}
+    if(vb.x1>z.w){x.drawImage(backCanvas862,z.w-24,0,24,1760,z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0);
+     const gr=x.createLinearGradient(z.w,0,vb.x1,0);gr.addColorStop(0,'rgba(26,18,14,0)');gr.addColorStop(1,'rgba(26,18,14,.88)');
+     x.fillStyle=gr;x.fillRect(z.w,vb.y0,vb.x1-z.w,vb.y1-vb.y0)}
     if(vb.y0<0)x.drawImage(backCanvas862,0,0,z.w,2,Math.max(0,vb.x0),vb.y0,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),-vb.y0);
     if(vb.y1>1760)x.drawImage(backCanvas862,0,1758,z.w,2,Math.max(0,vb.x0),1760,Math.min(z.w,vb.x1)-Math.max(0,vb.x0),vb.y1-1760);
     /* v1367 seam1367 live v1366 bottom seam: stretched plate (+16) under exact backCanvas left a seam at plate bottom; exact backCanvas only, backdrop fill beyond */

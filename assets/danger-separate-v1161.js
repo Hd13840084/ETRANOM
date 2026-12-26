@@ -17214,7 +17214,11 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
   let sole=bb.y1;const cx0=Math.floor(c.width*.32),cx1=Math.ceil(c.width*.68);
   for(let yy=bb.y1-1;yy>bb.y0;yy--){let n=0;for(let xx=cx0;xx<cx1;xx++)if(_d[(yy*c.width+xx)*4+3]>24)n++;
    if(n>(cx1-cx0)*.04){sole=yy+1;break}}
-  c.__soleY=sole}catch(e){}
+  c.__soleY=sole;
+  /* v1384 npc-head1384 live v1382 labels offset: measure head centroid in top 22% rows, shift body so head axis = nx */
+  let hx=0,hn=0;const hy1=bb.y0+Math.floor((bb.y1-bb.y0)*.22);
+  for(let yy=bb.y0;yy<hy1;yy++)for(let xx=bb.x0;xx<bb.x1;xx++)if(_d[(yy*c.width+xx)*4+3]>24){hx+=xx;hn++}
+  c.__headX=hn?hx/hn:(bb.x0+bb.x1)/2}catch(e){}
  c.__bb=bb;return _npcCellCache1370[key]=c}
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
@@ -17229,14 +17233,15 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
  x.save();x.globalAlpha=1;
  const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
- x.translate(nx+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
+ const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
+ x.translate(nx+headShift1384*(dir<0?-1:1)+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
  x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
  if(false&&fp) /* v1375 NPC strips deleted single sprite */ /* v1373 FPS root: band blits only full tier, single sprite below 47 */{const yb=[0,.2,.4,.62,.82,1]; /* v1371 fps1373 NPC single-draw low tier */
   for(let bi=0;bi<5;bi++){const sh=bh*(yb[bi+1]-yb[bi])+(bi<4?3:0);
    x.drawImage(cell,bb.x0,bb.y0+bh*yb[bi],bw,sh,
     -W/2+fp.bands[bi],-H+H*yb[bi],W,H*(yb[bi+1]-yb[bi])+(bi<4?2:0))}}
  else if(action==='walk'){ /* v1382 npc-walk1382 alternating leg halves + counter upper, not sliding */
-  const sw=Math.sin((phase||0)*Math.PI*2)*5,split=.58,ov=bw*.03;
+  const sw=Math.sin((phase||0)*Math.PI*2)*9,split=.54,ov=bw*.03; /* v1384 npc-walk1384 deeper swing */
   x.drawImage(cell,bb.x0,bb.y0,bw,bh*split,-W/2-sw*.4,-H,W,H*split);
   x.drawImage(cell,bb.x0,bb.y0+bh*split,bw/2+ov,bh*(1-split),-W/2+sw,-H+H*split-Math.max(0,sw)*.45,W/2+3,H*(1-split));
   x.drawImage(cell,bb.x0+bw/2-ov,bb.y0+bh*split,bw/2+ov,bh*(1-split),-3-sw,-H+H*split-Math.max(0,-sw)*.45,W/2+3,H*(1-split));
