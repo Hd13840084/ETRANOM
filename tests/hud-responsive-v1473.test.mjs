@@ -3,9 +3,9 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1479'"),'build v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1480'"),'build v1478');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1479'),'hud module v1478');
+assert(index.includes('portrait-body-hud-v1440.js?v=1480'),'hud module v1478');
 assert(index.includes('city-interiors-v848.js?v=1473'),'interiors v1473');
 let style='',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
@@ -20,15 +20,15 @@ for(const [w,h] of sizes){
  assert.deepEqual(m.overlaps,[],`${w}x${h} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} centre free`);
  assert(m.hudPct<25,`${w}x${h} hud footprint ${m.hudPct}`);
- assert(m.mini<=68&&m.skill<=128,`${w}x${h} mini/skill bounded`);
+ assert(m.mini<=124&&m.skill<=200,`${w}x${h} mini/skill bounded`);
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
 }
-for(const t of ['--hudU:clamp(23px,min(7.4svh,8.5svw),36px)','100dvh','env(safe-area-inset-top',
+for(const t of ['--hudU:clamp(23px,min(7.4svh,8.5svw),54px)','100dvh','env(safe-area-inset-top',
  'body #mini{','body #quick{','grid-template-columns:repeat(2','body #rtSkills{',
  'data-slot="manual"','data-slot="potion"','body #joy{','body .rtBar{',
  'body #skyPill1434{','body #questTrack{','body #act{'])
  assert(style.includes(t),'css '+t);
-assert(main.includes('11*Math.sqrt'),'labels compact 11px v1479');
+assert(main.includes('11*Math.sqrt'),'labels compact 11px v1480');
 assert(interiors.includes('innerWidth<innerHeight?12:11'),'npc label compact');
 assert(interiors.includes('_fs1458*1.5'),'npc plate compact height');
 // fullscreen: first interaction only, denial graceful, inputs skipped

@@ -3,12 +3,12 @@ import fs from 'node:fs';
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1479'"),'build v1478');
-assert(index.includes('assets/main.js?v=1479'),'main v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1480'"),'build v1478');
+assert(index.includes('assets/main.js?v=1480'),'main v1478');
 assert(index.includes('danger-separate-v1161.js?v=1478'),'danger v1478');
 // exact badge: visible FPS avg worst + frame-work ms + capacity 1000/ms
 assert(main.includes("'FPS '+f"),'visible fps');
-assert(main.includes('badgeText1479'),'exact ms + capacity formatter');
+assert(main.includes('badgeText1480'),'exact ms + capacity formatter');
 const cap=ms=>Math.round(1000/ms);
 assert.equal(cap(2.4),417);assert.equal(cap(3.3),303);assert.equal(cap(2),500);assert.equal(cap(16.7),60);
 // gate throttle
