@@ -85,7 +85,7 @@
     const vb=typeof viewBox!=='undefined'&&viewBox?viewBox:
       {x0:0,y0:0,x1:z.w,y1:1760};
     if(!plateReady(im)){x.fillStyle='#241a12';
-    x.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0)} /* v1370 fps1372: full-screen backdrop fill under opaque plate blit removed, fill only while plate waits */
+    x.fillRect(vb.x0,vb.y0,vb.x1-vb.x0,vb.y1-vb.y0)} /* v1370 fps1373: full-screen backdrop fill under opaque plate blit removed, fill only while plate waits */
     /* v1367 seam1367 live v1366 bottom seam: stretched plate (+16) under exact backCanvas left a seam at plate bottom; exact backCanvas only, backdrop fill beyond */
     const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
     const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
@@ -166,16 +166,16 @@
         {cols:19,cell:160,phase:guestPhase,moving:gp.walking,
          sway:gp.walking?Math.sin(guestPhase*Math.PI*2)*gp.dir:0});
       /* v1369 npc-label1369 fallback guest label removed, direct plate sole */}}});
-    window.__heroDepth1372=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1372 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
+    window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])&&hero.x<px862(r[2])&&hero.y>py862(r[1])&&hero.y<py862(r[3])); /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
       x.translate(hero.x,hero.y);
-      x.scale(1,1) /* v1372 hero/NPC same interior scale */ /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
+      x.scale(1,1) /* v1373 hero/NPC same interior scale */ /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1372){drawHeroRing();drawHero(1)} /* v1363 depth1372 single draw in sorted pass when behind stall */
+      if(window.__heroDepth1373){drawHeroRing();drawHero(1)} /* v1363 depth1373 single draw in sorted pass when behind stall */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     for(const r of L.g.solids)
-      ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1372 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
+      ents.push({y:py862(r[3]),f:()=>{if(hero.y<py862(r[3])+40)depthPiece862(b,r)}}); /* v1370 fps1373 live v1369 FPS3-5: depth piece redraws identical background pixels; only needed when hero behind its front edge, else pure per-frame cost */
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     /* v1364 npc-label1365 live v1363 Ren/Darya labels absent: direct unconditional plates after foreground, bypass label dedupe/cull, glued above heads */
     for(const [nx,ny,nt] of [[L.keeper[0],L.keeper[1]-146,(near&&near.type==='keeper'?'✋ ':'')+b.npc],[gp.x,gp.y-146,(guestErrandState729(b)==='ready'?'✅ ':guestErrandState729(b)==='active'?'📜 ':'')+guestOf721(b).name+' — '+guestOf721(b).role]]){
