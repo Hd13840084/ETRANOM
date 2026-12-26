@@ -110,7 +110,7 @@ function oi1442(cu,k){const o=OPTS1442[k],v=cu?cu[k]:undefined;const i=o.indexOf
 function design1442(cu,cls,race){cu=cu||{};const ix={};for(const[k]of FIELDS1442)ix[k]=oi1442(cu,k);
  const sig=FIELDS1442.map(([k])=>k+ix[k]).join('|')+'|'+cls+'|'+race;
  const h=hash(sig);
- const hScale=[.90,1,1.08,1.16][ix.height]*(CLASS1442[cls]?CLASS1442[cls][1]:1);
+ const hScale=[.90,1,1.08,1.16][cu.height===undefined?1:ix.height] /* v1468 live v1467 hero shorter than Ren: missing height defaulted to index0 کوتاه (.90 clamped .92); unset height is متوسط */*(CLASS1442[cls]?CLASS1442[cls][1]:1);
  const wScale=[1,.94,1.10,.90][ix.gender?0:0]*[1,1.07,.93,1.13,.91][ix.body]*[.94,1,1.09,1.15][ix.build]*(ix.gender?.94:1.04)*(CLASS1442[cls]?CLASS1442[cls][0]:1);
  const headW=[1,.94,1.08,.90,1.04,.96][ix.face]*(ix.gender?.95:1.02);
  const hueRaw=(ix.skin-3)*7+(ix.hairColor-3)*4+(ix.outfit-3)*5+(ix.eyeColor-3)*2+(ix.highlights)*3;
