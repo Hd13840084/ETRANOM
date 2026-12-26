@@ -245,7 +245,7 @@
     path1033();x.stroke();x.restore()}
   let heroBehind1395=false;
   const heroEnt1039={y:0,x:0,f:()=>{ /* v1395 ghost1395 live v1394 behind gate roof/fence edge: body green fragmented strands, label vanished, bright ring stretched detached, green/red grid panels. Root: front piece redrawn clipped to a 152x160 rect at .38 over the static layer -- piece box includes grass/arch-opening pixels (green strands over body), feather-mask pixels composite twice inside the rect (hard panel edge, grid texture), clip covered label anchor. No piece redrawn over hero now: hero+ring ghost at .55 as one depth unit, building/gate opaque in static layer, label never covered, no panel/strands, per-frame piece raster gone (FPS) */
-    if(heroBehind1395){x.save();x.globalAlpha=.55;
+    if(heroBehind1395){x.save();x.globalAlpha=1; /* v1441 opaque body behind gate/building, depth order only */
       try{drawHeroRing();drawHero(heroAlpha)}finally{x.restore()}}
     else{drawHeroRing();drawHero(heroAlpha)}}};
   const compEnt1039={y:0,x:0,f:()=>drawCompanion()};

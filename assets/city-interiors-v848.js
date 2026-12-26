@@ -247,7 +247,7 @@
       x.translate(hero.x,hero.y);
       x.scale(1,1) /* v1373 hero/NPC same interior scale */ /* v1322 interior hero scale 88/96 exact repaint scale, single stable body */ /* v1320 interior hero scale 96/96: single detailed walking body matches keeper, never giant pillar/double */;
       x.translate(-hero.x,-hero.y);
-      if(window.__heroDepth1373){x.globalAlpha=.55;try{drawHeroRing();drawHero(1)}finally{x.globalAlpha=1}} /* v1396 interior1396 hero+ring ghost as one unit behind furniture, label never covered */
+      if(window.__heroDepth1373){x.globalAlpha=1;try{drawHeroRing();drawHero(1)}finally{x.globalAlpha=1}} /* v1441 hero opaque behind furniture too, depth order only, never ghost fade */
       /* v1323 single interior hero draw1332: hero painted once by index repaint over foreground at exact 76/96; entity-pass second draw removed (double body/gun edges, double FPS cost, flicker) */x.restore()}});
     ents.push({y:compPos?compPos.y:hero.y+16,f:drawCompanion});
     /* v1396 interior1396 live v1395 giant dark panel/purple strands:

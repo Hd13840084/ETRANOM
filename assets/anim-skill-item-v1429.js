@@ -51,13 +51,14 @@ drawHero=function(alpha){
   const atk=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
   const dir=hero.dir<0?-1:1;
   const lunge=atk*10+(sp?sp.lunge:0);
-  x.save();x.globalAlpha=(alpha==null?1:alpha); /* v1440 honour ghost alpha, never forced opaque/transparent */
+  alpha=(typeof entranceAnim!=='undefined'&&entranceAnim)?(alpha==null?1:alpha):1; /* v1441 body opaque indefinitely; only building entrance fade may lower alpha */
+  x.save();x.globalAlpha=alpha;
   x.fillStyle='rgba(0,0,0,.34)';x.beginPath();x.ellipse(hero.x,hero.y-1.5,20,4.2,0,0,7);x.fill();
   if(cu.aura&&cu.aura!=='none'){x.save();x.globalAlpha=.28+.12*Math.sin(now/300);
    x.strokeStyle=cu.auraColor||'#b78cff';x.lineWidth=2.5;x.beginPath();
    x.ellipse(hero.x,hero.y-4,26,7,0,0,7);x.stroke();x.restore()}
   const eqScale=H/116;
-  if(typeof drawEquip1257==='function')try{drawEquip1257(x,hero.x,hero.y,eqScale,dir,true)}catch(_){}
+  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x,hero.y,eqScale,dir,true);x.restore()}catch(_){}
   x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0));
   x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
   x.scale(dir,1);
@@ -78,10 +79,10 @@ drawHero=function(alpha){
    else{x.arc(14,-H*.62,r*.7,sp.weaponAngle,sp.weaponAngle+2.1)}
    x.stroke();x.restore()}
   x.restore();
-  if(typeof drawEquip1257==='function')try{drawEquip1257(x,hero.x+dir*lunge,hero.y+bob,eqScale,dir,false)}catch(_){}
+  if(typeof drawEquip1257==='function')try{x.save();x.globalAlpha=alpha;drawEquip1257(x,hero.x+dir*lunge,hero.y+bob,eqScale,dir,false);x.restore()}catch(_){}
   if(S.cls==='gunner'){
    const gun=window.__gunPrecut1359;
-   if(gun&&gun.complete&&gun.naturalWidth){x.save();
+   if(gun&&gun.complete&&gun.naturalWidth){x.save();x.globalAlpha=alpha;
     const recoil=atk*5+(sp?sp.glow*6:0);
     x.translate(hero.x+dir*(16-recoil+lunge),hero.y-H*.52+bob-(sp?sp.raise*.4:0));
     x.rotate(dir*(sp?sp.weaponAngle*.25:-.04));x.scale(dir,1);
