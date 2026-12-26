@@ -19,13 +19,23 @@ function cell(idx){
      opaque (alpha 255), extraction is one simple pass that cannot throw
      mid-way, and the body draws as ONE whole cell, never bands. */
   const colN=new Uint32Array(Wd),rowN=new Uint32Array(Hd);
+  /* v1451 live v1450 legs read as one armour mass with two bumps: v1448
+     uniform .58 darkening merged them. Lower body now shades as two
+     separate legs (inner edge dark seam, outer edge lighter), and a
+     centre V-notch is carved between the feet so the ground shows
+     between two distinct legs; legs themselves stay fully opaque. */
+  const cx1451=Wd/2;
   for(let y=0;y<Hd;y++)for(let xx=0;xx<Wd;xx++){const i=y*Wd+xx;
-   if(d[i*4+3]>24){d[i*4+3]=255;colN[xx]++;rowN[y]++;
-    /* v1448 live v1447 torso opaque but pale shins/feet let stairs show:
-       lower-leg pixels baked darker+more saturated, fully opaque, clean
-       separation from light steps for every race */
-    if(y>Hd*.70){const k=.58;const r=d[i*4],g2=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g2,b);
-     d[i*4]=Math.min(255,(r*k+(mx-r)*.35));d[i*4+1]=Math.min(255,(g2*k+(mx-g2)*.35));d[i*4+2]=Math.min(255,(b*k+(mx-b)*.35))}}
+   if(d[i*4+3]>24){
+    const legT=(y-Hd*.66)/(Hd*.34); /* 0 at thigh -> 1 at sole */
+    const notch=legT>.45?Wd*(.012+(legT-.45)*.11):0;
+    if(notch&&Math.abs(xx-cx1451)<notch){d[i*4+3]=0;continue}
+    d[i*4+3]=255;colN[xx]++;rowN[y]++;
+    if(y>Hd*.66){const dist=Math.abs(xx-cx1451)/Math.max(1,Wd*.30);
+     const seam=Math.max(0,1-dist*2.2); /* dark centre seam between legs */
+     const k=.74-seam*.34-Math.max(0,legT)*.10;
+     const r=d[i*4],g2=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g2,b);
+     d[i*4]=Math.min(255,(r*k+(mx-r)*.22));d[i*4+1]=Math.min(255,(g2*k+(mx-g2)*.22));d[i*4+2]=Math.min(255,(b*k+(mx-b)*.22))}}
    else d[i*4+3]=0}
   g.putImageData(id,0,0);
   let x0=0,y0=0,x1=Wd,y1=Hd;
@@ -63,6 +73,17 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
    x.quadraticCurveTo(sd*W*.34,-H*.60,sd*W*.14,-H*.52);x.closePath();x.fill()}}
  if(behind&&ix.tail){x.strokeStyle=['','#7a1f3d','#6d4c41','#e07b39','#8e24aa','#424242'][ix.tail];x.lineWidth=4+ix.tail;
   x.beginPath();x.moveTo(-W*.18,-H*.34);x.quadraticCurveTo(-W*.62,-H*.30,-W*.58,-H*(.10+ix.tail*.03));x.stroke()}
+ /* v1451 live v1450 two black vertical bars hung under the label over
+    the upper body: they were the long-hair side locks drawn as solid
+    front rectangles (default hair #111). Side locks now fall BEHIND
+    the shoulders as tapered strands, and the cloak accessory hangs
+    behind the body too, never as a front slab over the torso. */
+ if(behind&&(ix.hair===0||ix.hair===2||ix.hair===3)){x.fillStyle=d.hair;
+  for(const sd of[-1,1]){x.beginPath();
+   x.moveTo(sd*W*.13,-H*.96);x.quadraticCurveTo(sd*W*.30,-H*.88,sd*W*.27,-H*(.62+ix.hair*.04));
+   x.quadraticCurveTo(sd*W*.20,-H*(.58+ix.hair*.04),sd*W*.15,-H*.80);x.closePath();x.fill()}}
+ if(behind&&ix.accessories===6){x.fillStyle='rgba(40,24,60,.96)';x.beginPath();
+  x.moveTo(-W*.30,-H*.82);x.lineTo(W*.30,-H*.82);x.lineTo(W*.38,-H*.12);x.lineTo(-W*.38,-H*.12);x.closePath();x.fill()}
  x.globalAlpha=1;
  if(behind){x.restore();return} /* v1444 face/hair features draw over body, wings/tail behind */
  /* ears + horns at head anchors */
@@ -73,8 +94,8 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
    x.quadraticCurveTo(sd*W*(.24+ix.horns*.03),-H*1.10,sd*W*(.16+ix.horns*.045),-H*(1.04+ix.horns*.025));x.stroke()}}
  /* hair mass / beard / mustache in chosen colours */
  if(ix.hair!==5){x.fillStyle=d.hair;x.globalAlpha=1;x.beginPath();
-  x.ellipse(0,-H*.94,W*(.20+ix.hair*.012)*d.headW,H*(.055+ix.hair*.008),0,Math.PI,0);x.fill();
-  if(ix.hair===0||ix.hair===2||ix.hair===3){x.fillRect(-W*.24,-H*.94,W*.09,H*(.20+ix.hair*.05));x.fillRect(W*.15,-H*.94,W*.09,H*(.20+ix.hair*.05))}}
+  x.ellipse(0,-H*.94,W*(.20+ix.hair*.012)*d.headW,H*(.055+ix.hair*.008),0,Math.PI,0);x.fill()}
+ /* v1451 side locks behind shoulders (see behind pass), no front bars */
  x.globalAlpha=1;
  if(ix.highlights){x.strokeStyle=['','#e53935','#42a5f5','#ffd54f','#ab47bc','#fff'][ix.highlights];x.lineWidth=2.5;
   x.beginPath();x.moveTo(-W*.16,-H*.99);x.quadraticCurveTo(0,-H*1.04,W*.16,-H*.97);x.stroke()}
@@ -100,7 +121,7 @@ function drawFeatures1442(d,W,H,now,part){const ix=d.ix;x.save();x.lineCap='roun
  if(ix.accessories){x.strokeStyle='#ffd54f';x.lineWidth=2.4;
   if(ix.accessories===3){x.beginPath();x.moveTo(-W*.15,-H*1.0);x.lineTo(-W*.08,-H*1.08);x.lineTo(0,-H*1.01);x.lineTo(W*.08,-H*1.08);x.lineTo(W*.15,-H*1.0);x.stroke()}
   else if(ix.accessories===4){x.fillStyle='rgba(20,16,28,.88)';x.fillRect(-W*.17,-H*.93,W*.34,H*.07)}
-  else if(ix.accessories===6){x.fillStyle='rgba(40,24,60,.96)';x.beginPath();x.moveTo(-W*.30,-H*.82);x.lineTo(W*.30,-H*.82);x.lineTo(W*.38,-H*.12);x.lineTo(-W*.38,-H*.12);x.closePath();x.fill()}
+  else if(ix.accessories===6){/* v1451 cloak behind body, see behind pass */}
   else{x.beginPath();x.arc(0,-H*.78,5+ix.accessories*1.5,.3,2.8);x.stroke()}}
  /* voice: visible breath/aura pulse cadence, distinct per option */
  x.globalAlpha=.16+.08*Math.sin(now/(420/d.voicePulse));x.strokeStyle=d.aura||'#ffe9a8';x.lineWidth=1.6;
@@ -162,7 +183,7 @@ function skillPose(now){
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
- npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true};
+ npcBands:true,pose:skillPose,design1442,fields1442:FIELDS1442.map(f=>f[0]),itemDesign1444,gunDesign1444,opaqueBody1444:true,opaqueBody1446:true,opaqueBody1447:true,wholeCell1447:true,opaqueLegs1448:true,legsSeparated1451:true,hairBehind1451:true};
 if(!prev)return;
 drawHero=function(alpha){
  try{
