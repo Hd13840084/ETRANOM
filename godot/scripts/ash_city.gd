@@ -10,7 +10,7 @@ extends Node2D
 ## Login/signup stay exactly the previous game's; this scene only appears
 ## inside that game after entry, same account, hero and server save.
 
-const VERSION := "v1568"
+const VERSION := "v1569"
 const WALL_RX := 2150.0
 const WALL_RY := 1480.0
 var FONT := preload("res://assets/font-fa.ttf")
@@ -80,6 +80,9 @@ var transitioning := false
 var piece_count := 0
 const ENTRY_POS := Vector2(520, -30)
 var save_timer := 0.0
+var ready_timer := 0.0
+var ready_sent := 0
+var mini_click_at := -10.0
 var dirty := false
 var rng := RandomNumberGenerator.new()
 
@@ -885,7 +888,7 @@ func _build_hud() -> void:
 	add_child(layer)
 	var panel := Panel.new()
 	panel.position = Vector2(14, 12)
-	panel.size = Vector2(430, 86)
+	panel.size = Vector2(430, 122)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.06, 0.04, 0.13, 0.82)
 	sb.set_corner_radius_all(18)
@@ -911,7 +914,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_font_override("font", FONT)
 	fps_label.add_theme_font_size_override("font_size", 20)
 	fps_label.add_theme_color_override("font_color", Color(1, 0.94, 0.78))
-	fps_label.position = Vector2(26, 104)
+	fps_label.position = Vector2(26, 86)
 	layer.add_child(fps_label)
 	# always-visible joystick (bottom-left) so movement is obvious and works
 	joy_base_node = Polygon2D.new()
@@ -1006,9 +1009,10 @@ func _input(event: InputEvent) -> void:
 		press_pos = event.position
 	elif event is InputEventScreenTouch and event.pressed:
 		press_pos = event.position
-	if minimap and press_pos.x > -9000.0:
+	if minimap and press_pos.x > -9000.0 and time - mini_click_at > 0.45:
 		var msize := Vector2(356, 438) * minimap.scale.x
 		if Rect2(minimap.position, msize).has_point(press_pos):
+			mini_click_at = time
 			minimap.expanded = not minimap.expanded
 			minimap.scale = Vector2.ONE * (1.72 if minimap.expanded else 1.0)
 			minimap.queue_redraw()
@@ -1052,7 +1056,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 			"scene": scene_id, "px": px, "py": py, "building": building_id})
 		JavaScriptBridge.eval(
 			"if(window.parent&&window.parent!==window){window.parent.postMessage("
-			+ payload + ",location.origin)}else{location.href='/game.html?v=1568'}")
+			+ payload + ",location.origin)}else{location.href='/game.html?v=1569'}")
 	transitioning = false
 
 func _check_gates() -> void:
@@ -1099,13 +1103,19 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	if OS.has_feature("web") and ready_sent < 40:
+		ready_timer += delta
+		if ready_timer >= 0.75:
+			ready_timer = 0.0
+			ready_sent += 1
+			JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'" + VERSION + "'},location.origin)}")
 	var vp := get_viewport_rect().size
 	fps_timer += delta
 	if fps_timer >= 0.5 and fps_label:
 		fps_timer = 0.0
 		fps_label.text = "FPS " + str(Engine.get_frames_per_second()) + " · " + VERSION
 	mini_timer += delta
-	if minimap and mini_timer >= 0.25:
+	if minimap and mini_timer >= 0.5:
 		mini_timer = 0.0
 		minimap.position = Vector2(vp.x - 356.0 * minimap.scale.x - 16, 16)
 		minimap.hero_pos = hero.position
@@ -1118,16 +1128,19 @@ func _process(delta: float) -> void:
 	anim_tick += 1
 	var view_r := vp.length() / camera.zoom.x * 0.72
 	for i in sway.size():
-		if (i + anim_tick) % 2 == 1:
+		if (i + anim_tick) % 3 != 0:
 			continue
 		var node := sway[i][0] as Node2D
-		var near_view := node.global_position.distance_squared_to(hero.position) <= view_r * view_r
-		node.visible = near_view
+		if sway[i].size() < 4:
+			sway[i].append(node.global_position)
+		var near_view := (sway[i][3] as Vector2).distance_squared_to(hero.position) <= view_r * view_r
+		if node.visible != near_view:
+			node.visible = near_view
 		if not near_view:
 			continue
 		node.rotation = sin(time * 1.7 + float(sway[i][1])) * float(sway[i][2])
 	for gi in glows.size():
-		if (gi + anim_tick) % 2 == 1: continue
+		if (gi + anim_tick) % 3 != 0: continue
 		var g = glows[gi]
 		var node := g[0] as CanvasItem
 		var c: Color = g[2]
@@ -1135,13 +1148,13 @@ func _process(delta: float) -> void:
 		if node is Polygon2D: (node as Polygon2D).color = c
 		else: node.modulate.a = clampf(c.a * 1.7, 0.25, 1.0)
 	for fi in flags.size():
-		if (fi + anim_tick) % 2 == 1: continue
+		if (fi + anim_tick) % 3 != 0: continue
 		var f = flags[fi]
 		var node := f[0] as Polygon2D
 		node.scale.x = 0.78 + 0.3 * sin(time * 5.2 + float(f[1]))
 		node.rotation = sin(time * 5.2 + float(f[1])) * 0.08
 	for spi in sparkles.size():
-		if (spi + anim_tick) % 2 == 1: continue
+		if (spi + anim_tick) % 3 != 0: continue
 		var sp = sparkles[spi]
 		var node := sp[0] as Polygon2D
 		node.position.y += float(sp[1]) * 92.0 * delta
@@ -1149,7 +1162,7 @@ func _process(delta: float) -> void:
 		if node.position.y > WALL_RY + 160.0:
 			node.position.y = -WALL_RY - 160.0
 	for smi in smokes.size():
-		if (smi + anim_tick) % 2 == 1: continue
+		if (smi + anim_tick) % 3 != 0: continue
 		var sm = smokes[smi]
 		var node := sm[0] as Polygon2D
 		var ph: float = fmod(time * 0.16 + float(sm[1]), 1.0)
@@ -1158,7 +1171,7 @@ func _process(delta: float) -> void:
 		node.scale = Vector2(sc, sc)
 		node.modulate.a = 0.42 * (1.0 - ph)
 	for pi in petals.size():
-		if (pi + anim_tick) % 2 == 1: continue
+		if (pi + anim_tick) % 3 != 0: continue
 		var p = petals[pi]
 		var node := p["node"] as Polygon2D
 		if p["kind"] == "spray":

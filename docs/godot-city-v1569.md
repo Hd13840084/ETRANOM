@@ -1,0 +1,5 @@
+# v1569 live v1568 load hang / FPS / minimap fix
+- Live v1568: stuck >5min on city loading, FPS 6-9 worst 4-5, minimap 9 markers and click closed it.
+- Root 1: ready listener registered after iframe creation; a fast/cached Godot ready postMessage was lost forever. Listener first now, Godot repeats ready every 0.75s up to 40 times, iframe preloads visibility:hidden (display:none iframes are throttled), bounded retry reload at 25s x3 with elapsed seconds shown.
+- Root 2 FPS: previous game kept painting old city under the loading overlay (shown flag only set when Godot ready), starving wasm compile/render. Flag set as soon as scene is city; Godot sway/glow/flag/sparkle/smoke/petal updates sliced to 1/3 frames with precomputed positions (no global_position per frame), minimap redraw 2Hz. Detail and piece-by-piece buildings unchanged.
+- Root 3 minimap: emulate_touch_from_mouse fired touch+mouse for one click, toggling expand twice (closed). 0.45s click debounce; markers bigger with white ring, all 11 numbered + legend.

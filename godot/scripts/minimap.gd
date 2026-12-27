@@ -40,8 +40,9 @@ func _draw() -> void:
 		draw_arc(_map(g[2]), 6.0, 0, TAU, 16, Color(0.1, 0.08, 0.16), 1.5)
 	for i in buildings.size():
 		var c := _map(buildings[i][4])
-		draw_circle(c, 14.0, COLORS[i % COLORS.size()])
-		draw_arc(c, 14.0, 0, TAU, 24, Color(0.08, 0.06, 0.14), 2.5)
+		draw_circle(c, 15.0, COLORS[i % COLORS.size()])
+		draw_arc(c, 15.0, 0, TAU, 24, Color(1, 1, 1), 2.5)
+		draw_arc(c, 12.5, 0, TAU, 24, Color(0.08, 0.06, 0.14), 1.5)
 		if font:
 			var num := str(i + 1)
 			var tw := font.get_string_size(num, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
