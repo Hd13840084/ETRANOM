@@ -4,9 +4,9 @@ extends Node2D
 ## tile ground, 11 buildings (roof/body/entrance in one designed piece,
 ## exact collision, open entrance lane, y-sort depth), fountain, trees,
 ## lamps, crates, barrels, stalls, braziers, benches, hero and 11 NPCs
-## full-body with living animation. No backdrop plate, no stuck-on picture,
-## no temporary simple shapes. Same account/save as the live game through
-## supabase_bridge.gd; entering here never signs the player out.
+## Separate redesign preview only: no login, no account, no main-game
+## loader or button. Hero/NPC work is left for its own stage; a camera
+## marker moves through the environment.
 
 const TILE := 64
 const WORLD := Rect2(-1700, -1050, 3400, 2100)
@@ -41,17 +41,9 @@ var joy_knob: Button
 var joy_touch_id := -1
 var npcs: Array = []
 var time := 0.0
-var bridge: Node
 var hud_root: Control
 var orbs: Array = []
 var status_label: Label
-var login_panel: PanelContainer
-var email_edit: LineEdit
-var pass_edit: LineEdit
-var name_edit: LineEdit
-var class_pick: OptionButton
-var save_timer := 0.0
-var dirty_pos := false
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -68,26 +60,23 @@ func _ready() -> void:
 	_build_detail()
 	_build_pixel_detail()
 	_build_living()
-	_build_npcs()
 	_build_hero()
 	_build_hud()
-	bridge = preload("res://scripts/supabase_bridge.gd").new()
-	bridge.name = "SupabaseBridge"
-	add_child(bridge)
-	bridge.auth_done.connect(_on_auth_done)
-	bridge.hero_loaded.connect(_on_hero_loaded)
-	bridge.save_done.connect(func(ok: bool, msg: String) -> void:
-		if ok:
-			dirty_pos = false
-		_set_status(msg))
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
-	login_panel.visible = false
 	hero_label.text = "نشانگر دوربین"
 	orbs[0].text = "108"
 	orbs[1].text = "72"
 	orbs[2].text = "100"
-	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۲")
+	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۳")
+	if OS.has_environment("ETRANOM_MOVE_TEST"):
+		var start_pos := hero.position
+		joy_vector = Vector2.RIGHT
+		await get_tree().create_timer(1.0).timeout
+		print("MOVE_TEST start=", start_pos, " end=", hero.position,
+			" dist=", hero.position.distance_to(start_pos))
+		get_tree().quit()
+		return
 	if OS.has_environment("ETRANOM_BENCH"):
 		var t0 := Time.get_ticks_msec()
 		await get_tree().create_timer(5.0).timeout
@@ -102,9 +91,8 @@ func _ready() -> void:
 		return
 	# Separate redesign preview (Eron 18:56): no login, no account —
 	# the city shows directly so the environment can be judged.
-	login_panel.visible = false
 	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۲")
+	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۳")
 
 # ---------- ground: real tiles with plaza rings and roads ----------
 func _build_ground() -> void:
@@ -441,20 +429,7 @@ func _build_living() -> void:
 			"phase": randf() * TAU, "radius": randf_range(520.0, 980.0),
 			"speed": randf_range(0.05, 0.09)})
 
-# ---------- characters: full-body designed sprites, living animation ----------
-func _build_npcs() -> void:
-	for i in BUILDINGS.size():
-		var b: Array = BUILDINGS[i]
-		var holder := Node2D.new()
-		holder.position = (b[2] as Vector2) + Vector2(float(b[3]) * 0.34, 58)
-		add_child(holder)
-		_shadow(holder, 34)
-		var sp := _sprite(holder, str(b[4]), 118)
-		var h := float(sp.texture.get_height()) * sp.scale.y
-		_label(holder, str(b[5]), Vector2(0, -h - 34), 20)
-		npcs.append({"holder": holder, "sprite": sp, "home": holder.position,
-			"phase": randf() * TAU})
-
+# ---------- camera marker (hero/NPC stage comes later) ----------
 func _build_hero() -> void:
 	hero = CharacterBody2D.new()
 	hero.name = "Hero"
@@ -515,7 +490,6 @@ func _build_hud() -> void:
 	status_label.add_theme_constant_override("shadow_offset_y", 2)
 	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(status_label)
-	_build_login(layer)
 
 func _hud_mode(vp: Vector2) -> String:
 	if vp.y > vp.x:
@@ -562,7 +536,7 @@ func _layout_hud() -> void:
 	hud_root.add_child(place)
 	# return to the main game, safe and explicit
 	var back := Button.new()
-	back.text = "نسخهٔ ۱۵۴۲"
+	back.text = "نسخهٔ ۱۵۴۳"
 	back.add_theme_font_override("font", FONT)
 	back.add_theme_font_size_override("font_size", 17)
 	back.size = Vector2(150, 40)
@@ -602,125 +576,14 @@ func _layout_hud() -> void:
 	hud_root.move_child(status_label, hud_root.get_child_count() - 1)
 
 func _refresh_orbs() -> void:
-	if orbs.size() < 3 or bridge == null or bridge.hero.is_empty():
-		return
-	orbs[0].text = str(bridge.hero.get("hp", "—"))
-	orbs[1].text = str(bridge.hero.get("energy", "—"))
-	orbs[2].text = str(bridge.hero.get("stamina", "—"))
+	if orbs.size() >= 3:
+		orbs[0].text = "108"
+		orbs[1].text = "72"
+		orbs[2].text = "100"
 
 func _set_status(msg: String) -> void:
 	if status_label:
 		status_label.text = msg
-
-func _return_to_game() -> void:
-	if bridge and not bridge.hero.is_empty():
-		bridge.write_save(hero.position)
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1540'},350)")
-
-# ---------- login / hero creation overlay (same account as the game) ----------
-func _build_login(layer: CanvasLayer) -> void:
-	login_panel = PanelContainer.new()
-	login_panel.set_anchors_preset(Control.PRESET_CENTER)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.05, 0.13, 0.96)
-	sb.set_corner_radius_all(22)
-	sb.border_color = Color(0.85, 0.66, 0.30)
-	sb.set_border_width_all(2)
-	sb.set_content_margin_all(22)
-	login_panel.add_theme_stylebox_override("panel", sb)
-	layer.add_child(login_panel)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	login_panel.add_child(vb)
-	var title := Label.new()
-	title.text = "ETRANOM — شهر خاکستر"
-	title.add_theme_font_override("font", FONT)
-	title.add_theme_font_size_override("font_size", 26)
-	title.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(title)
-	email_edit = _line(vb, "ایمیل")
-	pass_edit = _line(vb, "رمز عبور")
-	pass_edit.secret = true
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	vb.add_child(row)
-	var login_btn := _panel_button(row, "ورود")
-	login_btn.pressed.connect(func() -> void:
-		_set_status("در حال ورود…")
-		bridge.sign_in(email_edit.text.strip_edges(), pass_edit.text))
-	var signup_btn := _panel_button(row, "ساخت حساب")
-	signup_btn.pressed.connect(func() -> void:
-		_set_status("در حال ساخت حساب…")
-		bridge.sign_up(email_edit.text.strip_edges(), pass_edit.text))
-	name_edit = _line(vb, "نام قهرمان (اگر قهرمان نداری)")
-	class_pick = OptionButton.new()
-	class_pick.add_theme_font_override("font", FONT)
-	for c in CLASS_FA:
-		class_pick.add_item(c)
-	vb.add_child(class_pick)
-	var create_btn := _panel_button(vb, "ساخت قهرمان")
-	create_btn.pressed.connect(func() -> void:
-		var n := name_edit.text.strip_edges()
-		if n.length() < 2 or n.length() > 20:
-			_set_status("نام قهرمان باید ۲ تا ۲۰ نویسه باشد.")
-			return
-		_set_status("در حال ساخت قهرمان…")
-		bridge.create_hero(n, CLASSES[class_pick.selected]))
-	login_panel.visible = false
-	login_panel.reset_size()
-	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
-
-func _line(parent: Control, placeholder: String) -> LineEdit:
-	var e := LineEdit.new()
-	e.placeholder_text = placeholder
-	e.add_theme_font_override("font", FONT)
-	e.add_theme_font_size_override("font_size", 19)
-	e.custom_minimum_size = Vector2(330, 48)
-	parent.add_child(e)
-	return e
-
-func _panel_button(parent: Control, text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.add_theme_font_override("font", FONT)
-	b.add_theme_font_size_override("font_size", 20)
-	b.custom_minimum_size = Vector2(160, 50)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.24, 0.16, 0.08, 0.97)
-	sb.set_corner_radius_all(14)
-	sb.border_color = Color(0.85, 0.66, 0.30)
-	sb.set_border_width_all(2)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sb)
-	b.add_theme_stylebox_override("pressed", sb)
-	parent.add_child(b)
-	return b
-
-func _show_login(msg: String) -> void:
-	_set_status(msg)
-	login_panel.visible = true
-	login_panel.reset_size()
-	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
-
-func _on_auth_done(ok: bool, msg: String) -> void:
-	_set_status(msg)
-	if ok:
-		bridge.load_hero()
-
-func _on_hero_loaded(ok: bool, msg: String) -> void:
-	_set_status(msg)
-	if ok:
-		login_panel.visible = false
-		hero_label.text = str(bridge.hero["name"]) + " • سطح " + str(bridge.hero["level"])
-		_refresh_orbs()
-		var city: Dictionary = bridge.save_data.get("ashCityV150", {}) if bridge.save_data.get("ashCityV150") is Dictionary else {}
-		if city.has("godotCityX"):
-			hero.position = Vector2(clampf(float(city["godotCityX"]), WORLD.position.x + 60, WORLD.end.x - 60),
-				clampf(float(city["godotCityY"]), WORLD.position.y + 60, WORLD.end.y - 60))
-	else:
-		_show_login(msg)
 
 # ---------- input + living animation ----------
 func _input(event: InputEvent) -> void:
@@ -747,13 +610,10 @@ func _physics_process(delta: float) -> void:
 	var input_vec := joy_vector
 	if input_vec == Vector2.ZERO:
 		input_vec = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	var before := hero.position
 	hero.velocity = input_vec * 340.0
 	hero.move_and_slide()
 	hero.position.x = clampf(hero.position.x, WORLD.position.x + 40, WORLD.end.x - 40)
 	hero.position.y = clampf(hero.position.y, WORLD.position.y + 40, WORLD.end.y - 40)
-	if hero.position.distance_to(before) > 0.5:
-		dirty_pos = true
 	# walk cycle on the whole designed body: bob, sway, lean, flip by direction
 	if input_vec.length() > 0.05:
 		walk_phase += delta * 10.5
@@ -764,18 +624,6 @@ func _physics_process(delta: float) -> void:
 	else:
 		hero_sprite.position.y = sin(time * 2.1) * 1.6
 		hero_sprite.rotation = lerpf(hero_sprite.rotation, 0.0, delta * 8.0)
-	# NPCs: breathing, gentle patrol, flip toward travel
-	for n in npcs:
-		var holder: Node2D = n["holder"]
-		var ph: float = n["phase"]
-		var dx := sin(time * 0.32 + ph) * 30.0
-		holder.position = (n["home"] as Vector2) + Vector2(dx, 0)
-		var sp: Sprite2D = n["sprite"]
-		sp.position.y = -absf(sin(time * 3.2 + ph)) * 3.5
-		sp.rotation = sin(time * 3.2 + ph) * 0.02
-		var dir := cos(time * 0.32 + ph)
-		if absf(dir) > 0.25:
-			sp.scale.x = absf(sp.scale.x) * signf(dir)
 	# joystick knob follows
 	if joy_knob:
 		var vp := get_viewport_rect().size
@@ -795,11 +643,6 @@ func _physics_process(delta: float) -> void:
 	for li in lamp_lights.size():
 		(lamp_lights[li] as PointLight2D).energy = 0.52 + sin(time * 7.0 + li * 1.7) * 0.07
 	_animate_pixel_detail()
-	# throttled save of the same hero row
-	save_timer += delta
-	if dirty_pos and save_timer > 5.0 and bridge and not bridge.hero.is_empty():
-		save_timer = 0.0
-		bridge.write_save(hero.position)
 
 # ---------- pixel detail layer (Eron 18:54: more detail, more pixel) ----------
 # Hundreds of separate small pixel entities: pebbles, grass blades, dry
