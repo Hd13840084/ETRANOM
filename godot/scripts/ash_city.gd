@@ -100,9 +100,10 @@ func _ready() -> void:
 		if ok:
 			dirty_pos = false
 		_set_status(msg))
+	_build_city_npcs()
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۲")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۳")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -157,7 +158,7 @@ func _build_ground() -> void:
 	var sky := Polygon2D.new()
 	sky.name = "OriginalSky"
 	sky.z_index = -110
-	sky.color = Color(0.07, 0.11, 0.16)
+	sky.color = Color(0.16, 0.24, 0.20)
 	var r := Rect2(-4200, -3200, 8400, 6400)
 	sky.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	add_child(sky)
@@ -179,7 +180,7 @@ func _build_ground() -> void:
 			ground.z_index = -100
 			ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			if tx != 0 or ty != 0:
-				ground.modulate = Color(0.45, 0.52, 0.68)
+				ground.modulate = Color(0.82, 0.86, 0.96)
 			add_child(ground)
 
 # ---------- entrance steps: bevelled stone at every door ----------
@@ -297,10 +298,10 @@ func _build_building(b: Array) -> void:
 	var ex := (float(b[3]) - 0.5) * box.size.x * ORIG_SCALE
 	_solid(root, Rect2(-bw / 2, -bh, maxf(10.0, bw / 2 + ex - 46), bh - 8))
 	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
-	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.55))
+	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.88))
 	_shadow(root, bw * 0.46)
-	var bl := _label(root, str(b[1]), Vector2(0, -58), 22)
-	bl.z_index = 5
+	var bl := _label(root, str(b[1]), Vector2(clampf(-root.position.x * 0.18, -90.0, 90.0), -34), 22)
+	bl.z_index = 60
 
 func _build_original_piece(pc: Array) -> void:
 	var box: Rect2 = pc[1]
@@ -648,7 +649,8 @@ func _layout_hud() -> void:
 		var orb := _round(hud_root, Vector2(u + 10 + i * (u * 2 + 8), u + 10), u * 0.82,
 			orb_colors[i], orb_names[i])
 		orb.add_theme_font_override("font", FONT)
-		orb.add_theme_font_size_override("font_size", maxi(13, int(u * 0.34)))
+		orb.add_theme_font_size_override("font_size", maxi(11, int(u * 0.28)))
+		orb.clip_text = false
 		orbs.append(orb)
 	_refresh_orbs()
 	# minimap top-right: real city map, building dots + fountain + hero
@@ -696,7 +698,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۲"
+	version.text = "نسخهٔ ۱۵۵۳"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -708,7 +710,7 @@ func _layout_hud() -> void:
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(version)
 	var back := _round(hud_root, Vector2(vp.x / 2, title_y + 112), u * 0.62,
-		Color(0.15, 0.12, 0.20, 0.95), "بازگشت")
+		Color(0.15, 0.12, 0.20, 0.95), "بقیهٔ بازی")
 	back.add_theme_font_override("font", FONT)
 	back.add_theme_font_size_override("font_size", int(u * 0.36))
 	back.pressed.connect(_return_to_game)
@@ -727,13 +729,23 @@ func _layout_hud() -> void:
 		var ang := deg_to_rad(180.0 - i * 30.0)
 		_round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 2.42,
 			u * 0.74, Color(0.13, 0.20, 0.36, 0.95), skills[i])
-	var smalls := ["معجون", "غذا", "مرکب", "غلت", "خودکار"]
+	var smalls := [["معجون", "✚"], ["غذا", "●"], ["مرکب", "♞"], ["غلت", "↻"], ["خودکار", "⚔"]]
 	for i in 5:
 		var ang := deg_to_rad(180.0 - i * 22.5)
-		var sm := _round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 3.52,
-			u * 0.56, Color(0.15, 0.15, 0.20, 0.95), smalls[i])
-		sm.add_theme_font_override("font", FONT)
-		sm.add_theme_font_size_override("font_size", int(u * 0.34))
+		var sc: Vector2 = atk_c + Vector2(cos(ang), -sin(ang)) * u * 3.52
+		var sm := _round(hud_root, sc, u * 0.56, Color(0.15, 0.15, 0.20, 0.95), str(smalls[i][1]))
+		sm.clip_text = false
+		var sl := Label.new()
+		sl.text = str(smalls[i][0])
+		sl.add_theme_font_override("font", FONT)
+		sl.add_theme_font_size_override("font_size", maxi(11, int(u * 0.32)))
+		sl.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
+		sl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sl.size = Vector2(u * 1.7, 22)
+		sl.position = sc + (sc - atk_c).normalized() * u * 0.78 - Vector2(u * 0.85, 11)
+		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hud_root.add_child(sl)
 	var footer_w := minf(vp.x - 32.0, 560.0)
 	status_panel.size = Vector2(footer_w, 42)
 	status_panel.position = Vector2((vp.x - footer_w) / 2, vp.y - 52)
@@ -860,6 +872,11 @@ func _physics_process(delta: float) -> void:
 			u = clampf(vp.x * 0.096, 33.0, 44.0)
 		joy_knob.position = Vector2(u * 2.1, vp.y - u * 2.1) + joy_vector * u * 0.95 \
 			- Vector2(u * 0.72, u * 0.72)
+	for npc in npcs:
+		var nn: Node2D = npc["node"]
+		var nph: float = float(npc["phase"])
+		nn.position = (npc["base"] as Vector2) + Vector2(sin(time * 0.45 + nph) * float(npc["range"]), sin(time * 0.9 + nph) * 8.0)
+		(npc["sprite"] as Sprite2D).position.y = -absf(sin(time * 5.0 + nph)) * 4.0
 	for bd in birds:
 		var a: float = time * float(bd["speed"]) + float(bd["phase"])
 		var node: Node2D = bd["node"]
@@ -968,11 +985,11 @@ func _build_pixel_detail() -> void:
 		"O": Color(0.94, 0.42, 0.10), "R": Color(0.78, 0.22, 0.06)})
 	# kind, pixel scale, count, ground class it may sit on (sampled from
 	# the original plate so nothing floats on paths/buildings/water)
-	var kinds := [[pebble, 2.4, 260, "stone"], [grass, 2.6, 340, "grass"],
-		[leaf, 2.3, 160, "grass"], [crack, 3.0, 110, "stone"],
-		[moss, 2.7, 150, "grass"], [ash, 2.6, 110, "stone"],
-		[flower, 2.3, 130, "grass"], [chip, 2.3, 150, "stone"],
-		[plank, 2.6, 44, "dirt"]]
+	var kinds := [[pebble, 1.7, 120, "stone"], [grass, 1.8, 170, "grass"],
+		[leaf, 1.6, 70, "grass"], [crack, 2.0, 50, "stone"],
+		[moss, 1.8, 70, "grass"], [ash, 1.8, 50, "stone"],
+		[flower, 1.7, 70, "grass"], [chip, 1.6, 70, "stone"],
+		[plank, 1.8, 20, "dirt"]]
 	var ground_img: Image = (load("res://assets/original/ground.png") as Texture2D).get_image()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261227
@@ -1010,10 +1027,10 @@ func _build_pixel_detail() -> void:
 				cls = "dirt"
 			if cls != str(k[3]):
 				continue
-			var sp := _pixel_sprite(k[0], pos, float(k[1]) * 0.82 * rng.randf_range(0.8, 1.25))
+			var sp := _pixel_sprite(k[0], pos, float(k[1]) * 0.72 * rng.randf_range(0.8, 1.15))
 			if rng.randf() < 0.5:
 				sp.scale.x = -sp.scale.x
-			sp.modulate.a = rng.randf_range(0.82, 1.0)
+			sp.modulate.a = rng.randf_range(0.62, 0.85)
 			placed += 1
 	# fountain ripples + stream sparkle (animated)
 	for i in 5:
@@ -1041,7 +1058,7 @@ func _build_pixel_detail() -> void:
 		smoke.z_index = 8
 		add_child(smoke)
 	# falling leaves drifting across the city
-	for i in 22:
+	for i in 8:
 		var lf := _pixel_sprite(leaf, Vector2(rng.randf_range(-1500, 1500),
 			rng.randf_range(-900, 900)), 1.9, 7)
 		pixel_animated.append({"node": lf, "kind": "leaf", "phase": rng.randf() * TAU,
@@ -1076,7 +1093,7 @@ func _return_to_game() -> void:
 	if bridge and not bridge.hero.is_empty():
 		bridge.write_save(hero.position)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1552'},350)")
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/game.html?v=2026-12-27-etranom-v1553'},350)")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
@@ -1182,3 +1199,22 @@ func _on_hero_loaded(ok: bool, msg: String) -> void:
 	else:
 		_show_login(msg)
 
+
+const NPC_SPRITES := ["bram","ella","liora","toren","nara","amon","sena","arden","ren","arena_master","mira"]
+const NPC_NAMES := ["برام","الا","لیورا","تورن","نارا","آمون","سنا","آردن","رن","استاد نبرد","میرا"]
+func _build_city_npcs() -> void:
+	var npc_of := {"guild": 3, "pvp": 9, "smith": 0, "inn": 1, "alch": 2,
+		"ench": 5, "temple": 6, "clinic": 4, "stable": 10, "guard": 7, "market": 8}
+	for i in BUILDINGS.size():
+		var ni: int = npc_of.get(str(BUILDINGS[i][0]), i)
+		var pos: Vector2 = _orig_pos(BUILDINGS[i][2]) + Vector2(120, 95)
+		var root := Node2D.new()
+		root.position = pos
+		add_child(root)
+		_shadow(root, 38)
+		var sp := _sprite(root, NPC_SPRITES[ni], 118)
+		var nl := _label(root, NPC_NAMES[ni], Vector2(0, -150), 18)
+		nl.z_index = 60
+		_solid(root, Rect2(-24, -24, 48, 28))
+		npcs.append({"node": root, "sprite": sp, "base": pos,
+			"phase": randf() * TAU, "range": randf_range(60.0, 150.0)})

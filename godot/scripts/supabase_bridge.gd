@@ -170,7 +170,7 @@ func create_hero(hero_name: String, hero_class: String) -> void:
 ## Writes the Godot position back into the SAME save row through the SAME
 ## save RPC the main game uses, merging over the loaded save so nothing
 ## else (coins, items, quests) is ever erased.
-func write_save(godot_pos: Vector2) -> void:
+func write_save(godot_pos: Vector2, godot_place := "city") -> void:
 	if hero.is_empty() or not has_live_session():
 		save_done.emit(false, "ذخیره انجام نشد")
 		return
@@ -182,6 +182,7 @@ func write_save(godot_pos: Vector2) -> void:
 	city["heroCreated"] = 1
 	city["godotCityX"] = godot_pos.x
 	city["godotCityY"] = godot_pos.y
+	city["godotPlace"] = godot_place
 	city["savedAt1046"] = int(Time.get_unix_time_from_system() * 1000.0)
 	var merged := save_data.duplicate(true)
 	merged["ashCityV150"] = city
