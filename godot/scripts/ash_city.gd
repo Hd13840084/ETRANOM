@@ -20,6 +20,8 @@ var SMOKE := preload("res://assets/city1595/smoke.png")
 var LEAF := preload("res://assets/city1595/leaf.png")
 var RIPPLE := preload("res://assets/city1595/ripple.png")
 var DOOR_GLOW := preload("res://assets/city1595/door_glow.png")
+var PHOTO_ATLAS := preload("res://assets/photo_lights_city.webp")
+const PLD := preload("res://scripts/photo_lights_data.gd")
 
 # entity, x, y, base_y(depth)
 const ENTITIES := [
@@ -93,6 +95,7 @@ var hero_sprite: Sprite2D
 var hero_shadow: Polygon2D
 var move_dir := Vector2.ZERO
 var joy_vector := Vector2.ZERO
+var joy_touch_active := false
 var joy_knob: Polygon2D
 var joy_center := Vector2(82, 638)
 var ambient_acc := 0.0
@@ -128,14 +131,14 @@ const GATE_POINTS := [
 const DAY_LENGTH_SEC := 600.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
-	[4.5, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
+	[0.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
+	[4.5, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
 	[6.0, Color(1.02, 0.86, 0.94), 0.94, 1.05, 1.35, 1.20],
 	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
 	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
 	[18.5, Color(1.05, 0.74, 0.72), 0.88, 1.10, 1.60, 1.18],
-	[20.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
-	[24.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
+	[20.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
+	[24.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -151,7 +154,7 @@ func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
 	l.clip_text = false
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var w := text.length() * size * 0.92 + 56.0
+	var w := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 44.0
 	l.size = Vector2(w, size + 12)
 	l.position = pos - Vector2(w / 2.0, (size + 12) / 2.0)
 	parent.add_child(l)
@@ -247,9 +250,9 @@ func _ready() -> void:
 		var npc := _person(b[2], npc_home, 138.0)
 		npcs.append([npc, npc_home, rng.randf() * TAU, bi])
 		cullables.append([npc, Rect2(npc_home - Vector2(90, 180), Vector2(180, 210))])
-		var nl := _label(npc, b[3], Vector2(0, -158), 30)
+		var nl := _label(npc, b[3], Vector2(0, -152), 26)
 		nl.z_index = 10
-		var dl := _label(self, b[0], door + Vector2(0, -96), 34)
+		var dl := _label(self, b[0], door + Vector2(0, -96), 30)
 		dl.z_index = 4000
 		dl.modulate.a = 0.0
 		door_labels.append([dl, door])
@@ -265,7 +268,7 @@ func _ready() -> void:
 	hero = _person("hero", Vector2(2048, 1280), 150.0)
 	hero_sprite = hero.get_meta("sprite")
 	hero_shadow = hero.get_meta("shadow")
-	var hl := _label(hero, "ارون", Vector2(0, -174), 33)
+	var hl := _label(hero, "ارون", Vector2(0, -168), 30)
 	hl.z_index = 10
 	camera = Camera2D.new()
 	camera.zoom = Vector2.ONE * 0.62
@@ -285,7 +288,7 @@ func _ready() -> void:
 		g.modulate = Color(1, 0.78, 0.42, 0.34)
 		add_child(g)
 		glows.append(g)
-	for i in range(14):
+	for i in range(10):
 		var g := Sprite2D.new()
 		g.texture = GLOW
 		g.scale = Vector2.ONE * 0.42
@@ -302,7 +305,7 @@ func _ready() -> void:
 		g.position = Vector2(rng.randf_range(300, W - 300), rng.randf_range(200, H - 200))
 		add_child(g)
 		petals.append([g, rng.randf_range(0.6, 1.4)])
-	for i in range(22):
+	for i in range(14):
 		var g := Sprite2D.new()
 		g.texture = GLOW
 		g.scale = Vector2.ONE * 0.30
@@ -482,82 +485,32 @@ func _night_factor() -> float:
 	return clampf((glow_boost - 0.55) / 4.85, 0.0, 1.0)
 
 func _build_night() -> void:
-	# v1581 real sharp lights (Eron: lights were blurry/unreal): bright
-	# defined core, tight natural halo (steep falloff texture), light
-	# pool on the ground, sharp lit window rectangles with frames,
-	# wall wash, thin river reflection streaks. No big soft blobs.
+	# v1582 Eron night-photo lights exactly: every light is a shaped
+	# sprite extracted from his own night photo (core, colour, halo,
+	# ground/wall pool, river/fountain reflection, crystal, window,
+	# lamp, torch, fire), placed at the same real place with the same
+	# measured intensity, additive and living (warm fire/torch flicker,
+	# crystal/water slow pulse). No fabricated blurry glow, no square
+	# frame, no pasted picture, no invented moon/stars.
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	var add_light := func(pos: Vector2, scale_value: float, tint: Color, base_a: float) -> void:
-		var g := _ambient_sprite(SHARP, pos, scale_value, 3260, tint)
+	for li in PLD.CITY_LIGHTS:
+		var at := AtlasTexture.new()
+		at.atlas = PHOTO_ATLAS
+		at.region = Rect2(float(li[4]), float(li[5]), float(li[6]), float(li[7]))
+		var g := Sprite2D.new()
+		g.texture = at
+		var wdt := (float(li[2]) - float(li[0])) * W
+		var hgt := (float(li[3]) - float(li[1])) * H
+		g.position = Vector2((float(li[0]) + float(li[2])) * 0.5 * W, (float(li[1]) + float(li[3])) * 0.5 * H)
+		g.scale = Vector2(wdt / float(li[6]), hgt / float(li[7]))
+		g.z_index = 3260
 		g.material = add_mat
-		night_lights.append([g, base_a, rng.randf() * TAU])
-	var add_pool := func(pos: Vector2, scale_value: float, tint: Color, base_a: float) -> void:
-		var g := _ambient_sprite(POOL, pos, scale_value, 3255, tint)
-		g.material = add_mat
-		night_lights.append([g, base_a, rng.randf() * TAU])
-	var add_window := func(pos: Vector2, w: float, h: float, tint: Color) -> void:
-		var poly := Polygon2D.new()
-		poly.position = pos
-		poly.polygon = PackedVector2Array([Vector2(-w, -h), Vector2(w, -h), Vector2(w, h), Vector2(-w, h)])
-		poly.color = Color(tint.r, tint.g, tint.b, 0.0)
-		poly.z_index = 3258
-		add_child(poly)
-		night_lights.append([poly, 0.92, rng.randf() * TAU])
-		var frame := Line2D.new()
-		frame.position = pos
-		frame.points = PackedVector2Array([Vector2(0, -h), Vector2(0, h)])
-		frame.width = 3.0
-		frame.default_color = Color(0.12, 0.08, 0.05, 0.0)
-		frame.z_index = 3259
-		add_child(frame)
-		night_lights.append([frame, 0.85, 0.0])
-	# lit windows + door lanterns + ground pools for all 11 buildings
-	for b in BUILDINGS:
-		var door: Vector2 = b[4]
-		var rect: Rect2 = b[5]
-		add_window.call(door + Vector2(-120, -150), 22.0, 30.0, Color(1.0, 0.72, 0.34))
-		add_window.call(door + Vector2(120, -150), 22.0, 30.0, Color(1.0, 0.72, 0.34))
-		add_window.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 24.0, 32.0, Color(1.0, 0.76, 0.38))
-		add_light.call(door + Vector2(-120, -150), 0.85, Color(1.7, 1.05, 0.45, 0.0), 0.95)
-		add_light.call(door + Vector2(120, -150), 0.85, Color(1.7, 1.05, 0.45, 0.0), 0.95)
-		add_light.call(door + Vector2(0, -60), 1.0, Color(1.9, 1.2, 0.5, 0.0), 1.0)
-		add_pool.call(door + Vector2(0, 26), 1.7, Color(1.3, 0.85, 0.4, 0.0), 0.9)
-		add_pool.call(door + Vector2(0, -120), 1.4, Color(1.2, 0.78, 0.38, 0.0), 0.75)
-	# wall torches: sharp flame core + wash pool on wall/ground
-	for i in range(28):
-		var a := i * TAU / 28.0
-		var pos := Vector2(W / 2.0 + cos(a) * 1860.0, 1140.0 + sin(a) * 1020.0)
-		add_light.call(pos, 0.8, Color(1.9, 1.1, 0.45, 0.0), 1.0)
-		add_pool.call(pos + Vector2(0, 42), 1.1, Color(1.05, 0.66, 0.3, 0.0), 0.7)
-	# gate + tower crystals, purple, defined core
-	for pos in [Vector2(2048, 200), Vector2(2048, 1960), Vector2(360, 1000), Vector2(3760, 1000), Vector2(1510, 260), Vector2(2910, 220)]:
-		add_light.call(pos, 1.25, Color(1.25, 0.62, 2.1, 0.0), 1.0)
-		add_pool.call(pos + Vector2(0, 60), 1.3, Color(0.62, 0.34, 1.05, 0.0), 0.65)
-	# fountain: bright crystal core + defined pool on plaza and water
-	add_light.call(Vector2(2048, 900), 1.9, Color(0.62, 1.1, 2.1, 0.0), 1.0)
-	add_pool.call(Vector2(2048, 980), 2.6, Color(0.4, 0.72, 1.35, 0.0), 0.75)
-	# river: thin sharp reflection streaks, not blobs
-	for pos in RIVER:
-		var streak := Polygon2D.new()
-		streak.position = pos + Vector2(0, 34)
-		streak.polygon = PackedVector2Array([Vector2(-52, -3), Vector2(52, -3), Vector2(38, 3), Vector2(-38, 3)])
-		streak.color = Color(0.55, 0.85, 1.5, 0.0)
-		streak.z_index = 3256
-		streak.material = add_mat
-		add_child(streak)
-		night_lights.append([streak, 0.8, rng.randf() * TAU])
-		add_light.call(pos + Vector2(0, 30), 0.7, Color(0.55, 0.95, 1.9, 0.0), 0.9)
-	# stars: tiny sharp points + moon with defined disc
-	for i in range(110):
-		var pos := Vector2(rng.randf_range(60, W - 60), rng.randf_range(40, H - 40))
-		var g := _ambient_sprite(SHARP, pos, rng.randf_range(0.04, 0.09), 3180, Color(1.3, 1.35, 1.7, 0.0))
-		g.material = add_mat
-		stars.append([g, rng.randf() * TAU])
-	moon_glow = _ambient_sprite(SHARP, Vector2(W - 430, 190), 1.5, 3170, Color(0.62, 0.72, 1.25, 0.0))
-	moon_glow.material = add_mat
-	moon_core = _ambient_sprite(SHARP, Vector2(W - 430, 190), 0.55, 3175, Color(1.8, 1.85, 2.1, 0.0))
-	moon_core.material = add_mat
+		g.modulate = Color(2.0, 1.65, 1.25, 0) if int(li[8]) == 0 else (Color(1.6, 1.3, 2.0, 0) if int(li[8]) == 1 else Color(1.3, 1.6, 2.0, 0))
+		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(g)
+		var warm := int(li[8]) == 0
+		night_lights.append([g, float(li[9]) * 1.0, rng.randf() * TAU, 0.10 if warm else 0.05, 7.0 if warm else 2.0])
 
 
 func _phase_name() -> String:
@@ -639,12 +592,12 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- • نسخه 1581"
+	fps_label.text = "فریم -- • نسخه 1582"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for i in range(70):
+	for i in range(36):
 		var st := Sprite2D.new()
 		st.texture = GLOW
 		st.position = Vector2(rng.randf_range(20, 1260), rng.randf_range(16, 300))
@@ -723,7 +676,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1580'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1582'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if ready_sent <= 3:
@@ -839,6 +792,10 @@ func _process(delta: float) -> void:
 	fps_acc += delta
 	fps_frames += 1
 	fps_timer += delta
+	if joy_vector != Vector2.ZERO and not joy_touch_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		joy_vector = Vector2.ZERO
+	if joy_knob:
+		joy_knob.position = joy_knob.position.lerp(joy_center + joy_vector * 34.0, clampf(delta * 18.0, 0.0, 1.0))
 	var dir := joy_vector
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		dir.x -= 1
@@ -893,13 +850,15 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 20.0:
+	if ambient_acc >= 1.0 / 12.0:
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
+		var glow_view := _view_rect()
 		for i in glows.size():
 			var g: Sprite2D = glows[i]
-			g.modulate.a = clampf(maxf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, _night_factor() * 0.55), 0.0, 0.62)
+			g.visible = glow_view.has_point(g.position)
+			g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
 		for item in sparkles:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
@@ -971,26 +930,26 @@ func _process(delta: float) -> void:
 			g.visible = view.has_point(anchor)
 		for i in crystal_glows.size():
 			var g: Sprite2D = crystal_glows[i]
-			g.modulate.a = clampf(maxf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, _night_factor() * 0.95), 0.0, 0.98)
+			g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.98) * (1.0 - _night_factor() * 0.9)
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = view.has_point(g.position)
 		var nf := _night_factor()
 		for item in night_lights:
 			var g: Node2D = item[0]
-			g.modulate.a = clampf(float(item[1]) * nf * (0.88 + 0.12 * sin(time * 7.0 + float(item[2]))), 0.0, 0.98)
-			g.visible = nf > 0.02 and view.has_point(g.position)
+			g.modulate.a = clampf(float(item[1]) * nf * (1.0 - float(item[3]) + float(item[3]) * sin(time * float(item[4]) + float(item[2]))), 0.0, 0.98)
+			g.visible = nf > 0.02 and view.grow(260).has_point(g.position)
 		for item in stars:
 			var g: Sprite2D = item[0]
 			g.modulate.a = nf * (0.45 + 0.40 * sin(time * 2.4 + float(item[1])))
 			g.visible = nf > 0.02
 		for item in hud_stars:
 			var g: Sprite2D = item[0]
-			g.modulate.a = nf * (0.5 + 0.45 * sin(time * 2.8 + float(item[1])))
-			g.visible = nf > 0.02
+			g.modulate.a = 0.0
+			g.visible = false
 		if hud_moon:
-			hud_moon.modulate.a = nf * 0.65
-			hud_moon_core.modulate.a = nf * 0.98
+			hud_moon.modulate.a = 0.0
+			hud_moon_core.modulate.a = 0.0
 			hud_moon.visible = nf > 0.02
 			hud_moon_core.visible = nf > 0.02
 		if moon_glow:
@@ -1014,7 +973,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d • نسخه 1581" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d • نسخه 1582" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
@@ -1042,10 +1001,12 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed and st.position.distance_to(joy_center) < 110.0:
+			joy_touch_active = true
 			joy_vector = (st.position - joy_center) / 58.0
 			if joy_vector.length() > 1.0:
 				joy_vector = joy_vector.normalized()
 		elif not st.pressed:
+			joy_touch_active = false
 			joy_vector = Vector2.ZERO
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag

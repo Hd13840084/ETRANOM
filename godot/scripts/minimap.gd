@@ -32,17 +32,18 @@ func _input(event: InputEvent) -> void:
 		var now := Time.get_ticks_msec()
 		if now - last_toggle_msec < 400:
 			return
-		var size := Vector2(430, 276) if expanded else Vector2(162, 104)
+		var size := Vector2(520, 340) if expanded else Vector2(162, 104)
 		var origin := Vector2(1280, 12) - Vector2(size.x + 12, 0)
 		if Rect2(origin, size).has_point(pos):
 			last_toggle_msec = now
 			expanded = not expanded
-			position = origin
+			var new_size := Vector2(520, 340) if expanded else Vector2(162, 104)
+			position = Vector2(1280, 12) - Vector2(new_size.x + 12, 0)
 			queue_redraw()
 
 func _draw() -> void:
-	var size := Vector2(430, 276) if expanded else Vector2(162, 104)
-	var k := 2.65 if expanded else 1.0
+	var size := Vector2(520, 340) if expanded else Vector2(162, 104)
+	var k := 3.2 if expanded else 1.0
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.20, 0.13, 0.36, 0.90))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.86, 0.5, 0.98), false, 2.0)
 	var c := size / 2.0
@@ -80,9 +81,10 @@ func _draw() -> void:
 				lx = p.x - 14.0 - tw
 			lx = clampf(lx, 6.0, size.x - tw - 6.0)
 			var ly := clampf(p.y + 5.0, 18.0, size.y - 8.0)
-			for row in label_rows:
-				if absf(ly - float(row[0])) < 19.0 and lx < float(row[1]) + float(row[2]) and float(row[1]) < lx + tw:
-					ly = clampf(float(row[0]) + 19.0, 18.0, size.y - 8.0)
+			for pass_i in range(3):
+				for row in label_rows:
+					if absf(ly - float(row[0])) < 20.0 and lx < float(row[1]) + float(row[2]) + 6.0 and float(row[1]) < lx + tw + 6.0:
+						ly = clampf(float(row[0]) + 20.0, 18.0, size.y - 8.0)
 			label_rows.append([ly, lx, tw])
 			draw_rect(Rect2(lx - 5, ly - 14, tw + 10, 19), Color(0.08, 0.05, 0.18, 0.82))
 			draw_string(FONT, Vector2(lx, ly), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
