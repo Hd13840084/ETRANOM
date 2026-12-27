@@ -59,6 +59,8 @@ func _tex(name: String) -> Texture2D:
 func _ready() -> void:
 	y_sort_enabled = true
 	_build_ground()
+	_build_paths()
+	_build_perimeter()
 	_build_fountain()
 	for b in BUILDINGS:
 		_build_building(b)
@@ -80,17 +82,29 @@ func _ready() -> void:
 		_set_status(msg))
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
+	login_panel.visible = false
+	hero_label.text = "نشانگر دوربین"
+	orbs[0].text = "108"
+	orbs[1].text = "72"
+	orbs[2].text = "100"
+	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۲")
+	if OS.has_environment("ETRANOM_BENCH"):
+		var t0 := Time.get_ticks_msec()
+		await get_tree().create_timer(5.0).timeout
+		print("BENCH fps=", Engine.get_frames_per_second(), " load_ms=", t0)
+		get_tree().quit()
+		return
 	if OS.has_environment("ETRANOM_SHOT"):
 		await get_tree().create_timer(1.2).timeout
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(OS.get_environment("ETRANOM_SHOT"))
 		get_tree().quit()
 		return
-	if bridge.has_live_session() or bridge.refresh_token != "":
-		_set_status("در حال بارگذاری قهرمان…")
-		bridge.load_hero()
-	else:
-		_show_login("با حساب بازی خودت وارد شو؛ همان قهرمان و ذخیره.")
+	# Separate redesign preview (Eron 18:56): no login, no account —
+	# the city shows directly so the environment can be judged.
+	login_panel.visible = false
+	hero_label.text = "نشانگر دوربین"
+	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۲")
 
 # ---------- ground: real tiles with plaza rings and roads ----------
 func _build_ground() -> void:
@@ -118,20 +132,13 @@ func _build_ground() -> void:
 			gspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			gspr.position = c
 			gspr.scale = Vector2(TILE / 16.0, TILE / 16.0)
-			gspr.modulate = Color(1, 1, 1, 0.88)
+			if rng.randf() < 0.5:
+				gspr.scale.x = -gspr.scale.x
+			if rng.randf() < 0.5:
+				gspr.scale.y = -gspr.scale.y
+			var tint := rng.randf_range(0.92, 1.05)
+			gspr.modulate = Color(tint, tint, tint * rng.randf_range(0.96, 1.02))
 			ground.add_child(gspr)
-			var inset := Polygon2D.new()
-			inset.polygon = PackedVector2Array([Vector2(x + 5, y + 5), Vector2(x + TILE - 6, y + 5),
-				Vector2(x + TILE - 6, y + TILE - 6), Vector2(x + 5, y + TILE - 6)])
-			inset.color = Color(base.r + v + 0.035, base.g + v + 0.035, base.b + v + 0.03)
-			ground.add_child(inset)
-			for sp_i in 3:
-				var dot := Polygon2D.new()
-				var dp := Vector2(x + rng.randf_range(8, TILE - 8), y + rng.randf_range(8, TILE - 8))
-				dot.polygon = PackedVector2Array([dp + Vector2(-3, 0), dp + Vector2(3, 0),
-					dp + Vector2(2, 3), dp + Vector2(-2, 3)])
-				dot.color = Color(0, 0, 0, 0.16)
-				ground.add_child(dot)
 			if plaza and rng.randf() < 0.05:
 				var rune := Polygon2D.new()
 				rune.polygon = PackedVector2Array([c + Vector2(0, -13), c + Vector2(13, 0),
@@ -146,6 +153,58 @@ func _build_ground() -> void:
 			var a := TAU * float(i) / 72.0
 			ring.add_point(Vector2(cos(a) * ring_r, sin(a) * ring_r * 0.62))
 		ground.add_child(ring)
+
+# ---------- paths: worn cobble lanes from plaza to every entrance ----------
+func _build_paths() -> void:
+	var ground := get_node("Ground")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 777
+	for b in BUILDINGS:
+		var door: Vector2 = (b[2] as Vector2) + Vector2(0, 34)
+		var start := door.normalized() * 430.0
+		if door.length() < 520.0:
+			start = door.normalized() * 300.0
+		var steps := int(start.distance_to(door) / 52.0)
+		for i in steps + 1:
+			var p := start.lerp(door, float(i) / maxf(steps, 1))
+			var spr := Sprite2D.new()
+			spr.texture = _tex("cobble")
+			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			spr.position = p + Vector2(rng.randf_range(-9, 9), rng.randf_range(-6, 6))
+			var w := rng.randf_range(190.0, 250.0)
+			var s := w / float(spr.texture.get_width())
+			spr.scale = Vector2(s, s)
+			spr.rotation = (door - start).angle() + rng.randf_range(-0.08, 0.08)
+			spr.modulate = Color(1, 1, 1, 0.96)
+			ground.add_child(spr)
+		# entrance steps + foundation apron
+		for st in 3:
+			var step := Polygon2D.new()
+			var sw := 150.0 - st * 26.0
+			var sy := door.y + 44.0 - st * 15.0
+			step.polygon = PackedVector2Array([Vector2(door.x - sw / 2, sy),
+				Vector2(door.x + sw / 2, sy), Vector2(door.x + sw / 2, sy + 11),
+				Vector2(door.x - sw / 2, sy + 11)])
+			step.color = Color(0.40 + st * 0.05, 0.36 + st * 0.045, 0.31 + st * 0.04)
+			ground.add_child(step)
+
+# ---------- perimeter: city wall fences + gates on four roads ----------
+func _build_perimeter() -> void:
+	for x in range(-1560, 1561, 260):
+		if absf(x) > 200:
+			_detail_sprite("fence", Vector2(x, -1005), 270, 0, 128)
+			_detail_sprite("fence", Vector2(x, 1005), 270, 0, 128)
+	for y in range(-780, 781, 260):
+		if absf(y) > 200:
+			var fl := _detail_sprite("fence", Vector2(-1645, y), 270, 0, 128)
+			fl.rotation = PI / 2
+			var fr := _detail_sprite("fence", Vector2(1645, y), 270, 0, 128)
+			fr.rotation = PI / 2
+	_detail_sprite("gate", Vector2(0, 1010), 520, 0, 200)
+	var gl := _detail_sprite("gate", Vector2(-1650, 0), 520, 0, 200)
+	gl.rotation = PI / 2
+	var gr := _detail_sprite("gate", Vector2(1650, 0), 520, 0, 200)
+	gr.rotation = -PI / 2
 
 func _shadow(parent: Node, w: float) -> void:
 	var s := Polygon2D.new()
@@ -503,11 +562,11 @@ func _layout_hud() -> void:
 	hud_root.add_child(place)
 	# return to the main game, safe and explicit
 	var back := Button.new()
-	back.text = "بازگشت به بازی"
+	back.text = "نسخهٔ ۱۵۴۲"
 	back.add_theme_font_override("font", FONT)
 	back.add_theme_font_size_override("font_size", 17)
 	back.size = Vector2(150, 40)
-	back.position = Vector2(vp.x / 2 - 75, 46)
+	back.position = Vector2(vp.x / 2 - 75, 48)
 	var bsb := StyleBoxFlat.new()
 	bsb.bg_color = Color(0.10, 0.09, 0.14, 0.88)
 	bsb.set_corner_radius_all(20)
@@ -516,7 +575,7 @@ func _layout_hud() -> void:
 	back.add_theme_stylebox_override("normal", bsb)
 	back.add_theme_stylebox_override("hover", bsb)
 	back.add_theme_stylebox_override("pressed", bsb)
-	back.pressed.connect(_return_to_game)
+	back.disabled = true
 	hud_root.add_child(back)
 	# joystick bottom-left
 	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
@@ -919,12 +978,12 @@ func _ground_texture(kind: int) -> Texture2D:
 			"c": Color(0.16, 0.19, 0.13), "d": Color(0.36, 0.42, 0.26),
 			"e": Color(0.42, 0.52, 0.28)}]
 	var rows := [
-		"aaabbbcaaaabbbca", "abdddbcaabdddbca", "abdbbbcaabdbbbca",
-		"aaabbbcaaaabbbca", "ccccccceccccccce", "aaabbbcaaaabbbca",
-		"abdddbcaabdddbca", "abdbbbcaabdbbbca", "aaabbbcaaaabbbca",
-		"ccccccceccccccce", "aaabbbcaaaabbbca", "abdddbcaabdddbca",
-		"abdbbbcaabdbbbca", "aaabbbcaaaabbbca", "ccccccceccccccce",
-		"aaabbbcaaaabbbca"]
+		"aabacababaacabaa", "abbaacabaabacaba", "aacabaadabaacaba",
+		"abaacaabaabacbaa", "baacabaeabaacaba", "aabaacabaabaacab",
+		"acabaabaadabaaca", "abaacabaabaacaba", "aababaacaabaabac",
+		"abaadabaacaabaab", "baacaabaabacabaa", "aabaacabaeabaaca",
+		"acabaabaabaacaba", "abaacaadabaabaac", "aabacabaabaacaba",
+		"abaabaacaabaabaa"]
 	for pal in palettes:
 		_ground_textures.append(_pixel_texture(rows, pal))
 	return _ground_textures[kind]
