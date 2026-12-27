@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const anim=fs.readFileSync('assets/anim-skill-item-v1429.js','utf8'),main=fs.readFileSync('assets/main.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1510'"),'build v1501');
-assert(idx.includes('anim-skill-item-v1429.js?v=1510'),'anim cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1511'"),'build v1501');
+assert(idx.includes('anim-skill-item-v1429.js?v=1511'),'anim cache-bust');
 // fault1: worn params were computed for sig only, never drawn
 assert(anim.includes('function wornAgg1501'),'worn aggregate');
 assert(anim.includes('x.scale(dir*wa1501.scale,wa1501.scale)'),'worn scale applied whole-body feet-anchored');

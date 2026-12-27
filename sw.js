@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1493' /* v1493 cache-name bump purges stale asset cache on activate */;
+const CACHE='etranom-assets-v1511' /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
   const ct=(res.headers.get('content-type')||'').toLowerCase();
@@ -17,32 +17,7 @@ const valid1416=(url,res)=>{
 };
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  setTimeout(async()=>{
-    try{
-      const res=await fetch('index.html',{cache:'no-store'});
-      const html=await res.text();
-      const urls=[...html.matchAll(/data-module1241="([^"]+)"/g)]
-        .map(m=>m[1]);
-      const main=html.match(/<script src="(assets\/main-[^"]+)"/);
-      if(main)urls.unshift(main[1]);
-      urls.push('assets/npc-ash-v1370.webp?v=1378',
-        'assets/npc-settlements-v1370.webp?v=1378',
-        'assets/hero-gunner-unified-v1373.webp?v=1378',
-        'assets/hero-mature-v1373.webp?v=1378',
-        'assets/world-kit-v1401.webp?v=1401',
-        'assets/interiors/market.webp');
-      const c=await caches.open(CACHE);
-      for(let i=0;i<urls.length;i+=2){
-        await Promise.allSettled(urls.slice(i,i+2).map(async u=>{
-          const url=new URL(u,location.origin);
-          const hit=await c.match(u);
-          if(hit&&valid1416(url,hit))return;
-          if(hit)await c.delete(u);
-          const r=await fetch(u);
-          if(valid1416(url,r))await c.put(u,r)}));
-      }
-    }catch(_){}
-  },180000); /* v1419 precache 3min later, never competes entry/FPS window */
+  /* v1511 no precache-all: fetching all 256 modules (4.44MB) 3min after entry competed with play and decoded-image memory on phone; versioned assets cache on demand only. */
 });
 self.addEventListener('activate',e=>{e.waitUntil(
   caches.keys().then(ks=>Promise.all(
@@ -52,6 +27,23 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
+  if(u.pathname.endsWith('/assets/main.js')||u.search.includes('cb=')||u.search.includes('heal=')){
+    /* v1511 main is network-first and cache-bust retries are never
+       stored: deploy propagation once returned older main bytes for
+       a new ?v= key and cache-first served that stale main forever,
+       which broke entry/re-entry against new index/modules. */
+    e.respondWith(fetch(e.request.url,{cache:'no-store'}).then(async res=>{
+      if(u.pathname.endsWith('/assets/main.js')&&valid1416(u,res)&&!u.search.includes('cb=')){
+        try{const want=(u.search.match(/v=(\d+)/)||[])[1];
+          const text=await res.clone().text();
+          if(!want||text.includes("BUILD='2026-12-27-etranom-v"+want+"'")||text.includes('v'+want)){
+            const copy=res.clone();
+            caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
+        }catch(_){}}
+      return res;
+    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
+    return;
+  }
   if(u.pathname.endsWith('.js')&&!u.search.includes('v=')){
     e.respondWith(fetch(e.request).then(res=>{
       if(valid1416(u,res)){const copy=res.clone();

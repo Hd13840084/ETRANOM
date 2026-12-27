@@ -112,8 +112,12 @@ if(typeof signOutAccount==='function'){
       hardBlock300=true;
       allowOneFinalSave300=true;
       await _signOutAccount300();
-      /* Original sign-out reloads; keep the hard block until then
-         so no write can fire with the session already gone. */
+      /* v1511 original sign-out no longer reloads: release the
+         write block for same-page re-login. currentUser guards in
+         save/RPC paths still stop writes while signed out. */
+      serverWritesBlocked300=false;
+      hardBlock300=false;
+      allowOneFinalSave300=false;
     }catch(e){
       serverWritesBlocked300=false;
       hardBlock300=false;

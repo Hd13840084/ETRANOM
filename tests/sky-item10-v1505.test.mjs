@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync('assets/main.js','utf8'),dan=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1510'"),'build v1505');
-assert(idx.includes('danger-separate-v1161.js?v=1510'),'cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1511'"),'build v1505');
+assert(idx.includes('danger-separate-v1161.js?v=1511'),'cache-bust');
 // fault: sky danger areas were not combat scenes -> tick cleared the foe
 // on the first frame, overlay detached, sky mobs/bosses un-fightable.
 assert(dan.includes("if(scene==='sky'){const q="),'sky in combat scene helper');
