@@ -14,7 +14,7 @@
  const imgs={};
  for(const k of Object.keys(DATA)){const im=new Image();
    im.src='assets/photo-lights-'+k+'-v1582.webp?v=1582';imgs[k]=im}
- function hour(){return window.__gameHour1580!==undefined?window.__gameHour1580:((Date.now()/1000)%600)/600*24}
+ function hour(){return window.__gameHour1580!==undefined?window.__gameHour1580:((Date.now()/1000)%1800)/1800*24}
  function dark(h){if(h>=19.5||h<5)return 1;if(h>=18)return (h-18)/1.5;if(h<6.5)return 1-(h-5)/1.5;return 0}
  drawSettlement=function(cam){
   prev(cam);
@@ -30,8 +30,8 @@
     if(dx+dw<camX-vw/2-60||dx>camX+vw/2+60||dy+dh<camY-vh/2-60||dy>camY+vh/2+60)continue;
     const warm=r[8]===0;
     const fl=1-(warm?0.10:0.05)+((warm?0.10:0.05)*Math.sin(t*(warm?7:2)+i*1.7));
-    x.globalAlpha=Math.min(0.96,d*r[9]*0.92*fl);
-    x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx,dy,dw,dh);drawn++}
+    x.globalAlpha=Math.min(1,d*r[9]*1.30*fl);
+    const ex=dw*0.26,ey=dh*0.26;x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-ex,dy-ey,dw+2*ex,dh+2*ey);x.globalAlpha=Math.min(1,d*r[9]*0.40*fl);x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-dw*1.2,dy+dh*0.32,dw*3.4,dh*1.15);drawn++}
    x.restore();x.globalAlpha=1}
   window.__photoLights1582={scene,total:rows.length,drawn,dark:d,
    photoExact:true,extraButton:false,newSql:false};

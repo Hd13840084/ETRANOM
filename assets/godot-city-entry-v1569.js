@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1582';
+    frame.src='/godot-city/?v=1583';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1582&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1583&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){

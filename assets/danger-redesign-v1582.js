@@ -26,7 +26,7 @@
     [1568,1760],[240,760],[1808,760],[620,1180],[1428,1180],
     [760,300],[1288,300],[700,900],[1348,900],[700,1500],[1348,1500]];
   function hour(){return window.__gameHour1580!==undefined?
-    window.__gameHour1580:((Date.now()/1000)%600)/600*24}
+    window.__gameHour1580:((Date.now()/1000)%1800)/1800*24}
   function darkness(h){
     if(h>=19.5||h<5)return 1;
     if(h>=18)return (h-18)/1.5;
@@ -271,7 +271,7 @@
     '255,140,70','190,220,255','255,225,150'];
   const KIND=['dawn','storm','crystal','fire','moon','crown'];
   function hour(){return window.__gameHour1580!==undefined?
-    window.__gameHour1580:((Date.now()/1000)%600)/600*24}
+    window.__gameHour1580:((Date.now()/1000)%1800)/1800*24}
   function darkness(h){if(h>=19.5||h<5)return 1;
     if(h>=18)return (h-18)/1.5;if(h<6.5)return 1-(h-5)/1.5;return 0}
   const sprites={};

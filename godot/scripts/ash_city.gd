@@ -128,17 +128,17 @@ const GATE_POINTS := [
 	["rootwood", Vector2(400, 1040), 1900.0, 1040.0],
 	["ironhollow", Vector2(3800, 1040), 150.0, 1040.0],
 ]
-const DAY_LENGTH_SEC := 600.0
+const DAY_LENGTH_SEC := 1800.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
-	[4.5, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
+	[0.0, Color(0.42, 0.44, 0.80), 0.82, 1.24, 6.20, 2.90],
+	[4.5, Color(0.42, 0.44, 0.80), 0.82, 1.24, 6.20, 2.90],
 	[6.0, Color(1.02, 0.86, 0.94), 0.94, 1.05, 1.35, 1.20],
-	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
-	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
+	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.0, 1.32],
+	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.0, 1.32],
 	[18.5, Color(1.05, 0.74, 0.72), 0.88, 1.10, 1.60, 1.18],
-	[20.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
-	[24.0, Color(0.27, 0.30, 0.66), 0.70, 1.30, 5.40, 1.15],
+	[20.0, Color(0.42, 0.44, 0.80), 0.82, 1.24, 6.20, 2.90],
+	[24.0, Color(0.42, 0.44, 0.80), 0.82, 1.24, 6.20, 2.90],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -182,11 +182,11 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	ring.position = Vector2(0, 5)
 	root.add_child(ring)
 	var sp := Sprite2D.new()
-	sp.texture = load("res://assets/sprites/" + sprite + ".png")
+	sp.texture = load("res://assets/sprites1583/" + sprite + ".png")
 	var s := height / float(sp.texture.get_height())
 	sp.scale = Vector2.ONE * s
 	sp.position = Vector2(0, -height / 2.0)
-	sp.modulate = Color(1.32, 1.30, 1.26)  # hero/NPCs read bright like the city
+	sp.modulate = Color(1.60, 1.57, 1.52)  # hero/NPCs read bright like the city
 	# dark outline copy behind the body so the character never blends
 	# into the street pavement
 	var outline := Sprite2D.new()
@@ -197,7 +197,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	root.add_child(outline)
 	root.add_child(sp)
 	root.set_meta("outline", outline)
-	root.z_index = int(pos.y)
+	root.z_index = int(pos.y) + 1600
 	root.set_meta("sprite", sp)
 	root.set_meta("shadow", shadow)
 	root.set_meta("base_height", height)
@@ -482,7 +482,7 @@ func _build_living_extras() -> void:
 		crystal_glows.append(g)
 
 func _night_factor() -> float:
-	return clampf((glow_boost - 0.55) / 4.85, 0.0, 1.0)
+	return clampf(glow_boost / 6.20, 0.0, 1.0)
 
 func _build_night() -> void:
 	# v1582 Eron night-photo lights exactly: every light is a shaped
@@ -503,14 +503,24 @@ func _build_night() -> void:
 		var wdt := (float(li[2]) - float(li[0])) * W
 		var hgt := (float(li[3]) - float(li[1])) * H
 		g.position = Vector2((float(li[0]) + float(li[2])) * 0.5 * W, (float(li[1]) + float(li[3])) * 0.5 * H)
-		g.scale = Vector2(wdt / float(li[6]), hgt / float(li[7]))
-		g.z_index = 3260
+		g.scale = Vector2(wdt * 1.50 / float(li[6]), hgt * 1.50 / float(li[7]))
+		g.z_index = 2350
 		g.material = add_mat
-		g.modulate = Color(2.0, 1.65, 1.25, 0) if int(li[8]) == 0 else (Color(1.6, 1.3, 2.0, 0) if int(li[8]) == 1 else Color(1.3, 1.6, 2.0, 0))
+		g.modulate = Color(2.45, 1.95, 1.35, 0) if int(li[8]) == 0 else (Color(1.90, 1.50, 2.45, 0) if int(li[8]) == 1 else Color(1.50, 1.95, 2.45, 0))
 		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(g)
+		var pool := Sprite2D.new()
+		pool.texture = at
+		pool.position = g.position + Vector2(0, hgt * 0.42)
+		pool.scale = Vector2(wdt * 2.6 / float(li[6]), hgt * 1.15 / float(li[7]))
+		pool.z_index = 2349
+		pool.material = add_mat
+		pool.modulate = g.modulate
+		pool.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(pool)
+		night_lights.append([pool, float(li[9]) * 0.42, rng.randf() * TAU, 0.06, 3.0])
 		var warm := int(li[8]) == 0
-		night_lights.append([g, float(li[9]) * 1.0, rng.randf() * TAU, 0.10 if warm else 0.05, 7.0 if warm else 2.0])
+		night_lights.append([g, float(li[9]) * 1.35, rng.randf() * TAU, 0.10 if warm else 0.05, 7.0 if warm else 2.0])
 
 
 func _phase_name() -> String:
@@ -592,7 +602,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- • نسخه 1582"
+	fps_label.text = "فریم -- • نسخه 1583"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -676,10 +686,10 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1582'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1583'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if ready_sent <= 3:
+		if ready_sent <= 2:
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -809,12 +819,15 @@ func _process(delta: float) -> void:
 	if move_dir.length() > 0.05:
 		var feet := hero.position + move_dir.normalized() * 430.0 * delta
 		hero.position = _collide(feet)
-	hero.z_index = int(hero.position.y) + 6
+	hero.z_index = int(hero.position.y) + 1606
 	var walking := move_dir.length() > 0.05
 	var bob := sin(time * (11.0 if walking else 2.2)) * (5.0 if walking else 1.6)
 	if hero_sprite:
 		hero_sprite.position.y = -75.0 + bob
-		hero_sprite.rotation = sin(time * 11.0) * 0.035 if walking else sin(time * 2.2) * 0.008
+		hero_sprite.rotation = sin(time * 11.0) * 0.055 if walking else sin(time * 2.2) * 0.010
+		var step := absf(sin(time * 11.0)) if walking else 0.0
+		hero_sprite.scale.y = hero_sprite.scale.x * (1.0 - step * 0.035)
+		hero_sprite.scale.x = absf(hero_sprite.scale.x) * (1.0 + step * 0.02)
 		if absf(move_dir.x) > 0.1:
 			hero_sprite.flip_h = move_dir.x < 0.0
 	if hero_shadow:
@@ -826,10 +839,11 @@ func _process(delta: float) -> void:
 		var home: Vector2 = item[1]
 		var phase: float = item[2]
 		npc.position = home + Vector2(sin(time * 0.42 + phase) * 34.0, cos(time * 0.31 + phase) * 10.0)
-		npc.z_index = int(npc.position.y) + 5
+		npc.z_index = int(npc.position.y) + 1605
 		var sp: Sprite2D = npc.get_meta("sprite")
 		sp.position.y = -69.0 + sin(time * 2.4 + phase) * 2.2
-		sp.rotation = sin(time * 1.7 + phase) * 0.018
+		sp.rotation = sin(time * 3.4 + phase) * 0.035
+		sp.scale.y = sp.scale.x * (1.0 - absf(sin(time * 3.4 + phase)) * 0.025)
 		sp.flip_h = cos(time * 0.42 + phase) < 0.0
 	cull_timer += delta
 	if cull_timer > 0.25:
@@ -850,7 +864,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 12.0:
+	if ambient_acc >= 1.0 / 8.0:
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -900,7 +914,7 @@ func _process(delta: float) -> void:
 			g.rotation = cos(time * 0.23 + phase) * 0.16
 			g.scale.y = absf(g.scale.x) * (0.82 + 0.18 * sin(time * 9.0 + phase))
 			g.flip_h = cos(time * 0.23 + phase) < 0.0
-			g.visible = view.has_point(g.position)
+			g.visible = view.has_point(g.position) and _night_factor() < 0.5
 		for item in butterflies:
 			var g: Sprite2D = item[0]
 			var anchor: Vector2 = item[1]
@@ -937,7 +951,7 @@ func _process(delta: float) -> void:
 		var nf := _night_factor()
 		for item in night_lights:
 			var g: Node2D = item[0]
-			g.modulate.a = clampf(float(item[1]) * nf * (1.0 - float(item[3]) + float(item[3]) * sin(time * float(item[4]) + float(item[2]))), 0.0, 0.98)
+			g.modulate.a = clampf(float(item[1]) * nf * (1.0 - float(item[3]) + float(item[3]) * sin(time * float(item[4]) + float(item[2]))), 0.0, 1.0)
 			g.visible = nf > 0.02 and view.grow(260).has_point(g.position)
 		for item in stars:
 			var g: Sprite2D = item[0]
@@ -973,7 +987,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d • نسخه 1582" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d • نسخه 1583" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

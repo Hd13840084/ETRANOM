@@ -7,7 +7,7 @@
 (function(){
  if(typeof drawSettlement!=='function')return;
  const prev=drawSettlement;
- function hour(){return window.__gameHour1580!==undefined?window.__gameHour1580:((Date.now()/1000)%600)/600*24}
+ function hour(){return window.__gameHour1580!==undefined?window.__gameHour1580:((Date.now()/1000)%1800)/1800*24}
  function dark(h){if(h>=19.5||h<5)return 1;if(h>=18)return (h-18)/1.5;if(h<6.5)return 1-(h-5)/1.5;return 0}
  function lampPost(x,y){x.fillStyle='rgba(24,20,28,0.92)';x.fillRect(x-2.5,y-58,5,58);
    x.fillRect(x-9,y-72,18,16);x.fillStyle='rgba(190,200,215,0.75)';x.fillRect(x-6,y-69,12,10)}

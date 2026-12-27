@@ -11,7 +11,7 @@
   const CANAL_Y=2325,BRIDGES=[650,1370,2048,2726,3446];
   const ACCENT=['#57d977','#4fc3e8','#e8b34f','#b48ce8','#e8d44f',
     '#4f8ce8','#4fe8c3','#8ce84f','#e84fd0','#ffb34f'];
-  function hour1580(){return ((Date.now()/1000)%600)/600*24}
+  function hour1580(){return ((Date.now()/1000)%1800)/1800*24}
   function darkness1580(h){
     if(h>=19.5||h<5)return 1;
     if(h>=18)return (h-18)/1.5;
