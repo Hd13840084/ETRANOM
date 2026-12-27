@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),map=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1527'"),'build');
+assert(main.includes("BUILD='2026-12-27-etranom-v1528'"),'build');
 assert(main.includes('fpsStats1527(now)')&&main.includes('one 5s rAF ring'),'badge one ring');
 assert(main.includes('Math.round(1000/_ms1527)')&&main.includes("_ms1527.toFixed(1)+'+'+_gap1527.toFixed(1)+'ms"),'capacity displayed ms + gap');
 assert(!map.includes('s.avg=Math.min(120'),'no avg cap');
@@ -11,4 +11,4 @@ assert(idx.includes("[3,4,8,6,10,11,7]"),'gunner distinct frames');
 assert(!idx.includes('skillMotif1520"><svg'),'motif badge removed');
 assert(danger.includes("uiIcon1259('food')")&&danger.includes("uiIcon1259('potion')")&&danger.includes("uiIcon1259('mount')")&&danger.includes("uiIcon1259('auto')"),'own button pictures');
 assert(danger.includes('خودکار روشن')&&danger.includes('خودکار خاموش')&&danger.includes('سوار')&&danger.includes('پیاده'),'readable states');
-console.log('live-faults-v1527 PASS');
+console.log('live-faults-v1528 PASS');

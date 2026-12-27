@@ -16708,7 +16708,7 @@ function updateBar1255(){
     const _bw1420=clamp1255(v/m*100,0,100)+'%';const _bi1420=e.querySelector('i');
     if(_bi1420.__w1420!==_bw1420){_bi1420.__w1420=_bw1420;_bi1420.style.width=_bw1420} /* v1420 bar width write only on change, no layout/paint tick */
     const sp=e.querySelector('span'),tx=fa(Math.round(v))+'/'+fa(m);if(e.title!==label)e.title=label; /* v1267 gauge label+value clipped in circle */
-    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML='<b class="orbLabel1527">'+label+'</b><strong class="orbValue1527">'+tx+'</strong>'} /* v1527 live v1525 orbs: جان/انرژی/استقامت label + readable value inside oval orb, no tiny icon crowding */};
+    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML='<b class="orbLabel1527">'+label+'</b><strong class="orbValue1527">'+tx+'</strong>'} /* v1528 live v1525 orbs: جان/انرژی/استقامت label + readable value inside oval orb, no tiny icon crowding */};
   setBar('rtHp',S.hp,maxHp(),'heart','جان');setBar('rtMp',S.mp,maxMp(),'energy','انرژی');
   setBar('rtSt',RT.stamina,100,'stamina','استقامت');
   const cast=$id('rtCast');
@@ -16725,11 +16725,11 @@ function updateBar1255(){
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+Math.ceil(cd)+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
-  h+=small('rtPotion1255',uiIcon1259('potion')+'<span class="btnState1527">'+fa(S.pot||0)+'</span>','معجون',Math.max(0,RT.potCd-t),false,'potion'); /* v1527 potion own red-flask atlas picture + count */
-  h+=small('rtFood1255',uiIcon1259('food')+'<span class="btnState1527">'+(RT.foodUntil>t?'فعال':'غذا')+'</span>','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food'); /* v1527 food own bread atlas picture, bright, active state readable */
-  h+=small('rtMount1255',uiIcon1259('mount')+'<span class="btnState1527">'+(RT.dismounted?'پیاده':'سوار')+'</span>','مرکب',0,!RT.dismounted,'mount'); /* v1527 mount horse-head picture + سوار/پیاده state */
-  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+itemArt1261('starter-sword','sword',64)+'</button>'; /* v1527 manual single painted golden sword, auto crossed-swords atlas: never same picture */ /* v1381 no label text */
-  h+=small('rtAuto1255',uiIcon1259('auto')+'<span class="btnState1527 '+(RT.auto?'isOn1527':'isOff1527')+'">'+(RT.auto?'خودکار روشن':'خودکار خاموش')+'</span>','خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1527 auto own crossed-swords atlas picture (manual keeps single golden sword) + روشن/خاموش readable */ /* v1268 auto toggle separate+clear */
+  h+=small('rtPotion1255',uiIcon1259('potion')+'<span class="btnState1527">'+fa(S.pot||0)+'</span>','معجون',Math.max(0,RT.potCd-t),false,'potion'); /* v1528 potion own red-flask atlas picture + count */
+  h+=small('rtFood1255',uiIcon1259('food')+'<span class="btnState1527">'+(RT.foodUntil>t?'فعال':'غذا')+'</span>','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food'); /* v1528 food own bread atlas picture, bright, active state readable */
+  h+=small('rtMount1255',uiIcon1259('mount')+'<span class="btnState1527">'+(RT.dismounted?'پیاده':'سوار')+'</span>','مرکب',0,!RT.dismounted,'mount'); /* v1528 mount horse-head picture + سوار/پیاده state */
+  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+itemArt1261('starter-sword','sword',64)+'</button>'; /* v1528 manual single painted golden sword, auto crossed-swords atlas: never same picture */ /* v1381 no label text */
+  h+=small('rtAuto1255',uiIcon1259('auto')+'<span class="btnState1527 '+(RT.auto?'isOn1527':'isOff1527')+'">'+(RT.auto?'خودکار روشن':'خودکار خاموش')+'</span>','خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1528 auto own crossed-swords atlas picture (manual keeps single golden sword) + روشن/خاموش readable */ /* v1268 auto toggle separate+clear */
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
   if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
@@ -17383,52 +17383,36 @@ function npcCell1370(design){const[sheet,idx,hue]=design;
 function matureNpcCell1296(col){return npcCell1370(['ash',Math.max(0,Math.min(11,col|0))])}
 function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
- if(!cell)return false; /* v1396 npc1396 live v1395 Ren body missing with separate shadow + label only: shadow painted before the sheet-cell check and the interior wrapper reported success, so fallback never drew; no body = no shadow, caller fallback owns the frame */
- x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
- x.beginPath();x.ellipse(nx,ny-1.5,19,4,0,0,7);x.fill();x.restore(); /* v1395 shadow narrowed to feet width */
+ if(!cell)return false;
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
- const H=targetH||96,W=bw*H/bh; /* portrait1373 same world scale as hero/NPC/buildings */
- const _fpKey1396=(id||name)+'|'+(action||'idle')+'|'+Math.floor((((phase||0)%1)+1)%1*120) /* v1443 pose cache 120 distinct frames, was 24 */+'|'+(dir<0?'w':'e');
- const _fpCache1396=window.__npcPoseCache1396||(window.__npcPoseCache1396=new Map());
- let fp=_fpCache1396.get(_fpKey1396);
- if(fp===undefined){fp=window.__animFrames1373?window.__animFrames1373.framePose100(
-  action||'idle',phase||0,{race:id||name,cls:name||id,dir:dir<0?'w':'e',
-  equipSig:id+'|'+name,custom:S.custom1257||{}}):null;
-  if(_fpCache1396.size>160)_fpCache1396.clear();_fpCache1396.set(_fpKey1396,fp)} /* v1396 fps1396 framePose allocated per NPC per frame; quantized pose cache, animation phases preserved */
- x.save();x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1476 NPC composed sprite resample medium */ /* v1420 NPC resample tier like hero */
- const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh)); /* v1382 soles land on ny, coat tail below */
- const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0; /* v1384 head axis on nx, label centred */
- (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1); /* v1386 darya-label1386 live v1384 label 30px left of head: plate follows same measured head shift as body */
- x.translate(nx+headShift1384*(dir<0?-1:1)+(fp?fp.sway:0),ny+soleShift1382+(fp?Math.max(-0.6,fp.bob):0)); /* v1381 grounded1381 feet planted, breathing never lifts soles */
- x.rotate(fp?fp.lean*(dir<0?-1:1):0);x.scale(dir<0?-1:1,1);
- /* v1461 Eron: NPC fragmented into pieces while moving. Root was
-    band deformation (idle) + split leg halves/arm strips with phase
-    offsets (walk). Now ONE unified cell every frame; walk limb
-    animation is leg/boot strokes swinging inside the frame below. */
- /* v1475 fps1475 profile: every NPC cost 2 drawImage + clip +
-    save/restore every frame (9 NPC = 18 drawImage + 9 clips).
-    Body + enlarged head crop are composed ONCE per NPC/size into
-    one sprite at 2x; per frame is a single drawImage under the
-    same sway/bob/lean/flip transform, pixels unchanged. */
- const _ck1475=(id||name)+'|'+H+'|'+Math.round(bw)+'x'+Math.round(bh);
- const _cc1475=window.__npcComp1475||(window.__npcComp1475=new Map());
- let _comp1475=_cc1475.get(_ck1475);
- if(!_comp1475){_comp1475=document.createElement('canvas');
-  _comp1475.width=Math.max(2,Math.ceil(W*2));_comp1475.height=Math.max(2,Math.ceil(H*1.12*2));
-  const _g1475=_comp1475.getContext('2d');_g1475.scale(2,2);_g1475.translate(W/2,H*1.12);
-  _g1475.imageSmoothingEnabled=true;_g1475.imageSmoothingQuality='high';
-  _g1475.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
-  const hcx=cell.__headX?((cell.__headX-bb.x0)/bw*W-W/2):0;
-  _g1475.save();_g1475.beginPath();_g1475.ellipse(hcx,-H*.885,W*.32,H*.18,0,0,7);_g1475.clip();
-  _g1475.drawImage(cell,(cell.__headX||(bb.x0+bw/2))-bw*.16,bb.y0,bw*.32,bh*.24,hcx-W*.32,-H*1.065,W*.64,H*.36);
-  _g1475.restore();
-  if(_cc1475.size>48)_cc1475.clear();_cc1475.set(_ck1475,_comp1475)}
- x.drawImage(_comp1475,-W/2,-H*1.12,W,H*1.12);
- {
-  /* v1466 no synthetic navy leg strokes / paddle boot ellipses over the
-     painted legs/boots: one unified painted cell only, no stuck-on
-     pieces, no fragmentation while moving. */}
- x.restore();return H}
+ const H=targetH||104,W=bw*H/bh; /* v1528 NPC natural approved-cell proportions, hero scale */
+ const ph=phase||0,act=action||'idle';
+ let bob=0,sway=0,lean=0,sx=1,sy=1;
+ if(act==='walk'){const a=ph*Math.PI*2;bob=-Math.abs(Math.sin(a))*2.6;
+  sway=Math.sin(a)*1.7;lean=.035+Math.sin(a)*.02;
+  sy=1+Math.cos(a*2)*.008;sx=1-Math.cos(a*2)*.005}
+ else if(act==='gather'){const a=ph*Math.PI*2;bob=-Math.max(0,Math.sin(a))*1.4;
+  sway=Math.sin(a)*1.2;lean=.05+Math.sin(a)*.035;sy=1-Math.max(0,Math.sin(a))*.01}
+ else if(act==='interact'){const a=ph*Math.PI*2;bob=-Math.max(0,Math.sin(a*2))*.8;
+  sway=Math.sin(a)*1.1;lean=.025+Math.sin(a*2)*.018;sy=1+Math.sin(a)*.005}
+ else{const a=ph*Math.PI*2;bob=-Math.sin(a)*.7;sway=Math.sin(a*.5)*.7;
+  lean=Math.sin(a)*.008;sy=1+Math.sin(a)*.006;sx=1-Math.sin(a)*.003}
+ /* v1528 whole-body continuous motion only: no band cuts, no split
+    limbs, no enlarged head crop. The approved painted cell is drawn
+    once, complete head-to-boots, at its natural aspect ratio. */
+ x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';
+ x.beginPath();x.ellipse(nx,ny-1.5,Math.max(16,W*.3),4.2,0,0,7);x.fill();x.restore();
+ const soleShift1382=Math.min(12,Math.max(0,(bb.y1-(cell.__soleY||bb.y1))*H/bh));
+ const headShift1384=cell.__headX?((bb.x0+bb.x1)/2-cell.__headX)*H/bh:0;
+ (window.__npcHeadShift1386=window.__npcHeadShift1386||{})[id]=headShift1384*(dir<0?-1:1);
+ x.save();x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=3;x.shadowOffsetY=2;
+ x.translate(nx+headShift1384*(dir<0?-1:1)+sway,ny+soleShift1382+bob);
+ x.rotate(lean*(dir<0?-1:1));x.scale((dir<0?-1:1)*sx,sy);
+ x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H);
+ x.restore();
+ window.__npcFullBody1528={id,name,H,W:Math.round(W),action:act,headCrop:false,complete:true};
+ return H}
 function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
  const api=window.__animFrames1296;
  return api&&api.variantFor?api.variantFor(race[0],cls):
@@ -17439,21 +17423,21 @@ if(_drawNpc1296){drawNpc=function(n){if(!n||!n.b)return;
  const action=st.mode==='walk'?'walk':st.mode==='work'?'gather':
   st.mode==='talk'?'interact':'idle';
  const H=drawNpc1370(n.x,n.y,n.b.id,n.b.npc,n.dir,action,
-  st.mode==='walk'?(st.phase||0):T*.18+(n.t||0),96);
+  st.mode==='walk'?(st.phase||0):T*.18+(n.t||0),104);
  const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
  const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
  if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-  label(n.x,n.y-(H||96)-8,n.b.icon+' '+n.b.npc+qm,n.b.acc,28,true) /* v1456 NPC label readable (actual path was 19) */}}
+  label(n.x,n.y-(H||104)-12,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true) /* v1456 NPC label readable (actual path was 19) */}}
 window.__drawMatureNpc1296=function(nx,ny,name){
- const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,96);
- if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||96)-10,name,'#ffe9a8',27,true) /* v1456 sky NPC label readable */;
+ const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,104);
+ if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||104)-12,name,'#ffe9a8',20,true) /* v1456 sky NPC label readable */;
  return true};
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',
-  walking?(phase||0):T*.18+nx*.001,role==='guest'?110:104); /* v1401 npc1401 real walk phase, was constant |nx|/132 */ /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
- if(name&&H)label(nx,ny-(H||104)-6,name,'#ffe9a8',27,true); /* v1456 interior NPC label readable (was 18) */
+  walking?(phase||0):T*.18+nx*.001,112); /* v1401 npc1401 real walk phase, was constant |nx|/132 */ /* v1378 Darya guest scale up */ /* v1377 interior phase from distance, not time */
+ if(name&&H)label(nx,ny-(H||112)-12,name,'#ffe9a8',20,true); /* v1456 interior NPC label readable (was 18) */
  return !!H}; /* v1396 npc1396 missing sheet cell must fall back, never label/shadow-only success */
 window.__npc1443={ash:12,settlements:12,settlementExtras:3,sky:12,total39:true,oldFallback:false,unknownHashDistinct:true,walkFrames:120,poseFrames:120,armCounterSwing:true,map:NPC_MAP1370,nameMap:NPC_NAME1370,design:npcDesign1370};
 window.__npc1373={ash:12,settlements:12,settlementExtras:3,sky:12,oldFallback:false,hueVariants:false,

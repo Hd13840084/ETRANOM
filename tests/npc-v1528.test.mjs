@@ -1,0 +1,13 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+const main=fs.readFileSync('assets/main.js','utf8');
+assert(!danger.includes('_comp1475'),'enlarged head composite removed');
+assert(!main.includes('ellipse(hcx,-H'),'early enlarged head crop removed');
+assert(danger.includes('__npcFullBody1528'));
+assert(danger.includes("const H=targetH||104,W=bw*H/bh"));
+assert(danger.includes("x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H)"));
+assert(main.includes("x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H)"));
+assert(danger.includes("act==='walk'")&&danger.includes("act==='gather'")&&danger.includes("act==='interact'"));
+assert(danger.includes('n.b.acc,20,true'));
+assert(main.includes("BUILD='2026-12-27-etranom-v1528'"));
+console.log('npc-v1528 PASS');
