@@ -3,11 +3,11 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   map=fs.readFileSync('assets/map-root-v820.js','utf8'),
   ash=fs.readFileSync('assets/world-ash-v1392.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1508'"),'build v1508');
-assert(idx.includes('content="2026-12-27-etranom-v1508"'),'meta v1508');
-assert(idx.includes('assets/main.js?v=1508'),'main cache-bust');
-assert(idx.includes('assets/map-root-v820.js?v=1508'),'map-root cache-bust');
-assert(idx.includes('assets/world-ash-v1392.js?v=1508'),'world-ash cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1509'"),'build v1509');
+assert(idx.includes('content="2026-12-27-etranom-v1509"'),'meta v1509');
+assert(idx.includes('assets/main.js?v=1509'),'main cache-bust');
+assert(idx.includes('assets/map-root-v820.js?v=1509'),'map-root cache-bust');
+assert(idx.includes('assets/world-ash-v1392.js?v=1509'),'world-ash cache-bust');
 // click target: a free street point is itself, never retargeted to
 // another building's entrance by the old rect test.
 assert(main.includes('function freeTarget552(px,py){if(!solidAt(px,py))return{x:px,y:py};'),'free point target');
@@ -34,4 +34,4 @@ assert(map.includes('((px-1024)/150)**2+((py-1000)/92)**2<1'),'fountain basin ri
 assert(map.includes('dist(px,py,n.x,n.y)<22'),'NPC body width');
 // prop collision = exact visible ellipse, no double-counted expansion.
 assert(ash.includes('const ex=(px-p[1])/p[4],ey=(py-p[2])/p[5];'),'prop exact ellipse');
-console.log('movement-v1508 PASS free target, footprint, A* distance grid, slide, shrunk bodies');
+console.log('movement-v1509 PASS free target, footprint, A* distance grid, slide, shrunk bodies');

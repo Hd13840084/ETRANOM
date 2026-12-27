@@ -53,8 +53,19 @@
           if(px<70||px>z.w-70||py<300||py>1690)return true;
           if(py>1600&&Math.abs(px-(z.exitX||z.cx))>70)return true;
           if(((px-z.cx)/360)**2+((py-1072)/46)**2<1)return true; /* counter body */
-          if(z.keeper&&Math.hypot(px-z.keeper[0],py-z.keeper[1])<34)return true;
-          if(z.guest&&Math.hypot(px-z.guest[0],py-z.guest[1])<34)return true;
+          /* v1509 drawn-body collision: generic INDOOR keeper/guest
+             (market [980,1320]/[520,1320]) were invisible walls while
+             drawn Ren/Darya had no movement body at all. City
+             interiors use the measured layout/guest positions. */
+          const ci1509=window.__cityInteriors862;
+          if(ci1509&&typeof curB!=='undefined'&&curB&&!curB.settlement&&ci1509.geo11[curB.id]){
+            const L1509=ci1509.layout(curB),g1509=ci1509.guestPos(curB);
+            if(Math.hypot(px-L1509.keeper[0],py-L1509.keeper[1])<34)return true;
+            if(Math.hypot(px-g1509.x,py-g1509.y)<34)return true;
+          }else{
+            if(z.keeper&&Math.hypot(px-z.keeper[0],py-z.keeper[1])<34)return true;
+            if(z.guest&&Math.hypot(px-z.guest[0],py-z.guest[1])<34)return true;
+          }
           /* v1502 item7: this branch returned false without prevSolid,
              killing v1430 settlement-interior prop collision (all 32
              drawn crates/barrels/benches/planters/fences/lanterns were

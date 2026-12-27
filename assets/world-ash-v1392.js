@@ -64,7 +64,7 @@ const PROPS=[ /* [sprite,x,y,width,collisionRx,collisionRy] v1393 exact ellipse 
  ['bench',880,1246,92,46,15],['bench',1168,1246,92,46,15],
  ['planter',760,1010,76,38,17],['planter',1288,1010,76,38,17],
  ['barrel',700,880,62,30,15],['crates',1330,880,72,36,17],
- ['barrel',700,1420,62,30,15],['crates',1330,1420,72,36,17],
+ ['barrel',700,1420,62,30,15],['crates',1640,1440,72,36,17] /* v1509 crates east of the market stall counter: at 1330,1420 they sealed joystick west+north from the market exit steps (dist36/14 disposable) */,
  ['fence',640,1180,96,48,15],['fence',1408,1180,96,48,15],
  ['sign',960,700,58,15,10],['sign',1088,700,58,15,10]];
 const prevFront=typeof drawBuildingFront==='function'?drawBuildingFront:null;
