@@ -13,7 +13,7 @@ const WORLD := Rect2(-1388, -1361, 2776, 2722)
 const ORIG_SCALE := 2.0
 const ORIG_W := 1388.0
 const ORIG_H := 1361.0
-const FONT := preload("res://assets/font-fa.ttf")
+var FONT := preload("res://assets/font-fa.ttf")
 const ICON_FONT := preload("res://assets/font-icon.ttf")
 const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
 
@@ -72,6 +72,9 @@ func _tex(name: String) -> Texture2D:
 
 func _ready() -> void:
 	y_sort_enabled = true
+	# font-fa (Noto Sans Arabic) has no Latin glyphs: hero names like
+	# "Eron" rendered as empty squares. DejaVu fallback covers Latin.
+	(FONT as FontFile).fallbacks = [ICON_FONT]
 	# ETRANOM dark-fantasy identity over the Astria layout: dusky ash sky,
 	# deep blue roofs, warm fire/window light against the dark.
 	var mood := CanvasModulate.new()
@@ -99,7 +102,7 @@ func _ready() -> void:
 		_set_status(msg))
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۱")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۲")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -120,6 +123,8 @@ func _ready() -> void:
 		if parts.size() == 2:
 			hero.position = Vector2(float(parts[0]), float(parts[1]))
 	if OS.has_environment("ETRANOM_SHOT"):
+		hero_label.text = "Eron • سطح ۱"
+		_set_status("ذخیره شد")
 		await get_tree().create_timer(1.2).timeout
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(OS.get_environment("ETRANOM_SHOT"))
@@ -152,17 +157,30 @@ func _build_ground() -> void:
 	var sky := Polygon2D.new()
 	sky.name = "OriginalSky"
 	sky.z_index = -110
-	sky.color = Color(0.10, 0.13, 0.24)
+	sky.color = Color(0.07, 0.11, 0.16)
 	var r := Rect2(-4200, -3200, 8400, 6400)
 	sky.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 	add_child(sky)
-	var ground := Sprite2D.new()
-	ground.name = "OriginalGround"
-	ground.texture = load("res://assets/original/ground.png")
-	ground.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
-	ground.z_index = -100
-	ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	add_child(ground)
+	# Crop the plate's gold frame (the visible background seam) and
+	# mirror the ground outward, darkened, so no hard edge ever shows.
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load("res://assets/original/ground.png")
+	atlas.region = Rect2(10, 10, ORIG_W - 20, ORIG_H - 20)
+	var gw := ORIG_W * ORIG_SCALE
+	var gh := ORIG_H * ORIG_SCALE
+	for tx in [-1, 0, 1]:
+		for ty in [-1, 0, 1]:
+			var ground := Sprite2D.new()
+			ground.name = "OriginalGround"
+			ground.texture = atlas
+			ground.scale = Vector2(ORIG_SCALE * (1 if tx % 2 == 0 else -1),
+				ORIG_SCALE * (1 if ty % 2 == 0 else -1))
+			ground.position = Vector2(tx * gw, ty * gh)
+			ground.z_index = -100
+			ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			if tx != 0 or ty != 0:
+				ground.modulate = Color(0.45, 0.52, 0.68)
+			add_child(ground)
 
 # ---------- entrance steps: bevelled stone at every door ----------
 func _build_paths() -> void:
@@ -223,8 +241,18 @@ func _label(parent: Node, text: String, pos: Vector2, size := 21) -> Label:
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 2)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.size = Vector2(220, 30)
-	l.position = pos - Vector2(110, 0)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.clip_text = false
+	var tw := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 40.0
+	l.size = Vector2(maxf(tw, 96.0), 36)
+	l.position = pos - Vector2(l.size.x / 2.0, 18)
+	var plaque := StyleBoxFlat.new()
+	plaque.bg_color = Color(0.05, 0.04, 0.09, 0.82)
+	plaque.set_corner_radius_all(12)
+	plaque.border_color = Color(0.85, 0.66, 0.30, 0.9)
+	plaque.set_border_width_all(2)
+	plaque.set_content_margin_all(4)
+	l.add_theme_stylebox_override("normal", plaque)
 	parent.add_child(l)
 	return l
 
@@ -257,8 +285,9 @@ func _build_building(b: Array) -> void:
 	add_child(root)
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/original/" + str(b[0]) + ".png")
-	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
-	sp.offset = Vector2(0, -float(sp.texture.get_height()) / 2.0)
+	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.offset = Vector2(float(sp.texture.get_width()) / 2.0 - box.size.x / 2.0,
+		float(sp.texture.get_height()) / 2.0 - box.size.y)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
 	building_sprites.append({"sprite": sp, "root": root, "box": box})
@@ -270,7 +299,7 @@ func _build_building(b: Array) -> void:
 	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
 	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.55))
 	_shadow(root, bw * 0.46)
-	var bl := _label(root, str(b[1]), Vector2(0, -box.size.y * ORIG_SCALE - 34), 21)
+	var bl := _label(root, str(b[1]), Vector2(0, -58), 22)
 	bl.z_index = 5
 
 func _build_original_piece(pc: Array) -> void:
@@ -281,8 +310,9 @@ func _build_original_piece(pc: Array) -> void:
 	add_child(root)
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/original/" + str(pc[0]) + ".png")
-	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
-	sp.offset = Vector2(0, -float(sp.texture.get_height()) / 2.0)
+	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.offset = Vector2(float(sp.texture.get_width()) / 2.0 - box.size.x / 2.0,
+		float(sp.texture.get_height()) / 2.0 - box.size.y)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
 	if str(pc[0]) == "fountain":
@@ -609,7 +639,7 @@ func _layout_hud() -> void:
 	var mode := _hud_mode(vp)
 	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
 	if mode == "portrait":
-		u = clampf(vp.x * 0.105, 36.0, 50.0)
+		u = clampf(vp.x * 0.096, 33.0, 44.0)
 	# orbs top-left, values from the real hero
 	var orb_colors := [Color(0.78, 0.16, 0.16, 0.94), Color(0.16, 0.42, 0.82, 0.94),
 		Color(0.18, 0.66, 0.30, 0.94)]
@@ -666,7 +696,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۱"
+	version.text = "نسخهٔ ۱۵۵۲"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -684,22 +714,24 @@ func _layout_hud() -> void:
 	back.pressed.connect(_return_to_game)
 	# joystick bottom-left
 	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
-	_round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
+	var joy_base := _round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
+	joy_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	joy_knob = _round(hud_root, joy_c + joy_vector * u * 0.95, u * 0.72,
 		Color(0.85, 0.66, 0.30, 0.92), "")
+	joy_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# attack largest at the right thumb, skills in an exact arc, smalls outside
-	var atk_c := Vector2(vp.x - u * 1.95, vp.y - u * 1.95)
-	_round(hud_root, atk_c, u * 1.28, Color(0.30, 0.19, 0.07, 0.96), "⚔")
+	var atk_c := Vector2(vp.x - u * 1.62, vp.y - u * 1.62)
+	_round(hud_root, atk_c, u * 1.10, Color(0.30, 0.19, 0.07, 0.96), "⚔")
 	var skills := ["✦", "☄", "♞", "♜"]
 	for i in 4:
 		var ang := deg_to_rad(180.0 - i * 30.0)
-		_round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 2.85,
-			u * 0.86, Color(0.13, 0.20, 0.36, 0.95), skills[i])
+		_round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 2.42,
+			u * 0.74, Color(0.13, 0.20, 0.36, 0.95), skills[i])
 	var smalls := ["معجون", "غذا", "مرکب", "غلت", "خودکار"]
 	for i in 5:
 		var ang := deg_to_rad(180.0 - i * 22.5)
-		var sm := _round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 4.35,
-			u * 0.66, Color(0.15, 0.15, 0.20, 0.95), smalls[i])
+		var sm := _round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 3.52,
+			u * 0.56, Color(0.15, 0.15, 0.20, 0.95), smalls[i])
 		sm.add_theme_font_override("font", FONT)
 		sm.add_theme_font_size_override("font_size", int(u * 0.34))
 	var footer_w := minf(vp.x - 32.0, 560.0)
@@ -723,29 +755,70 @@ func _refresh_orbs() -> void:
 		orbs[1].text = "انرژی\n" + str(en)
 		orbs[2].text = "استقامت\n" + str(st)
 
+var status_tween: Tween
 func _set_status(msg: String) -> void:
 	if status_label:
 		status_label.text = msg
+		status_label.visible = true
+		status_panel.visible = true
+		status_label.modulate.a = 1.0
+		status_panel.modulate.a = 1.0
+		if status_tween and status_tween.is_valid():
+			status_tween.kill()
+		# transient messages (saved etc.) fade away on their own
+		status_tween = create_tween()
+		status_tween.tween_interval(2.6)
+		status_tween.tween_callback(func() -> void:
+			if login_panel and login_panel.visible:
+				return
+			var tw := create_tween()
+			tw.set_parallel(true)
+			tw.tween_property(status_label, "modulate:a", 0.0, 0.8)
+			tw.tween_property(status_panel, "modulate:a", 0.0, 0.8)
+			tw.chain().tween_callback(func() -> void:
+				status_label.visible = false
+				status_panel.visible = false))
 
 # ---------- input + living animation ----------
 func _input(event: InputEvent) -> void:
 	var vp := get_viewport_rect().size
 	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
 	if vp.y > vp.x:
-		u = clampf(vp.x * 0.105, 36.0, 50.0)
+		u = clampf(vp.x * 0.096, 33.0, 44.0)
 	var base_center := Vector2(u * 2.1, vp.y - u * 2.1)
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed and t.position.distance_to(base_center) < u * 2.0:
+		if t.pressed and t.position.distance_to(base_center) < u * 2.1:
 			joy_touch_id = t.index
+			_joy_set(t.position, base_center, u)
 		elif not t.pressed and t.index == joy_touch_id:
 			joy_touch_id = -1
 			joy_vector = Vector2.ZERO
 	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == joy_touch_id:
-		var d := (event as InputEventScreenDrag).position - base_center
-		joy_vector = d.limit_length(u * 1.3) / (u * 1.3)
-		if joy_vector.length() < 0.12:
-			joy_vector = Vector2.ZERO
+		_joy_set((event as InputEventScreenDrag).position, base_center, u)
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and mb.position.distance_to(base_center) < u * 2.1:
+				joy_touch_id = 999
+				_joy_set(mb.position, base_center, u)
+			elif not mb.pressed and joy_touch_id == 999:
+				joy_touch_id = -1
+				joy_vector = Vector2.ZERO
+	elif event is InputEventMouseMotion and joy_touch_id == 999:
+		_joy_set((event as InputEventMouseMotion).position, base_center, u)
+
+var last_joy_dir := Vector2.UP
+func _joy_set(pos: Vector2, base_center: Vector2, u: float) -> void:
+	var d := pos - base_center
+	if d.length() < u * 0.30:
+		# pressing the centre itself still moves (last direction)
+		joy_vector = last_joy_dir * 0.85
+		return
+	joy_vector = d.limit_length(u * 1.3) / (u * 1.3)
+	if joy_vector.length() < 0.35:
+		joy_vector = joy_vector.normalized() * 0.35
+	last_joy_dir = joy_vector.normalized()
 
 func _physics_process(delta: float) -> void:
 	time += delta
@@ -784,7 +857,7 @@ func _physics_process(delta: float) -> void:
 		var vp := get_viewport_rect().size
 		var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
 		if vp.y > vp.x:
-			u = clampf(vp.x * 0.105, 36.0, 50.0)
+			u = clampf(vp.x * 0.096, 33.0, 44.0)
 		joy_knob.position = Vector2(u * 2.1, vp.y - u * 2.1) + joy_vector * u * 0.95 \
 			- Vector2(u * 0.72, u * 0.72)
 	for bd in birds:
@@ -893,9 +966,14 @@ func _build_pixel_detail() -> void:
 		"...y...", "..yYy..", ".yYOYy.", ".YOOOY.", "yORROYy", ".RRRRR."],
 		{"y": Color(0.98, 0.80, 0.30), "Y": Color(0.98, 0.62, 0.16),
 		"O": Color(0.94, 0.42, 0.10), "R": Color(0.78, 0.22, 0.06)})
-	var kinds := [[pebble, 4.6, 300], [grass, 4.8, 340], [leaf, 4.2, 180],
-		[crack, 5.6, 140], [moss, 5.0, 160], [ash, 4.8, 140],
-		[flower, 4.2, 120], [chip, 4.2, 180], [plank, 4.6, 52]]
+	# kind, pixel scale, count, ground class it may sit on (sampled from
+	# the original plate so nothing floats on paths/buildings/water)
+	var kinds := [[pebble, 2.4, 260, "stone"], [grass, 2.6, 340, "grass"],
+		[leaf, 2.3, 160, "grass"], [crack, 3.0, 110, "stone"],
+		[moss, 2.7, 150, "grass"], [ash, 2.6, 110, "stone"],
+		[flower, 2.3, 130, "grass"], [chip, 2.3, 150, "stone"],
+		[plank, 2.6, 44, "dirt"]]
+	var ground_img: Image = (load("res://assets/original/ground.png") as Texture2D).get_image()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261227
 	for k in kinds:
@@ -916,7 +994,23 @@ func _build_pixel_detail() -> void:
 					break
 			if blocked:
 				continue
-			var sp := _pixel_sprite(k[0], pos, float(k[1]) * rng.randf_range(0.8, 1.35))
+			# sample the original plate under this point: detail only
+			# where the ground class matches, grounded and in-style
+			var pc := Vector2(pos.x / ORIG_SCALE + ORIG_W / 2.0,
+				pos.y / ORIG_SCALE + ORIG_H / 2.0)
+			if pc.x < 4 or pc.y < 4 or pc.x > ORIG_W - 5 or pc.y > ORIG_H - 5:
+				continue
+			var gc := ground_img.get_pixel(int(pc.x), int(pc.y))
+			var cls := "stone"
+			if gc.g > gc.r * 1.28 and gc.g > gc.b * 1.20 and gc.g > 0.38:
+				cls = "grass"
+			elif gc.b > gc.r * 1.25 and gc.b > gc.g:
+				cls = "water"
+			elif gc.r > gc.g * 1.18 and gc.r > 0.35:
+				cls = "dirt"
+			if cls != str(k[3]):
+				continue
+			var sp := _pixel_sprite(k[0], pos, float(k[1]) * 0.82 * rng.randf_range(0.8, 1.25))
 			if rng.randf() < 0.5:
 				sp.scale.x = -sp.scale.x
 			sp.modulate.a = rng.randf_range(0.82, 1.0)
@@ -931,12 +1025,7 @@ func _build_pixel_detail() -> void:
 			rng.randf_range(800, 1010)), 2.6, -70)
 		pixel_animated.append({"node": s, "kind": "sparkle", "phase": rng.randf() * TAU})
 	# flame tongues on braziers/lamps + chimney smoke over smith and inn
-	for pos in [Vector2(-430, -30), Vector2(430, -30), Vector2(-430, -420),
-			Vector2(430, -420), Vector2(0, 470), Vector2(-980, -210), Vector2(980, -210)]:
-		var f := _pixel_sprite(flame, pos, 3.4, 5)
-		pixel_animated.append({"node": f, "kind": "flame", "phase": rng.randf() * TAU,
-			"base": pos})
-	for pos in [Vector2(-1050, -795), Vector2(-993, -467), Vector2(802, -412)]:
+	for pos in [Vector2(-948, -688), Vector2(-852, -372), Vector2(632, -262)]:
 		var smoke := CPUParticles2D.new()
 		smoke.position = pos
 		smoke.amount = 26
@@ -954,7 +1043,7 @@ func _build_pixel_detail() -> void:
 	# falling leaves drifting across the city
 	for i in 22:
 		var lf := _pixel_sprite(leaf, Vector2(rng.randf_range(-1500, 1500),
-			rng.randf_range(-900, 900)), 2.8, 7)
+			rng.randf_range(-900, 900)), 1.9, 7)
 		pixel_animated.append({"node": lf, "kind": "leaf", "phase": rng.randf() * TAU,
 			"speed": rng.randf_range(18.0, 42.0)})
 
@@ -987,7 +1076,7 @@ func _return_to_game() -> void:
 	if bridge and not bridge.hero.is_empty():
 		bridge.write_save(hero.position)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1551'},350)")
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1552'},350)")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
