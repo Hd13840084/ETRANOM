@@ -5,7 +5,7 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0;
+  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
@@ -23,7 +23,7 @@
     if(overlay) return overlay;
     overlay=document.createElement('div');
     overlay.id='godotCityLoading1569';
-    overlay.style.cssText='position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3a2560 0%,#1d1433 55%,#100a20 100%);color:#ffe9b8;font:700 22px system-ui,sans-serif;text-align:center';
+    overlay.style.cssText='position:fixed;inset:0;z-index:61;pointer-events:none;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3a2560 0%,#1d1433 55%,#100a20 100%);color:#ffe9b8;font:700 22px system-ui,sans-serif;text-align:center';
     overlay.textContent='شهر خاکستر · در حال بارگذاری…';
     document.body.appendChild(overlay);
     return overlay;
@@ -32,8 +32,8 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1572';
-    frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:visible;pointer-events:none;background:#14101f';
+    frame.src='/godot-city/?v=1574';
+    frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
@@ -44,6 +44,16 @@
   /* iframe is created only on first city entry and stays visible under
      the loading overlay: a visibility:hidden iframe is throttled by the
      browser and its wasm may never finish (stuck-cover root). */
+  function readProgress(){
+    try{ var d=frame&&frame.contentDocument; if(!d)return;
+      var pr=d.getElementById('status-progress');
+      if(pr&&pr.max>0){ var pct=Math.min(100,Math.round(pr.value/pr.max*100));
+        if(pct!==progressPct){progressPct=pct;lastProgressAt=Date.now();}
+      }
+      var notice=d.getElementById('status-notice');
+      if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
+    }catch(e){}
+  }
   function tick(){
     migrateEntry();
     try{
@@ -58,24 +68,30 @@
       if(inCity){
         ensure();
         if(ready){
-          frame.style.visibility='visible';frame.style.pointerEvents='auto'; ensureOverlay().style.display='none'; cover(false);
+          frame.style.visibility='visible';frame.style.zIndex='60';frame.style.pointerEvents='auto';document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           document.body.classList.add('godotCity1569');
           window.__godotCityShown1569=true;
         }else{
-          ensureOverlay().style.display='flex'; cover(false);
+          frame.style.visibility='visible';frame.style.zIndex='59';frame.style.pointerEvents='none';ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');cover(false);readProgress();
           /* previous game must not paint the old city underneath at
              single-digit FPS while Godot loads: that starved the wasm
              compile and was the 6-9 FPS root */
           window.__godotCityShown1569=true;
           if(!citySince)citySince=Date.now();
           var waited=Math.round((Date.now()-citySince)/1000);
-          overlay.textContent='شهر خاکستر · در حال بارگذاری… '+waited+' ثانیه';
-          if(waited>=35&&retries<2){retries++;citySince=Date.now();
-            frame.src='/godot-city/?v=1572&r='+retries;}
+          overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
+          /* v1574 ROOT of the 316s hang: this used to reset frame.src
+             every 35s, restarting the ~31MB wasm+pck download before it
+             could ever finish on a slow link. Never restart while the
+             download progresses; one retry only after 90s with zero
+             progress, and the preload below starts at page load so most
+             of the download overlaps unified loading and login. */
+          if(waited>=90&&retries<1&&Date.now()-lastProgressAt>90000){retries++;citySince=Date.now();lastProgressAt=Date.now();progressPct=0;
+            frame.src='/godot-city/?v=1574&r='+retries;}
         }
         shown=true;
       }else{
-        if(frame){frame.style.visibility='hidden';frame.style.pointerEvents='none';}
+        if(frame){frame.style.visibility=ready?'hidden':'visible';frame.style.zIndex='0';frame.style.pointerEvents='none';}document.body.classList.remove('godotCityLoading1574');
         ensureOverlay().style.display='none';
         document.body.classList.remove('godotCity1569');
         window.__godotCityShown1569=false;
@@ -87,12 +103,13 @@
     }catch(e){}
   }
   var style=document.createElement('style');
-  style.textContent='body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569){visibility:hidden!important;content-visibility:hidden;pointer-events:none}';
+  style.textContent='body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569){visibility:hidden!important;content-visibility:hidden;pointer-events:none}body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}';
   document.head.appendChild(style);
   function cover(show){
     var c=document.getElementById('bootCover1569');
     if(c) c.style.display=show?'flex':'none';
   }
+  ensure(); /* v1574 preload Godot during unified loading/login, visible under the page (z0) so the browser never throttles it */
   tick();
   setInterval(tick,250);
   window.addEventListener('message',function(ev){

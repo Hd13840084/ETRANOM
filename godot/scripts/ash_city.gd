@@ -595,7 +595,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1573'},location.origin)}")
+		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1574'},location.origin)}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -824,9 +824,11 @@ func _process(delta: float) -> void:
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = view.has_point(g.position)
-	if ready_sent < 40:
+	# Ready repeats forever (cheap, 2s): a parent that starts listening
+	# late or reloads its listener can never miss it permanently.
+	if true:
 		ready_timer += delta
-		if ready_timer >= 0.75:
+		if ready_timer >= 2.0:
 			ready_timer = 0.0
 			ready_sent += 1
 			_send_ready()

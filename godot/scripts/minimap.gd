@@ -11,6 +11,7 @@ const NAMES := ["آهنگری", "کیمیاگری", "مسافرخانه", "ان�
 var hero_frac := Vector2(0.5, 0.58)
 var hero_dir := Vector2.ZERO
 var expanded := false
+var last_toggle_msec := 0
 var FONT := preload("res://assets/font-fa.ttf")
 
 func _input(event: InputEvent) -> void:
@@ -25,9 +26,16 @@ func _input(event: InputEvent) -> void:
 		pos = st.position
 		pressed = st.pressed
 	if pressed:
+		# One physical tap can arrive as both touch and mouse events;
+		# without this lock the second event toggled the map straight
+		# back (live: click closed the minimap instead of enlarging).
+		var now := Time.get_ticks_msec()
+		if now - last_toggle_msec < 400:
+			return
 		var size := Vector2(324, 208) if expanded else Vector2(162, 104)
 		var origin := Vector2(1280, 12) - Vector2(size.x + 12, 0)
 		if Rect2(origin, size).has_point(pos):
+			last_toggle_msec = now
 			expanded = not expanded
 			position = origin
 			queue_redraw()
