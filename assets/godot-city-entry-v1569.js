@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1590';
+    frame.src='/godot-city/?v=1591';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1590&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1591&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -141,7 +141,23 @@
     }catch(e){}
   }
   var style=document.createElement('style');
-  style.textContent='body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569){visibility:hidden!important;content-visibility:hidden;pointer-events:none}body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}';
+  /* v1591 Eron: only Ash City showed, even the buttons were gone. The
+     Godot city is one place INSIDE the whole previous game: its HUD,
+     buttons, panels and systems stay visible and clickable above the
+     city frame; only the old canvas and duplicate joy/mini/fps hide. */
+  style.textContent=
+   'body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569)'
+   +':not(#status):not(#quick):not(#placePill):not(#questTrack):not(#pot)'
+   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge)'
+   +'{visibility:hidden!important;content-visibility:hidden;pointer-events:none}'
+   +'body.godotCity1569 #status,body.godotCity1569 #quick,body.godotCity1569 #pot,'
+   +'body.godotCity1569 #rt1255,body.godotCity1569 #questTrack'
+   +'{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:70}'
+   +'body.godotCity1569 #placePill,body.godotCity1569 #onlineBadge'
+   +'{visibility:visible!important;content-visibility:visible;z-index:70}'
+   +'body.godotCity1569 #panelWrap{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:80}'
+   +'body.godotCity1569 #toast{visibility:visible!important;content-visibility:visible;z-index:90}'
+   +'body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}';
   document.head.appendChild(style);
   function cover(show){
     var c=document.getElementById('bootCover1569');
