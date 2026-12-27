@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<base href="godot-city/">
-		<!-- ETRANOM Godot v1554 Ash City only light 2D template, rest of game unchanged at game.html, unified load then login, server save -->
+		<!-- ETRANOM Godot v1555 Ash City only light 2D template, rest of game unchanged at game.html, unified load then login, server save -->
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>ETRANOM — شهر خاکستر (Godot) · ETRANOM</title>
 		<style>
@@ -112,7 +112,7 @@ body {
 		</div>
 
 		<script>
-/* v1554: unified load first, then login inside Godot; old loader/SW never intercept */
+/* v1555: unified load first, then login inside Godot; old loader/SW never intercept */
 (function(){try{
  if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
  if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}

@@ -170,10 +170,10 @@ func create_hero(hero_name: String, hero_class: String) -> void:
 ## Writes the Godot position back into the SAME save row through the SAME
 ## save RPC the main game uses, merging over the loaded save so nothing
 ## else (coins, items, quests) is ever erased.
-func write_save(godot_pos: Vector2, godot_place := "city") -> void:
+func write_save(godot_pos: Vector2, godot_place := "city") -> bool:
 	if hero.is_empty() or not has_live_session():
 		save_done.emit(false, "ذخیره انجام نشد")
-		return
+		return false
 	var city: Dictionary = save_data.get("ashCityV150", {}).duplicate(true) if save_data.get("ashCityV150") is Dictionary else {}
 	city["heroName"] = hero["name"]
 	city["cls"] = hero["class"]
@@ -200,10 +200,12 @@ func write_save(godot_pos: Vector2, godot_place := "city") -> void:
 		elif row.get("server_updated_at") != null:
 			save_revision = row["server_updated_at"]
 		save_done.emit(true, "ذخیره شد")
+		return true
 	elif bool(row.get("conflict", false)) and row.get("server_state") is Dictionary:
 		# adopt the server revision/state and retry the merge once
 		save_data = row["server_state"]
 		save_revision = row.get("server_updated_at")
-		await write_save(godot_pos)
+		return await write_save(godot_pos, godot_place)
 	else:
 		save_done.emit(false, "ذخیره با تعارض روبه‌رو شد؛ دوباره تلاش می‌شود")
+		return false

@@ -103,7 +103,7 @@ func _ready() -> void:
 	_build_city_npcs()
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۴")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۵")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -698,7 +698,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۴"
+	version.text = "نسخهٔ ۱۵۵۵"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -1090,10 +1090,11 @@ func _animate_pixel_detail() -> void:
 
 
 func _return_to_game() -> void:
+	_set_status("در حال ذخیره و رفتن به بقیهٔ بازی…")
 	if bridge and not bridge.hero.is_empty():
-		bridge.write_save(hero.position)
+		await bridge.write_save(hero.position, "game")
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/game.html?v=2026-12-27-etranom-v1554'},350)")
+		JavaScriptBridge.eval("location.href='/game.html?v=1555'")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
