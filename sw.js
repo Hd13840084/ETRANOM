@@ -7,7 +7,8 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1569' /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
+const CACHE='etranom-assets-v1569';
+const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
   const ct=(res.headers.get('content-type')||'').toLowerCase();
@@ -21,11 +22,25 @@ self.addEventListener('install',e=>{
 });
 self.addEventListener('activate',e=>{e.waitUntil(
   caches.keys().then(ks=>Promise.all(
-    ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
+    ks.filter(k=>k!==CACHE&&k!==CONTENT1588).map(k=>caches.delete(k))))
   .then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
+  if((u.pathname.includes('/assets/')||u.pathname.includes('/godot-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
+    /* v1588 serve the one-time stored game from the phone; exact versioned
+       key first, plain stored copy only for unversioned requests so a
+       changed module is never served stale before the fresh download. */
+    e.respondWith(caches.open(CONTENT1588).then(async c=>{
+      let hit=await c.match(e.request);
+      if(!hit&&!u.search.includes('v='))hit=await c.match(u.pathname,{ignoreSearch:true});
+      if(hit&&valid1416(u,hit))return hit;
+      const res=await fetch(e.request);
+      if(valid1416(u,res)){try{await c.put(u.pathname,res.clone())}catch(_){}}
+      return res}).catch(()=>fetch(e.request)));
+    return;
+  }
   if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
   if(u.pathname.endsWith('/assets/main.js')||u.search.includes('cb=')||u.search.includes('heal=')){
     /* v1511 main is network-first and cache-bust retries are never
