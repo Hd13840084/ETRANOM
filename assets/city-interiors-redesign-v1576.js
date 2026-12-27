@@ -139,6 +139,7 @@
   const prevPhoto=interiorPhoto;
   interiorPhoto=function(b,prio){
     if(!b||b.settlement||!SPEC[b.id])return prevPhoto(b,prio);
+    return prevPhoto(b,prio); /* v1584 exact designed interior plate, never simple shapes over it */
     let cv=cache.get(b.id);
     if(!cv){cv=build(b);cache.set(b.id,cv);
       while(cache.size>3)cache.delete(cache.keys().next().value);}
