@@ -29,9 +29,9 @@
     const dx=r[0]*2048,dy=r[1]*2048,dw=(r[2]-r[0])*2048,dh=(r[3]-r[1])*2048;
     if(dx+dw<camX-vw/2-60||dx>camX+vw/2+60||dy+dh<camY-vh/2-60||dy>camY+vh/2+60)continue;
     const warm=r[8]===0;
-    const fl=1-(warm?0.10:0.05)+((warm?0.10:0.05)*Math.sin(t*(warm?7:2)+i*1.7));
-    x.globalAlpha=Math.min(1,d*r[9]*1.30*fl);
-    const ex=dw*0.26,ey=dh*0.26;x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-ex,dy-ey,dw+2*ex,dh+2*ey);x.globalAlpha=Math.min(1,d*r[9]*0.40*fl);x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-dw*1.2,dy+dh*0.32,dw*3.4,dh*1.15);drawn++}
+    const fl=1-(warm?0.03:0.02)+((warm?0.03:0.02)*Math.sin(t*(warm?2.5:1.5)+i*1.7)); /* v1587 calm natural flicker, not fire */
+    x.globalAlpha=Math.min(1,d*r[9]*0.85*fl);
+    const ex=dw*0.04,ey=dh*0.04; /* v1587 exact photo size */x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-ex,dy-ey,dw+2*ex,dh+2*ey);x.globalAlpha=Math.min(1,d*r[9]*0.28*fl);x.drawImage(imgs[scene],r[4],r[5],r[6],r[7],dx-dw*0.9,dy+dh*0.20,dw*2.8,dh*1.10); /* v1587 light illuminates road/wall/building/ground */drawn++}
    x.restore();x.globalAlpha=1}
   window.__photoLights1582={scene,total:rows.length,drawn,dark:d,
    photoExact:true,extraButton:false,newSql:false};

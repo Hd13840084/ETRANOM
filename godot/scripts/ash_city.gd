@@ -527,25 +527,25 @@ func _build_night() -> void:
 		var wdt := (float(li[2]) - float(li[0])) * W
 		var hgt := (float(li[3]) - float(li[1])) * H
 		g.position = Vector2((float(li[0]) + float(li[2])) * 0.5 * W, (float(li[1]) + float(li[3])) * 0.5 * H)
-		g.scale = Vector2(wdt * 1.50 / float(li[6]), hgt * 1.50 / float(li[7]))
+		g.scale = Vector2(wdt * 1.05 / float(li[6]), hgt * 1.05 / float(li[7])) # v1587 exact photo size, not fire
 		g.z_index = 2350
 		g.visible = false
 		g.material = add_mat
-		g.modulate = Color(2.45, 1.95, 1.35, 0) if int(li[8]) == 0 else (Color(1.90, 1.50, 2.45, 0) if int(li[8]) == 1 else Color(1.50, 1.95, 2.45, 0))
+		g.modulate = Color(1.18, 1.08, 0.95, 0) if int(li[8]) == 0 else (Color(1.05, 0.95, 1.18, 0) if int(li[8]) == 1 else Color(0.95, 1.08, 1.18, 0)) # v1587 natural photo colour
 		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(g)
 		var pool := Sprite2D.new()
 		pool.texture = at
 		pool.position = g.position + Vector2(0, hgt * 0.42)
-		pool.scale = Vector2(wdt * 2.6 / float(li[6]), hgt * 1.15 / float(li[7]))
+		pool.scale = Vector2(wdt * 2.4 / float(li[6]), hgt * 1.10 / float(li[7])) # v1587 light spreads over road/wall/building/ground
 		pool.z_index = 2349
 		pool.material = add_mat
 		pool.modulate = g.modulate
 		pool.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(pool)
-		night_lights.append([pool, float(li[9]) * 0.42, rng.randf() * TAU, 0.06, 3.0])
+		night_lights.append([pool, float(li[9]) * 0.30, rng.randf() * TAU, 0.06, 3.0])
 		var warm := int(li[8]) == 0
-		night_lights.append([g, float(li[9]) * 1.35, rng.randf() * TAU, 0.10 if warm else 0.05, 7.0 if warm else 2.0])
+		night_lights.append([g, float(li[9]) * 0.85, rng.randf() * TAU, 0.03 if warm else 0.02, 2.5 if warm else 1.5]) # v1587 calm natural flicker
 
 
 func _phase_name() -> String:
@@ -626,7 +626,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1586"
+	fps_label.text = "فریم -- - نسخه 1587"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -733,10 +733,10 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1586'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1587'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if ready_sent <= 40: # v1586 painted sample repeats until parent surely saw a real frame
+		if ready_sent <= 40: # v1587 painted sample repeats until parent surely saw a real frame
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -874,7 +874,7 @@ func _process(delta: float) -> void:
 	if move_dir.length() < 0.08:
 		move_dir = Vector2.ZERO
 	if move_dir.length() > 0.0:
-		# v1586 short drag must move visibly even at 3-4 FPS: minimum
+		# v1587 short drag must move visibly even at 3-4 FPS: minimum
 		# speed factor, real-time distance, collision in <=20u substeps
 		# (old 20u/frame cap made movement crawl at low FPS, live v1585).
 		var speed_factor := maxf(move_dir.length(), 0.45)
@@ -930,7 +930,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 5.0: # v1586 ambient 5Hz, FPS headroom
+	if ambient_acc >= 1.0 / 5.0: # v1587 ambient 5Hz, FPS headroom
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -1057,7 +1057,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1586" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1587" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
