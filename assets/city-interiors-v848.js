@@ -145,7 +145,7 @@
     const ix0=Math.max(0,vb.x0),iy0=Math.max(0,vb.y0);
     const ix1=Math.min(z.w,vb.x1),iy1=Math.min(1760,vb.y1);
     x.save();x.imageSmoothingEnabled=true;
-    x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':(window.__fpsNow1373||60)>=25?'medium':'low'; /* v1414 fps1414 collapse resample low, clarity returns sustained */
+    x.imageSmoothingQuality=(window.__fpsNow1373||60)>=25?'medium':'low'; /* v1562 backdrop rebuild resample capped medium, same spike root as city plate */ /* v1414 fps1414 collapse resample low, clarity returns sustained */
     if(ix1>ix0&&iy1>iy0)
       x.drawImage(im,ix0*kx,iy0*ky,(ix1-ix0)*kx,(iy1-iy0)*ky,
         ix0,iy0,ix1-ix0,iy1-iy0);
@@ -192,18 +192,29 @@
     const dy1420=_backVb1420?(vb.y0-_backVb1420.y0)*scy1420:0;
     const key=b.id+'|'+Math.round(vb.x1-vb.x0)+'|'+Math.round(vb.y1-vb.y0)+'|'+cv.width+'x'+cv.height;
     if(key!==_backKey1414||Math.abs(dx1420)>160||Math.abs(dy1420)>160){ /* v1561 drift threshold inside overscan */
+      const _same1562=key===_backKey1414&&_backCache1414&&_backVb1420;
       _backKey1414=key;_backVb1420={x0:vb.x0,y0:vb.y0};
       if(!_backCache1414)_backCache1414=document.createElement('canvas');
       if(_backCache1414.width!==cv.width+PAD1420*2)_backCache1414.width=cv.width+PAD1420*2;
       if(_backCache1414.height!==cv.height+PAD1420*2)_backCache1414.height=cv.height+PAD1420*2;
       const g=_backCache1414.getContext('2d');
-      g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,_backCache1414.width,_backCache1414.height);
-      try{const m1420=x.getTransform();g.setTransform(m1420.a,m1420.b,m1420.c,m1420.d,m1420.e+PAD1420,m1420.f+PAD1420)}catch(e){}
+      g.setTransform(1,0,0,1,0,0);
+      /* v1562 same lag root as city plate: same-key drift shifts
+         cached backdrop 1:1 and repaints only exposed strips. */
+      let _clip1562=null;
+      if(_same1562&&(dx1420||dy1420)){
+        const _sx1562=Math.round(dx1420),_sy1562=Math.round(dy1420),_W1562=_backCache1414.width,_H1562=_backCache1414.height;
+        g.globalCompositeOperation='copy';g.drawImage(_backCache1414,-_sx1562,-_sy1562);g.globalCompositeOperation='source-over';
+        _clip1562=[];
+        if(_sx1562>0)_clip1562.push([_W1562-_sx1562,0,_sx1562,_H1562]);else if(_sx1562<0)_clip1562.push([0,0,-_sx1562,_H1562]);
+        if(_sy1562>0)_clip1562.push([0,_H1562-_sy1562,_W1562,_sy1562]);else if(_sy1562<0)_clip1562.push([0,0,_W1562,-_sy1562]);
+      }else g.clearRect(0,0,_backCache1414.width,_backCache1414.height);
+      try{const m1420=x.getTransform();g.save();if(_clip1562){g.beginPath();for(const r1562 of _clip1562)g.rect(r1562[0],r1562[1],r1562[2],r1562[3]);g.clip()}g.setTransform(m1420.a,m1420.b,m1420.c,m1420.d,m1420.e+PAD1420,m1420.f+PAD1420)}catch(e){}
       const mainCtx1414=x;x=g;
       const mx1420=PAD1420/scx1420,my1420=PAD1420/scy1420,oldVb1420=viewBox;
       viewBox={x0:vb.x0-mx1420,y0:vb.y0-my1420,x1:vb.x1+mx1420,y1:vb.y1+my1420,top:vb.top,bot:vb.bot,z:vb.z};
-      try{paintBack862(b,L)}finally{x=mainCtx1414;viewBox=oldVb1420}
-      window.__backCache1414={key,builds:(window.__backCache1414?.builds||0)+1,hits:window.__backCache1414?.hits||0};
+      try{paintBack862(b,L)}finally{x=mainCtx1414;viewBox=oldVb1420;try{g.restore()}catch(e){}}
+      window.__backCache1414={key,builds:(window.__backCache1414?.builds||0)+1,hits:window.__backCache1414?.hits||0,strips:(window.__backCache1414?.strips||0)+(_clip1562?1:0)};
     }else if(window.__backCache1414)window.__backCache1414.hits++;
     x.save();x.setTransform(1,0,0,1,0,0);
     x.imageSmoothingEnabled=false;
