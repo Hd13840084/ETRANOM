@@ -12,6 +12,7 @@ const TILE := 64
 const WORLD := Rect2(-1700, -1050, 3400, 2100)
 const FONT := preload("res://assets/font-fa.ttf")
 const ICON_FONT := preload("res://assets/font-icon.ttf")
+const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
 
 # sprite, name, position, display width, npc sprite, npc name
 const BUILDINGS := [
@@ -44,6 +45,7 @@ var time := 0.0
 var hud_root: Control
 var orbs: Array = []
 var status_label: Label
+var status_panel: Panel
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -65,10 +67,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
 	hero_label.text = "نشانگر دوربین"
-	orbs[0].text = "108"
-	orbs[1].text = "72"
-	orbs[2].text = "100"
-	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۳")
+	_refresh_orbs()
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۴")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -78,11 +78,16 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if OS.has_environment("ETRANOM_BENCH"):
-		var t0 := Time.get_ticks_msec()
+		var ready_ms := Time.get_ticks_msec()
 		await get_tree().create_timer(5.0).timeout
-		print("BENCH fps=", Engine.get_frames_per_second(), " load_ms=", t0)
+		print("BENCH fps=", Engine.get_frames_per_second(),
+			" ready_ms=", ready_ms, " nodes=", get_tree().get_node_count())
 		get_tree().quit()
 		return
+	if OS.has_environment("ETRANOM_SHOT_POS"):
+		var parts := OS.get_environment("ETRANOM_SHOT_POS").split(",")
+		if parts.size() == 2:
+			hero.position = Vector2(float(parts[0]), float(parts[1]))
 	if OS.has_environment("ETRANOM_SHOT"):
 		await get_tree().create_timer(1.2).timeout
 		var img := get_viewport().get_texture().get_image()
@@ -92,89 +97,54 @@ func _ready() -> void:
 	# Separate redesign preview (Eron 18:56): no login, no account —
 	# the city shows directly so the environment can be judged.
 	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر — نمونهٔ جدا • نسخهٔ ۱۵۴۳")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۴")
 
-# ---------- ground: real tiles with plaza rings and roads ----------
+# ---------- ground: seamless world-space pixel shader ----------
+# One continuous ground surface whose pattern is computed from world
+# position: no tile rectangles, no hard cobble-patch edges, no purple
+# fringe. Plaza, roads, building paths and the stream feather into
+# grass through worn dirt bands. Every prop/detail above it remains a
+# separate entity.
 func _build_ground() -> void:
-	var ground := Node2D.new()
+	var ground := Polygon2D.new()
 	ground.name = "Ground"
 	ground.z_index = -100
+	# Ground continues past the city wall so portrait framing and camera
+	# positions near a gate never show a black void beyond the world.
+	var ground_rect := Rect2(-2800, -1900, 5600, 3800)
+	ground.polygon = PackedVector2Array([ground_rect.position,
+		Vector2(ground_rect.end.x, ground_rect.position.y), ground_rect.end,
+		Vector2(ground_rect.position.x, ground_rect.end.y)])
+	var mat := ShaderMaterial.new()
+	mat.shader = GROUND_SHADER
+	var door_points: Array[Vector2] = []
+	for b in BUILDINGS:
+		door_points.append((b[2] as Vector2) + Vector2(0, 34))
+	mat.set_shader_parameter("doors", door_points)
+	ground.material = mat
 	add_child(ground)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 20261227
-	for x in range(int(WORLD.position.x), int(WORLD.end.x), TILE):
-		for y in range(int(WORLD.position.y), int(WORLD.end.y), TILE):
-			var c := Vector2(x + TILE / 2.0, y + TILE / 2.0)
-			var plaza := c.length() < 460.0
-			var road := absf(c.y) < 105.0 or absf(c.x) < 105.0
-			var base := Color(0.27, 0.26, 0.28) if plaza else (Color(0.30, 0.28, 0.26) if road else Color(0.19, 0.20, 0.17))
-			var v := rng.randf_range(-0.03, 0.03)
-			var tile := Polygon2D.new()
-			tile.polygon = PackedVector2Array([Vector2(x, y), Vector2(x + TILE - 1, y),
-				Vector2(x + TILE - 1, y + TILE - 1), Vector2(x, y + TILE - 1)])
-			tile.color = Color(base.r + v, base.g + v, base.b + v)
-			ground.add_child(tile)
-			var gtex := _ground_texture(0 if plaza else (1 if road else 2))
-			var gspr := Sprite2D.new()
-			gspr.texture = gtex
-			gspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			gspr.position = c
-			gspr.scale = Vector2(TILE / 16.0, TILE / 16.0)
-			if rng.randf() < 0.5:
-				gspr.scale.x = -gspr.scale.x
-			if rng.randf() < 0.5:
-				gspr.scale.y = -gspr.scale.y
-			var tint := rng.randf_range(0.92, 1.05)
-			gspr.modulate = Color(tint, tint, tint * rng.randf_range(0.96, 1.02))
-			ground.add_child(gspr)
-			if plaza and rng.randf() < 0.05:
-				var rune := Polygon2D.new()
-				rune.polygon = PackedVector2Array([c + Vector2(0, -13), c + Vector2(13, 0),
-					c + Vector2(0, 13), c + Vector2(-13, 0)])
-				rune.color = Color(0.15, 0.75, 0.72, 0.55)
-				ground.add_child(rune)
-	for ring_r in [300.0, 395.0, 455.0]:
-		var ring := Line2D.new()
-		ring.width = 5.0
-		ring.default_color = Color(0.55, 0.42, 0.22, 0.8)
-		for i in 73:
-			var a := TAU * float(i) / 72.0
-			ring.add_point(Vector2(cos(a) * ring_r, sin(a) * ring_r * 0.62))
-		ground.add_child(ring)
 
-# ---------- paths: worn cobble lanes from plaza to every entrance ----------
+# ---------- entrance steps: bevelled stone at every door ----------
 func _build_paths() -> void:
-	var ground := get_node("Ground")
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 777
 	for b in BUILDINGS:
 		var door: Vector2 = (b[2] as Vector2) + Vector2(0, 34)
-		var start := door.normalized() * 430.0
-		if door.length() < 520.0:
-			start = door.normalized() * 300.0
-		var steps := int(start.distance_to(door) / 52.0)
-		for i in steps + 1:
-			var p := start.lerp(door, float(i) / maxf(steps, 1))
-			var spr := Sprite2D.new()
-			spr.texture = _tex("cobble")
-			spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			spr.position = p + Vector2(rng.randf_range(-9, 9), rng.randf_range(-6, 6))
-			var w := rng.randf_range(190.0, 250.0)
-			var s := w / float(spr.texture.get_width())
-			spr.scale = Vector2(s, s)
-			spr.rotation = (door - start).angle() + rng.randf_range(-0.08, 0.08)
-			spr.modulate = Color(1, 1, 1, 0.96)
-			ground.add_child(spr)
-		# entrance steps + foundation apron
 		for st in 3:
-			var step := Polygon2D.new()
 			var sw := 150.0 - st * 26.0
 			var sy := door.y + 44.0 - st * 15.0
+			var step := Polygon2D.new()
+			step.z_index = -90
 			step.polygon = PackedVector2Array([Vector2(door.x - sw / 2, sy),
-				Vector2(door.x + sw / 2, sy), Vector2(door.x + sw / 2, sy + 11),
-				Vector2(door.x - sw / 2, sy + 11)])
+				Vector2(door.x + sw / 2, sy), Vector2(door.x + sw / 2 - 7, sy + 11),
+				Vector2(door.x - sw / 2 + 7, sy + 11)])
 			step.color = Color(0.40 + st * 0.05, 0.36 + st * 0.045, 0.31 + st * 0.04)
-			ground.add_child(step)
+			add_child(step)
+			var lip := Line2D.new()
+			lip.z_index = -89
+			lip.width = 3.0
+			lip.default_color = Color(0.72, 0.64, 0.50, 0.9)
+			lip.add_point(Vector2(door.x - sw / 2 + 4, sy + 1.5))
+			lip.add_point(Vector2(door.x + sw / 2 - 4, sy + 1.5))
+			add_child(lip)
 
 # ---------- perimeter: city wall fences + gates on four roads ----------
 func _build_perimeter() -> void:
@@ -310,14 +280,6 @@ func _detail_sprite(name: String, pos: Vector2, width: float, z := 0, solid_w :=
 func _build_detail() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9911
-	# worn cobblestone patches across plaza and roads (ground layer)
-	for i in 26:
-		var ang := rng.randf() * TAU
-		var rad := rng.randf_range(240.0, 1500.0)
-		var pos := Vector2(cos(ang) * rad, sin(ang) * rad * 0.66)
-		var p := _detail_sprite("cobble", pos, rng.randf_range(300.0, 460.0), -90)
-		p.rotation = rng.randf_range(-0.12, 0.12)
-		p.modulate = Color(1, 1, 1, 0.92)
 	# grass, pebbles, bushes, flowers scattered off the roads
 	var kinds := [["grass", 150.0], ["pebbles", 105.0], ["bush", 165.0], ["flowers", 150.0]]
 	var placed := 0
@@ -346,12 +308,6 @@ func _build_detail() -> void:
 		_detail_sprite("fence", Vector2(fx, -930), 250, 0, 112)
 	_detail_sprite("cart", Vector2(-430, 190), 265, 0, 105)
 	_detail_sprite("cart", Vector2(520, -210), 240, 0, 95)
-	var stream := Polygon2D.new()
-	stream.polygon = PackedVector2Array([Vector2(1050, 880), Vector2(1700, 760),
-		Vector2(1700, 1050), Vector2(1050, 1050)])
-	stream.color = Color(0.10, 0.42, 0.52, 0.9)
-	stream.z_index = -95
-	add_child(stream)
 	_detail_sprite("bridge", Vector2(1330, 900), 520, 0, 0)
 
 var birds: Array = []
@@ -481,10 +437,21 @@ func _build_hud() -> void:
 	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(hud_root)
+	status_panel = Panel.new()
+	var panel_sb := StyleBoxFlat.new()
+	panel_sb.bg_color = Color(0.045, 0.04, 0.075, 0.90)
+	panel_sb.set_corner_radius_all(16)
+	panel_sb.border_color = Color(0.85, 0.66, 0.30, 0.95)
+	panel_sb.set_border_width_all(2)
+	panel_sb.shadow_color = Color(0, 0, 0, 0.65)
+	panel_sb.shadow_size = 6
+	status_panel.add_theme_stylebox_override("panel", panel_sb)
+	status_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud_root.add_child(status_panel)
 	status_label = Label.new()
 	status_label.add_theme_font_override("font", FONT)
-	status_label.add_theme_font_size_override("font_size", 19)
-	status_label.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	status_label.add_theme_font_size_override("font_size", 20)
+	status_label.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
 	status_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 	status_label.add_theme_constant_override("shadow_offset_x", 2)
 	status_label.add_theme_constant_override("shadow_offset_y", 2)
@@ -504,7 +471,7 @@ func _layout_hud() -> void:
 	if hud_root == null:
 		return
 	for child in hud_root.get_children():
-		if child != status_label:
+		if child != status_label and child != status_panel:
 			child.queue_free()
 	orbs.clear()
 	var vp := get_viewport_rect().size
@@ -515,42 +482,56 @@ func _layout_hud() -> void:
 	# orbs top-left, values from the real hero
 	var orb_colors := [Color(0.78, 0.16, 0.16, 0.94), Color(0.16, 0.42, 0.82, 0.94),
 		Color(0.18, 0.66, 0.30, 0.94)]
+	var orb_names := ["جان", "انرژی", "استقامت"]
 	for i in 3:
-		orbs.append(_round(hud_root, Vector2(u + 10 + i * (u * 2 + 8), u + 10), u * 0.82,
-			orb_colors[i], "—"))
+		var orb := _round(hud_root, Vector2(u + 10 + i * (u * 2 + 8), u + 10), u * 0.82,
+			orb_colors[i], orb_names[i])
+		orb.add_theme_font_override("font", FONT)
+		orb.add_theme_font_size_override("font_size", maxi(13, int(u * 0.34)))
+		orbs.append(orb)
 	_refresh_orbs()
 	# minimap top-right + place pill top-centre
 	_round(hud_root, Vector2(vp.x - u * 1.55, u * 1.55), u * 1.18,
 		Color(0.08, 0.13, 0.11, 0.92), "◎")
+	var title_panel := Panel.new()
+	var title_w := minf(236.0, vp.x - 32.0)
+	var title_y := u * 2.0 + 16.0 if mode == "portrait" else 8.0
+	title_panel.position = Vector2(vp.x / 2 - title_w / 2, title_y)
+	title_panel.size = Vector2(title_w, 76)
+	title_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var title_sb := StyleBoxFlat.new()
+	title_sb.bg_color = Color(0.045, 0.04, 0.075, 0.90)
+	title_sb.set_corner_radius_all(18)
+	title_sb.border_color = Color(0.85, 0.66, 0.30, 0.95)
+	title_sb.set_border_width_all(2)
+	title_sb.shadow_color = Color(0, 0, 0, 0.65)
+	title_sb.shadow_size = 6
+	title_panel.add_theme_stylebox_override("panel", title_sb)
+	hud_root.add_child(title_panel)
 	var place := Label.new()
 	place.text = "شهر خاکستر"
 	place.add_theme_font_override("font", FONT)
-	place.add_theme_font_size_override("font_size", 22)
-	place.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	place.add_theme_font_size_override("font_size", 24)
+	place.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
 	place.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 	place.add_theme_constant_override("shadow_offset_x", 2)
 	place.add_theme_constant_override("shadow_offset_y", 2)
-	place.size = Vector2(240, 34)
-	place.position = Vector2(vp.x / 2 - 120, 10)
+	place.size = Vector2(title_w, 36)
+	place.position = Vector2(vp.x / 2 - title_w / 2, title_y + 4)
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
-	# return to the main game, safe and explicit
-	var back := Button.new()
-	back.text = "نسخهٔ ۱۵۴۳"
-	back.add_theme_font_override("font", FONT)
-	back.add_theme_font_size_override("font_size", 17)
-	back.size = Vector2(150, 40)
-	back.position = Vector2(vp.x / 2 - 75, 48)
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = Color(0.10, 0.09, 0.14, 0.88)
-	bsb.set_corner_radius_all(20)
-	bsb.border_color = Color(0.85, 0.66, 0.30)
-	bsb.set_border_width_all(2)
-	back.add_theme_stylebox_override("normal", bsb)
-	back.add_theme_stylebox_override("hover", bsb)
-	back.add_theme_stylebox_override("pressed", bsb)
-	back.disabled = true
-	hud_root.add_child(back)
+	var version := Label.new()
+	version.text = "نسخهٔ ۱۵۴۴"
+	version.add_theme_font_override("font", FONT)
+	version.add_theme_font_size_override("font_size", 19)
+	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
+	version.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	version.add_theme_constant_override("shadow_offset_x", 2)
+	version.add_theme_constant_override("shadow_offset_y", 2)
+	version.size = Vector2(title_w, 30)
+	version.position = Vector2(vp.x / 2 - title_w / 2, title_y + 40)
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_root.add_child(version)
 	# joystick bottom-left
 	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
 	_round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
@@ -558,8 +539,8 @@ func _layout_hud() -> void:
 		Color(0.85, 0.66, 0.30, 0.92), "")
 	# attack largest at the right thumb, skills in an exact arc, smalls outside
 	var atk_c := Vector2(vp.x - u * 1.95, vp.y - u * 1.95)
-	_round(hud_root, atk_c, u * 1.28, Color(0.30, 0.19, 0.07, 0.96), "🗡")
-	var skills := ["✦", "☄", "♞", "🛡"]
+	_round(hud_root, atk_c, u * 1.28, Color(0.30, 0.19, 0.07, 0.96), "⚔")
+	var skills := ["✦", "☄", "♞", "♜"]
 	for i in 4:
 		var ang := deg_to_rad(180.0 - i * 30.0)
 		_round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 2.85,
@@ -571,15 +552,19 @@ func _layout_hud() -> void:
 			u * 0.66, Color(0.15, 0.15, 0.20, 0.95), smalls[i])
 		sm.add_theme_font_override("font", FONT)
 		sm.add_theme_font_size_override("font_size", int(u * 0.34))
-	status_label.size = Vector2(vp.x - 40, 30)
-	status_label.position = Vector2(20, vp.y - 38)
+	var footer_w := minf(vp.x - 32.0, 560.0)
+	status_panel.size = Vector2(footer_w, 42)
+	status_panel.position = Vector2((vp.x - footer_w) / 2, vp.y - 52)
+	status_label.size = Vector2(footer_w - 24, 34)
+	status_label.position = Vector2((vp.x - footer_w) / 2 + 12, vp.y - 48)
+	hud_root.move_child(status_panel, hud_root.get_child_count() - 1)
 	hud_root.move_child(status_label, hud_root.get_child_count() - 1)
 
 func _refresh_orbs() -> void:
 	if orbs.size() >= 3:
-		orbs[0].text = "108"
-		orbs[1].text = "72"
-		orbs[2].text = "100"
+		orbs[0].text = "جان\n108"
+		orbs[1].text = "انرژی\n72"
+		orbs[2].text = "استقامت\n100"
 
 func _set_status(msg: String) -> void:
 	if status_label:
@@ -805,28 +790,3 @@ func _animate_pixel_detail() -> void:
 					node.position.y = WORLD.position.y + 40
 
 
-var _ground_textures: Array = []
-
-func _ground_texture(kind: int) -> Texture2D:
-	if _ground_textures.size() == 3:
-		return _ground_textures[kind]
-	var palettes := [
-		{"a": Color(0.30, 0.29, 0.32), "b": Color(0.38, 0.36, 0.39),
-			"c": Color(0.24, 0.23, 0.26), "d": Color(0.48, 0.45, 0.42),
-			"e": Color(0.20, 0.34, 0.20)},
-		{"a": Color(0.34, 0.30, 0.26), "b": Color(0.42, 0.37, 0.31),
-			"c": Color(0.27, 0.23, 0.20), "d": Color(0.54, 0.48, 0.40),
-			"e": Color(0.24, 0.38, 0.20)},
-		{"a": Color(0.20, 0.24, 0.17), "b": Color(0.26, 0.32, 0.20),
-			"c": Color(0.16, 0.19, 0.13), "d": Color(0.36, 0.42, 0.26),
-			"e": Color(0.42, 0.52, 0.28)}]
-	var rows := [
-		"aabacababaacabaa", "abbaacabaabacaba", "aacabaadabaacaba",
-		"abaacaabaabacbaa", "baacabaeabaacaba", "aabaacabaabaacab",
-		"acabaabaadabaaca", "abaacabaabaacaba", "aababaacaabaabac",
-		"abaadabaacaabaab", "baacaabaabacabaa", "aabaacabaeabaaca",
-		"acabaabaabaacaba", "abaacaadabaabaac", "aabacabaabaacaba",
-		"abaabaacaabaabaa"]
-	for pal in palettes:
-		_ground_textures.append(_pixel_texture(rows, pal))
-	return _ground_textures[kind]
