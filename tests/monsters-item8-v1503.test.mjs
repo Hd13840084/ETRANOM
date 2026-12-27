@@ -3,8 +3,8 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   liv=fs.readFileSync('assets/living-monsters-v227.js','utf8'),
   dan=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1504'"),'build v1503');
-assert(idx.includes('living-monsters-v227.js?v=1504')&&idx.includes('danger-separate-v1161.js?v=1504'),'cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1505'"),'build v1503');
+assert(idx.includes('living-monsters-v227.js?v=1505')&&idx.includes('danger-separate-v1161.js?v=1505'),'cache-bust');
 // fault 1: boss solid r74 + hero radius keep centres ~90 apart, old
 // contact d<84 could never fire -> no boss/miniboss fight ever started.
 assert(liv.includes('if(d<140){const z=zoneObj(b.r,b.zi)'),'boss contact reachable');
@@ -22,7 +22,7 @@ assert((dan.match(/combatScene1503\(\)/g)||[]).length>=4,'all combat gates use h
 // boss never leash-deletes, never attacks idle/panelled hero.
 assert(dan.includes('if(!combatScene1503()){ /* safe scene'),'safe scene clear kept');
 assert(dan.includes("if(!i||i.kind!=='zone'||typeof livingByScene==='undefined')return;"),'aggro scan zone-only kept');
-assert(dan.includes("if(f.kind==='boss'&&(idle1255()||calm1255()))return;"),'boss pauses idle/panel');
-assert(dan.includes("f.kind!=='boss'&&(homeD>900"),'boss exempt from leash delete');
+assert(dan.includes("if(bossFoe1505&&(idle1255()||calm1255()))return;"),'boss pauses idle/panel');
+assert(dan.includes("if(!bossFoe1505&&(homeD>900"),'boss exempt from leash delete');
 assert((dan.match(/f\.kind==='boss'\?26:0/g)||[]).length===2,'melee body-edge reach manual+auto');
 console.log('monsters-item8-v1503 PASS boss rooms fightable, chest/gate hook live');

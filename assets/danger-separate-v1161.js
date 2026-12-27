@@ -13886,9 +13886,15 @@ window.__skyPal1233=function(){
 const MOBPOS1233=[[520,760],[1520,760],[420,1240],[1630,1240],
   [760,560],[1290,560]];
 const BOSS1233={x:1024,y:700};
+const mobCache1505={};
 function mobs1233(){
   const q=q1233(),R=REGIONS1233[q.region-1];
   if(q.region===1&&q.area===1)return[]; /* sky city is safe */
+  const ck1505=q.region+'-'+q.area;
+  if(mobCache1505[ck1505]){const now1505=Date.now();
+    for(const m of mobCache1505[ck1505])
+      if(m.deadUntil&&m.deadUntil<=now1505){m.deadUntil=0;m.state='idle';m.x=m.hx;m.y=m.hy}
+    return mobCache1505[ck1505].filter(m=>!(m.deadUntil&&m.deadUntil>now1505))} /* v1505 same living bodies persist: foe moves the drawn mob, kill hides it until respawn, never a duplicate virtual copy */
   /* v1236 balance pass: whole archipelago lv60-100, smooth
      +6 per island, secret king exactly lv100, nothing above cap */
   const BAL1236=[[60,63,66,69],[66,69,72,75],[72,75,78,81],
@@ -13904,6 +13910,8 @@ function mobs1233(){
   if(q.area===4)
     list.push({x:bp1234[0],y:bp1234[1],mi:5,r:q.region,name:R.boss,
       lv:Math.min(100,base+5),boss:true});
+  for(const m of list){m.hx=m.x;m.hy=m.y}
+  mobCache1505[ck1505]=list;
   return list;
 }
 window.__skyArchDraw1233=function(cam){
@@ -14101,8 +14109,8 @@ if(typeof interact==='function'){
           name:REGIONS1233[q.region-1].name+' — '+
             REGIONS1233[q.region-1].areas[q.area-1],
           region:10,zi:q.area,mi:m.mi,lv:m.lv,
-          sky:{r:q.region,a:q.area,mi:m.mi,
-            boss:!!m.boss,mini:!!m.mini}})}
+          skyEnt:m,sky:{r:q.region,a:q.area,mi:m.mi,
+            boss:!!m.boss,mini:!!m.mini}}) /* v1505 foe is this drawn sky body itself */}
     }
     return prevInteractA1233();
   };
@@ -16164,7 +16172,7 @@ const clamp1255=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist1255=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const idle1255=()=>Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000;
 const calm1255=()=>typeof panelOpen!=='undefined'&&panelOpen||typeof authOpen!=='undefined'&&authOpen||document.hidden||(typeof entranceAnim!=='undefined'&&entranceAnim);
-const combatScene1503=()=>{const i=typeof sceneInfo==='function'?sceneInfo():null;return!!(i&&i.kind==='zone')||scene==='bossroom'}; /* v1503 item8: boss/miniboss rooms are real combat scenes; sceneInfo has no bossroom kind, so every zone-only gate below silently killed the boss foe on the first tick (no fight, no chest, no region gate) */
+const combatScene1503=()=>{const i=typeof sceneInfo==='function'?sceneInfo():null;if(!!(i&&i.kind==='zone')||scene==='bossroom')return true;if(scene==='sky'){const q=(typeof S!=='undefined'&&S&&S.sky1233)||{};return!((q.region||1)===1&&(q.area||1)===1)}return false}; /* v1503 bossroom + v1505 sky danger areas are real combat scenes (Sky City region1 area1 stays safe); sceneInfo has neither kind, so zone-only gates silently killed those foes on the first tick */
 function snd1255(f,d,type){try{if(typeof beep==='function')beep(f)}catch(e){}}
 /* ---- skill mapping: Q/W/E = class weapon skills, R = spec/armor skill ---- */
 const SPEC_SKILL1255={}; /* filled for all 44 specs below by family */
@@ -16223,6 +16231,7 @@ startBattle=function(mob){
       for(const k in livingByScene){const e=(livingByScene[k]||[]).find(v=>v.id===mob.livingId);if(e){ent=e;kind='living';break}}
     }
     if(mob&&mob.bossRoom&&typeof bossRoom!=='undefined'&&bossRoom){ent=bossRoom;kind='boss'}
+    if(mob&&mob.skyEnt){ent=mob.skyEnt;kind='sky'} /* v1505 */
     const existing=RT.foes.find(f=>!f.dead&&((ent&&f.ent===ent)||(mob&&f.mob===mob)));
     if(existing){RT.target=existing;return existing}
     const f=addFoe1255(makeFoe1255(mob,ent,kind));
@@ -16333,6 +16342,7 @@ function killFoe1255(f){
   fx1255(p.x,p.y,'death','#ffd75e',170);fx1255(p.x,p.y,'loot','#ffea00',120);
   if(f.ent&&f.kind==='living'){f.ent.state='dead';f.ent.deadUntil=Date.now()+90000;f.ent.hpFrac=0;f.ent.alert=0}
   if(f.kind==='boss'&&typeof bossRoom!=='undefined'&&bossRoom)bossRoom.defeated1251=true;
+  if(f.kind==='sky'&&f.ent){f.ent.state='dead';f.ent.deadUntil=Date.now()+90000} /* v1505 respawn at home after 90s */
   try{companionGainXp(18)}catch(e){}
   const packN=mob&&Array.isArray(mob.packMates)?Math.min(8,mob.packMates.length):0;
   const reward=Math.round((mob&&mob.region?40+ee.lv*9:50+S.lv*8)*(1+he.stats.luk/200)*
@@ -16440,9 +16450,11 @@ function foeTick1255(f,dt){
     toast('🔥 '+foeName1255(f)+' وارد فاز '+fa(ph)+' شد!');snd1255(120)}
   /* leash: too far from home or hero idle/panel -> return, no forced damage */
   const homeD=dist1255(p.x,p.y,f.homeX,f.homeY);
-  if(f.kind==='boss'&&(idle1255()||calm1255()))return; /* v1503 boss foe persists (full-HP recreate on idle was a reset), but never attacks an idle/panelled hero */
-  if(f.kind!=='boss'&&(homeD>900||d>980||idle1255()||calm1255())){ /* v1503 arena boss never leash-deletes mid-fight; leaving the room clears it by scene */
+  const bossFoe1505=f.kind==='boss'||!!(f.mob&&f.mob.sky&&f.mob.sky.boss);
+  if(bossFoe1505&&(idle1255()||calm1255()))return; /* v1503/v1505 boss foe persists, never attacks an idle/panelled hero */
+  if(!bossFoe1505&&(homeD>900||d>980||idle1255()||calm1255())){ /* v1503/v1505 boss never leash-deletes mid-fight; leaving clears it by scene */
     if(f.ent&&f.kind==='living'){f.ent.alert=0;f.ent.state='return'}
+    if(f.ent&&f.kind==='sky'){f.ent.x=f.ent.hx;f.ent.y=f.ent.hy} /* v1505 leashed sky mob returns home, never stranded displaced */
     f.dead=true;if(RT.target===f)RT.target=null;return;
   }
   const range=rank==='boss'?118:92;
@@ -16476,7 +16488,7 @@ function gateCanvases1424(){ /* v1478 fps1478 leak/decay hunt: gate ran querySel
  if(_gk1478===_gateKey1478&&_gn1478-_gateAt1478<500)return _gateWant1478;
  _gateKey1478=_gk1478;_gateAt1478=_gn1478; /* v1424 central canvas gate: live v1423 cv2 at entry then cv4 dom431 FPS7 avg11 js13 gap87 — modules reattached both fullscreen canvases after the tick gate (drawOverlay1255 unconditional append, world reattach when merely busy). Every append path now passes this gate; safe scene always detached. */
  const _info=typeof sceneInfo==='function'?sceneInfo():null;
- const _zone=!!(_info&&_info.kind==='zone')||scene==='bossroom'; /* v1503 battle overlay canvas attaches in boss rooms too */
+ const _zone=combatScene1503(); /* v1503 bossroom + v1505 sky danger: battle overlay canvas attaches there too, never in Sky City/safe scenes */
  const _node=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
  const _busy=!!(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target);
  const _wantBattle=_zone&&_busy;

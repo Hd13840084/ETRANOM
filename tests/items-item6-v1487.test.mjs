@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1504'"),'build v1487');
+assert(main.includes("BUILD='2026-12-27-etranom-v1505'"),'build v1487');
 assert(danger.includes("if(S.cls==='gunner')out=out.filter(e=>e.kind!=='offhand')"),'gunner never offhand/shield');
 assert(danger.includes('window.__equipVisual1257=equipVisual1257'),'equip visual exposed');
 assert(danger.includes('starter weapon+armor are real equipped gear'),'starter gear real');

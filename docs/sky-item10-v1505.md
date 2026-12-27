@@ -1,0 +1,6 @@
+# v1505 item10 sky danger combat live (2026-12-27 Tehran)
+Fault (disposable before): in sky area 2, interact created 1 foe then the next combat tick cleared it (foes 1->0, overlay detached, hero untouched, no reward); sky boss likewise un-fightable, so the next island could never open by fighting.
+Root: combatScene1503 knew zone+bossroom only; scene 'sky' was treated as a safe scene, so tick/damage/overlay gates all killed sky combat (same class as v1503 bossroom).
+Fix: sky danger areas are combat scenes, Sky City (region 1 area 1) stays safe; overlay gate uses the same helper. Sky mobs are persistent drawn bodies: the foe moves that exact body (no duplicate virtual copy), kill hides it for 90s then it respawns at home, leash returns it home, sky boss never leash-deletes or attacks an idle/panelled hero. No new SQL, no extra button.
+Disposable after: area2 mob chased hero (700,900)->(567,884), overlay attached, hero 902->699, kill coins 100->931 + loot/xp feed, body gone from near; area4 boss fought (hero 902->798), kill recorded bosses[1], skyLoot «آبنوس‌پرور», coins->1882, skyGo to region2 area1 opened (visited 1,2). Badge v1505 no mark.
+Honest gaps item10: full 6x4 traversal, remaining 5 sky bosses, ascent in a live appearance window on this build and phone proof still owed, NOT ticked (ticks only on Eron per-stage approval).
