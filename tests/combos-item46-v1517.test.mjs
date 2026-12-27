@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 // v1519 items4+6 combinations on rendered body.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const s=fs.readFileSync(new URL('../assets/anim-skill-item-v1429.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1535'"),'build v1519');
+assert(main.includes("BUILD='2026-12-27-etranom-v1536'"),'build v1519');
 const races=['human','highelf','darkelf','dwarf','orc','goblin','troll','vampire','dragonkin','archdemon','angel','fairy','dryad','naga','kitsune','oni','minotaur','lizard','eagle','cat','rabbit','bear','wolf','fox','deer','mushroom','ice','shadow','star','lava'];
 for(const r of races)assert(s.includes(r+':')||s.includes(r+":'"),'race tint '+r);
 for(const c of ['warrior','paladin','monk','assassin','ranger','gunner','wizard','priest','shaman','summoner'])

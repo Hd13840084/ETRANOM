@@ -16264,9 +16264,13 @@ window.rtManual1268=function(){if(calm1255())return;
  else{fx1255((hero.x+p.x)/2,(hero.y+p.y)/2-40,'slash','#ffffff',110);damageFoe1255(f,1,null)}
  updateBar1255()}; /* v1268 manual golden-sword attack, works with auto off */
 window.rtRoll1255=function(){const t=nowS();if(t<RT.rollCd||RT.stamina<20)return;
-  RT.stamina-=20;RT.rollCd=t+4;RT.rollUntil=t+.45;hero.actionT=.45;
   const dx=(typeof joyVec!=='undefined'&&joyVec.x)||hero.dir||1,dy=(typeof joyVec!=='undefined'&&joyVec.y)||0;
-  const m=Math.hypot(dx,dy)||1;hero.x+=dx/m*130;hero.y+=dy/m*130;hero.vx=dx/m*420;hero.vy=dy/m*420;
+  const m=Math.hypot(dx,dy)||1;let _rx=hero.x,_ry=hero.y,_moved1536=0;
+  for(let i=1;i<=16;i++){const nx=hero.x+dx/m*130*i/16,ny=hero.y+dy/m*130*i/16; /* v1536 roll collision: sampled path, never through wall/counter/water into solid */
+    if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny))break;_rx=nx;_ry=ny;_moved1536=130*i/16}
+  if(_moved1536<12)return toast('راه غلت بسته است.');
+  RT.stamina-=20;RT.rollCd=t+4;RT.rollUntil=t+.45;hero.actionT=.45;
+  hero.x=_rx;hero.y=_ry;hero.vx=dx/m*420;hero.vy=dy/m*420;
   fx1255(hero.x,hero.y,'roll','#ffe9a8',130);snd1255(440);updateBar1255()};
 window.rtPotion1255=function(){const t=nowS();if(t<RT.potCd)return toast('🧪 معجون در کول‌داون است.');
   if(S.pot<1)return toast('معجون نداری!');if(S.hp>=maxHp())return toast('جانت کامل است؛ معجون هدر نمی‌رود.');
@@ -16390,7 +16394,7 @@ function heroDeath1255(f){
   hud();save();updateBar1255();
 }
 window.rtCast1255=function(key){
-  const sk=skills1255().find(s=>s.key===key);if(!sk||calm1255())return;
+  const sk=skills1255().find(s=>s.key===key);if(!sk||calm1255())return;if(RT.cast)return; /* v1536 second skill mid-cast no longer burns mana/cd and deletes first cast */
   const t=nowS();if(t<(RT.cd[key]||0))return;
   if(S.lv<sk.unlock)return toast('🔒 '+sk.name+' در سطح '+fa(sk.unlock)+' باز می‌شود.');
   if(S.mp<sk.mana)return toast('مانا کافی نیست!');
@@ -16678,7 +16682,7 @@ function updateBar1255(){
      Bars/cast/target update cheaply below; structural DOM only on real change. */
   const key=[S.coins,S.pot,S.lv,S.cls,S.race1257,JSON.stringify((S.skill1257||{}).loadout||[]),JSON.stringify((S.skill1257||{}).levels||{}),
     sk.map(s=>s.key+s.id+s.name+s.shape+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','), /* v1261 art persists: class/race/loadout in structural key */
-    RT.target?RT.target.id:'',RT.auto,RT.dismounted,RT.foodUntil>t,
+    RT.target?RT.target.id:'',RT.auto,RT.dismounted,RT.foodUntil>t,(S.loot&&S.loot.shard)||0,S.heroName||'',Math.ceil(S.hp),JSON.stringify(((typeof myParty==='function'&&myParty())||{}).members||[]),((typeof myGuild==='function'&&myGuild())||{}).name||'', /* v1536 HUD party/guild/shard never stale in calm city */
     Math.ceil(Math.max(0,RT.potCd-t)),Math.ceil(Math.max(0,RT.foodCd-t)),
     Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|')].join('|');
   const structSame1259=key===barCache1255;barCache1255=key;
@@ -16690,7 +16694,7 @@ function updateBar1255(){
     '<div class="bar"><i style="width:'+clamp1255(S.hp/maxHp()*100,0,100)+'%"></i></div></div>';
   const members=party&&Array.isArray(party.members)?party.members.slice(0,4):[];
   for(const m of members)ph+='<div class="rtFrame">'+uiIcon1259('online','#69f0ae')+' '+escHtml(m.name||m.heroName||'یار')+
-    '<div class="bar"><i style="width:100%"></i></div></div>';
+    '<div class="bar"><i style="width:'+clamp1255((m.hp!=null&&m.maxHp?m.hp/m.maxHp*100:100),0,100)+'%"></i></div></div>'; /* v1536 real party hp when present */
   if(guild)ph+='<div class="rtFrame">'+uiIcon1259('guild','#ffd75e')+' '+escHtml(guild.name||'انجمن')+'</div>';
   if(!structSame1259){$id('rtParty').innerHTML=ph;
   $id('rtFeed').innerHTML=RT.lootFeed.map(escHtml).join('<br>')}
@@ -17706,7 +17710,8 @@ window.confirmCustom1257=function(){const nameEl=$('csName1257');
   window.__custom1257=customVal1257();closeCustom1257();
   const b=$('createHeroBtn');if(b)b.click()}
  else{save();hud();closeCustom1257();toast('✅ ظاهر قهرمان ذخیره شد.')}};
-function buildCustom1257(){let el=$('customScreen1257');
+function buildCustom1257(){const _prevName1536=($('csName1257')||{}).value;const _prevScroll1536=(document.querySelector('.cs-right')||{}).scrollTop||0; /* v1536 typed name + scroll survive every option pick */
+ let el=$('customScreen1257');
  if(!el){el=document.createElement('div');el.id='customScreen1257';document.body.appendChild(el)}
  const cu=customVal1257(),race=raceById1257(csMode1257==='create'?window.pickedRace1257:S.race1257);
  const _cls1272=csMode1257==='create'?pickedClass:S.cls;const _sh1272=(window.__animFrames1272&&window.__animFrames1272.shape(_cls1272))||{w:1,h:1,weapon:'sword',offhand:null};const eq=equipVisual1257().filter(e=>_sh1272.offhand||e.kind!=='offhand'); /* v1272 race->class reshapes->customization; gunner preview never shield */
@@ -17734,12 +17739,12 @@ function buildCustom1257(){let el=$('customScreen1257');
  '<div class="cs-equip">'+eq.filter(e=>!['ring1','ring2','amulet','badge'].includes(e.kind)).map(e=>{const v=itemVariant1261(e.id,e.kind==='weapon'?_sh1272.weapon:e.kind);const pos={helmet:'left:31%;top:0;width:38%;height:20%',armor:'left:24%;top:24%;width:52%;height:34%',cloak:'left:14%;top:16%;width:72%;height:58%;z-index:-1',gloves:'left:12%;top:42%;width:76%;height:20%',bracer:'left:12%;top:40%;width:76%;height:20%',boots:'left:22%;bottom:0;width:56%;height:20%',greaves:'left:22%;bottom:2%;width:56%;height:22%',weapon:'right:-14%;top:30%;width:62%;height:34%;transform:rotate('+(_cls1272==='gunner'?-18:14)+'deg)',offhand:'left:-10%;top:32%;width:44%;height:34%'}[e.kind]||'display:none';return '<span class="cs-eq1261" title="'+e.slot+'" style="'+pos+';background-image:url(assets/items-'+({w:'weapons',w2:'weapons2',w3:'weapons3',w4:'weapons4',a:'armor',a2:'armor2',a3:'armor3',a4:'armor4',m:'materials',m2:'materials2',m3:'materials3',m4:'materials4',r:'relics',r2:'relics2',r3:'relics3',w5:'weapons5',a5:'armor5',m5:'materials5',r4:'relics4'}[v.sheet])+(v.sheet.endsWith('5')||v.sheet==='r4'?'-v1265.webp?v=1318':v.sheet.endsWith('4')||v.sheet==='r3'?'-v1264.webp?v=1318':v.sheet.endsWith('3')||v.sheet==='r2'?'-v1263.webp?v=1318':v.sheet.endsWith('2')||v.sheet==='r'?'-v1262.webp?v=1318':'-v1261.webp?v=1318')+');background-position:'+(v.cell%8)*100/7+'% '+Math.floor(v.cell/8)*100/7+'%;filter:hue-rotate('+v.hue+'deg) saturate(1.12) drop-shadow(0 4px 6px #000)"></span>'}).join('')+'</div>'+
  '<div class="cs-rotate"><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('back')+'</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+' چرخاندن</button><button class="cs-chip" onclick="rotateCustom1257()">'+uiIcon1259('rotate')+'</button></div></div>'+
  '<div class="cs-right">'+right+'</div></div>'+
- '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(($('heroNameInput')||{}).value||S.heroName||'')+'">'+
+ '<div class="cs-bottom"><span>'+uiIcon1259('feather','#ffd75e')+'</span><input id="csName1257" maxlength="20" placeholder="نام قهرمان…" value="'+escHtml(_prevName1536!=null?_prevName1536:(($('heroNameInput')||{}).value||S.heroName||''))+'">'+
  '<button class="cs-chip" onclick="randomCustom1257()">'+uiIcon1259('dice')+'</button>'+
  ['بدون','گردنبند','گوشواره','تاج','ماسک','حلقه','شنل'].map(o=>'<button class="cs-chip'+(cu.accessories===o?' sel':'')+'" onclick="setCustom1257(\'accessories\',\''+o+'\')">'+uiIcon1259({بدون:'cancel',گردنبند:'amulet',گوشواره:'gem',تاج:'crown',ماسک:'face',حلقه:'ring',شنل:'cloak'}[o])+' '+o+'</button>').join('')+
  '<button class="cs-chip" onclick="randomCustom1257()">'+uiIcon1259('dice')+' تصادفی</button><button class="cs-chip" onclick="resetCustom1257()">'+uiIcon1259('reset')+' بازنشانی</button>'+
  '<button class="cs-gold" onclick="confirmCustom1257()">'+uiIcon1259('confirm')+' تأیید</button></div>';
- el.classList.add('on')}
+ el.classList.add('on');const _r1536=document.querySelector('.cs-right');if(_r1536&&_prevScroll1536)_r1536.scrollTop=_prevScroll1536}
 window.openCustom1257=function(mode){if(mode!=='create'){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.');return} /* v1265 creation-only */csMode1257=mode||'edit';buildCustom1257()};
 const _renderCreate1257=renderCreate;renderCreate=function(){_renderCreate1257();
  const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+uiIcon1259('race','#ffd75e')+' '+r[1]+'</button>').join(' ');

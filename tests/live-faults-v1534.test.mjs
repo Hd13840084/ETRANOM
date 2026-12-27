@@ -1,7 +1,7 @@
 import assert from 'node:assert';import fs from 'node:fs';import vm from 'node:vm';
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8');
 const city=fs.readFileSync('assets/city-interiors-v848.js','utf8'),settle=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1535'"));
+assert(main.includes("BUILD='2026-12-27-etranom-v1536'"));
 const fn=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
 const badgeText1481=vm.runInNewContext(fn+';badgeText1481');
 assert.equal(badgeText1481(88,87,72,11.5,144,'v1534',0.4),'FPS 88 ~87 ↓72\nتوان 87 • سقف 144 • 11.5+0.4ms • v1534');
