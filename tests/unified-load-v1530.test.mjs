@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8');
+assert(idx.includes('loadProgress1530'),'honest progress element');
+assert(!idx.includes('waitEntry1407'),'loader not gated on entry');
+assert(idx.includes('__unifiedLoad1530')&&idx.includes('__coreLoad1530'));
+assert(main.includes('unifiedWaitMs'),'entry waits unified load');
+assert(!main.includes("fillText('🏰 شهر خاکستر در حال بارگذاری"),'no city loading overlay');
+assert(!main.includes("در حال بارگذاری…',cam.x,cam.y)"),'no region loading overlay');
+assert(main.includes("BUILD='2026-12-27-etranom-v1530'"));
+console.log('unified-load-v1530 PASS');
