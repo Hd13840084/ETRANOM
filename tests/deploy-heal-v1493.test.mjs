@@ -1,8 +1,8 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),hdr=fs.readFileSync('_headers','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1503'"),'build v1493');
-assert(idx.includes('content="2026-12-27-etranom-v1503"'),'meta v1493');
-assert(idx.includes('assets/main.js?v=1503'),'main query v1493');
+assert(main.includes("BUILD='2026-12-27-etranom-v1504'"),'build v1493');
+assert(idx.includes('content="2026-12-27-etranom-v1504"'),'meta v1493');
+assert(idx.includes('assets/main.js?v=1504'),'main query v1493');
 assert(idx.includes('__deployHeal1493')&&idx.includes("cache:'no-store'")&&idx.includes('sessionStorage'),'self-heal guarded no-store');
 assert(idx.includes('tries>=20'),'bounded polling, no loop');
 assert(sw.includes("CACHE='etranom-assets-v1493'"),'sw cache bump');

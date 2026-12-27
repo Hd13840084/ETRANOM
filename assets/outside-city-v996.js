@@ -8863,6 +8863,12 @@ v1022 Eron bridges still warped/unnatural, too few,
           outcome1063=false;
           break;
         }
+        /* v1504 item9: direct market RPC never invalidated the
+           15s panel cache (the original mktRpc did), so after a
+           listing/buy the refreshed panel served the pre-action
+           body: own listing invisible, item count stale until
+           reload. Drop the cache before the refresh. */
+        window.__mktCache1250=null;
         if(accountCurrent502(uid)&&
            typeof panelKind486!=='undefined'&&
            panelKind486==='market'&&
@@ -11764,6 +11770,7 @@ v1022 Eron bridges still warped/unnatural, too few,
         if(typeof toast==='function')toast(impossible1086);
         return Promise.resolve(false)}
       const snap=applyMarket1050(name,args);
+      window.__mktCache1250=null; /* v1504 tap itself stales the cached panel body */
       if(snap)mktPending1050.push(snap);
       instantOk1050(ok);
       /* v1062 journal the tap with its rollback snapshot

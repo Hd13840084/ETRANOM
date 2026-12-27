@@ -1,0 +1,6 @@
+# v1504 item9 market panel stale after listing/buy (2026-12-27 Tehran)
+Fault (disposable proof, before): listing a potion escrowed it instantly (pot 4->3, success toast) and the server row existed, but the market panel kept serving the pre-action body — «آگهی فعالی نداری», form still «داری: ۴» — until reload, when the listing appeared.
+Root: showMarket caches its body 15s (__mktCache1250); the original mktRpc invalidated it, but the direct-RPC replacement in outside-city-v996 (and the instant-tap wrapper) never did, so the post-action showMarket(mktTab) refresh was a cache hit on the stale body.
+Fix: drop __mktCache1250 on the instant tap and again before the post-RPC panel refresh. No new SQL, no extra button.
+Disposable after: buy potion coins 100->70 pot 3->4 same frame; guild daily +80 coins/+30 xp once (repeat no double grant); market list pot 4->3 and panel immediately shows own listing ×۱ @۳۵ with cancel + form «داری: ۳»; create guild; reload same hero coins150 pot3 xp30 guild+listing persisted, online badge «آنلاین • ۱ بازیکن», badge v1504 no mark.
+Honest gaps item9: two-account market buy/trade/auction settle and phone proof still owed, NOT ticked (ticks only on Eron per-stage approval).
