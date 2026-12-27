@@ -305,6 +305,7 @@ func _ready() -> void:
 		g.modulate = Color(0.6, 0.9, 1, 0.8)
 		add_child(g)
 		spray.append([g, rng.randf(), rng.randf_range(-46, 46)])
+	_build_identity()
 	_build_living_extras()
 	_build_hud()
 	_update_culling()
@@ -336,6 +337,59 @@ func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, t
 	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(g)
 	return g
+
+
+# Exterior identity per building: sign plaque with service icon + name,
+# themed awning strip and lantern colour at the front door. Interior
+# services stay inside the building; nothing service-like is outside
+# except the logical sign, awning and door lantern.
+const THEME_COLORS := [
+	Color(1, 0.45, 0.20), Color(0.25, 0.95, 0.75), Color(1, 0.80, 0.45),
+	Color(0.65, 0.45, 1), Color(0.30, 0.65, 1), Color(1, 0.55, 0.15),
+	Color(0.35, 0.95, 0.55), Color(0.85, 0.65, 0.35), Color(1, 0.35, 0.35),
+	Color(0.40, 0.60, 1), Color(0.80, 0.45, 1),
+]
+func _build_identity() -> void:
+	for i in BUILDINGS.size():
+		var door: Vector2 = BUILDINGS[i][4]
+		var theme: Color = THEME_COLORS[i]
+		var root := Node2D.new()
+		root.position = door + Vector2(0, -168)
+		root.z_index = 3900
+		add_child(root)
+		# wooden sign plaque
+		var plaque := Polygon2D.new()
+		plaque.polygon = PackedVector2Array([Vector2(-118, -34), Vector2(118, -34), Vector2(118, 34), Vector2(-118, 34)])
+		plaque.color = Color(0.16, 0.10, 0.20, 0.92)
+		root.add_child(plaque)
+		var rim := Line2D.new()
+		rim.points = PackedVector2Array([Vector2(-118, -34), Vector2(118, -34), Vector2(118, 34), Vector2(-118, 34), Vector2(-118, -34)])
+		rim.width = 4.0
+		rim.default_color = theme
+		root.add_child(rim)
+		var icon := Sprite2D.new()
+		icon.texture = load("res://assets/city1596/" + BUILDING_IDS[i] + ".png")
+		icon.scale = Vector2.ONE * 0.42
+		icon.position = Vector2(82, 0)
+		root.add_child(icon)
+		var name_label := _label(root, BUILDINGS[i][0], Vector2(-24, 0), 27)
+		name_label.z_index = 5
+		# themed awning strip above the front door
+		var awning := Polygon2D.new()
+		awning.polygon = PackedVector2Array([door + Vector2(-86, -118), door + Vector2(86, -118), door + Vector2(70, -92), door + Vector2(-70, -92)])
+		awning.color = Color(theme.r, theme.g, theme.b, 0.88)
+		awning.z_index = 3800
+		add_child(awning)
+		# door lanterns in the building theme colour
+		for side in [-1.0, 1.0]:
+			var lamp := Sprite2D.new()
+			lamp.texture = GLOW
+			lamp.position = door + Vector2(side * 78.0, -72)
+			lamp.scale = Vector2.ONE * 0.55
+			lamp.z_index = 3850
+			lamp.modulate = Color(theme.r, theme.g, theme.b, 0.75)
+			add_child(lamp)
+			glows.append(lamp)
 
 func _build_living_extras() -> void:
 	# Chimney smoke rising from smithy, inn, market, stable and clinic.
@@ -500,7 +554,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1571'},location.origin)}")
+		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1572'},location.origin)}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
