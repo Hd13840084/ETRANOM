@@ -89,7 +89,7 @@
       const br=mob&&mob.bossRoom?{...mob.bossRoom}:null;
       _bv744(mob,ee);
       if(br&&scene==='bossroom'&&!bossRoom)
-        bossRoom={...br,def:bossRoomDef(br.r,br.zi,br.kind),
+        bossRoom={...br,def:bossRoomDef(br.r,br.zi,br.kind),defeated1251:true, /* v1524 never resurrect alive boss */
           x:1024,y:620,phase:0,state:'roam',t:0,alert:0};
     };
   }

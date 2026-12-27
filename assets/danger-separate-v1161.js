@@ -16231,11 +16231,11 @@ startBattle=function(mob){
     const existing=RT.foes.find(f=>!f.dead&&((ent&&f.ent===ent)||(mob&&f.mob===mob)));
     if(existing){RT.target=existing;return existing}
     const f=addFoe1255(makeFoe1255(mob,ent,kind));
-    if(mob&&Array.isArray(mob.packMates)&&typeof livingByScene!=='undefined'){
-      for(const pid of mob.packMates.slice(0,8)){
+    if(mob&&(Array.isArray(mob.packMateIds)||Array.isArray(mob.packMates))&&typeof livingByScene!=='undefined'){ /* v1524 pack mates are ids, names never match */
+      for(const pid of (mob.packMateIds||mob.packMates).slice(0,8)){
         let pe=null;for(const k in livingByScene){pe=(livingByScene[k]||[]).find(v=>v.id===pid);if(pe)break}
         if(pe&&!RT.foes.some(o=>o.ent===pe)){
-          const pm=Object.assign({},mob,{mob:(pe.def&&pe.def.name)||mob.mob,packMates:[],livingId:pid,def:pe.def});
+          const pm=Object.assign({},mob,{mob:(pe.def&&pe.def.name)||mob.mob,packMates:[],packMateIds:[],livingId:pid,def:pe.def});
           const pf=makeFoe1255(pm,pe,'living');pf.hp=Math.round(pf.max*.7);pf.max=pf.hp;RT.foes.push(pf);
         }
       }
@@ -16342,7 +16342,7 @@ function killFoe1255(f){
   const p=foePos1255(f),mob=f.mob,ee=f.ee,he=heroStats();
   const death1516=deathStyle1516(f);f.death1516=death1516;
   if(f.ent){f.ent.deadAt=Date.now();f.ent.death1516=death1516}
-  if(!f.ent||f.kind==='virtual'){RT.corpses.push({x:p.x,y:p.y,mob:f.mob,
+  if(!f.ent||f.kind==='virtual'||f.kind==='boss'){RT.corpses.push({x:p.x,y:p.y,mob:f.mob, /* v1524 boss corpse lingers 12s like others */
     dir:hero.x>p.x?1:-1,death1516,t0:Date.now(),sceneKey:scene});
     if(RT.corpses.length>24)RT.corpses.splice(0,RT.corpses.length-24)}
   /* v1516 corpse lingers 12s with own fall style, never instant vanish */
@@ -16398,6 +16398,10 @@ window.rtCast1255=function(key){
   const f=RT.target&&!RT.target.dead?RT.target:nearestFoe1255(560);
   if(!sk.heal&&!f)return toast('اول روی هیولا بزن تا هدف شود.');
   if(f)RT.target=f;
+  if(sk.mult&&f){const _p=foePos1255(f),_d=dist1255(hero.x,hero.y,_p.x,_p.y),_r=(sk.range||340)+(f.kind==='boss'?26:0); /* v1524 skill range enforced, no mana/cd burned out of range */
+    if(_d>_r){face1255(_p.x,_p.y);hero.lastInput1253=Date.now();
+      if(typeof moveTarget!=='undefined')moveTarget={x:_p.x-(_p.x-hero.x)/_d*_r*.8,y:_p.y-(_p.y-hero.y)/_d*_r*.8};
+      return toast('هدف دور است؛ به سویش می‌روی، وقتی در برد بود مهارت را بزن.')}}
   S.mp-=sk.mana;RT.cd[key]=t+sk.cd;hero.lastInput1253=Date.now();
   const finish=()=>{
     RT.cast=null;hero.castDur1392=0;hero.actionT=.45; /* v1392 cast1392 release frame syncs with projectile spawn in finish */
@@ -16497,7 +16501,7 @@ function gateCanvases1424(){ /* v1478 fps1478 leak/decay hunt: gate ran querySel
  const _info=typeof sceneInfo==='function'?sceneInfo():null;
  const _zone=combatScene1503(); /* v1503 bossroom + v1505 sky danger: battle overlay canvas attaches there too, never in Sky City/safe scenes */
  const _node=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
- const _busy=!!(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target);
+ const _busy=!!(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target||(RT.corpses&&RT.corpses.length)); /* v1524 corpse keeps overlay */
  const _wantBattle=_zone&&_busy;
  window.__overlayHidden1419=!_wantBattle;
  if(RT.oc){if(_wantBattle){if(!RT.oc.isConnected)document.body.appendChild(RT.oc);if(RT.oc.style.display)RT.oc.style.display=''}else if(RT.oc.isConnected)RT.oc.remove()}
@@ -16568,7 +16572,7 @@ function tick1255(){
     RT.nums=RT.nums.filter(n=>n.t<1.15);
     for(const e of RT.fx)e.t+=dt;RT.fx=RT.fx.filter(e=>e.t<e.life);
     RT.shake=Math.max(0,RT.shake-dt*26);
-    const busy1256=RT.foes.length||RT.target||RT.cast||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length;
+    const busy1256=RT.foes.length||RT.target||RT.cast||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||(RT.corpses&&RT.corpses.length);
     if(busy1256||RT.overlayDirty1256)drawOverlay1255();
     if(t-(RT.barT1256||0)>.25){RT.barT1256=t;updateBar1255()} /* v1265 FPS: HUD DOM max ~8Hz even in combat */ /* v1256 idle city: no full-screen clear / DOM bar work every frame (FPS3) */
   }catch(e){}
