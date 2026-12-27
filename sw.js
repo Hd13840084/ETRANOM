@@ -33,11 +33,23 @@ self.addEventListener('fetch',e=>{
        key first, plain stored copy only for unversioned requests so a
        changed module is never served stale before the fresh download. */
     e.respondWith(caches.open(CONTENT1588).then(async c=>{
-      let hit=await c.match(e.request);
+      /* v1590 one stored copy per file under its content hash; the map
+         entry resolves plain/versioned requests to that single copy. */
+      let hit=null;
+      try{const now=Date.now();
+        if(!self.__map1590||now-(self.__mapAt1590||0)>30000){
+          const mr=await c.match('etranom-content-map-v1');
+          self.__map1590=mr?await mr.json().catch(()=>null):null;
+          self.__mapAt1590=now}
+        const hk=self.__map1590&&(self.__map1590[u.pathname+u.search]||self.__map1590[u.pathname]);
+        if(hk)hit=await c.match(hk);
+      }catch(_){}
+      if(!hit)hit=await c.match(e.request);
       if(!hit&&!u.search.includes('v='))hit=await c.match(u.pathname,{ignoreSearch:true});
       if(hit&&valid1416(u,hit))return hit;
       const res=await fetch(e.request);
-      if(valid1416(u,res)){try{await c.put(u.pathname,res.clone())}catch(_){}}
+      if(valid1416(u,res)&&self.__map1590&&self.__map1590[u.pathname]){
+        try{await c.put(self.__map1590[u.pathname],res.clone())}catch(_){}}
       return res}).catch(()=>fetch(e.request)));
     return;
   }
