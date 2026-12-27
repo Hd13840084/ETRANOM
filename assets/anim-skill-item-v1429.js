@@ -271,6 +271,7 @@ function timeline1494(sa){const sig=hash((sa&&sa.id)+'|'+(sa&&sa.shape)+'|'+(sa&
  return {sig,dirSign:sig>.5?1:-1,antiEnd,relEnd,impactEnd:Math.min(.92,relEnd+.08+((sig*13)%1)*.08),
   amp:.6+sig*.7,spin:(((sig*17)%1)-.5)*1.6,trail:2+Math.floor(sig*6),arc:.4+((sig*23)%1)*1.2,
   key:[antiEnd,relEnd].map(v=>v.toFixed(3)).join('/')+'/'+(2+Math.floor(sig*6))}}
+let _lastHp1519=null,_hitUntil1519=0,_hitDir1519=1; /* v1519 hero hit reaction state */
 const prev=(typeof drawHero==='function')?drawHero:null;
 window.__anim1429={races:30,walkFrames:120,runFrames:120,attackFrames:120,idleFrames:120,
  skillSignature:true,timeline1494,skillTimeline1494:true,itemWorn:true,customization:true,rectangleGun:false,shieldGunner:false,
@@ -322,6 +323,13 @@ drawHero=function(alpha){
   const bob=moving?-Math.abs(Math.sin(frame*Math.PI*2))*(run?5:2.6):Math.sin(frame*Math.PI*2)*.7;
   const atk=hero.actionT>0?Math.sin((1-hero.actionT/.45)*Math.PI):0;
   const dir=hero.dir<0?-1:1;
+  /* v1519 hero dedicated hit animation: HP drop -> 420ms flinch,
+     recoil away from facing, lean back, red impact ring; final draw
+     previously ignored hit entirely (only pose signature knew). */
+  if(_lastHp1519!==null&&S.hp<_lastHp1519){_hitUntil1519=now+420;_hitDir1519=dir}
+  _lastHp1519=S.hp;
+  const hitP=now<_hitUntil1519?Math.sin((1-(_hitUntil1519-now)/420)*Math.PI):0;
+  window.__heroHit1519={active:hitP>0,p:+hitP.toFixed(3)};
   const lunge=atk*10+(sp?sp.lunge:0);
   alpha=1; /* v1446 opaque guarantee: entrance/depth alpha never ghosts the body; v1441 green opaque preserved */
   x.save();x.globalAlpha=alpha;
@@ -340,8 +348,8 @@ drawHero=function(alpha){
   wa1501.glows.forEach((g,i)=>{x.save();x.globalAlpha=.34-i*.08;
    x.strokeStyle=g;x.lineWidth=2;x.beginPath();
    x.ellipse(hero.x,hero.y-3.5-i*1.6,23+i*3.5,5+i*1.1,0,0,7);x.stroke();x.restore()});
-  x.translate(hero.x+dir*lunge,hero.y+bob-(sp?sp.raise*.25:0)-wa1501.lift);
-  x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0));
+  x.translate(hero.x+dir*lunge-_hitDir1519*hitP*9,hero.y+bob-(sp?sp.raise*.25:0)-wa1501.lift-hitP*3);
+  x.rotate((moving?sw*.0022:0)+(run?.05:0)*dir+atk*.06*dir+(sp?sp.lean*dir:0)-_hitDir1519*hitP*.14);
   x.scale(dir*wa1501.scale,wa1501.scale); /* v1501 feet-anchored: worn scale changes whole character, feet stay grounded */
   try{if(x.filter&&x.filter!=='none')x.filter='none'}catch(_){} /* v1475 filter state write per hero frame forces raster state flush */ /* v1446 no colour wash on body: race identity colour exact (orc stays green, never turquoise); customization colours live in features */
   /* v1465 no synthetic behind features */
@@ -361,6 +369,8 @@ drawHero=function(alpha){
   drawFeatures1442(d1442,W,H,now,'behind',0); /* v1517 wings/tail/cloak actually drawn */
   {x.drawImage(_body1517,0,0,_body1517.width,_body1517.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */
   drawFeatures1442(d1442,W,H,now,'front',0); /* v1517 ears/horns/crown actually drawn */
+  if(hitP>0){x.save();x.globalAlpha=.55*hitP;x.strokeStyle='#ff5252';x.lineWidth=3;
+   x.beginPath();x.ellipse(0,-H*.55,W*.62,H*.52,0,0,7);x.stroke();x.restore()}
   /* v1465 no synthetic horns over painted head */
   /* v1465 no synthetic front features */
   drawUse1444(W,H,now);
