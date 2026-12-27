@@ -2,14 +2,14 @@ import assert from 'node:assert';import fs from 'node:fs';
 const mod=fs.readFileSync('assets/outside-redesign-v1580.js','utf8');
 const idx=fs.readFileSync('index.html','utf8');
 const main=fs.readFileSync('assets/main.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1580.json','utf8'));
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1581.json','utf8'));
 // wired after outside city module, one version everywhere
-assert(idx.indexOf('outside-redesign-v1580.js?v=1580')>
+assert(idx.indexOf('outside-redesign-v1580.js?v=1581')>
   idx.indexOf('outside-city-v996.js'),'module after v996');
-assert(idx.includes('content="2026-12-28-etranom-v1580"'),'meta v1580');
-assert(idx.includes('assets/main.js?v=1580'),'main tag v1580');
-assert(main.includes("BUILD='2026-12-28-etranom-v1580'"),'BUILD v1580');
-assert(man.count===391&&man.files.some(f=>
+assert(idx.includes('content="2026-12-28-etranom-v1581"'),'meta v1581');
+assert(idx.includes('assets/main.js?v=1581'),'main tag v1581');
+assert(main.includes("BUILD='2026-12-28-etranom-v1581'"),'BUILD v1581');
+assert(man.count===392&&man.files.some(f=>
   f.u==='assets/outside-redesign-v1580.js'),'manifest whole content');
 // stub canvas + globals, run module at forced night and day
 let glows=0,fills=0;

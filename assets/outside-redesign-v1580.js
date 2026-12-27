@@ -21,11 +21,26 @@
   function hash1580(a,b){let n=(a*374761393+b*668265263)^0x5bf03635;
     n=(n^(n>>13))*1274126177;return ((n^(n>>16))>>>0)/4294967295}
   function glow1580(px,py,r,color,alpha){
-    const g=x.createRadialGradient(px,py,0,px,py,r);
-    g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');
+    /* v1581 sharp real light: bright defined core, tight steep halo,
+       defined light pool on the ground below. No blur blob. */
+    const rr=r*0.66;
+    const g=x.createRadialGradient(px,py,0,px,py,rr);
+    g.addColorStop(0,'rgba(255,252,238,1)');
+    g.addColorStop(0.10,color);
+    g.addColorStop(0.38,color.replace(/,[\d.]+\)$/,',.34)'));
+    g.addColorStop(0.72,color.replace(/,[\d.]+\)$/,',.10)'));
+    g.addColorStop(1,'rgba(0,0,0,0)');
     x.save();x.globalAlpha=alpha;
     x.globalCompositeOperation='lighter';
-    x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();
+    x.fillStyle=g;x.beginPath();x.arc(px,py,rr,0,7);x.fill();
+    x.fillStyle='rgba(255,255,246,.98)';
+    x.beginPath();x.arc(px,py,Math.max(2.2,r*0.035),0,7);x.fill();
+    x.translate(px,py+r*0.52);x.scale(1,0.42);
+    const pg=x.createRadialGradient(0,0,0,0,0,r*0.78);
+    pg.addColorStop(0,color.replace(/,[\d.]+\)$/,',.30)'));
+    pg.addColorStop(0.65,color.replace(/,[\d.]+\)$/,',.13)'));
+    pg.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=pg;x.beginPath();x.arc(0,0,r*0.78,0,7);x.fill();
     x.restore();
   }
   function lamp1580(px,py,dark,accent,scale){
@@ -53,8 +68,10 @@
   function window1580(px,py,w,h,dark){
     if(dark<=.08)return;
     x.save();
-    x.fillStyle='rgba(255,205,110,'+(.92*dark)+')';
+    x.fillStyle='rgba(255,196,92,'+(.94*dark)+')';
     x.fillRect(px-w/2,py-h/2,w,h);
+    x.fillStyle='rgba(255,238,190,'+(.9*dark)+')';
+    x.fillRect(px-w/2+2,py-h/2+2,w-4,h*0.36);
     x.strokeStyle='rgba(90,50,20,'+(.9*dark)+')';x.lineWidth=2;
     x.strokeRect(px-w/2,py-h/2,w,h);
     x.beginPath();x.moveTo(px,py-h/2);x.lineTo(px,py+h/2);

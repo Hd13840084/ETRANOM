@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+const city=fs.readFileSync('godot/scripts/ash_city.gd','utf8');
+const settle=fs.readFileSync('assets/settlements-deep-v1581.js','utf8');
+const outside=fs.readFileSync('assets/outside-redesign-v1580.js','utf8');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1581.json','utf8'));
+const ok=(c,m)=>{if(!c)throw new Error(m)};
+ok(city.includes('light_sharp.png')&&city.includes('light_pool.png'),'sharp textures');
+ok(city.includes('_build_identity()'),'identity connected');
+ok(city.includes('add_window')&&city.includes('add_pool'),'windows+pools');
+ok(settle.includes('sharp(')&&settle.includes('pool(')&&settle.includes('win('),'settlement sharp');
+ok(outside.includes('sharp real light'),'outside sharp');
+ok(man.count===392,'manifest 392');
+console.log('SHARP1581 PASS manifest',man.count,(man.totalBytes/1048576).toFixed(1)+'MB');

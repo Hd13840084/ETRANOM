@@ -10,7 +10,9 @@ extends Node2D
 const W := 4096.0
 const H := 2304.0
 var FONT := preload("res://assets/font-fa.ttf")
-var GLOW := preload("res://assets/city1594/glow.png")
+var GLOW := preload("res://assets/light_sharp.png")
+var SHARP := preload("res://assets/light_sharp.png")
+var POOL := preload("res://assets/light_pool.png")
 var PETAL := preload("res://assets/city1594/petal.png")
 var BIRD := preload("res://assets/city1595/bird.png")
 var BUTTERFLY := preload("res://assets/city1595/butterfly.png")
@@ -310,6 +312,7 @@ func _ready() -> void:
 		spray.append([g, rng.randf(), rng.randf_range(-46, 46)])
 	# Approved design already carries exterior identity signs; no duplicate plaques.
 	_build_living_extras()
+	_build_identity()
 	_build_night()
 	_build_hud()
 	_update_culling()
@@ -479,44 +482,81 @@ func _night_factor() -> float:
 	return clampf((glow_boost - 0.55) / 4.85, 0.0, 1.0)
 
 func _build_night() -> void:
-	# Eron night redesign: fully dark blue-purple city, every light lit.
-	# Separate additive light entities: building windows, wall torches,
-	# gate crystals, fountain and river reflections, moon and stars.
+	# v1581 real sharp lights (Eron: lights were blurry/unreal): bright
+	# defined core, tight natural halo (steep falloff texture), light
+	# pool on the ground, sharp lit window rectangles with frames,
+	# wall wash, thin river reflection streaks. No big soft blobs.
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var add_light := func(pos: Vector2, scale_value: float, tint: Color, base_a: float) -> void:
-		var g := _ambient_sprite(GLOW, pos, scale_value, 3260, tint)
+		var g := _ambient_sprite(SHARP, pos, scale_value, 3260, tint)
 		g.material = add_mat
 		night_lights.append([g, base_a, rng.randf() * TAU])
-	# lit windows + door lanterns for all 11 buildings
+	var add_pool := func(pos: Vector2, scale_value: float, tint: Color, base_a: float) -> void:
+		var g := _ambient_sprite(POOL, pos, scale_value, 3255, tint)
+		g.material = add_mat
+		night_lights.append([g, base_a, rng.randf() * TAU])
+	var add_window := func(pos: Vector2, w: float, h: float, tint: Color) -> void:
+		var poly := Polygon2D.new()
+		poly.position = pos
+		poly.polygon = PackedVector2Array([Vector2(-w, -h), Vector2(w, -h), Vector2(w, h), Vector2(-w, h)])
+		poly.color = Color(tint.r, tint.g, tint.b, 0.0)
+		poly.z_index = 3258
+		add_child(poly)
+		night_lights.append([poly, 0.92, rng.randf() * TAU])
+		var frame := Line2D.new()
+		frame.position = pos
+		frame.points = PackedVector2Array([Vector2(0, -h), Vector2(0, h)])
+		frame.width = 3.0
+		frame.default_color = Color(0.12, 0.08, 0.05, 0.0)
+		frame.z_index = 3259
+		add_child(frame)
+		night_lights.append([frame, 0.85, 0.0])
+	# lit windows + door lanterns + ground pools for all 11 buildings
 	for b in BUILDINGS:
 		var door: Vector2 = b[4]
 		var rect: Rect2 = b[5]
-		add_light.call(door + Vector2(-120, -150), 2.1, Color(2.2, 1.35, 0.55, 0.0), 0.98)
-		add_light.call(door + Vector2(120, -150), 2.1, Color(2.2, 1.35, 0.55, 0.0), 0.98)
-		add_light.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 2.7, Color(2.1, 1.3, 0.55, 0.0), 0.95)
-		add_light.call(door + Vector2(0, -60), 2.3, Color(2.4, 1.55, 0.65, 0.0), 1.0)
-	# wall torches all around the circular wall
+		add_window.call(door + Vector2(-120, -150), 22.0, 30.0, Color(1.0, 0.72, 0.34))
+		add_window.call(door + Vector2(120, -150), 22.0, 30.0, Color(1.0, 0.72, 0.34))
+		add_window.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 24.0, 32.0, Color(1.0, 0.76, 0.38))
+		add_light.call(door + Vector2(-120, -150), 0.85, Color(1.7, 1.05, 0.45, 0.0), 0.95)
+		add_light.call(door + Vector2(120, -150), 0.85, Color(1.7, 1.05, 0.45, 0.0), 0.95)
+		add_light.call(door + Vector2(0, -60), 1.0, Color(1.9, 1.2, 0.5, 0.0), 1.0)
+		add_pool.call(door + Vector2(0, 26), 1.7, Color(1.3, 0.85, 0.4, 0.0), 0.9)
+		add_pool.call(door + Vector2(0, -120), 1.4, Color(1.2, 0.78, 0.38, 0.0), 0.75)
+	# wall torches: sharp flame core + wash pool on wall/ground
 	for i in range(28):
 		var a := i * TAU / 28.0
 		var pos := Vector2(W / 2.0 + cos(a) * 1860.0, 1140.0 + sin(a) * 1020.0)
-		add_light.call(pos, 1.9, Color(2.4, 1.4, 0.55, 0.0), 1.0)
-	# gate + tower crystals, purple
+		add_light.call(pos, 0.8, Color(1.9, 1.1, 0.45, 0.0), 1.0)
+		add_pool.call(pos + Vector2(0, 42), 1.1, Color(1.05, 0.66, 0.3, 0.0), 0.7)
+	# gate + tower crystals, purple, defined core
 	for pos in [Vector2(2048, 200), Vector2(2048, 1960), Vector2(360, 1000), Vector2(3760, 1000), Vector2(1510, 260), Vector2(2910, 220)]:
-		add_light.call(pos, 3.0, Color(1.6, 0.8, 2.8, 0.0), 1.0)
-	# fountain blue light + river reflections
-	add_light.call(Vector2(2048, 900), 5.0, Color(0.7, 1.35, 2.7, 0.0), 1.0)
+		add_light.call(pos, 1.25, Color(1.25, 0.62, 2.1, 0.0), 1.0)
+		add_pool.call(pos + Vector2(0, 60), 1.3, Color(0.62, 0.34, 1.05, 0.0), 0.65)
+	# fountain: bright crystal core + defined pool on plaza and water
+	add_light.call(Vector2(2048, 900), 1.9, Color(0.62, 1.1, 2.1, 0.0), 1.0)
+	add_pool.call(Vector2(2048, 980), 2.6, Color(0.4, 0.72, 1.35, 0.0), 0.75)
+	# river: thin sharp reflection streaks, not blobs
 	for pos in RIVER:
-		add_light.call(pos + Vector2(0, 30), 1.7, Color(0.65, 1.15, 2.4, 0.0), 0.98)
-	# street lamps already in glows; stars over the dark edges + moon
+		var streak := Polygon2D.new()
+		streak.position = pos + Vector2(0, 34)
+		streak.polygon = PackedVector2Array([Vector2(-52, -3), Vector2(52, -3), Vector2(38, 3), Vector2(-38, 3)])
+		streak.color = Color(0.55, 0.85, 1.5, 0.0)
+		streak.z_index = 3256
+		streak.material = add_mat
+		add_child(streak)
+		night_lights.append([streak, 0.8, rng.randf() * TAU])
+		add_light.call(pos + Vector2(0, 30), 0.7, Color(0.55, 0.95, 1.9, 0.0), 0.9)
+	# stars: tiny sharp points + moon with defined disc
 	for i in range(110):
 		var pos := Vector2(rng.randf_range(60, W - 60), rng.randf_range(40, H - 40))
-		var g := _ambient_sprite(GLOW, pos, rng.randf_range(0.05, 0.13), 3180, Color(1.4, 1.45, 1.8, 0.0))
+		var g := _ambient_sprite(SHARP, pos, rng.randf_range(0.04, 0.09), 3180, Color(1.3, 1.35, 1.7, 0.0))
 		g.material = add_mat
 		stars.append([g, rng.randf() * TAU])
-	moon_glow = _ambient_sprite(GLOW, Vector2(W - 430, 190), 2.6, 3170, Color(0.75, 0.85, 1.5, 0.0))
+	moon_glow = _ambient_sprite(SHARP, Vector2(W - 430, 190), 1.5, 3170, Color(0.62, 0.72, 1.25, 0.0))
 	moon_glow.material = add_mat
-	moon_core = _ambient_sprite(GLOW, Vector2(W - 430, 190), 0.85, 3175, Color(1.9, 1.95, 2.2, 0.0))
+	moon_core = _ambient_sprite(SHARP, Vector2(W - 430, 190), 0.55, 3175, Color(1.8, 1.85, 2.1, 0.0))
 	moon_core.material = add_mat
 
 
@@ -599,7 +639,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- • نسخه 1580"
+	fps_label.text = "فریم -- • نسخه 1581"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -859,7 +899,7 @@ func _process(delta: float) -> void:
 		# living light, staggered phases
 		for i in glows.size():
 			var g: Sprite2D = glows[i]
-			g.modulate.a = clampf(maxf((0.40 + 0.12 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, _night_factor() * 0.98), 0.0, 0.98)
+			g.modulate.a = clampf(maxf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, _night_factor() * 0.55), 0.0, 0.62)
 		for item in sparkles:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
@@ -937,7 +977,7 @@ func _process(delta: float) -> void:
 			g.visible = view.has_point(g.position)
 		var nf := _night_factor()
 		for item in night_lights:
-			var g: Sprite2D = item[0]
+			var g: Node2D = item[0]
 			g.modulate.a = clampf(float(item[1]) * nf * (0.88 + 0.12 * sin(time * 7.0 + float(item[2]))), 0.0, 0.98)
 			g.visible = nf > 0.02 and view.has_point(g.position)
 		for item in stars:
@@ -974,7 +1014,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d • نسخه 1580" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d • نسخه 1581" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
