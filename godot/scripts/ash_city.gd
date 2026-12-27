@@ -99,6 +99,10 @@ var joy_touch_active := false
 var joy_mouse_active := false
 var joy_touch_index := -1
 var joy_knob: Polygon2D
+var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
+var moved_since_press := 0.0
+var painted_reports := 0
+var render_cap_target := Vector2i.ZERO
 var joy_base: Polygon2D
 var joy_origin := Vector2(82, 494)
 var JOY_HOME := Vector2(82, 494)
@@ -213,8 +217,32 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	add_child(root)
 	return root
 
+func _apply_render_cap() -> void:
+	# v1589 FPS root: canvas_items rendered at full window/backing size;
+	# fill rate collapsed FPS on big/high-DPR screens (1920x1080 local
+	# 8.3 FPS vs 22 at 1024x576, same 177 draws). Cap rendered pixels to
+	# ~1024x576 keeping the exact window aspect (no bars, same view and
+	# detail); phone sizes under the cap render native.
+	var win := DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0:
+		return
+	var cap_px := 1024.0 * 576.0
+	var px := float(win.x * win.y)
+	var target := win
+	if px > cap_px:
+		var s := sqrt(cap_px / px)
+		target = Vector2i(maxi(320, int(win.x * s)), maxi(240, int(win.y * s)))
+	if target == render_cap_target:
+		return
+	render_cap_target = target
+	var root := get_tree().root
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
+	root.content_scale_size = target
+
 func _ready() -> void:
 	rng.seed = 1594
+	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
 	# buildings, roads, river, wall, hero, NPCs — without washing colours
 	# or touching layout/detail. CanvasModulate > 1 brightens every canvas
@@ -626,7 +654,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1587"
+	fps_label.text = "فریم -- - نسخه 1589"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -713,6 +741,7 @@ func _build_hud() -> void:
 	layer.add_child(knob)
 
 func _layout_hud() -> void:
+	_apply_render_cap()
 	var vp := get_viewport_rect().size
 	JOY_HOME = Vector2(82, vp.y - 82)
 	joy_center = JOY_HOME
@@ -733,10 +762,11 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1587'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1589'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if ready_sent <= 40: # v1587 painted sample repeats until parent surely saw a real frame
+		if painted_reports < 3: # v1589 full-frame GPU readback every 2s tanked FPS; parent latches ready, 3 reports are proof enough
+			painted_reports += 1
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -877,12 +907,26 @@ func _process(delta: float) -> void:
 		# v1587 short drag must move visibly even at 3-4 FPS: minimum
 		# speed factor, real-time distance, collision in <=20u substeps
 		# (old 20u/frame cap made movement crawl at low FPS, live v1585).
+		# v1589 axis-separated slide: a drag into the fountain/wall slides
+		# along it instead of looking completely ineffective (live v1587).
 		var speed_factor := maxf(move_dir.length(), 0.45)
 		var remaining := 430.0 * speed_factor * minf(delta, 0.5)
+		var before := hero.position
 		while remaining > 0.0:
 			var step_len := minf(remaining, 20.0)
-			hero.position = _collide(hero.position + move_dir.normalized() * step_len)
+			var step := move_dir.normalized() * step_len
+			hero.position = _collide(hero.position + Vector2(step.x, 0.0))
+			hero.position = _collide(hero.position + Vector2(0.0, step.y))
 			remaining -= step_len
+		moved_since_press += hero.position.distance_to(before)
+	elif pending_impulse.length() > 1.0:
+		# v1589 press+drag+release can land between two low-FPS frames;
+		# the latched impulse still moves the hero visibly next frames.
+		var step_len := minf(pending_impulse.length(), 430.0 * minf(delta, 0.5))
+		var step := pending_impulse.normalized() * step_len
+		hero.position = _collide(hero.position + Vector2(step.x, 0.0))
+		hero.position = _collide(hero.position + Vector2(0.0, step.y))
+		pending_impulse -= step
 	hero.z_index = int(hero.position.y) + 1606
 	var walking := move_dir.length() > 0.0
 	var bob := sin(time * (11.0 if walking else 2.2)) * (5.0 if walking else 1.6)
@@ -1057,7 +1101,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1587" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1589" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
@@ -1070,8 +1114,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and mb.position.distance_to(JOY_HOME) < 130.0:
+			if mb.pressed and mb.position.distance_to(JOY_HOME) < 170.0:
 				joy_mouse_active = true
+				moved_since_press = 0.0
 				joy_origin = mb.position
 				if joy_base:
 					joy_base.position = joy_origin
@@ -1086,8 +1131,9 @@ func _input(event: InputEvent) -> void:
 			_set_joy(mm.position)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.pressed and not joy_touch_active and st.position.distance_to(JOY_HOME) < 150.0:
+		if st.pressed and not joy_touch_active and st.position.distance_to(JOY_HOME) < 180.0:
 			joy_touch_active = true
+			moved_since_press = 0.0
 			joy_touch_index = st.index
 			joy_origin = st.position
 			if joy_base:
@@ -1113,6 +1159,8 @@ func _set_joy(pos: Vector2) -> void:
 		joy_vector = Vector2.ZERO
 
 func _reset_joy() -> void:
+	if joy_vector.length() > 0.08 and moved_since_press < 160.0:
+		pending_impulse = joy_vector.normalized() * (160.0 - moved_since_press)
 	joy_vector = Vector2.ZERO
 	joy_origin = JOY_HOME
 	if joy_base:
