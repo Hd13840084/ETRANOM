@@ -11,8 +11,8 @@ assert(d.includes('f.ent.hurtUntil=Date.now()+320'),'hit reaction');
 assert(d.includes('f.ent.atkUntil=Date.now()+450'),'monster attack anim');
 assert(d.includes('RT.corpses.push'),'virtual corpse');
 assert(d.includes('Date.now()-cp.t0<12000'),'corpse linger 12s');
-assert(ff.includes("state1516=dead1516?'dead':hurt1516?'hurt':atk1516?'attack'"),'draw states');
-assert(ff.includes('age1516>10'),'corpse fade after linger');
+assert(ff.includes("state1517=dead1517?'dead':hurt1517?'hurt':atk1517?'attack'"),'draw states');
+assert(ff.includes('age1517>10'),'corpse fade after linger');
 for(const p of ['../assets/region-ground-v251.js','../assets/region-masterpiece-v809.js'])
  assert(fs.readFileSync(new URL(p,import.meta.url),'utf8')
   .includes('Date.now()-e.deadAt<12000'),'region corpse draw '+p);

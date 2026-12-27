@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1481');
-assert(index.includes('assets/main.js?v=1516'),'main v1481');
-assert(index.includes('portrait-body-hud-v1440.js?v=1516'),'hud module v1481');
-assert(index.includes('content="2026-12-27-etranom-v1516"'),'meta v1481');
+assert(main.includes("BUILD='2026-12-27-etranom-v1517'"),'build v1481');
+assert(index.includes('assets/main.js?v=1517'),'main v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1517'),'hud module v1481');
+assert(index.includes('content="2026-12-27-etranom-v1517"'),'meta v1481');
 // badge visible text: extract and execute the real formatter
 const fnSrc=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
 const badgeText1481=vm.runInNewContext(fnSrc+';badgeText1481');
@@ -37,7 +37,7 @@ for(const [w,h] of sizes){
  const sk=Object.entries(m.slots);
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1516 circular buttons, clip-path touch */
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1517 circular buttons, clip-path touch */
    `${w}x${h} slots ${sk[i][0]}/${sk[j][0]} overlap`);
  }
  assert(m.slots.manual.w>m.slots.Q.w,'manual attack largest');

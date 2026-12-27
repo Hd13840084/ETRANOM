@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync('assets/main.js','utf8'),idx=fs.readFileSync('index.html','utf8'),out=fs.readFileSync('assets/outside-city-v996.js','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1505');
-assert(idx.includes('assets/outside-city-v996.js?v=1516'),'outside module cache-busted v1505');
+assert(main.includes("BUILD='2026-12-27-etranom-v1517'"),'build v1505');
+assert(idx.includes('assets/outside-city-v996.js?v=1517'),'outside module cache-busted v1505');
 // market panel 15s cache exists in main showMarket
 assert(main.includes('__mktCache1250'),'market panel cache present');
 // v1504: direct RPC refresh and instant tap both invalidate it

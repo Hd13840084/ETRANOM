@@ -12,7 +12,24 @@ function row1464(race,cu){const female=cu&&cu.gender==='زن';
  return /^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
  :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
  :/^(highelf|darkelf|angel|fairy|dryad|naga|kitsune|eagle|cat|rabbit|fox|deer|mushroom|ice|star)$/.test(race)?(female?2:0):0}
-const TINT1464={ice:'saturate(.80) brightness(1.07) hue-rotate(16deg)',lava:'saturate(1.18) brightness(1.02) hue-rotate(-8deg)',shadow:'saturate(.72) brightness(.86)',angel:'brightness(1.10) saturate(.92)',star:'brightness(1.06) saturate(1.05) hue-rotate(12deg)',dryad:'hue-rotate(18deg) saturate(1.05)',fairy:'brightness(1.08) saturate(1.08)',vampire:'saturate(.82) brightness(.94) hue-rotate(-10deg)'};
+const TINT1464={human:'saturate(1.02)',highelf:'brightness(1.05) saturate(.96) hue-rotate(6deg)',darkelf:'brightness(.92) saturate(.94) hue-rotate(14deg)',dwarf:'saturate(1.06) hue-rotate(-6deg)',orc:'saturate(1.10) hue-rotate(10deg)',goblin:'saturate(1.08) brightness(.98) hue-rotate(14deg)',troll:'brightness(1.06) saturate(.78) hue-rotate(18deg)',vampire:'saturate(.82) brightness(.94) hue-rotate(-10deg)',dragonkin:'saturate(1.12) hue-rotate(-12deg)',archdemon:'saturate(1.14) brightness(.94) hue-rotate(-16deg)',angel:'brightness(1.10) saturate(.92)',fairy:'brightness(1.08) saturate(1.08)',dryad:'hue-rotate(18deg) saturate(1.05)',naga:'hue-rotate(22deg) saturate(1.06)',kitsune:'hue-rotate(-18deg) saturate(1.08)',oni:'saturate(1.16) hue-rotate(-20deg)',minotaur:'saturate(1.05) brightness(.96) hue-rotate(-8deg)',lizard:'hue-rotate(26deg) saturate(1.04)',eagle:'brightness(1.04) hue-rotate(-14deg)',cat:'saturate(1.05) hue-rotate(-10deg)',rabbit:'brightness(1.07) saturate(.94)',bear:'saturate(1.04) brightness(.95) hue-rotate(-6deg)',wolf:'saturate(.88) brightness(.97)',fox:'hue-rotate(-22deg) saturate(1.12)',deer:'hue-rotate(-12deg) saturate(1.02)',mushroom:'hue-rotate(30deg) saturate(1.06)',ice:'saturate(.80) brightness(1.07) hue-rotate(16deg)',shadow:'saturate(.72) brightness(.86)',star:'brightness(1.06) saturate(1.05) hue-rotate(12deg)',lava:'saturate(1.18) brightness(1.02) hue-rotate(-8deg)'};
+const CLASSGRADE1517={warrior:'saturate(1.05)',paladin:'brightness(1.06) saturate(1.02)',monk:'hue-rotate(-14deg) saturate(1.04)',assassin:'brightness(.90) saturate(.92)',ranger:'hue-rotate(16deg) saturate(1.03)',gunner:'contrast(1.04)',wizard:'hue-rotate(18deg) saturate(1.06)',priest:'brightness(1.09) hue-rotate(8deg)',shaman:'hue-rotate(28deg) saturate(1.08)',summoner:'hue-rotate(-24deg) saturate(1.07)'};
+/* v1517 items4+6: combination baked once per exact key (race tint +
+   class grade + customization grade + worn-item hue) onto the exact
+   body cell, cached; per-frame filter never runs. Changing race,
+   class, any customization field or any worn item rebakes the whole
+   character design. Honest: composed exact cell, not separately
+   painted body per combination. */
+const _composed1517=new Map();
+function composed1517(base,key,filter){
+ if(_composed1517.has(key))return _composed1517.get(key);
+ const c=document.createElement('canvas');c.width=base.width;c.height=base.height;
+ const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ try{g.filter=filter}catch(_){}
+ g.drawImage(base,0,0);
+ _composed1517.set(key,c);
+ while(_composed1517.size>32)_composed1517.delete(_composed1517.keys().next().value);
+ return c}
 const _gunErase1464={};
 function gunBody1464(row){ /* erase painted diagonal gun, horizontal rifle held instead (same polygons as main v1382) */
  if(_gunErase1464[row])return _gunErase1464[row];
@@ -265,7 +282,9 @@ drawHero=function(alpha){
   const idx=RACES.indexOf(race);try{window.__heroDesign1442=design1442(S.custom1257||{},S.cls,race).sig}catch(_){} /* v1442 design identity even while atlas decodes */
   try{const _id1501=itemDesign1444(race,S.cls,window.__heroDesign1442,(typeof hero!=='undefined'&&hero.dir<0)?-1:1,0);
    const _wa1501=wornAgg1501(_id1501.worn);window.__heroItemDesign1444=_id1501.sig;
-   window.__wornApplied1501={items:_id1501.items,scale:+_wa1501.scale.toFixed(3),lift:_wa1501.lift,glows:_wa1501.glows}}catch(_){} /* v1501 worn identity even while sprite decodes, never stale */
+   window.__wornApplied1501={items:_id1501.items,scale:+_wa1501.scale.toFixed(3),lift:_wa1501.lift,glows:_wa1501.glows};
+   window.__combo1517={race,cls:S.cls,custom:window.__heroDesign1442,items:_id1501.items,
+    filter:[TINT1464[race]||'',CLASSGRADE1517[S.cls]||''].join(' '),cache:_composed1517.size}}catch(_){} /* v1501 worn identity even while sprite decodes, never stale; v1517 combo identity too */
   if(idx<0)return prev.apply(this,arguments);
   const gunner1464cls=S.cls==='gunner';
   const base1464=gunner1464cls?gunner1464:mature1464;
@@ -331,7 +350,17 @@ drawHero=function(alpha){
      plate or cloth, thick painted legs/boots. No crop/squeeze/recolor
      of the race gown, no head redraw, no synthetic leg strokes. */
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1476 hero anim resample medium */
-  {x.drawImage(bc1469,0,0,bc1469.width,bc1469.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */ /* v1465 clean prescaled mature base only, painted gun held, no tint/erase/overlay */
+  const _wornHue1517=id1501.worn.length?Math.round(id1501.worn.reduce((a,w)=>a+w.hue,0)/id1501.worn.length):0;
+  const _filter1517=[TINT1464[race]||'',CLASSGRADE1517[S.cls]||'',d1442.filter,
+    _wornHue1517?'hue-rotate('+_wornHue1517+'deg)':''].join(' ');
+  const _body1517=composed1517(bc1469,
+    race+'|'+S.cls+'|'+d1442.sig+'|'+id1501.worn.map(w=>w.key).join(',')+'|'+(brute1469use?'b':gunner1464cls?'g'+rowM1464:'m'+rowM1464+'c'+colM1464),
+    _filter1517);
+  window.__combo1517={race,cls:S.cls,custom:d1442.sig,items:id1501.items,
+    filter:_filter1517,cache:_composed1517.size};
+  drawFeatures1442(d1442,W,H,now,'behind',0); /* v1517 wings/tail/cloak actually drawn */
+  {x.drawImage(_body1517,0,0,_body1517.width,_body1517.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */
+  drawFeatures1442(d1442,W,H,now,'front',0); /* v1517 ears/horns/crown actually drawn */
   /* v1465 no synthetic horns over painted head */
   /* v1465 no synthetic front features */
   drawUse1444(W,H,now);
