@@ -616,7 +616,7 @@ function exitBossRoom(emergency){if(!bossRoom)return;const{r,zi,kind}=bossRoom;b
 function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||bossRoom.defeated1251||forcedBlocked1242()||Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000) /* v1251 defeated final boss never re-attacks beside its open gate */{if(bossRoom)bossRoom.alert=0;return} /* v1242 no boss battle while panel/loading */if(!bossRoomValid559(bossRoom.r,bossRoom.zi,bossRoom.kind)||!bossRoom.def){bossRoom=null;travelTo('city',1024,1270,'n');return} /* v563 corrupt boss room never crashes update */const b=bossRoom;
   const d=dist(b.x,b.y,hero.x,hero.y);b.moving1180=false; /* v1180 phase from real displacement, never time-slide */
   if(d<460){b.alert=Math.min(1,b.alert+dt*.55); /* v1242 boss warning time */
-    if(d<84){const z=zoneObj(b.r,b.zi); /* v1242 boss real contact */
+    if(d<140){const z=zoneObj(b.r,b.zi); /* v1503 item8: boss solid (r74) + hero radius keep centres ~90 apart, so the old d<84 contact could never fire and no boss fight ever started; 140 matches zone aggro ring */
       startBattle({...z,mi:b.kind==='boss'?5:4,mob:b.def.name,mobIcon:'👑',def:b.def,bossRoom:{r:b.r,zi:b.zi,kind:b.kind}});return}
     const sp=b.kind==='boss'?92:112,dx=(hero.x-b.x)/(d||1),dy=(hero.y-b.y)/(d||1);
     const bossFree=(px,py)=>{const lay=typeof areaLayout==='function'?
@@ -633,7 +633,7 @@ function updateBossRoom(dt){if(scene!=='bossroom'||!bossRoom||bossRoom.defeated1
     b.dir=dx>=0?1:-1}}
 /* Victory hook: mark living individual / boss room respawn, chest reward. */
 const _battleVictoryHooks227=typeof battleVictoryHooks==='function'?battleVictoryHooks:null;
-function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee);forcedCalm1242(45000,'victory'); /* v1242 no chain ambush after a long battle */
+battleVictoryHooks=function(mob,ee){if(_battleVictoryHooks227)_battleVictoryHooks227(mob,ee); /* v1503 item8: was a function declaration, hoisted over the captured prev hook so _battleVictoryHooks227 was ITSELF: first line recursed to stack overflow, swallowed by a later wrapper, and chest/respawn/region-gate code below never ran */forcedCalm1242(45000,'victory'); /* v1242 no chain ambush after a long battle */
   if(mob&&mob.livingId){const i=sceneInfo();if(i){for(const id of[mob.livingId,...(mob.packMateIds||[])]){const e=spawnLiving(i.r,i.zi).find(v=>v.id===id);
     if(e)e.deadUntil=Date.now()+(45000+Math.random()*45000)} /* v347 whole pack respawns */}}
   if(mob&&mob.bossRoom&&bossRoomValid559(mob.bossRoom.r,mob.bossRoom.zi,mob.bossRoom.kind)){if(!S.bossRooms)S.bossRooms={}; /* v562 forged boss-room victory writes no junk key/chest */
@@ -648,7 +648,7 @@ function battleVictoryHooks(mob,ee){if(_battleVictoryHooks227)_battleVictoryHook
       if(scene!=='bossroom'||battle)return; /* v513 delayed boss exit never yanks another account/scene/battle */
       if(final1251){toast('🎁 صندوق باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'! '+(newly1251?'🔓 دروازه منطقه '+fa(mob.bossRoom.r+1)+' — '+REGIONS[mob.bossRoom.r].name+' شمال تالار برای همیشه باز شد؛ از آن وارد محدوده ۱ شو.':'🔓 دروازه منطقه '+fa(mob.bossRoom.r+1)+' شمال تالار باز است.'));save();return}
       travelTo('z'+mob.bossRoom.r+'_'+mob.bossRoom.zi,1024,1520,'n');
-      toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'!')},600);save()}}
+      toast('🎁 صندوق اتاق باس باز شد: 🪙 '+fa(chest)+' و 💎 تکه روح +'+fa(shardGot)+'!')},600);save()}};
 /* Scene integration */
 const _sceneSize227=sceneSize,_sceneName227=sceneName,_solidAt227=solidAt,_findNear227=findNear,_interact227=interact,_moveHero227=moveHero,_drawSettlement227=drawSettlement;
 sceneSize=function(){return scene==='bossroom'?{w:2048,h:2027}:_sceneSize227()};

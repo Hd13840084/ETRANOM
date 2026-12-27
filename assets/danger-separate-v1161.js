@@ -16164,6 +16164,7 @@ const clamp1255=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist1255=(a,b,c,d)=>Math.hypot(a-c,b-d);
 const idle1255=()=>Date.now()-((typeof hero!=='undefined'&&hero.lastInput1253)||0)>8000;
 const calm1255=()=>typeof panelOpen!=='undefined'&&panelOpen||typeof authOpen!=='undefined'&&authOpen||document.hidden||(typeof entranceAnim!=='undefined'&&entranceAnim);
+const combatScene1503=()=>{const i=typeof sceneInfo==='function'?sceneInfo():null;return!!(i&&i.kind==='zone')||scene==='bossroom'}; /* v1503 item8: boss/miniboss rooms are real combat scenes; sceneInfo has no bossroom kind, so every zone-only gate below silently killed the boss foe on the first tick (no fight, no chest, no region gate) */
 function snd1255(f,d,type){try{if(typeof beep==='function')beep(f)}catch(e){}}
 /* ---- skill mapping: Q/W/E = class weapon skills, R = spec/armor skill ---- */
 const SPEC_SKILL1255={}; /* filled for all 44 specs below by family */
@@ -16245,7 +16246,7 @@ window.rtAuto1255=function(){RT.auto=!RT.auto;toast(RT.auto?'حمله خودکا
 window.rtManual1268=function(){if(calm1255())return;
  const f=RT.target&&!RT.target.dead?RT.target:nearestFoe1255(620);
  if(!f)return toast('هیولایی نزدیک نیست؛ اول روی هیولا بزن تا هدف شود.');
- RT.target=f;const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),range=weaponRange1255();
+ RT.target=f;const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),range=weaponRange1255()+(f.kind==='boss'?26:0); /* v1503 boss body edge: solid keeps centres ~90 apart, melee 86 could never land */
  face1255(p.x,p.y);hero.lastInput1253=Date.now();
  if(d>range){if(typeof moveTarget!=='undefined')moveTarget={x:p.x-(p.x-hero.x)/d*range*.8,y:p.y-(p.y-hero.y)/d*range*.8};
   return toast('به سوی هدف می‌روی؛ وقتی رسیدی شمشیر را بزن.')}
@@ -16314,7 +16315,7 @@ function damageHero1255(f,mult){
      another scene kept ticking at interior coordinates. Damage only
      in a hostile scene, only from this scene's visible foe. */
   const _si1286=typeof sceneInfo==='function'?sceneInfo():null;
-  if(!_si1286||_si1286.kind!=='zone')return;
+  if(!combatScene1503())return; /* v1503 boss can damage hero in its room; safe scenes still blocked */
   if(f&&f.sceneKey&&f.sceneKey!==scene)return;
   if(!foeVisible1268(f))return;
   if(nowS()<RT.rollUntil){num1255(hero.x,hero.y-120,'غلت!','#80d8ff',22);return}
@@ -16439,7 +16440,8 @@ function foeTick1255(f,dt){
     toast('🔥 '+foeName1255(f)+' وارد فاز '+fa(ph)+' شد!');snd1255(120)}
   /* leash: too far from home or hero idle/panel -> return, no forced damage */
   const homeD=dist1255(p.x,p.y,f.homeX,f.homeY);
-  if(homeD>900||d>980||idle1255()||calm1255()){
+  if(f.kind==='boss'&&(idle1255()||calm1255()))return; /* v1503 boss foe persists (full-HP recreate on idle was a reset), but never attacks an idle/panelled hero */
+  if(f.kind!=='boss'&&(homeD>900||d>980||idle1255()||calm1255())){ /* v1503 arena boss never leash-deletes mid-fight; leaving the room clears it by scene */
     if(f.ent&&f.kind==='living'){f.ent.alert=0;f.ent.state='return'}
     f.dead=true;if(RT.target===f)RT.target=null;return;
   }
@@ -16474,7 +16476,7 @@ function gateCanvases1424(){ /* v1478 fps1478 leak/decay hunt: gate ran querySel
  if(_gk1478===_gateKey1478&&_gn1478-_gateAt1478<500)return _gateWant1478;
  _gateKey1478=_gk1478;_gateAt1478=_gn1478; /* v1424 central canvas gate: live v1423 cv2 at entry then cv4 dom431 FPS7 avg11 js13 gap87 — modules reattached both fullscreen canvases after the tick gate (drawOverlay1255 unconditional append, world reattach when merely busy). Every append path now passes this gate; safe scene always detached. */
  const _info=typeof sceneInfo==='function'?sceneInfo():null;
- const _zone=!!(_info&&_info.kind==='zone');
+ const _zone=!!(_info&&_info.kind==='zone')||scene==='bossroom'; /* v1503 battle overlay canvas attaches in boss rooms too */
  const _node=/^(z([1-9]|10)_[1-5]|outside|sky)$/.test(scene);
  const _busy=!!(RT.foes.length||RT.proj.length||RT.tele.length||RT.fx.length||RT.nums.length||RT.cast||RT.target);
  const _wantBattle=_zone&&_busy;
@@ -16493,10 +16495,10 @@ function tick1255(){
       RT.foes=RT.foes.filter(f=>f.sceneKey===scene&&!f.dead);
       if(RT.target&&RT.target.dead)RT.target=null}
     {const _si1286=typeof sceneInfo==='function'?sceneInfo():null;
-     if(!_si1286||_si1286.kind!=='zone'){ /* safe scene: market/temple/city never hosts combat */
+     if(!combatScene1503()){ /* safe scene: market/temple/city never hosts combat; bossroom does (v1503) */
        if(RT.foes.length||RT.tele.length||RT.proj.length||RT.fx.length||RT.nums.length||RT.cast||RT.target){
          RT.foes=[];RT.target=null;RT.tele=[];RT.proj=[];RT.fx=[];RT.nums=[];RT.cast=null;RT.overlayDirty1256=0;RT.startedAt=0} /* v1424 safe scene clears every overlay source so nothing reattaches the battle canvas */}}
-    const _safe1419=!sceneInfoSafe1419();function sceneInfoSafe1419(){const i=typeof sceneInfo==='function'?sceneInfo():null;return i&&i.kind==='zone'}
+    const _safe1419=!sceneInfoSafe1419();function sceneInfoSafe1419(){return combatScene1503()} /* v1503 */
     const _idle1419=_safe1419;gateCanvases1424(); /* v1424 one central gate, enforced again after drawOverlay below */
     if(_idle1419){if(t-(RT.barT1256||0)>1){RT.barT1256=t;updateBar1255()}requestAnimationFrame(tick1255);return} /* v1419 idle combat tick early-out, HUD 1Hz */
     if(t-(RT.aggroT1256||0)>.18){RT.aggroT1256=t;aggroScan1255()} /* v1256 aggro scan 5.5Hz, not every frame */
@@ -16529,7 +16531,7 @@ function tick1255(){
     /* auto-attack + chase */
     const f=RT.target&&!RT.target.dead?RT.target:null;
     if(f&&RT.auto&&!calm1255()&&!idle1255()){
-      const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),range=weaponRange1255();
+      const p=foePos1255(f),d=dist1255(hero.x,hero.y,p.x,p.y),range=weaponRange1255()+(f.kind==='boss'?26:0); /* v1503 boss body edge: solid keeps centres ~90 apart, melee 86 could never land */
       face1255(p.x,p.y);
       const manual=(typeof joyVec!=='undefined'&&(Math.abs(joyVec.x)>.12||Math.abs(joyVec.y)>.12))||
         (typeof keys!=='undefined'&&(keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight||keys.ArrowUp||keys.ArrowDown));
@@ -16717,7 +16719,7 @@ function w2s1255(wx,wy){const cam=camera(),r=cv.getBoundingClientRect();
 function drawOverlay1255(){
   if(!RT.oc)return;const oc=RT.oc;
   const _info1424=typeof sceneInfo==='function'?sceneInfo():null;
-  if(!_info1424||_info1424.kind!=='zone'){if(oc.isConnected)oc.remove();RT.overlayDirty1256=0;return} /* v1424 draw path itself respects the gate, never reattaches in safe scene */
+  if(!combatScene1503()){if(oc.isConnected)oc.remove();RT.overlayDirty1256=0;return} /* v1424 draw path itself respects the gate, never reattaches in safe scene; bossroom is combat (v1503) */
   if(!oc.isConnected)document.body.appendChild(oc);if(oc.style.display)oc.style.display='';
   const _k1420=Math.min(1,(typeof DPR!=='undefined'&&DPR)||1); /* v1420 overlay backing follows main canvas ratio, not full 1920x1080 */
   const _ow1420=Math.max(1,Math.round(innerWidth*_k1420)),_oh1420=Math.max(1,Math.round(innerHeight*_k1420));
