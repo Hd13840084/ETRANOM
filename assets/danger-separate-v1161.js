@@ -17760,7 +17760,8 @@ window.openCustom1257=function(mode){if(mode!=='create'){toast('شخصی‌سا�
 const _renderCreate1257=renderCreate;renderCreate=function(){_renderCreate1257();
  const g=$('raceGrid1257');if(g)g.innerHTML=RACES1257.map(r=>'<button class="btn" onclick="pickRace1257(\''+r[0]+'\');openCustom1257(\'create\')">'+uiIcon1259('race','#ffd75e')+' '+r[1]+'</button>').join(' ');
  const _rd1374=$('raceDetail1257');if(_rd1374){const _sr=RACES1257.find(r=>r[0]===window.pickedRace1257);_rd1374.innerHTML=_sr?'<b>'+_sr[1]+'</b> — مهارت نژادی: '+_sr[6]+' و '+_sr[7]:''} const c=$('custom1257');if(c)c.innerHTML='<button class="btn gold" onclick="openCustom1257(\'create\')">'+uiIcon1259('palette')+' ساخت شخصیت — نژاد، کلاس و سفارشی‌سازی کامل</button>';
- if($('createGate')&&$('createGate').classList.contains('show'))renderCreate()}; /* v1374 creation1374 root: gate opens with class show, wrapper waited for on that never comes; module arrival refills rich race/custom grids in place */
+}; /* v1526 stack root: wrapper called renderCreate() itself while createGate had class show, so every class/race pick after this module arrived recursed until Maximum call stack size exceeded; module-arrival refill below runs exactly once */
+if($('createGate')&&$('createGate').classList.contains('show'))renderCreate();
 toggleHeroStyle=function(){toast('شخصی‌سازی فقط هنگام ساخت قهرمان است.')}; /* v1265 removed from game/menu */window.__customReady1258=true;window.__v1259={designedIcons:true,emojiZero:true,skillArtwork:true,bodyFitted:true,pointsMigration:true,staminaRoot:true,equipConsistent:true};window.__v1258={customEntryDirect:true,pointsMigration:true,fpsHotPaths:true,sessionRecovery:true,equipmentVisible:true,newSql:false};
 ensure1257();
 window.__v1257={baseClasses:10,skillsPerClass:7,totalClassSkills:70,races:30,racialSkills:60,
