@@ -28,9 +28,9 @@ for(const [w,h] of [[1920,959],[1920,1080],[915,412],[915,342],[412,915]]){
   const orb=h>w?Math.max(36,Math.min(42,w*.098)):h<400?Math.max(34,Math.min(40,h*.105)):Math.max(38,Math.min(48,h*.11)),skill=u*skillU,qb=h>w?Math.max(40,Math.min(46,w*.11)):h<400?Math.max(38,Math.min(46,h*.12)):Math.max(40,Math.min(50,h*.115)),joy=h>w?Math.max(92,Math.min(108,w*.26)):h<400?Math.max(88,Math.min(104,h*.28)):Math.max(92,Math.min(118,h*.27));
   const rects={mini:{x:w-6-mini,y:6,w:mini,h:mini},
     quick:{x:w-16-mini-(qb*2+5),y:8,w:qb*2+5,h:qb*2+5},
-    orbs:{x:8,y:h>w?52:h<400?49:51,w:orb*3+10,h:orb},
-    skills:{x:w-10-skill,y:h-skillBottom-u*4.65,w:skill,h:u*4.65},
-    manual:{x:w-10-skill+u*3.63,y:h-skillBottom-u*4.65+u*3.23,w:u*1.34,h:u*1.34},
+    orbs:{x:8,y:h>w?56:h<400?53:58,w:orb*3+10,h:orb},
+    skills:{x:w-10-skill,y:h-skillBottom-u*4.36,w:skill,h:u*4.36},
+    manual:{x:w-10-skill+u*2.92,y:h-skillBottom-u*4.36+u*2.92,w:u*1.34,h:u*1.34},
     joy:{x:12,y:h-12-joy,w:joy,h:joy}};
   if(h>w)rects.quick={x:w-8-(qb*2+5),y:14+mini,w:qb*2+5,h:qb*2+5};
   for(const [k,r] of Object.entries(rects))

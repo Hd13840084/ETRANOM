@@ -3,11 +3,11 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   ci=fs.readFileSync('assets/city-interiors-v848.js','utf8'),
   hud=fs.readFileSync('assets/portrait-body-hud-v1440.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1510');
-assert(idx.includes('content="2026-12-27-etranom-v1513"'),'meta v1510');
-assert(idx.includes('assets/main.js?v=1513'),'main cache-bust');
-assert(idx.includes('assets/city-interiors-v848.js?v=1513'),'interiors cache-bust');
-assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1513'),'hud cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1510');
+assert(idx.includes('content="2026-12-27-etranom-v1514"'),'meta v1510');
+assert(idx.includes('assets/main.js?v=1514'),'main cache-bust');
+assert(idx.includes('assets/city-interiors-v848.js?v=1514'),'interiors cache-bust');
+assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1514'),'hud cache-bust');
 // Live v1509: hero stood ON fruit stall/blue canopy/meat counter/
 // crates/flowerpot. Root: v1440 interior branch returned false
 // without consulting the measured GEO11 furniture/prop solids.
@@ -50,5 +50,5 @@ assert(!main.includes('Math.max(inflateIn||0,24)'),'sealing clearance clamp gone
 const clash=fs.readFileSync('assets/outside-reset-clash-v959.js','utf8');
 assert(clash.includes('window.__cityBody993=cityBody993'),'city body exported');
 assert(main.includes('window.__cityBody993(px,py)'),'footprint includes city body');
-assert(idx.includes('outside-reset-clash-v959.js?v=1513'),'clash cache-bust');
+assert(idx.includes('outside-reset-clash-v959.js?v=1514'),'clash cache-bust');
 console.log('movement-v1510 PASS interior furniture collision, market stalls, click target-in-solid');

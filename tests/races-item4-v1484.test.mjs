@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1484');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1484');
 // 30 races each with 2 racial skills, 10 classes, 28 custom fields
 const races=danger.slice(danger.indexOf('const RACES1257=['),danger.indexOf('const raceById1257'));
 const raceIds=[...races.matchAll(/\['(\w+)','([^']+)','[^']*',\d+,\d+,\{[^}]*\},'([^']+)','([^']+)'\]/g)];

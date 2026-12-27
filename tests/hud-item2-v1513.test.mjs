@@ -1,23 +1,23 @@
 import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:vm';
-// v1513 item2 redo: Albion-style thumb arc. Rects are computed from the
+// v1514 item2 redo: Albion-style thumb arc. Rects are computed from the
 // REAL final stylesheet constants parsed out of index.html (not a free
 // abstract model), at Eron's three modes in order.
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1513');
-assert(index.includes('content="2026-12-27-etranom-v1513"'),'meta v1513');
-assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1513');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1514');
+assert(index.includes('content="2026-12-27-etranom-v1514"'),'meta v1514');
+assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1514');
 const head=index.slice(0,index.indexOf('</head>'));
 const css=(head.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'';
-assert(css.includes('v1513 item2 redo'),'v1513 layer marked');
+assert(css.includes('v1514 item2 live-fault fix'),'v1514 layer marked');
 // per-mode unit formulas parsed from the real stylesheet, in Eron order
 const iP=css.indexOf('body[data-hudmode="portrait"]'),iB=css.indexOf('body[data-hudmode="landbar"]'),iF=css.indexOf('body[data-hudmode="landfull"]');
 assert(iP>=0&&iB>iP&&iF>iB,'three modes in order');
 for(const t of ['--hudU:clamp(42px,11.7svw,50px)','--hudU:clamp(42px,13.5svh,50px)',
  '--hudU:clamp(44px,min(14svh,7.5svw),56px)','--hudMini:clamp(84px,23svw,96px)',
  '--hudMini:clamp(78px,24svh,92px)','--hudMini:clamp(88px,24svh,128px)',
- 'width:calc(var(--hudU)*5.05)!important;height:calc(var(--hudU)*4.65)!important',
+ 'width:calc(var(--hudU)*4.36)!important;height:calc(var(--hudU)*4.36)!important',
  'left:calc(8px + env(safe-area-inset-left,0px))!important;transform:none!important'])
  assert(css.includes(t),'css '+t);
 // slot arc positions parsed from real CSS
@@ -65,4 +65,4 @@ for(const[w,h,fs,mode]of cases){
  assert(m.rects.act.y+m.rects.act.h<=m.rects.joy.y,'interact above joystick');
  console.log(`${mode} ${w}x${h} U=${m.unit} attack=${Math.round(m.slots.manual.w)} skill=${Math.round(m.slots.Q.w)} small=${Math.round(m.slots.potion.w)} mini=${m.mini} overlaps=[] centreFree=true`);
 }
-console.log('hud-item2-v1513 PASS Albion arc, three modes, zero overlap/clipping');
+console.log('hud-item2-v1514 PASS Albion arc, three modes, zero overlap/clipping');

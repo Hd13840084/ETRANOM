@@ -149,7 +149,7 @@
 
   function hudModeOf(w,h,fs){if(h>=w)return'portrait';if(fs||h>=400)return'landfull';return'landbar'}
   function hudModel(w,h,fs){
-    /* v1513 item2 redo mirror of hudFinal CSS: Albion thumb arc, real
+    /* v1514 item2 live-fault mirror of hudFinal CSS: Albion thumb arc, real
        viewport touch sizes, orbs top-left, quest top-centre landscape */
     w=w||412;h=h||915;const mode=hudModeOf(w,h,fs);
     const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -159,56 +159,62 @@
     if(mode==='portrait'){
       u=clamp(w*.117,42,50);mini=clamp(w*.23,84,96);qb=clamp(w*.11,40,46);
       orb=clamp(w*.098,36,42);joyS=clamp(w*.26,92,108);
-      badgeW=Math.min(154,w*.38);badgeH=38;orbTop=52;actW=Math.min(150,w*.38);
+      badgeW=Math.min(198,w*.49);badgeH=34;orbTop=56;actW=Math.min(150,w*.38);
       quick={x:w-8-(qb*2+g),y:14+mini,w:qb*2+g,h:qb*2+g};
       quest={x:w-8-Math.min(140,w*.38),y:20+mini+qb*2+g,w:Math.min(140,w*.38),h:42};
-      party={x:8,y:202,w:partyW,h:34};feed={x:8,y:242,w:feedW,h:26};
-      placeY=94;onlineY=118;skyX=8;skyY=142;targetX=8;targetY=166;
-      toast={x:w/2-Math.min(520,w*.88)/2,y:276,w:Math.min(520,w*.88),h:30};
+      party={x:8,y:238,w:partyW,h:34};feed={x:8,y:278,w:feedW,h:26};
+      placeY=102;onlineY=132;skyX=8;skyY=162;targetX=8;targetY=192;
+      toast={x:w/2-Math.min(520,w*.88)/2,y:312,w:Math.min(520,w*.88),h:30};
     }else if(mode==='landbar'){
       u=clamp(h*.135,42,50);mini=clamp(h*.24,78,92);qb=clamp(h*.12,38,46);
       orb=clamp(h*.105,34,40);joyS=clamp(h*.28,88,104);
-      badgeW=Math.min(176,w*.30);badgeH=35;orbTop=49;actW=Math.min(168,w*.24);
+      badgeW=Math.min(214,w*.34);badgeH=35;orbTop=53;actW=Math.min(168,w*.24);
       quick={x:w-16-mini-(qb*2+g),y:8,w:qb*2+g,h:qb*2+g};
       quest={x:w/2-Math.min(140,w*.34)/2,y:8,w:Math.min(140,w*.34),h:38};
-      party={x:8,y:137,w:partyW,h:32};feed={x:8,y:173,w:feedW,h:24};
-      placeY=91;onlineY=113;skyX=w/2-pillW/2;skyY=88;targetX=w/2-targetW/2;targetY=52;
+      party={x:8,y:161,w:partyW,h:32};feed={x:w/2-feedW/2,y:118,w:feedW,h:24};
+      placeY=95;onlineY=125;skyX=w/2-pillW/2;skyY=88;targetX=w/2-targetW/2;targetY=52;
       toast={x:w/2-Math.min(520,w*.30)/2,y:h-12-30,w:Math.min(520,w*.30),h:30};
     }else{
       u=clamp(Math.min(h*.14,w*.075),44,56);mini=clamp(h*.24,88,128);qb=clamp(h*.115,40,50);
       orb=clamp(h*.11,38,48);joyS=clamp(h*.27,92,118);
-      badgeW=Math.min(210,w*.32);badgeH=37;orbTop=51;actW=Math.min(180,w*.24);
+      badgeW=Math.min(254,w*.36);badgeH=44;orbTop=58;actW=Math.min(180,w*.24);
       quick={x:w-16-mini-(qb*2+g),y:8,w:qb*2+g,h:qb*2+g};
       quest={x:w/2-Math.min(140,w*.34)/2,y:8,w:Math.min(140,w*.34),h:38};
-      party={x:8,y:103+orb,w:partyW,h:34};feed={x:8,y:143+orb,w:feedW,h:26};
-      placeY=57+orb;onlineY=81+orb;skyX=w/2-pillW/2;skyY=92;targetX=w/2-targetW/2;targetY=54;
+      party={x:8,y:130+orb,w:partyW,h:34};feed={x:w/2-feedW/2,y:122,w:feedW,h:26};
+      placeY=64+orb;onlineY=94+orb;skyX=w/2-pillW/2;skyY=92;targetX=w/2-targetW/2;targetY=54;
       toast={x:w/2-Math.min(520,w*.32)/2,y:h-12-30,w:Math.min(520,w*.32),h:30};
     }
-    const skillW=u*5.05,skillH=u*4.65;
+    const skillW=u*4.36,skillH=u*4.36;
     const rects={
       fps:{x:8,y:8,w:badgeW,h:badgeH},
       orbs:{x:8,y:orbTop,w:orb*3+g*2,h:orb},
-      placePill:{x:pillX,y:placeY,w:pillW,h:20},
-      onlineBadge:{x:pillX,y:onlineY,w:pillW,h:20},
+      placePill:{x:pillX,y:placeY,w:pillW,h:26},
+      onlineBadge:{x:pillX,y:onlineY,w:pillW,h:26},
       rtTarget:{x:targetX,y:targetY,w:targetW,h:30},
-      skyPill:{x:skyX,y:skyY,w:pillW,h:20},
+      skyPill:{x:skyX,y:skyY,w:pillW,h:26},
       mini:{x:w-8-mini,y:8,w:mini,h:mini},
       quick,quest,party,feed,
       joy:{x:12,y:h-12-joyS,w:joyS,h:joyS},
       act:{x:12,y:h-12-joyS-36,w:actW,h:28},
       skills:{x:w-10-skillW,y:h-10-skillH,w:skillW,h:skillH},
       toast};
-    const slots={potion:[3.86,.11,.88],Q:[1.06,3.41,.98],W:[1.428,2.16,.98],
-      food:[2.424,.353,.88],E:[2.435,1.245,.98],R:[3.81,1.03,.98],
-      roll:[.395,2.177,.88],auto:[.11,3.46,.88],manual:[3.63,3.23,1.34],
-      mount:[1.208,1.091,.88]};
+    const slots={potion:[3.15,.1,.88],Q:[1.05,3.1,.98],W:[1.325,2.075,.98],
+      food:[1.983,.333,.88],E:[2.075,1.325,.98],R:[3.1,1.05,.98],
+      roll:[.333,1.983,.88],auto:[.1,3.15,.88],manual:[2.92,2.92,1.34],
+      mount:[.993,.993,.88]};
     const slotRects={};for(const k in slots){const a=slots[k];
       slotRects[k]={x:rects.skills.x+a[0]*u,y:rects.skills.y+a[1]*u,w:a[2]*u,h:a[2]*u}}
     const all={...rects,...Object.fromEntries(Object.entries(slotRects).map(([k,r])=>['slot:'+k,r]))};
     delete all.skills;
     const keys=Object.keys(all),ov=[];
-    for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)
-      if(overlaps(all[keys[i]],all[keys[j]]))ov.push(keys[i]+'/'+keys[j]);
+    for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){
+      const A=all[keys[i]],B=all[keys[j]];
+      /* v1514 circular buttons: bounding rects of arc neighbours overlap
+         at corners, circles (clip-path) do not; judge slot pairs as circles */
+      const hit=(keys[i].startsWith('slot:')&&keys[j].startsWith('slot:'))
+        ?Math.hypot(A.x+A.w/2-B.x-B.w/2,A.y+A.h/2-B.y-B.h/2)<(A.w+B.w)/2-.5
+        :overlaps(A,B);
+      if(hit)ov.push(keys[i]+'/'+keys[j]);}
     const area=Object.entries(all).filter(([k])=>k!=='toast').reduce((s,[,r])=>s+r.w*r.h,0);
     const centreFree=!keys.some(k=>{const r=all[k];
       return w/2>=r.x&&w/2<r.x+r.w&&h/2>=r.y&&h/2<r.y+r.h});

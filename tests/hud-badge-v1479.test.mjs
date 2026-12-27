@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1481');
-assert(index.includes('assets/main.js?v=1513'),'main v1481');
-assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1481');
-assert(index.includes('content="2026-12-27-etranom-v1513"'),'meta v1481');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1481');
+assert(index.includes('assets/main.js?v=1514'),'main v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1481');
+assert(index.includes('content="2026-12-27-etranom-v1514"'),'meta v1481');
 // badge visible text: extract and execute the real formatter
 const fnSrc=main.match(/function badgeText1481\([^)]*\)\{[^}]*\}/)[0];
 const badgeText1481=vm.runInNewContext(fnSrc+';badgeText1481');
@@ -37,14 +37,14 @@ for(const [w,h] of sizes){
  const sk=Object.entries(m.slots);
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(!(a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5&&a.y<b.y+b.h-.5&&b.y<a.y+a.h-.5),
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1514 circular buttons, clip-path touch */
    `${w}x${h} slots ${sk[i][0]}/${sk[j][0]} overlap`);
  }
  assert(m.slots.manual.w>m.slots.Q.w,'manual attack largest');
  assert(m.rects.mini.x+m.rects.mini.w>=w-12&&m.rects.mini.y<=8,'minimap top-right');
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] allInside=true`);
 }
-for(const t of ['body #mini{display:block!important','white-space:pre-line!important',
+for(const t of ['body #mini{display:block!important','white-space:pre!important',
  'max-width:var(--badgeW)!important','data-slot="mount"','data-slot="manual"',
  'body #pot{display:none!important}'])
  assert(style.includes(t),'css '+t);

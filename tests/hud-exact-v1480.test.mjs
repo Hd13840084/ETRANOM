@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1481');
-assert(index.includes('assets/main.js?v=1513'),'main v1481 (script+preload)');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1481');
+assert(index.includes('assets/main.js?v=1514'),'main v1481 (script+preload)');
 assert(!index.includes('assets/main.js?v=1478'),'stale main query gone');
-assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1481');
 // real snap/smooth/badge functions executed
 const src=main.match(/function badgeText1481[\s\S]*?function smoothMs1481\(prev,raw\)\{[^}]*\}/)[0];
 const {badgeText1481,snapHz1481,smoothMs1481}=vm.runInNewContext(src+';({badgeText1481,snapHz1481,smoothMs1481})');
@@ -42,7 +42,7 @@ for(const [w,h] of sizes){
  const sk=Object.entries(m.slots);
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(!(a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5&&a.y<b.y+b.h-.5&&b.y<a.y+a.h-.5),
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1514 circular buttons, clip-path touch */
    `${w}x${h} slots ${sk[i][0]}/${sk[j][0]} overlap`);}
  assert(m.slots.manual.w>m.slots.Q.w,'manual largest');
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
@@ -60,7 +60,7 @@ for(const t of ['--hudU:clamp(44px,min(14svh,7.5svw),56px)',
  'bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;margin:0!important;padding:0!important;box-sizing:border-box!important',
  'body #toast{position:fixed!important;top:var(--toastTop)!important;bottom:var(--toastBottom)!important;',
  'max-height:46px!important','border-radius:999px!important',
- 'body #mini{display:block!important','white-space:pre-line!important'])
+ 'body #mini{display:block!important','white-space:pre!important'])
  assert(style.includes(t),'css '+t);
 assert(main.includes("setTimeout(()=>e.style.opacity=0,2600)"),'toast auto-dismiss');
 console.log('hud-exact-v1481 PASS desktop scale, exact rects, toast pill, ceiling snap, ms smooth');

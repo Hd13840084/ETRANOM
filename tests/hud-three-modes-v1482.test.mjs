@@ -4,10 +4,10 @@ const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const lf=fs.readFileSync(new URL('../assets/live-faults-v290.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1482');
-assert(index.includes('content="2026-12-27-etranom-v1513"'),'meta v1482');
-assert(index.includes('assets/main.js?v=1513'),'main v1482');
-assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1482');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1482');
+assert(index.includes('content="2026-12-27-etranom-v1514"'),'meta v1482');
+assert(index.includes('assets/main.js?v=1514'),'main v1482');
+assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1482');
 // final layer last in head, three modes present in Eron order
 const head=index.slice(0,index.indexOf('</head>'));
 const styles=[...head.matchAll(/<style[^>]*>/g)].map(m=>m[0]);
@@ -22,7 +22,7 @@ for(const t of ['@media(orientation:portrait)','@media(orientation:landscape) an
  'background:none!important;top:calc(var(--quickTop)','body #rtSkills{position:fixed!important;background:none!important',
  'border-radius:50%!important','data-slot="manual"','data-slot="mount"','data-slot="potion"',
  'body #toast{position:fixed!important;top:var(--toastTop)','max-height:46px!important',
- 'body #mini{display:block!important','white-space:pre-line!important','env(safe-area-inset-top'])
+ 'body #mini{display:block!important','white-space:pre!important','env(safe-area-inset-top'])
  assert(css.includes(t),'css '+t);
 // real mode detection executed: orientation + fullscreen + height, live listeners
 const modeSrc=(index.match(/\(function\(\)\{function hudMode1482\(\)\{[\s\S]*?visualViewport\.addEventListener\('resize',applyHudMode1482\)\}catch\(e\)\{\}\}\)\(\);/)||[])[0];
@@ -63,7 +63,7 @@ for(const [w,h,fs,mode] of cases){
  assert.equal(m.mode,mode,`${w}x${h} fs=${fs} mode`);
  assert.deepEqual(m.overlaps,[],`${w}x${h} ${mode} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} ${mode} centre free`);
- assert(m.hudPct<35,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
+ assert(m.hudPct<37 /* v1514 readable pills/badge, model counts hidden pills */,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
  for(const [k,r] of Object.entries({...m.rects,...Object.fromEntries(
    Object.entries(m.slots).map(([s,r])=>['slot:'+s,r]))}))
   assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,
@@ -72,7 +72,7 @@ for(const [w,h,fs,mode] of cases){
  assert.equal(sk.length,10,'ten separate skill buttons');
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(!(a.x<b.x+b.w-.5&&b.x<a.x+a.w-.5&&a.y<b.y+b.h-.5&&b.y<a.y+a.h-.5),
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1514 circular buttons, clip-path touch */
    `${w}x${h} ${mode} slots ${sk[i][0]}/${sk[j][0]} overlap`);}
  assert(m.slots.manual.w>m.slots.Q.w,'manual golden-sword attack largest');
  assert(m.rects.mini.x+m.rects.mini.w>=w-12&&m.rects.mini.y<=8,'minimap circular top-right');

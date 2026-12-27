@@ -3,11 +3,11 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   map=fs.readFileSync('assets/map-root-v820.js','utf8'),
   ash=fs.readFileSync('assets/world-ash-v1392.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1509');
-assert(idx.includes('content="2026-12-27-etranom-v1513"'),'meta v1509');
-assert(idx.includes('assets/main.js?v=1513'),'main cache-bust');
-assert(idx.includes('assets/map-root-v820.js?v=1513'),'map-root cache-bust');
-assert(idx.includes('assets/world-ash-v1392.js?v=1513'),'world-ash cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1509');
+assert(idx.includes('content="2026-12-27-etranom-v1514"'),'meta v1509');
+assert(idx.includes('assets/main.js?v=1514'),'main cache-bust');
+assert(idx.includes('assets/map-root-v820.js?v=1514'),'map-root cache-bust');
+assert(idx.includes('assets/world-ash-v1392.js?v=1514'),'world-ash cache-bust');
 // click target: a free street point is itself, never retargeted to
 // another building's entrance by the old rect test.
 assert(main.includes('function freeTarget552(px,py,light1512){if(!window.__solidFoot1396(px,py))return{x:px,y:py};'),'free point target'); /* v1510 footprint-free, was centre-only */
