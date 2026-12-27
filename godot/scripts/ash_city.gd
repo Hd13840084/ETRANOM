@@ -96,8 +96,13 @@ var hero_shadow: Polygon2D
 var move_dir := Vector2.ZERO
 var joy_vector := Vector2.ZERO
 var joy_touch_active := false
+var joy_mouse_active := false
+var joy_touch_index := -1
 var joy_knob: Polygon2D
-var joy_center := Vector2(82, 638)
+var joy_base: Polygon2D
+var joy_origin := Vector2(82, 494)
+var JOY_HOME := Vector2(82, 494)
+var joy_center := Vector2(82, 494)
 var ambient_acc := 0.0
 var cull_timer := 0.0
 var rng := RandomNumberGenerator.new()
@@ -121,6 +126,8 @@ var last_day_minute := -1
 var ready_sent := 0
 var transitioning := false
 var interact_btn: Button
+var fps_bg: PanelContainer
+var clock_bg: PanelContainer
 const BUILDING_IDS := ["smith", "alch", "inn", "guild", "market", "temple", "clinic", "stable", "pvp", "guard", "ench"]
 const GATE_POINTS := [
 	["outside", Vector2(2048, 380), 10240.0, 7600.0],
@@ -201,6 +208,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	root.set_meta("sprite", sp)
 	root.set_meta("shadow", shadow)
 	root.set_meta("base_height", height)
+	root.set_meta("base_scale", s)
 	person_sprites.append(sp)
 	add_child(root)
 	return root
@@ -230,7 +238,7 @@ func _ready() -> void:
 			tile.centered = false
 			tile.position = Vector2(tx * 512, ty * 576)
 			tile.z_index = -4000
-			tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+			tile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			add_child(tile)
 			cullables.append([tile, Rect2(tile.position, Vector2(512, 576))])
 	for e in ENTITIES:
@@ -239,7 +247,7 @@ func _ready() -> void:
 		sp.centered = false
 		sp.position = Vector2(e[1], e[2])
 		sp.z_index = int(e[3])
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(sp)
 		cullables.append([sp, Rect2(sp.position, sp.texture.get_size())])
 	# keeper NPCs on open ground beside each door + proximity door labels
@@ -255,6 +263,7 @@ func _ready() -> void:
 		var dl := _label(self, b[0], door + Vector2(0, -96), 30)
 		dl.z_index = 4000
 		dl.modulate.a = 0.0
+		dl.visible = false
 		door_labels.append([dl, door])
 		var dg := Sprite2D.new()
 		dg.texture = DOOR_GLOW
@@ -262,6 +271,7 @@ func _ready() -> void:
 		dg.scale = Vector2(0.55, 0.72)
 		dg.z_index = 3500
 		dg.modulate = Color(1, 0.78, 0.42, 0.0)
+		dg.visible = false
 		add_child(dg)
 		door_glows.append([dg, door])
 	# hero on the avenue south of the fountain
@@ -271,7 +281,7 @@ func _ready() -> void:
 	var hl := _label(hero, "ارون", Vector2(0, -168), 30)
 	hl.z_index = 10
 	camera = Camera2D.new()
-	camera.zoom = Vector2.ONE * 0.62
+	camera.zoom = Vector2.ONE * 0.496
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(W)
@@ -318,6 +328,8 @@ func _ready() -> void:
 	_build_identity()
 	_build_night()
 	_build_hud()
+	_layout_hud()
+	get_tree().root.size_changed.connect(_layout_hud)
 	_update_culling()
 	if OS.has_environment("ETRANOM_SHOT"):
 		if OS.has_environment("ETRANOM_SHOT_WIDE"):
@@ -331,7 +343,7 @@ func _ready() -> void:
 		fps_acc = 0.0
 		fps_frames = 0
 		await get_tree().create_timer(2.0).timeout
-		print("FPS_AVG ", fps_frames / maxf(fps_acc, 0.001), " frames ", fps_frames)
+		print("FPS_AVG ", fps_frames / maxf(fps_acc, 0.001), " frames ", fps_frames, " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " objects ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(OS.get_environment("ETRANOM_SHOT"))
 		print("SHOT saved ", img.get_size())
@@ -345,6 +357,7 @@ func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, t
 	g.z_index = z
 	g.modulate = tint
 	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	g.visible = false
 	add_child(g)
 	return g
 
@@ -370,32 +383,37 @@ func _build_identity() -> void:
 		var dark := Color(theme.r * 0.45, theme.g * 0.45, theme.b * 0.55, 0.95)
 		# hanging sign post beside the door
 		var post := Polygon2D.new()
-		post.polygon = PackedVector2Array([door + Vector2(96, -150), door + Vector2(104, -150), door + Vector2(104, -18), door + Vector2(96, -18)])
+		post.polygon = PackedVector2Array([door + Vector2(96, -150), door + Vector2(104, -150), door + Vector2(104, 4), door + Vector2(96, 4)])
 		post.color = Color(0.24, 0.15, 0.10, 1)
 		post.z_index = int(door.y) + 40
 		add_child(post)
+		cullables.append([post, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var arm := Polygon2D.new()
 		arm.polygon = PackedVector2Array([door + Vector2(58, -150), door + Vector2(104, -150), door + Vector2(104, -142), door + Vector2(58, -142)])
 		arm.color = Color(0.24, 0.15, 0.10, 1)
 		arm.z_index = int(door.y) + 41
 		add_child(arm)
+		cullables.append([arm, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var board := Polygon2D.new()
 		board.polygon = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92)])
 		board.color = Color(0.13, 0.09, 0.17, 0.94)
 		board.z_index = int(door.y) + 42
 		add_child(board)
+		cullables.append([board, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var rim := Line2D.new()
 		rim.points = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92), door + Vector2(38, -140)])
 		rim.width = 3.0
 		rim.default_color = theme
 		rim.z_index = int(door.y) + 43
 		add_child(rim)
+		cullables.append([rim, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var icon := Sprite2D.new()
 		icon.texture = load("res://assets/city1596/" + BUILDING_IDS[i] + ".png")
 		icon.scale = Vector2.ONE * 0.34
 		icon.position = door + Vector2(65, -116)
 		icon.z_index = int(door.y) + 44
 		add_child(icon)
+		cullables.append([icon, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		# facade banner pair in the building identity colour
 		for side in [-1.0, 1.0]:
 			var banner := Polygon2D.new()
@@ -404,17 +422,20 @@ func _build_identity() -> void:
 			banner.color = dark
 			banner.z_index = int(door.y) + 30
 			add_child(banner)
+			cullables.append([banner, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 			var stripe := Polygon2D.new()
 			stripe.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 182), Vector2(bx - 17, door.y - 182)])
 			stripe.color = theme
 			stripe.z_index = int(door.y) + 31
 			add_child(stripe)
+			cullables.append([stripe, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 			var bicon := Sprite2D.new()
 			bicon.texture = icon.texture
 			bicon.scale = Vector2.ONE * 0.20
 			bicon.position = Vector2(bx, door.y - 148)
 			bicon.z_index = int(door.y) + 32
 			add_child(bicon)
+			cullables.append([bicon, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		# roof crest: identity icon high on the facade, softly glowing
 		var crest := Sprite2D.new()
 		crest.texture = icon.texture
@@ -423,6 +444,7 @@ func _build_identity() -> void:
 		crest.z_index = int(door.y) + 35
 		crest.modulate = Color(1, 1, 1, 0.96)
 		add_child(crest)
+		cullables.append([crest, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var crest_glow := Sprite2D.new()
 		crest_glow.texture = GLOW
 		crest_glow.position = crest.position
@@ -430,6 +452,7 @@ func _build_identity() -> void:
 		crest_glow.z_index = int(door.y) + 34
 		crest_glow.modulate = Color(theme.r, theme.g, theme.b, 0.40)
 		add_child(crest_glow)
+		crest_glow.visible = false
 		glows.append(crest_glow)
 		# door lanterns in the building theme colour
 		for side in [-1.0, 1.0]:
@@ -440,6 +463,7 @@ func _build_identity() -> void:
 			lamp.z_index = int(door.y) + 45
 			lamp.modulate = Color(theme.r, theme.g, theme.b, 0.75)
 			add_child(lamp)
+			lamp.visible = false
 			glows.append(lamp)
 
 func _build_living_extras() -> void:
@@ -505,6 +529,7 @@ func _build_night() -> void:
 		g.position = Vector2((float(li[0]) + float(li[2])) * 0.5 * W, (float(li[1]) + float(li[3])) * 0.5 * H)
 		g.scale = Vector2(wdt * 1.50 / float(li[6]), hgt * 1.50 / float(li[7]))
 		g.z_index = 2350
+		g.visible = false
 		g.material = add_mat
 		g.modulate = Color(2.45, 1.95, 1.35, 0) if int(li[8]) == 0 else (Color(1.90, 1.50, 2.45, 0) if int(li[8]) == 1 else Color(1.50, 1.95, 2.45, 0))
 		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -537,8 +562,7 @@ func _update_clock_label() -> void:
 		return
 	var hh := int(game_hour) % 24
 	var mm := int((game_hour - floorf(game_hour)) * 60.0)
-	var icon := "☀" if game_hour >= 6.0 and game_hour < 18.5 else "☾"
-	clock_label.text = "%s %s  %02d:%02d" % [icon, _phase_name(), hh, mm]
+	clock_label.text = "%s  %02d:%02d" % [_phase_name(), hh, mm]
 
 func _apply_day_cycle() -> void:
 	var a: Array = DAY_KEYS[0]
@@ -565,7 +589,7 @@ func _apply_day_cycle() -> void:
 func _view_rect() -> Rect2:
 	var vp := get_viewport_rect().size
 	var half := vp / (2.0 * camera.zoom.x)
-	return Rect2(hero.position - half, half * 2.0).grow(260.0)
+	return Rect2(hero.position - half, half * 2.0).grow(90.0)
 
 func _update_culling() -> void:
 	var view := _view_rect()
@@ -582,7 +606,7 @@ func _segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var fps_bg := PanelContainer.new()
+	fps_bg = PanelContainer.new()
 	var fsb := StyleBoxFlat.new()
 	fsb.bg_color = Color(0.08, 0.05, 0.18, 0.78)
 	fsb.border_color = Color(0.95, 0.78, 0.42, 0.9)
@@ -602,7 +626,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- • نسخه 1583"
+	fps_label.text = "فریم -- - نسخه 1585"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -610,9 +634,10 @@ func _build_hud() -> void:
 	for i in range(36):
 		var st := Sprite2D.new()
 		st.texture = GLOW
-		st.position = Vector2(rng.randf_range(20, 1260), rng.randf_range(16, 300))
+		st.position = Vector2(rng.randf_range(20, 1000), rng.randf_range(16, 240))
 		st.scale = Vector2.ONE * rng.randf_range(0.05, 0.12)
 		st.modulate = Color(1.5, 1.55, 1.9, 0.0)
+		st.visible = false
 		st.material = add_mat
 		layer.add_child(st)
 		hud_stars.append([st, rng.randf() * TAU])
@@ -621,6 +646,7 @@ func _build_hud() -> void:
 	hud_moon.position = Vector2(118, 96)
 	hud_moon.scale = Vector2.ONE * 1.5
 	hud_moon.modulate = Color(0.8, 0.9, 1.6, 0.0)
+	hud_moon.visible = false
 	hud_moon.material = add_mat
 	layer.add_child(hud_moon)
 	hud_moon_core = Sprite2D.new()
@@ -628,10 +654,11 @@ func _build_hud() -> void:
 	hud_moon_core.position = Vector2(118, 96)
 	hud_moon_core.scale = Vector2.ONE * 0.55
 	hud_moon_core.modulate = Color(2.0, 2.05, 2.3, 0.0)
+	hud_moon_core.visible = false
 	hud_moon_core.material = add_mat
 	layer.add_child(hud_moon_core)
 	# Game clock, top centre: phase + HH:MM, always visible.
-	var clock_bg := PanelContainer.new()
+	clock_bg = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.08, 0.05, 0.18, 0.72)
 	sb.border_color = Color(0.95, 0.78, 0.42, 0.9)
@@ -642,7 +669,7 @@ func _build_hud() -> void:
 	sb.content_margin_top = 6
 	sb.content_margin_bottom = 6
 	clock_bg.add_theme_stylebox_override("panel", sb)
-	clock_bg.position = Vector2(1280 / 2.0 - 105, 10)
+	clock_bg.position = Vector2(1024 / 2.0 - 105, 10)
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
@@ -655,23 +682,24 @@ func _build_hud() -> void:
 	interact_btn.text = "ورود"
 	interact_btn.add_theme_font_override("font", FONT)
 	interact_btn.add_theme_font_size_override("font_size", 26)
-	interact_btn.position = Vector2(1280 - 150, 720 - 150)
+	interact_btn.position = Vector2(1024 - 150, 576 - 150)
 	interact_btn.size = Vector2(118, 64)
 	interact_btn.visible = false
 	interact_btn.pressed.connect(_try_interact)
 	layer.add_child(interact_btn)
 	mini = Node2D.new()
-	mini.position = Vector2(1280 - 174, 12)
+	mini.position = Vector2(1024 - 174, 12)
 	mini.set_script(preload("res://scripts/minimap.gd"))
 	layer.add_child(mini)
 	var joy_bg := Polygon2D.new()
+	joy_base = joy_bg
 	var pts := PackedVector2Array()
 	for i in range(28):
 		var a := i * TAU / 28.0
 		pts.append(Vector2(cos(a) * 50.0, sin(a) * 50.0))
 	joy_bg.polygon = pts
 	joy_bg.color = Color(0.1, 0.06, 0.2, 0.5)
-	joy_bg.position = Vector2(82, 720 - 82)
+	joy_bg.position = JOY_HOME
 	layer.add_child(joy_bg)
 	var knob := Polygon2D.new()
 	joy_knob = knob
@@ -684,9 +712,28 @@ func _build_hud() -> void:
 	knob.position = joy_bg.position
 	layer.add_child(knob)
 
+func _layout_hud() -> void:
+	var vp := get_viewport_rect().size
+	JOY_HOME = Vector2(82, vp.y - 82)
+	joy_center = JOY_HOME
+	if not joy_mouse_active and not joy_touch_active:
+		joy_origin = JOY_HOME
+		if joy_base:
+			joy_base.position = JOY_HOME
+		if joy_knob:
+			joy_knob.position = JOY_HOME
+	if clock_bg:
+		clock_bg.position = Vector2(vp.x / 2.0 - 105, 10)
+	if interact_btn:
+		interact_btn.position = Vector2(vp.x - 150, vp.y - 150)
+	if mini and not bool(mini.get("expanded")):
+		mini.position = Vector2(vp.x - 174, 12)
+	if camera and not OS.has_environment("ETRANOM_SHOT_WIDE"):
+		camera.zoom = Vector2.ONE * clampf(vp.y / 1160.0, 0.42, 1.35)
+
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1583'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1585'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if ready_sent <= 2:
@@ -780,15 +827,21 @@ func _collide(feet: Vector2) -> Vector2:
 		var away := feet - npc.position
 		if away.length() < 46.0 and away.length() > 0.001:
 			feet = npc.position + away.normalized() * 46.0
-	# stay inside the circular wall unless on a gate axis
+	# Stay inside the circular wall. A gate corridor exists only at the
+	# four real openings; the old whole-axis test let the hero walk along
+	# y=1060 / x=centre onto the wall itself (live v1583).
 	var c := Vector2(W / 2.0, 1140.0)
 	var d := Vector2((feet.x - c.x) / 1880.0, (feet.y - c.y) / 1040.0)
-	var on_gate := absf(feet.x - W / 2.0) < 130.0 or absf(feet.y - 1060.0) < 110.0
-	if d.length() > 1.0 and not on_gate:
+	var in_north_gate := absf(feet.x - W / 2.0) < 120.0 and feet.y < 470.0
+	var in_south_gate := absf(feet.x - W / 2.0) < 120.0 and feet.y > 1900.0
+	var in_west_gate := absf(feet.y - 1040.0) < 105.0 and feet.x < 470.0
+	var in_east_gate := absf(feet.y - 1040.0) < 105.0 and feet.x > W - 470.0
+	var on_gate := in_north_gate or in_south_gate or in_west_gate or in_east_gate
+	if d.length() > 0.965 and not on_gate:
 		var nd := d.normalized()
-		feet = c + Vector2(nd.x * 1880.0, nd.y * 1040.0)
-	feet.x = clampf(feet.x, 90.0, W - 90.0)
-	feet.y = clampf(feet.y, 120.0, H - 60.0)
+		feet = c + Vector2(nd.x * 1880.0, nd.y * 1040.0) * 0.965
+	feet.x = clampf(feet.x, 150.0, W - 150.0)
+	feet.y = clampf(feet.y, 170.0, H - 150.0)
 	return feet
 
 func _process(delta: float) -> void:
@@ -802,10 +855,10 @@ func _process(delta: float) -> void:
 	fps_acc += delta
 	fps_frames += 1
 	fps_timer += delta
-	if joy_vector != Vector2.ZERO and not joy_touch_active and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if joy_vector != Vector2.ZERO and not joy_touch_active and not joy_mouse_active:
 		joy_vector = Vector2.ZERO
 	if joy_knob:
-		joy_knob.position = joy_knob.position.lerp(joy_center + joy_vector * 34.0, clampf(delta * 18.0, 0.0, 1.0))
+		joy_knob.position = joy_knob.position.lerp(joy_origin + joy_vector * 34.0, clampf(delta * 18.0, 0.0, 1.0))
 	var dir := joy_vector
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		dir.x -= 1
@@ -816,18 +869,23 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		dir.y += 1
 	move_dir = dir.normalized() if dir.length() > 1.0 else dir
-	if move_dir.length() > 0.05:
-		var feet := hero.position + move_dir.normalized() * 430.0 * delta
+	if move_dir.length() < 0.18:
+		move_dir = Vector2.ZERO
+	if move_dir.length() > 0.0:
+		# Proportional speed + capped step: at 4-5 FPS one frame used to
+		# jump ~100 world units and a short drag travelled far (live v1583).
+		var step_len := minf(430.0 * move_dir.length() * delta, 20.0)
+		var feet := hero.position + move_dir.normalized() * step_len
 		hero.position = _collide(feet)
 	hero.z_index = int(hero.position.y) + 1606
-	var walking := move_dir.length() > 0.05
+	var walking := move_dir.length() > 0.0
 	var bob := sin(time * (11.0 if walking else 2.2)) * (5.0 if walking else 1.6)
 	if hero_sprite:
 		hero_sprite.position.y = -75.0 + bob
 		hero_sprite.rotation = sin(time * 11.0) * 0.055 if walking else sin(time * 2.2) * 0.010
 		var step := absf(sin(time * 11.0)) if walking else 0.0
-		hero_sprite.scale.y = hero_sprite.scale.x * (1.0 - step * 0.035)
-		hero_sprite.scale.x = absf(hero_sprite.scale.x) * (1.0 + step * 0.02)
+		var hero_base: float = hero.get_meta("base_scale")
+		hero_sprite.scale = Vector2(hero_base * (1.0 + step * 0.02), hero_base * (1.0 - step * 0.035))
 		if absf(move_dir.x) > 0.1:
 			hero_sprite.flip_h = move_dir.x < 0.0
 	if hero_shadow:
@@ -843,7 +901,8 @@ func _process(delta: float) -> void:
 		var sp: Sprite2D = npc.get_meta("sprite")
 		sp.position.y = -69.0 + sin(time * 2.4 + phase) * 2.2
 		sp.rotation = sin(time * 3.4 + phase) * 0.035
-		sp.scale.y = sp.scale.x * (1.0 - absf(sin(time * 3.4 + phase)) * 0.025)
+		var npc_base: float = npc.get_meta("base_scale")
+		sp.scale = Vector2(npc_base, npc_base * (1.0 - absf(sin(time * 3.4 + phase)) * 0.025))
 		sp.flip_h = cos(time * 0.42 + phase) < 0.0
 	cull_timer += delta
 	if cull_timer > 0.25:
@@ -860,6 +919,7 @@ func _process(delta: float) -> void:
 		var dg: Sprite2D = item[0]
 		var door: Vector2 = item[1]
 		var near_amount := clampf(1.0 - hero.position.distance_to(door) / 360.0, 0.0, 1.0)
+		dg.visible = near_amount > 0.0 and glow_boost > 0.02
 		dg.modulate.a = lerpf(dg.modulate.a, clampf(near_amount * (0.42 + 0.12 * sin(time * 4.0)) * glow_boost, 0.0, 0.95), delta * 7.0)
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
@@ -871,14 +931,16 @@ func _process(delta: float) -> void:
 		var glow_view := _view_rect()
 		for i in glows.size():
 			var g: Sprite2D = glows[i]
-			g.visible = glow_view.has_point(g.position)
-			g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
+			g.visible = glow_boost > 0.02 and glow_view.has_point(g.position)
+			if g.visible:
+				g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
 		for item in sparkles:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
 			var seg := t * float(RIVER.size() - 1)
 			var idx := int(seg)
 			g.position = RIVER[idx].lerp(RIVER[idx + 1], seg - float(idx))
+			g.visible = glow_view.has_point(g.position)
 			g.modulate.a = 0.35 + 0.30 * sin(time * 3.0 + t * 40.0)
 		for item in petals:
 			var g: Sprite2D = item[0]
@@ -888,10 +950,12 @@ func _process(delta: float) -> void:
 			if g.position.y > H - 120.0:
 				g.position.y = 140.0
 				g.position.x = rng.randf_range(300, W - 300)
+			g.visible = glow_view.has_point(g.position)
 		for item in spray:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.55, 1.0)
 			g.position = Vector2(2048.0 + float(item[2]) * t, 880.0 - sin(t * PI) * 210.0)
+			g.visible = glow_view.has_point(g.position)
 			g.modulate.a = 0.85 * (1.0 - t)
 		# Deeper living city: smoke, birds, butterflies, leaves, ripples, crystals.
 		var view := _view_rect()
@@ -947,7 +1011,7 @@ func _process(delta: float) -> void:
 			g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.98) * (1.0 - _night_factor() * 0.9)
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
-			g.visible = view.has_point(g.position)
+			g.visible = glow_boost > 0.02 and view.has_point(g.position)
 		var nf := _night_factor()
 		for item in night_lights:
 			var g: Node2D = item[0]
@@ -987,7 +1051,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d • نسخه 1583" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1585" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
@@ -1000,33 +1064,59 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and mb.position.distance_to(joy_center) < 92.0:
-				joy_vector = (mb.position - joy_center) / 58.0
-				if joy_vector.length() > 1.0:
-					joy_vector = joy_vector.normalized()
+			if mb.pressed and mb.position.distance_to(JOY_HOME) < 130.0:
+				joy_mouse_active = true
+				joy_origin = mb.position
+				if joy_base:
+					joy_base.position = joy_origin
+				_set_joy(mb.position)
 			elif not mb.pressed:
-				joy_vector = Vector2.ZERO
-	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+				joy_mouse_active = false
+				if not joy_touch_active:
+					_reset_joy()
+	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		if mm.position.distance_to(joy_center) < 150.0:
-			joy_vector = (mm.position - joy_center) / 58.0
-			if joy_vector.length() > 1.0:
-				joy_vector = joy_vector.normalized()
+		if joy_mouse_active and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			_set_joy(mm.position)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.pressed and st.position.distance_to(joy_center) < 110.0:
+		if st.pressed and not joy_touch_active and st.position.distance_to(JOY_HOME) < 150.0:
 			joy_touch_active = true
-			joy_vector = (st.position - joy_center) / 58.0
-			if joy_vector.length() > 1.0:
-				joy_vector = joy_vector.normalized()
-		elif not st.pressed:
+			joy_touch_index = st.index
+			joy_origin = st.position
+			if joy_base:
+				joy_base.position = joy_origin
+			_set_joy(st.position)
+		elif not st.pressed and joy_touch_active and st.index == joy_touch_index:
 			joy_touch_active = false
-			joy_vector = Vector2.ZERO
+			joy_touch_index = -1
+			if not joy_mouse_active:
+				_reset_joy()
 	elif event is InputEventScreenDrag:
 		var sd := event as InputEventScreenDrag
-		if sd.position.distance_to(joy_center) < 170.0:
-			joy_vector = (sd.position - joy_center) / 58.0
-			if joy_vector.length() > 1.0:
-				joy_vector = joy_vector.normalized()
+		if joy_touch_active and sd.index == joy_touch_index:
+			_set_joy(sd.position)
 	if joy_knob:
-		joy_knob.position = joy_center + joy_vector * 34.0
+		joy_knob.position = joy_origin + joy_vector * 34.0
+
+func _set_joy(pos: Vector2) -> void:
+	joy_vector = (pos - joy_origin) / 58.0
+	if joy_vector.length() > 1.0:
+		joy_vector = joy_vector.normalized()
+	if joy_vector.length() < 0.18:
+		joy_vector = Vector2.ZERO
+
+func _reset_joy() -> void:
+	joy_vector = Vector2.ZERO
+	joy_origin = JOY_HOME
+	if joy_base:
+		joy_base.position = JOY_HOME
+	if joy_knob:
+		joy_knob.position = JOY_HOME
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		joy_mouse_active = false
+		joy_touch_active = false
+		joy_touch_index = -1
+		_reset_joy()

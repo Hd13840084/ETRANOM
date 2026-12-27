@@ -33,12 +33,12 @@ func _input(event: InputEvent) -> void:
 		if now - last_toggle_msec < 400:
 			return
 		var size := Vector2(560, 360) if expanded else Vector2(162, 104)
-		var origin := Vector2(1280, 12) - Vector2(size.x + 12, 0)
+		var origin := Vector2(get_viewport_rect().size.x, 12) - Vector2(size.x + 12, 0)
 		if Rect2(origin, size).has_point(pos):
 			last_toggle_msec = now
 			expanded = not expanded
 			var new_size := Vector2(560, 360) if expanded else Vector2(162, 104)
-			position = Vector2(1280, 12) - Vector2(new_size.x + 12, 0)
+			position = Vector2(get_viewport_rect().size.x, 12) - Vector2(new_size.x + 12, 0)
 			queue_redraw()
 
 func _draw() -> void:
@@ -65,29 +65,43 @@ func _draw() -> void:
 	draw_circle(Vector2(size.x * 0.488, size.y * 0.44), 5.0 * k, Color(0.55, 0.9, 1))
 	for gp in [Vector2(0.5, 0.04), Vector2(0.5, 0.96), Vector2(0.055, 0.46), Vector2(0.945, 0.46)]:
 		draw_circle(Vector2(gp.x * size.x, gp.y * size.y), 3.6 * k, Color(1, 0.82, 0.42))
-	# v1580 expanded labels: measured width, side flips near the edge,
-	# clamped inside the panel, dark plaque behind, rows de-overlapped.
-	var label_rows: Array = []
+	# v1585 expanded labels: candidate rectangles around each numbered
+	# dot are tested against every placed label and the panel bounds;
+	# the first free candidate wins, so labels never overlap or clip.
+	var placed: Array = []
 	for i in DOTS.size():
 		var p := Vector2(DOTS[i].x * size.x, DOTS[i].y * size.y)
 		var col := Color.from_hsv(fmod(i * 0.09, 1.0), 0.65, 1.0)
+		if expanded:
+			var tw := FONT.get_string_size(NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var th := 19.0
+			var candidates := [
+				Vector2(p.x + 14, p.y - 9), Vector2(p.x - 14 - tw, p.y - 9),
+				Vector2(p.x + 14, p.y - 30), Vector2(p.x - 14 - tw, p.y - 30),
+				Vector2(p.x + 14, p.y + 12), Vector2(p.x - 14 - tw, p.y + 12),
+				Vector2(p.x - tw / 2, p.y - 34), Vector2(p.x - tw / 2, p.y + 16),
+				Vector2(p.x + 24, p.y - 51), Vector2(p.x - 24 - tw, p.y - 51),
+				Vector2(p.x + 24, p.y + 33), Vector2(p.x - 24 - tw, p.y + 33),
+			]
+			var chosen := Rect2(clampf(p.x + 14, 6, size.x - tw - 6), clampf(p.y - 9, 6, size.y - th - 6), tw, th)
+			for cand in candidates:
+				var rect := Rect2(cand, Vector2(tw, th))
+				if rect.position.x < 6 or rect.position.y < 6 or rect.end.x > size.x - 6 or rect.end.y > size.y - 6:
+					continue
+				var free := true
+				for other in placed:
+					if rect.grow(3).intersects(other):
+						free = false
+						break
+				if free:
+					chosen = rect
+					break
+			placed.append(chosen)
+			draw_rect(Rect2(chosen.position - Vector2(5, 0), chosen.size + Vector2(10, 0)), Color(0.08, 0.05, 0.18, 0.82))
+			draw_string(FONT, chosen.position + Vector2(0, 14), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
 		draw_circle(p, 6.2 * k, Color.WHITE)
 		draw_circle(p, 5.0 * k, col)
 		draw_string(FONT, p + Vector2((-7.0 if i >= 9 else -3.5) * k, 3.5 * k), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, int(10 * k), Color(0.08, 0.04, 0.12))
-		if expanded:
-			var tw := FONT.get_string_size(NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-			var lx := p.x + 14.0
-			if lx + tw + 10.0 > size.x:
-				lx = p.x - 14.0 - tw
-			lx = clampf(lx, 6.0, size.x - tw - 6.0)
-			var ly := clampf(p.y + 5.0, 18.0, size.y - 8.0)
-			for pass_i in range(8):
-				for row in label_rows:
-					if absf(ly - float(row[0])) < 20.0 and lx < float(row[1]) + float(row[2]) + 6.0 and float(row[1]) < lx + tw + 6.0:
-						ly = clampf(float(row[0]) + 20.0, 18.0, size.y - 8.0)
-			label_rows.append([ly, lx, tw])
-			draw_rect(Rect2(lx - 5, ly - 14, tw + 10, 19), Color(0.08, 0.05, 0.18, 0.82))
-			draw_string(FONT, Vector2(lx, ly), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
 	var hp := Vector2(hero_frac.x * size.x, hero_frac.y * size.y)
 	if hero_dir.length() > 0.05:
 		draw_line(hp, hp + hero_dir.normalized() * 13.0 * k, Color.WHITE, 2.5 * k)
