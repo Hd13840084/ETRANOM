@@ -121,14 +121,14 @@ const GATE_POINTS := [
 const DAY_LENGTH_SEC := 600.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(1, 1, 1), 1.0, 1.0, 1.55, 1.0],
-	[4.5, Color(1, 1, 1), 1.0, 1.0, 1.55, 1.0],
-	[6.0, Color(1.14, 1.02, 1.06), 1.04, 1.08, 1.05, 1.14],
-	[8.0, Color(1.27, 1.26, 1.22), 1.10, 1.16, 0.55, 1.32],
-	[16.5, Color(1.27, 1.26, 1.22), 1.10, 1.16, 0.55, 1.32],
-	[18.5, Color(1.22, 1.02, 0.88), 1.05, 1.18, 1.05, 1.18],
-	[20.0, Color(1, 1, 1), 1.0, 1.0, 1.55, 1.0],
-	[24.0, Color(1, 1, 1), 1.0, 1.0, 1.55, 1.0],
+	[0.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
+	[4.5, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
+	[6.0, Color(1.10, 1.00, 1.04), 1.03, 0.98, 1.05, 1.14],
+	[8.0, Color(1.18, 1.17, 1.14), 1.06, 0.98, 0.55, 1.32],
+	[16.5, Color(1.18, 1.17, 1.14), 1.06, 0.98, 0.55, 1.32],
+	[18.5, Color(1.16, 0.99, 0.87), 1.03, 1.02, 1.05, 1.18],
+	[20.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
+	[24.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -154,18 +154,36 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	var pts := PackedVector2Array()
 	for i in range(20):
 		var a := i * TAU / 20.0
-		pts.append(Vector2(cos(a) * 34.0, sin(a) * 11.0))
+		pts.append(Vector2(cos(a) * 44.0, sin(a) * 15.0))
 	shadow.polygon = pts
-	shadow.color = Color(0, 0, 0, 0.30)
+	shadow.color = Color(0, 0, 0, 0.52)
 	shadow.position = Vector2(0, 4)
 	root.add_child(shadow)
+	var ring := Polygon2D.new()
+	var rpts := PackedVector2Array()
+	for i in range(28):
+		var a2 := i * TAU / 28.0
+		rpts.append(Vector2(cos(a2) * 52.0, sin(a2) * 18.0))
+	ring.polygon = rpts
+	ring.color = Color(1, 0.85, 0.45, 0.38)
+	ring.position = Vector2(0, 5)
+	root.add_child(ring)
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/sprites/" + sprite + ".png")
 	var s := height / float(sp.texture.get_height())
 	sp.scale = Vector2.ONE * s
 	sp.position = Vector2(0, -height / 2.0)
 	sp.modulate = Color(1.32, 1.30, 1.26)  # hero/NPCs read bright like the city
+	# dark outline copy behind the body so the character never blends
+	# into the street pavement
+	var outline := Sprite2D.new()
+	outline.texture = sp.texture
+	outline.scale = sp.scale * 1.10
+	outline.position = sp.position + Vector2(0, -3)
+	outline.modulate = Color(1, 0.88, 0.55, 0.55)
+	root.add_child(outline)
 	root.add_child(sp)
+	root.set_meta("outline", outline)
 	root.z_index = int(pos.y)
 	root.set_meta("sprite", sp)
 	root.set_meta("shadow", shadow)
@@ -482,7 +500,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1570'},location.origin)}")
+		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1571'},location.origin)}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:

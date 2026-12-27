@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1570';
+    frame.src='/godot-city/?v=1571';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -71,7 +71,7 @@
           var waited=Math.round((Date.now()-citySince)/1000);
           overlay.textContent='شهر خاکستر · در حال بارگذاری… '+waited+' ثانیه';
           if(waited>=35&&retries<2){retries++;citySince=Date.now();
-            frame.src='/godot-city/?v=1570&r='+retries;}
+            frame.src='/godot-city/?v=1571&r='+retries;}
         }
         shown=true;
       }else{
