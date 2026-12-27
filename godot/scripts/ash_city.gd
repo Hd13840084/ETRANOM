@@ -125,14 +125,14 @@ const GATE_POINTS := [
 const DAY_LENGTH_SEC := 600.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
-	[4.5, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
+	[0.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
+	[4.5, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
 	[6.0, Color(1.02, 0.86, 0.94), 0.94, 1.05, 1.35, 1.20],
 	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
 	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
 	[18.5, Color(1.05, 0.74, 0.72), 0.88, 1.10, 1.60, 1.18],
-	[20.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
-	[24.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
+	[20.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
+	[24.0, Color(0.30, 0.34, 0.70), 0.72, 1.25, 5.40, 1.15],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -206,13 +206,8 @@ func _ready() -> void:
 		game_hour = fmod(float(OS.get_environment("ETRANOM_HOUR")), 24.0)
 	canvas_mod = CanvasModulate.new()
 	add_child(canvas_mod)
-	var we := WorldEnvironment.new()
-	world_env = Environment.new()
-	world_env.background_mode = Environment.BG_KEEP
-	world_env.adjustment_enabled = true
-	world_env.adjustment_contrast = 1.01
-	we.environment = world_env
-	add_child(we)
+	# No WorldEnvironment post-process: web black-canvas hardening (above).
+	world_env = null
 	_apply_day_cycle()
 	# Exact reference ground, split only as shared-texture regions for
 	# camera culling. Pixels, grass and layout are unchanged.
@@ -477,7 +472,7 @@ func _build_living_extras() -> void:
 		crystal_glows.append(g)
 
 func _night_factor() -> float:
-	return clampf((glow_boost - 0.55) / 2.15, 0.0, 1.0)
+	return clampf((glow_boost - 0.55) / 4.85, 0.0, 1.0)
 
 func _build_night() -> void:
 	# Eron night redesign: fully dark blue-purple city, every light lit.
@@ -493,22 +488,22 @@ func _build_night() -> void:
 	for b in BUILDINGS:
 		var door: Vector2 = b[4]
 		var rect: Rect2 = b[5]
-		add_light.call(door + Vector2(-120, -150), 1.35, Color(1.5, 0.95, 0.45, 0.0), 0.85)
-		add_light.call(door + Vector2(120, -150), 1.35, Color(1.5, 0.95, 0.45, 0.0), 0.85)
-		add_light.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 1.8, Color(1.4, 0.9, 0.42, 0.0), 0.70)
-		add_light.call(door + Vector2(0, -60), 1.5, Color(1.6, 1.05, 0.5, 0.0), 0.95)
+		add_light.call(door + Vector2(-120, -150), 2.1, Color(2.2, 1.35, 0.55, 0.0), 0.98)
+		add_light.call(door + Vector2(120, -150), 2.1, Color(2.2, 1.35, 0.55, 0.0), 0.98)
+		add_light.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 2.7, Color(2.1, 1.3, 0.55, 0.0), 0.95)
+		add_light.call(door + Vector2(0, -60), 2.3, Color(2.4, 1.55, 0.65, 0.0), 1.0)
 	# wall torches all around the circular wall
 	for i in range(28):
 		var a := i * TAU / 28.0
 		var pos := Vector2(W / 2.0 + cos(a) * 1860.0, 1140.0 + sin(a) * 1020.0)
-		add_light.call(pos, 1.15, Color(1.6, 0.95, 0.42, 0.0), 0.95)
+		add_light.call(pos, 1.9, Color(2.4, 1.4, 0.55, 0.0), 1.0)
 	# gate + tower crystals, purple
 	for pos in [Vector2(2048, 200), Vector2(2048, 1960), Vector2(360, 1000), Vector2(3760, 1000), Vector2(1510, 260), Vector2(2910, 220)]:
-		add_light.call(pos, 1.9, Color(1.1, 0.55, 1.9, 0.0), 0.95)
+		add_light.call(pos, 3.0, Color(1.6, 0.8, 2.8, 0.0), 1.0)
 	# fountain blue light + river reflections
-	add_light.call(Vector2(2048, 900), 3.2, Color(0.45, 0.9, 1.8, 0.0), 0.95)
+	add_light.call(Vector2(2048, 900), 5.0, Color(0.7, 1.35, 2.7, 0.0), 1.0)
 	for pos in RIVER:
-		add_light.call(pos + Vector2(0, 30), 0.95, Color(0.4, 0.75, 1.6, 0.0), 0.75)
+		add_light.call(pos + Vector2(0, 30), 1.7, Color(0.65, 1.15, 2.4, 0.0), 0.98)
 	# street lamps already in glows; stars over the dark edges + moon
 	for i in range(110):
 		var pos := Vector2(rng.randf_range(60, W - 60), rng.randf_range(40, H - 40))
@@ -671,7 +666,27 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1578'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1579'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1579 black-canvas proof: sample the actually painted frame and
+		# report its mean brightness; parent never shows a black canvas.
+		if ready_sent <= 6 or ready_sent % 10 == 0:
+			var img := get_viewport().get_texture().get_image()
+			if img and img.get_width() > 8:
+				var total := 0.0
+				var n := 0
+				var step_x := maxi(1, img.get_width() / 24)
+				var step_y := maxi(1, img.get_height() / 16)
+				var yy := step_y / 2
+				while yy < img.get_height():
+					var xx := step_x / 2
+					while xx < img.get_width():
+						var c := img.get_pixel(xx, yy)
+						total += (c.r + c.g + c.b) / 3.0
+						n += 1
+						xx += step_x
+					yy += step_y
+				var mean := total / maxf(float(n), 1.0)
+				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -824,7 +839,7 @@ func _process(delta: float) -> void:
 		# living light, staggered phases
 		for i in glows.size():
 			var g: Sprite2D = glows[i]
-			g.modulate.a = clampf((0.40 + 0.12 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.95)
+			g.modulate.a = clampf(maxf((0.40 + 0.12 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, _night_factor() * 0.98), 0.0, 0.98)
 		for item in sparkles:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
@@ -896,7 +911,7 @@ func _process(delta: float) -> void:
 			g.visible = view.has_point(anchor)
 		for i in crystal_glows.size():
 			var g: Sprite2D = crystal_glows[i]
-			g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.9)
+			g.modulate.a = clampf(maxf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, _night_factor() * 0.95), 0.0, 0.98)
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = view.has_point(g.position)

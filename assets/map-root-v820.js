@@ -28,38 +28,51 @@
     gateN:[575,20,820,240],gateS:[560,1075,830,1310],
     gateW:[20,605,180,765],gateE:[1155,605,1340,765]}};
   const SETTLE={pw:1440,ph:1424,scenes:{
-   grainfield:{empty:'assets/grainfield-ground-empty-v820.webp',
-    plate:'assets/settlements/grainfield.webp',bg:'#79b84a',boxes:{
-     gate:[610,15,835,235],'grain-mill':[245,25,595,505],
-     'grain-bakery':[875,145,1245,475],'grain-granary':[105,445,385,765],
-     'grain-farmhouse':[1025,465,1375,745],
-     'grain-herbhouse':[395,775,655,995],'grain-barn':[945,915,1335,1185],
-     center:[635,585,805,765]}},
-   rootwood:{empty:'assets/rootwood-ground-empty-v820.webp',
-    plate:'assets/settlements/rootwood.webp',bg:'#5da244',boxes:{
-     'root-hunters':[145,195,545,565],'root-sawmill':[635,85,985,365],
-     'root-herbalist':[975,205,1325,505],
-     'root-carpenter':[185,605,545,945],'root-apiary':[825,795,1185,1085],
-     center:[635,555,805,735],gate:[1125,515,1440,785]}},
-   ironhollow:{empty:'assets/ironhollow-ground-empty-v820.webp',
-    plate:'assets/settlements/ironhollow.webp',bg:'#6b5a4a',boxes:{
-     'iron-smelter':[225,105,595,505],'iron-mine':[755,85,1025,305],
-     'iron-stonecutter':[1005,235,1375,565],
-     'iron-cartwright':[165,795,525,1105],
-     'iron-hall':[785,675,1325,1165],center:[635,585,805,765],
-     gate:[0,425,225,765]}}}};
+   grainfield:{empty:'assets/grainfield-ground-empty-v1579.webp',
+    emptyNight:'assets/grainfield-ground-empty-v1579-night.webp',
+    plate:'assets/settlements/grainfield.webp',
+    plateNight:'assets/settlements/grainfield-night.webp',bg:'#79b84a',boxes:{
+     gate:[634,0,835,142],'grain-mill':[245,28,518,427],
+     'grain-bakery':[619,71,936,413],'grain-granary':[979,57,1296,413],
+     'grain-farmhouse':[58,427,360,740],
+     'grain-herbhouse':[187,812,518,1168],'grain-barn':[821,641,1238,1025],
+     center:[634,570,821,769]}},
+   rootwood:{empty:'assets/rootwood-ground-empty-v1579.webp',
+    emptyNight:'assets/rootwood-ground-empty-v1579-night.webp',
+    plate:'assets/settlements/rootwood.webp',
+    plateNight:'assets/settlements/rootwood-night.webp',bg:'#5da244',boxes:{
+     'root-hunters':[245,57,562,427],'root-sawmill':[850,71,1238,456],
+     'root-herbalist':[936,612,1238,968],
+     'root-carpenter':[29,427,346,740],'root-apiary':[230,812,547,1210],
+     center:[634,513,806,712],gate:[1267,513,1440,783]}},
+   ironhollow:{empty:'assets/ironhollow-ground-empty-v1579.webp',
+    emptyNight:'assets/ironhollow-ground-empty-v1579-night.webp',
+    plate:'assets/settlements/ironhollow.webp',
+    plateNight:'assets/settlements/ironhollow-night.webp',bg:'#6b5a4a',boxes:{
+     'iron-smelter':[230,43,590,441],'iron-mine':[950,71,1267,470],
+     'iron-stonecutter':[43,470,389,826],
+     'iron-cartwright':[950,655,1339,1054],
+     'iron-hall':[187,840,605,1253],center:[634,598,821,797],
+     gate:[0,598,115,854]}}}};
+  /* v1579 settlements redesigned day + complete dark night with lit
+     windows/lamps: same 10-minute game clock as Ash City. */
+  function settleNight1579(){
+    const hour=((Date.now()/1000)%600)/600*24;
+    window.__gameHour1579=hour;
+    return hour>=19.5||hour<5;
+  }
   /* v847 ONE table: piece box + measured entrance fraction on that
      same piece. Draw, depth, fade, label, ring, collision notch,
      click target, enter/exit animation all read this table; the old
      v239 atlas fractions no longer place doors on current pieces. */
   const ENTRANCE847={guild:.50,pvp:.47,smith:.58,inn:.80,alch:.56,
     ench:.50,temple:.50,clinic:.74,stable:.48,guard:.34,market:.50, /* v849 guard door measured .34, was .58 on the column/hedge */
-    'grain-mill':.60,'grain-bakery':.57,'grain-granary':.54,
-    'grain-farmhouse':.31,'grain-herbhouse':.65,'grain-barn':.24,
-    'root-hunters':.80,'root-sawmill':.36,'root-herbalist':.39,
-    'root-carpenter':.75,'root-apiary':.53,'iron-smelter':.62,
-    'iron-mine':.48,'iron-stonecutter':.61,'iron-hall':.16,
-    'iron-cartwright':.54};
+    'grain-mill':.78,'grain-bakery':.28,'grain-granary':.30,
+    'grain-farmhouse':.72,'grain-herbhouse':.78,'grain-barn':.18,
+    'root-hunters':.62,'root-sawmill':.42,'root-herbalist':.24,
+    'root-carpenter':.82,'root-apiary':.66,'iron-smelter':.62,
+    'iron-mine':.48,'iron-stonecutter':.68,'iron-hall':.72,
+    'iron-cartwright':.30};
   function table847(b){
     if(!b)return null;
     const city=!b.settlement,d=city?CITY:SETTLE.scenes[b.settlement];
@@ -369,7 +382,8 @@
      in the empty ground, so they are footprint collision AND front
      depth strips cut from the same plate. Paths/gates stay open;
      no invisible wall, no walking through a drawn fence/barrel. */
-  const BAKED902={
+  const BAKED902={}; /* v1579 old baked prop collision/depth strips deleted: they no longer match redesigned settlements and would be invisible walls */
+  const BAKED902_OLD={
    grainfield:{seg:[[475,150,610,150],[835,150,1165,150],
      [1165,150,1345,330],[1345,330,1345,470],[55,760,55,900],
      [55,900,150,1010],[855,775,1015,725],[1015,725,1165,805],
@@ -608,15 +622,16 @@
     const d=SETTLE.scenes[scene];
     if(!d){prevDrawSettlement850(cam);return} /* v850 bossroom renderer was swallowed: invisible boss rooms */
     const sx=2048/SETTLE.pw,sy=2027/SETTLE.ph;
-    const empty=img(d.empty);
-    let plate=img(d.plate);
+    const night1579=settleNight1579();
+    const empty=img(night1579&&d.emptyNight?d.emptyNight:d.empty);
+    let plate=img(night1579&&d.plateNight?d.plateNight:d.plate);
     plateReady(empty);plateReady(plate);
     if(!plateReady(plate)&&typeof settlementPhoto==='function'){
       const alt1282=settlementPhoto(scene);
       if(alt1282&&plateReady(alt1282))plate=alt1282}
     const bothReady=plateReady(empty)&&plateReady(plate);
     /* v1394 ring1394 settlement nearRing was called before AND after the entity pass: two stacked target rings; sole call after the pass below */
-    const ents=cachedStatic1039(scene+'|'+(bothReady?1:0),()=>{
+    const ents=cachedStatic1039(scene+'|'+(night1579?'night':'day')+'|'+(bothReady?1:0),()=>{
       const out=[];
       for(const key in d.boxes){
         const box=d.boxes[key];
@@ -629,7 +644,7 @@
             w:(box[2]-box[0])*sx,h:(box[3]-box[1])*sy,
             f:()=>drawPiece(plate,strip,sx,sy)})}
       return out});
-    if(bothReady)runStatic1245(scene+'|1',ents,livingEnts(scene),cam,
+    if(bothReady)runStatic1245(scene+'|'+(night1579?'night':'day')+'|1',ents,livingEnts(scene),cam,
       2048,2027,c=>drawGround(empty,c,2048,2027,sx,sy,d.bg,plate));
     else{drawGround(empty,cam,2048,2027,sx,sy,d.bg,plate);
       runEnts(ents,livingEnts(scene),cam)} /* v1282 partial layer never cached */

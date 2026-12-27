@@ -5,12 +5,12 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var loadStart=Date.now(), retries=0, citySince=0, highPctSince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
+  var loadStart=Date.now(), retries=0, paintedMean=-1, paintedAt=0, blackRetries=0, readyAt=0, citySince=0, highPctSince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
      Godot now repeats ready until acknowledged by visibility. */
-  window.__godotReady1569=function(){ ready=true; };
+  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); };
   var ASH=['smith','ench','alch','inn','guild','market','temple','clinic','stable','pvp','guard'];
   function migrateEntry(){
     if(!window.__entered1272||interiorIntent) return;
@@ -32,14 +32,14 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1578';
+    frame.src='/godot-city/?v=1579';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
   }
   window.addEventListener('message',function(ev){
-    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready')ready=true;
+    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready'&&!readyAt)readyAt=Date.now();
   });
   /* iframe is created only on first city entry and stays visible under
      the loading overlay: a visibility:hidden iframe is throttled by the
@@ -63,7 +63,7 @@
          canvas present + (status hidden OR >=98% OR >=90% stable 5s)
          means the city is running. Ready is latched, never un-readied. */
       if(canvas&&progressPct>=90){ if(!highPctSince)highPctSince=Date.now(); }else highPctSince=0;
-      if(canvas&&((st&&(st.style.display==='none'||st.offsetParent===null))||progressPct>=98||(highPctSince&&Date.now()-highPctSince>5000))){ready=true;retries=0;}
+      if(canvas&&((st&&(st.style.display==='none'||st.offsetParent===null))||progressPct>=98||(highPctSince&&Date.now()-highPctSince>5000))){if(!readyAt)readyAt=Date.now();}
       var notice=d.getElementById('status-notice');
       if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
     }catch(e){}
@@ -81,6 +81,17 @@
       var gateOpen=!window.__entered1272&&[...document.querySelectorAll('#authGate:not(.hidden),#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
       if(inCity){
         ensure();
+        /* v1579 black-canvas watchdog (live v1575: 100% then black page):
+           the city frame only covers the screen after Godot reports a
+           painted frame with real brightness. Ready-but-black for 8s ->
+           one automatic reload retry; still black -> previous game city
+           stays playable, never a black trap. */
+        if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
+          blackRetries++;readyAt=0;paintedMean=-1;
+          window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
+          if(frame)frame.src='/godot-city/?v=1579&cb='+Date.now();
+        }
+        if(paintedMean>=0.03)ready=true;
         if(ready){
           frame.style.visibility='visible';frame.style.zIndex='60';frame.style.pointerEvents='auto';document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           document.body.classList.add('godotCity1569');
@@ -144,7 +155,10 @@
   window.addEventListener('message',function(ev){
     if(ev.origin!==location.origin) return;
     var d=ev.data||{};
-    if(d.type==='etranom-godot-ready'){ ready=true; retries=0; tick(); return; }
+    if(d.type==='etranom-godot-ready'){ if(!readyAt)readyAt=Date.now(); tick(); return; }
+    if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
+      window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
+      if(paintedMean>=0.03){ready=true;retries=0} tick(); return; }
     if(d.type!=='etranom-godot-travel') return;
     try{
       if(d.scene==='in'){ interiorIntent=true;
@@ -158,5 +172,5 @@
       tick();
     }catch(e){}
   });
-  window.__godotCity1569={tick:tick,isReady:function(){return ready}};
+  window.__godotCity1569={tick:tick,isReady:function(){return ready},paintedMean:function(){return paintedMean}};
 })();
