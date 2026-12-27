@@ -4,10 +4,10 @@ const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const lf=fs.readFileSync(new URL('../assets/live-faults-v290.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1511'"),'build v1482');
-assert(index.includes('content="2026-12-27-etranom-v1511"'),'meta v1482');
-assert(index.includes('assets/main.js?v=1511'),'main v1482');
-assert(index.includes('portrait-body-hud-v1440.js?v=1511'),'hud module v1482');
+assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1482');
+assert(index.includes('content="2026-12-27-etranom-v1512"'),'meta v1482');
+assert(index.includes('assets/main.js?v=1512'),'main v1482');
+assert(index.includes('portrait-body-hud-v1440.js?v=1512'),'hud module v1482');
 // final layer last in head, three modes present in Eron order
 const head=index.slice(0,index.indexOf('</head>'));
 const styles=[...head.matchAll(/<style[^>]*>/g)].map(m=>m[0]);

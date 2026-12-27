@@ -4,12 +4,12 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   hud=fs.readFileSync('assets/portrait-body-hud-v1440.js','utf8'),
   ash=fs.readFileSync('assets/world-ash-v1392.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1511'"),'build v1509');
-assert(idx.includes('content="2026-12-27-etranom-v1511"'),'meta v1509');
-assert(idx.includes('assets/main.js?v=1511'),'main cache-bust');
-assert(idx.includes('assets/city-interiors-v848.js?v=1511'),'interiors cache-bust');
-assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1511'),'hud cache-bust');
-assert(idx.includes('assets/world-ash-v1392.js?v=1511'),'world-ash cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1509');
+assert(idx.includes('content="2026-12-27-etranom-v1512"'),'meta v1509');
+assert(idx.includes('assets/main.js?v=1512'),'main cache-bust');
+assert(idx.includes('assets/city-interiors-v848.js?v=1512'),'interiors cache-bust');
+assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1512'),'hud cache-bust');
+assert(idx.includes('assets/world-ash-v1392.js?v=1512'),'world-ash cache-bust');
 // Spawn relocation is entry-only: it must never push the walking hero
 // south out of solid862 (Ren column / gate pillars / crate margin),
 // which sealed joystick north/east/west from the market landing and

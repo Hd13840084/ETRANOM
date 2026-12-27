@@ -130,12 +130,23 @@
       const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
       if(((yi>v)!==(yj>v))&&(u<(xj-xi)*(v-yi)/(yj-yi)+xi))inside=!inside}
     return inside}
-  const plateCache863={};
+  const plateCache863={},plateOrder1512=[];
   function roomImg1174(b){
     if(!ROOM16[b.id])return null;
     if(!plateCache863[b.id])
       plateCache863[b.id]=loadPlate(new Image(),
         'assets/interiors/'+b.id+'.webp','high');
+    /* v1512 decoded-plate budget: 16 plates x ~5.3MiB decoded were
+       retained forever; keep only the 4 most recent rooms and
+       release evicted decodes. */
+    const _i1512=plateOrder1512.indexOf(b.id);
+    if(_i1512>=0)plateOrder1512.splice(_i1512,1);
+    plateOrder1512.push(b.id);
+    while(plateOrder1512.length>4){
+      const _old1512=plateOrder1512.shift();
+      if(_old1512!==b.id&&plateCache863[_old1512]){
+        try{plateCache863[_old1512].src=''}catch(e){}
+        delete plateCache863[_old1512];}}
     return plateCache863[b.id];
   }
   function roomPlate863(b){
@@ -148,8 +159,12 @@
      sixteen at 16s, so a first entry before that drew a dark void
      while the plate loaded; entrance warm also returned the shared
      atlas, never the own plate). */
-  Object.keys(ROOM16).forEach((id,i)=>
-    setTimeout(()=>{const im=roomImg1174({id});if(im)plateReady(im)},3000+i*400));
+  /* v1512 NO unconditional preload: this started all 16 settlement
+     interior plates 3-9s after entry (~85MiB decoded, retained
+     forever) regardless of scene/FPS — the exact post-entry lag /
+     black-screen timeline on phone. A room plate now loads only
+     when that room is actually drawn/approached (roomPlate863),
+     like city interiors since v848. */
   function layout721(b){
     if(layoutCache721[b.id])return layoutCache721[b.id];
     const id=ID[b.settlement],z=indoorSize();

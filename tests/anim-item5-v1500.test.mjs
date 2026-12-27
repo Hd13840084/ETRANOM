@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const anim=fs.readFileSync('assets/anim-skill-item-v1429.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1511'"),'build v1500');
-assert(idx.includes('anim-skill-item-v1429.js?v=1511'),'anim cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1500');
+assert(idx.includes('anim-skill-item-v1429.js?v=1512'),'anim cache-bust');
 assert(anim.includes('ease=p>=tl.relEnd'),'recovery ease');
 assert(anim.includes('tl.trail')&&anim.includes('ti<=sp.tl.trail')||anim.includes('ti>=0'),'trail drawn');
 assert(anim.includes('__walkFrame1500'),'walk frame identity');
