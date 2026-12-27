@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1593';
+    frame.src='/godot-city/?v=1594';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1593&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1594&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -148,11 +148,16 @@
   style.textContent=
    'body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569)'
    +':not(#status):not(#quick):not(#placePill):not(#questTrack):not(#pot)'
-   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge)'
+   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act)'
    +'{visibility:hidden!important;content-visibility:hidden;pointer-events:none}'
    +'body.godotCity1569 #status,body.godotCity1569 #quick,body.godotCity1569 #pot,'
-   +'body.godotCity1569 #rt1255,body.godotCity1569 #questTrack'
+   +'body.godotCity1569 #questTrack,body.godotCity1569 #act'
    +'{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:70}'
+   /* v1594 ROOT: #rt1255 is a full-screen layer; pointer-events:auto on
+      it swallowed every touch, so the joystick could not be used at
+      all. Layer stays transparent to touch; only its buttons take it. */
+   +'body.godotCity1569 #rt1255{visibility:visible!important;content-visibility:visible;pointer-events:none!important;z-index:70}'
+   +'body.godotCity1569 #rtSkills,body.godotCity1569 #rtSkills button{pointer-events:auto!important}'
    +'body.godotCity1569 #placePill,body.godotCity1569 #onlineBadge'
    +'{visibility:visible!important;content-visibility:visible;z-index:70}'
    +'body.godotCity1569 #panelWrap{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:80}'
@@ -166,8 +171,43 @@
   /* v1577 ENTRY FIX: do NOT preload the ~28MB Godot city during unified
      loading/login — it competed with the 257 game modules and entry
      hung. Preload starts in tick() once auth is ready or entered. */
+  /* v1594 whole game connected inside the city: HUD/skill buttons are
+     refreshed while the city shows, the DOM interact button drives the
+     Godot door/gate/NPC interaction, and attack/skill buttons trigger
+     the hero attack animation in the city as well as the real systems. */
+  var hudTick1594=0;
+  function wire1594(){
+    try{
+      var act=document.getElementById('act');
+      if(act&&!act.__wired1594){act.__wired1594=true;
+        act.addEventListener('click',function(){
+          if(document.body.classList.contains('godotCity1569')&&frame&&frame.contentWindow)
+            frame.contentWindow.__etranomInteract1594=true;
+        });}
+      if(window.rtManual1268&&!window.__manualWrapped1594){
+        window.__manualWrapped1594=true;
+        var origManual=window.rtManual1268;
+        window.rtManual1268=function(){
+          if(document.body.classList.contains('godotCity1569')&&frame&&frame.contentWindow)
+            frame.contentWindow.__etranomAttack1594=true;
+          return origManual.apply(this,arguments);};
+      }
+      if(window.rtCast1255&&!window.__castWrapped1594){
+        window.__castWrapped1594=true;
+        var origCast=window.rtCast1255;
+        window.rtCast1255=function(){
+          if(document.body.classList.contains('godotCity1569')&&frame&&frame.contentWindow)
+            frame.contentWindow.__etranomAttack1594=true;
+          return origCast.apply(this,arguments);};
+      }
+    }catch(e){}
+  }
   tick();
-  setInterval(tick,250);
+  setInterval(function(){tick();wire1594();
+    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%4===0){
+      try{if(typeof hud==='function')hud()}catch(e){}
+      try{if(typeof updateBar1255==='function')updateBar1255()}catch(e){}
+    }},250);
   window.addEventListener('message',function(ev){
     if(ev.origin!==location.origin) return;
     var d=ev.data||{};

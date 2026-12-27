@@ -102,6 +102,8 @@ var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
 var painted_reports := 0
+var attack_timer := 0.0
+var flag_timer := 0.0
 var render_cap_target := Vector2i.ZERO
 var joy_base: Polygon2D
 var joy_origin := Vector2(82, 494)
@@ -654,7 +656,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1593"
+	fps_label.text = "فریم -- - نسخه 1594"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -762,7 +764,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1593'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1594'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -879,6 +881,22 @@ func _collide(feet: Vector2) -> Vector2:
 
 func _process(delta: float) -> void:
 	time += delta
+	# v1594 DOM interact/attack buttons drive the city hero directly.
+	flag_timer += delta
+	if flag_timer >= 0.2 and OS.has_feature("web"):
+		flag_timer = 0.0
+		if str(JavaScriptBridge.eval("window.__etranomInteract1594?(window.__etranomInteract1594=false,'1'):'0'")) == "1":
+			_try_interact()
+		if str(JavaScriptBridge.eval("window.__etranomAttack1594?(window.__etranomAttack1594=false,'1'):'0'")) == "1":
+			attack_timer = 0.45
+	if attack_timer > 0.0:
+		attack_timer -= delta
+		if hero_sprite:
+			var ap := 1.0 - attack_timer / 0.45
+			hero_sprite.rotation = sin(ap * PI) * 0.38
+			hero_sprite.position.x = sin(ap * PI) * 26.0
+	elif hero_sprite and hero_sprite.position.x != 0.0:
+		hero_sprite.position.x = 0.0
 	if not OS.has_environment("ETRANOM_FREEZE_TIME"):
 		game_hour = fmod(game_hour + delta * 24.0 / DAY_LENGTH_SEC, 24.0)
 		var minute_key := int(game_hour * 60.0)
@@ -1102,7 +1120,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1593" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1594" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
