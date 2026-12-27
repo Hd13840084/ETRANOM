@@ -16708,7 +16708,7 @@ function updateBar1255(){
     const _bw1420=clamp1255(v/m*100,0,100)+'%';const _bi1420=e.querySelector('i');
     if(_bi1420.__w1420!==_bw1420){_bi1420.__w1420=_bw1420;_bi1420.style.width=_bw1420} /* v1420 bar width write only on change, no layout/paint tick */
     const sp=e.querySelector('span'),tx=fa(Math.round(v))+'/'+fa(m);if(e.title!==label)e.title=label; /* v1267 gauge label+value clipped in circle */
-    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML='<b class="orbLabel1527">'+label+'</b><strong class="orbValue1527">'+tx+'</strong>'} /* v1531 live v1525 orbs: جان/انرژی/استقامت label + readable value inside oval orb, no tiny icon crowding */};
+    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML='<b class="orbLabel1527">'+label+'</b><strong class="orbValue1527">'+tx+'</strong>'} /* v1532 live v1525 orbs: جان/انرژی/استقامت label + readable value inside oval orb, no tiny icon crowding */};
   setBar('rtHp',S.hp,maxHp(),'heart','جان');setBar('rtMp',S.mp,maxMp(),'energy','انرژی');
   setBar('rtSt',RT.stamina,100,'stamina','استقامت');
   const cast=$id('rtCast');
@@ -16725,11 +16725,11 @@ function updateBar1255(){
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+Math.ceil(cd)+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
-  h+=small('rtPotion1255',uiIcon1259('potion')+'<span class="btnState1527">'+fa(S.pot||0)+'</span>','معجون',Math.max(0,RT.potCd-t),false,'potion'); /* v1531 potion own red-flask atlas picture + count */
-  h+=small('rtFood1255',uiIcon1259('food')+'<span class="btnState1527">'+(RT.foodUntil>t?'فعال':'غذا')+'</span>','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food'); /* v1531 food own bread atlas picture, bright, active state readable */
-  h+=small('rtMount1255',uiIcon1259('mount')+'<span class="btnState1527">'+(RT.dismounted?'پیاده':'سوار')+'</span>','مرکب',0,!RT.dismounted,'mount'); /* v1531 mount horse-head picture + سوار/پیاده state */
-  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+itemArt1261('starter-sword','sword',64)+'</button>'; /* v1531 manual single painted golden sword, auto crossed-swords atlas: never same picture */ /* v1381 no label text */
-  h+=small('rtAuto1255',uiIcon1259('auto')+'<span class="btnState1527 '+(RT.auto?'isOn1527':'isOff1527')+'">'+(RT.auto?'خودکار روشن':'خودکار خاموش')+'</span>','خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1531 auto own crossed-swords atlas picture (manual keeps single golden sword) + روشن/خاموش readable */ /* v1268 auto toggle separate+clear */
+  h+=small('rtPotion1255',uiIcon1259('potion')+'<span class="btnState1527">'+fa(S.pot||0)+'</span>','معجون',Math.max(0,RT.potCd-t),false,'potion'); /* v1532 potion own red-flask atlas picture + count */
+  h+=small('rtFood1255',uiIcon1259('food')+'<span class="btnState1527">'+(RT.foodUntil>t?'فعال':'غذا')+'</span>','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food'); /* v1532 food own bread atlas picture, bright, active state readable */
+  h+=small('rtMount1255',uiIcon1259('mount')+'<span class="btnState1527">'+(RT.dismounted?'پیاده':'سوار')+'</span>','مرکب',0,!RT.dismounted,'mount'); /* v1532 mount horse-head picture + سوار/پیاده state */
+  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+itemArt1261('starter-sword','sword',64)+'</button>'; /* v1532 manual single painted golden sword, auto crossed-swords atlas: never same picture */ /* v1381 no label text */
+  h+=small('rtAuto1255',uiIcon1259('auto')+'<span class="btnState1527 '+(RT.auto?'isOn1527':'isOff1527')+'">'+(RT.auto?'خودکار روشن':'خودکار خاموش')+'</span>','خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1532 auto own crossed-swords atlas picture (manual keeps single golden sword) + روشن/خاموش readable */ /* v1268 auto toggle separate+clear */
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
   if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
@@ -17385,7 +17385,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
  const design=npcDesign1370(id,name),cell=npcCell1370(design);
  if(!cell)return false;
  const bb=cell.__bb,bw=Math.max(1,bb.x1-bb.x0),bh=Math.max(1,bb.y1-bb.y0);
- const H=targetH||104,W=bw*H/bh; /* v1531 NPC natural approved-cell proportions, hero scale */
+ const H=targetH||104,W=bw*H/bh; /* v1532 NPC natural approved-cell proportions, hero scale */
  const ph=phase||0,act=action||'idle';
  let bob=0,sway=0,lean=0,sx=1,sy=1;
  if(act==='walk'){const a=ph*Math.PI*2;bob=-Math.abs(Math.sin(a))*2.6;
@@ -17397,7 +17397,7 @@ function drawNpc1370(nx,ny,id,name,dir,action,phase,targetH){
   sway=Math.sin(a)*1.1;lean=.025+Math.sin(a*2)*.018;sy=1+Math.sin(a)*.005}
  else{const a=ph*Math.PI*2;bob=-Math.sin(a)*.7;sway=Math.sin(a*.5)*.7;
   lean=Math.sin(a)*.008;sy=1+Math.sin(a)*.006;sx=1-Math.sin(a)*.003}
- /* v1531 whole-body continuous motion only: no band cuts, no split
+ /* v1532 whole-body continuous motion only: no band cuts, no split
     limbs, no enlarged head crop. The approved painted cell is drawn
     once, complete head-to-boots, at its natural aspect ratio. */
  x.save();x.globalAlpha=1;x.fillStyle='rgba(0,0,0,.34)';

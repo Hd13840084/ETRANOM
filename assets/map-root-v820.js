@@ -687,7 +687,7 @@
         py>CITY.boxes[b.id][3]*sy-70&&py<CITY.boxes[b.id][3]*sy+150);
       if(platform905){
         for(const n of placeNpcs())
-          if(dist(px,py,n.x,n.y)<26 /* v1531 NPC body collision unified with main */)return true;
+          if(dist(px,py,n.x,n.y)<26 /* v1532 NPC body collision unified with main */)return true;
         return false}
       /* v840 basin ellipse matches the visible fountain piece
          (was a thin strip: hero stood in the upper basin) */
@@ -708,7 +708,7 @@
         if(dist(px,py,lp[0],lp[1])<16)return true;
       if(richSolid291(px,py))return true; /* v1237 rich v291 footprints */
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<26 /* v1531 NPC body collision unified with main */ /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
+        if(dist(px,py,n.x,n.y)<26 /* v1532 NPC body collision unified with main */ /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
       return false}
     if(SETTLEMENTS[scene]){
       const d=SETTLE.scenes[scene],st=SETTLEMENTS[scene];
@@ -727,7 +727,7 @@
         py>d.boxes[b.id][3]*sy-70&&py<d.boxes[b.id][3]*sy+150);
       if(!platform905&&bakedSolid902(scene,px,py,sx,sy))return true; /* v902 fence/garden/pen/barrel bodies */
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<26 /* v1531 NPC body collision unified with main */ /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
+        if(dist(px,py,n.x,n.y)<26 /* v1532 NPC body collision unified with main */ /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
       return false}
     return prevSolid(px,py)};
   /* labels: queued per frame, anti-overlap, nearest cat only,
@@ -867,7 +867,7 @@
       x.restore()}} /* v944 text drawn once: 4px stroke under fill blurred every plate and doubled text cost */
   const prevFrame=frame;
   let _lastFrame1231=0,_lastTotal1231=0;
-  frame=function(now){window.__frameWrapper1527=true; /* v1531 single totalMs owner: outermost wrapper incl label flush /* v1231 outermost frame wrapper: total JS + unaccounted gap measured, g/e/p alone hid the bottleneck */
+  frame=function(now){window.__frameWrapper1527=true; /* v1532 single totalMs owner: outermost wrapper incl label flush /* v1231 outermost frame wrapper: total JS + unaccounted gap measured, g/e/p alone hid the bottleneck */
     const _t0=performance.now();labelQueue.length=0;
     try{prevFrame(now)}finally{const _tl=performance.now();flushLabels();
       const _end=performance.now(),_total=_end-_t0;
@@ -915,7 +915,7 @@
     const prevStats=window.__fpsStats;
     window.__fpsStats=function(){const s=prevStats();
       if(s){/* v840 consistent display: worst never above average */
-        s.worst=Math.min(s.worst,s.avg) /* v1531 no avg cap120, worst is true worst not p10 */}return s}}
+        s.worst=Math.min(s.worst,s.avg) /* v1532 no avg cap120, worst is true worst not p10 */}return s}}
   /* badge: URL version must match page version, controlled reload
      once per version per 20s, including bfcache restore */
   function badgeCheck(){return; /* v1193 competing badge reload deleted */
