@@ -13287,7 +13287,7 @@ window.__skyHint1233=function(){
 /* ---- ascent / descent through clouds ---- */
 let ascent1233=null;
 function startAscent1233(mode,side){
-  if(ascent1233)return;
+  if(ascent1233)return false; /* v1522 caller must not consume on no-op */
   closePanel();
   ascent1233={t0:performance.now(),mode,side,done:false};
   beep(mode==='up'?880:660);
@@ -13297,6 +13297,7 @@ function startAscent1233(mode,side){
      advances on its own timer from any scene; draw is visual only. */
   setTimeout(()=>ascentStep1233(),1200);
   setTimeout(()=>{if(ascent1233&&ascent1233.done)ascent1233=null},2600);
+  return true;
 }
 function ascentStep1233(){
   if(!ascent1233||ascent1233.done)return;
@@ -13365,6 +13366,7 @@ window.useSkyScroll1237=function(){
   if(!o.active)return toast('جزیرهٔ آسمانی حالا پیدا نیست؛ طومار مصرف نشد. '+
     'دفعهٔ بعد سمت '+SIDES1233[o.nextSide]+'، حدود '+
     fmt1233(o.remain)+' دیگر، پیدا می‌شود.');
+  if(ascent1233)return toast('صعود در حال انجام است؛ طومار دوم مصرف نشد.'); /* v1522 double-click burns one scroll only */
   q.scrolls--;save();
   toast('📜 طومار سوخت و راه آسمان باز شد ('+fa(q.scrolls)+' طومار ماند).');
   startAscent1233('up',o.side)};
@@ -14178,19 +14180,7 @@ const CITY1233=[
  {id:'temple',name:'معبد ستاره',npc:'موبد ستاره',x:1024,y:420,
   roof:'#2c3a6e',wall:'#d8dcf0',service:'برکت ستاره و آموزش پرواز',
   quest:'باس یک جزیره را شکست بده.'},
- {id:'library',name:'کتابخانهٔ ستاره‌ها',npc:'استاد دفتر آسمان',x:320,y:620,
-  roof:'#2c4a6e',wall:'#d8e4f0',service:'آموزش مهارت و نقشهٔ جزیره‌های آسمانی',
-  quest:'سه طومار آسمانی را بخوان.'},
- {id:'clinic',name:'درمانگاه ابر',npc:'بانو شفا',x:1720,y:620,
-  roof:'#3a7a5e',wall:'#e4f0e0',service:'درمان کامل و رفع نفرین آسمانی',
-  quest:'یک گیاه ابر برای درمانگاه بیاور.'},
- {id:'stable',name:'اصطبل پرندگان آسمان',npc:'مهتر باد',x:320,y:1620,
-  roof:'#6e4a2c',wall:'#e8d8b8',service:'پرندهٔ آسمان و سفر میان جزیره‌ها',
-  quest:'به یک پرندهٔ آسمان غذا بده.'},
- {id:'guild',name:'تالار صنف آسمان‌روان',npc:'سردار صنف سپیده',x:1720,y:1620,
-  roof:'#5b2c6e',wall:'#e0d0f0',service:'مأموریت صنف و نشان آسمان‌رو',
-  quest:'باس پنهان تاج ستاره را پیدا کن.'},
-]; /* v1499 item10: Sky City complete 9 buildings/NPCs per approved design (was 5) */
+]; /* v1522 Sky City exactly 9 unique: 5 here + library/clinic/stable/guild in CITY4; duplicates removed (13 bodies, panel crash) */
 function qC(){const q=S.sky1233;
   if(!q.cityQuests||typeof q.cityQuests!=='object')q.cityQuests={};
   if(q.interior===undefined)q.interior='';
