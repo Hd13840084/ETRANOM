@@ -60,7 +60,7 @@
     });
   }
   shortenLabels();
-  setInterval(shortenLabels,1200);
+  setInterval(shortenLabels,4000);
   window.__ashCityLiveFaults1559={wallCollision:true,gateLanes:true,
     contactShadow:true,knobCentred:true,buttonLabelsShort:true};
 })();
