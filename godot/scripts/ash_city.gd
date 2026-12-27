@@ -46,6 +46,9 @@ var hud_root: Control
 var orbs: Array = []
 var status_label: Label
 var status_panel: Panel
+var minimap_center := Vector2.ZERO
+var minimap_radius := 0.0
+var minimap_hero: Button
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -68,7 +71,7 @@ func _ready() -> void:
 	_layout_hud()
 	hero_label.text = "نشانگر دوربین"
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۴")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۵")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -97,7 +100,7 @@ func _ready() -> void:
 	# Separate redesign preview (Eron 18:56): no login, no account —
 	# the city shows directly so the environment can be judged.
 	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۴")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۵")
 
 # ---------- ground: seamless world-space pixel shader ----------
 # One continuous ground surface whose pattern is computed from world
@@ -490,9 +493,23 @@ func _layout_hud() -> void:
 		orb.add_theme_font_size_override("font_size", maxi(13, int(u * 0.34)))
 		orbs.append(orb)
 	_refresh_orbs()
-	# minimap top-right + place pill top-centre
-	_round(hud_root, Vector2(vp.x - u * 1.55, u * 1.55), u * 1.18,
-		Color(0.08, 0.13, 0.11, 0.92), "◎")
+	# minimap top-right: real city map, building dots + fountain + hero
+	minimap_center = Vector2(vp.x - u * 1.55, u * 1.55)
+	minimap_radius = u * 1.18
+	_round(hud_root, minimap_center, minimap_radius,
+		Color(0.08, 0.16, 0.11, 0.94), "")
+	for b in BUILDINGS:
+		var bp: Vector2 = b[2]
+		var mp := minimap_center + Vector2(bp.x / 1700.0, bp.y / 1050.0) * minimap_radius * 0.80
+		var dot := _round(hud_root, mp, maxi(3, int(u * 0.10)),
+			Color(0.92, 0.68, 0.30, 0.98), "")
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fountain_dot := _round(hud_root, minimap_center, maxi(4, int(u * 0.13)),
+		Color(0.45, 0.85, 0.95, 0.98), "")
+	fountain_dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	minimap_hero = _round(hud_root, minimap_center, maxi(5, int(u * 0.16)),
+		Color(1.0, 0.92, 0.45, 1.0), "")
+	minimap_hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_panel := Panel.new()
 	var title_w := minf(236.0, vp.x - 32.0)
 	var title_y := u * 2.0 + 16.0 if mode == "portrait" else 8.0
@@ -521,7 +538,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۴۴"
+	version.text = "نسخهٔ ۱۵۴۵"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -609,6 +626,12 @@ func _physics_process(delta: float) -> void:
 	else:
 		hero_sprite.position.y = sin(time * 2.1) * 1.6
 		hero_sprite.rotation = lerpf(hero_sprite.rotation, 0.0, delta * 8.0)
+	# minimap hero dot follows the camera marker
+	if minimap_hero and minimap_radius > 0.0:
+		var hp := minimap_center + Vector2(hero.position.x / 1700.0,
+			hero.position.y / 1050.0) * minimap_radius * 0.80
+		var hr := minimap_hero.size.x / 2.0
+		minimap_hero.position = hp - Vector2(hr, hr)
 	# joystick knob follows
 	if joy_knob:
 		var vp := get_viewport_rect().size
