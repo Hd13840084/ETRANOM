@@ -9,5 +9,5 @@ assert(danger.includes("x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H)"));
 assert(main.includes("x.drawImage(cell,bb.x0,bb.y0,bw,bh,-W/2,-H,W,H)"));
 assert(danger.includes("act==='walk'")&&danger.includes("act==='gather'")&&danger.includes("act==='interact'"));
 assert(danger.includes('n.b.acc,20,true'));
-assert(main.includes("BUILD='2026-12-27-etranom-v1530'"));
-console.log('npc-v1530 PASS');
+assert(main.includes("BUILD='2026-12-27-etranom-v1531'"));
+console.log('npc-v1531 PASS');
