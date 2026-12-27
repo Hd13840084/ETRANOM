@@ -626,7 +626,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1585"
+	fps_label.text = "فریم -- - نسخه 1586"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -733,10 +733,10 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1585'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1586'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if ready_sent <= 2:
+		if ready_sent <= 40: # v1586 painted sample repeats until parent surely saw a real frame
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -784,12 +784,14 @@ func _try_interact() -> void:
 			_transition(str(g[0]), float(g[2]), float(g[3]), "")
 			return
 
+var _collide_rects: Array = []
 func _collide(feet: Vector2) -> Vector2:
-	var rects: Array = []
-	for b in BUILDINGS:
-		rects.append([b[5], b[4]])
-	for r in EXTRA_FOOT:
-		rects.append([r, Vector2(-9999, -9999)])
+	if _collide_rects.is_empty():
+		for b in BUILDINGS:
+			_collide_rects.append([b[5], b[4]])
+		for r in EXTRA_FOOT:
+			_collide_rects.append([r, Vector2(-9999, -9999)])
+	var rects := _collide_rects
 	for item in rects:
 		var r: Rect2 = item[0]
 		var door: Vector2 = item[1]
@@ -869,14 +871,18 @@ func _process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		dir.y += 1
 	move_dir = dir.normalized() if dir.length() > 1.0 else dir
-	if move_dir.length() < 0.18:
+	if move_dir.length() < 0.08:
 		move_dir = Vector2.ZERO
 	if move_dir.length() > 0.0:
-		# Proportional speed + capped step: at 4-5 FPS one frame used to
-		# jump ~100 world units and a short drag travelled far (live v1583).
-		var step_len := minf(430.0 * move_dir.length() * delta, 20.0)
-		var feet := hero.position + move_dir.normalized() * step_len
-		hero.position = _collide(feet)
+		# v1586 short drag must move visibly even at 3-4 FPS: minimum
+		# speed factor, real-time distance, collision in <=20u substeps
+		# (old 20u/frame cap made movement crawl at low FPS, live v1585).
+		var speed_factor := maxf(move_dir.length(), 0.45)
+		var remaining := 430.0 * speed_factor * minf(delta, 0.5)
+		while remaining > 0.0:
+			var step_len := minf(remaining, 20.0)
+			hero.position = _collide(hero.position + move_dir.normalized() * step_len)
+			remaining -= step_len
 	hero.z_index = int(hero.position.y) + 1606
 	var walking := move_dir.length() > 0.0
 	var bob := sin(time * (11.0 if walking else 2.2)) * (5.0 if walking else 1.6)
@@ -924,7 +930,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 8.0:
+	if ambient_acc >= 1.0 / 5.0: # v1586 ambient 5Hz, FPS headroom
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -1051,7 +1057,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1585" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1586" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
@@ -1103,7 +1109,7 @@ func _set_joy(pos: Vector2) -> void:
 	joy_vector = (pos - joy_origin) / 58.0
 	if joy_vector.length() > 1.0:
 		joy_vector = joy_vector.normalized()
-	if joy_vector.length() < 0.18:
+	if joy_vector.length() < 0.08:
 		joy_vector = Vector2.ZERO
 
 func _reset_joy() -> void:

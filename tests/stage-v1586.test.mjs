@@ -1,0 +1,22 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const main=fs.readFileSync('assets/main.js','utf8'),idx=fs.readFileSync('index.html','utf8'),
+danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8');
+assert(main.includes("BUILD='2026-12-28-etranom-v1586'"));
+assert(!main.includes('enterCached1030(cached1033,email)'),'typed password bypass gone');
+assert(main.includes('authFlight1036.signup'),'auth flight keyed by intent');
+assert(main.includes('friends:null,guildHall:null,ashHome:null'),'fresh hero inherits nothing');
+assert(main.includes('__cloudSaveOk1586'),'failed save not marked saved');
+assert(main.includes("'sky','in'"),'sky presence visible');
+assert(danger.includes('base1586'),'equipment bonus delta preserved');
+assert(danger.includes('q.region=1;q.area=1'),'sky ascent resets destination');
+assert(idx.includes('_failed1586'),'preload failure honest');
+assert(idx.includes('preload-manifest-v1586.json?v=1586'));
+assert(gd.includes('ready_sent <= 40'),'painted sample repeats');
+assert(gd.includes('نسخه 1586'));
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1586.json','utf8'));
+assert.equal(man.version,'v1586');assert.equal(man.count,man.files.length);
+assert.equal(man.totalBytes,man.files.reduce((a,f)=>a+f.s,0));
+const plates=fs.readdirSync('assets/regions');
+for(const p of plates)assert(man.files.some(f=>f.u==='assets/regions/'+p),'plate in manifest '+p);
+for(const f of man.files)assert(fs.existsSync(f.u),'exists '+f.u);
+console.log('stage-v1586 PASS files',man.count,'MB',(man.totalBytes/1048576).toFixed(1),'plates',plates.length);

@@ -13304,7 +13304,7 @@ function ascentStep1233(){
   ascent1233.done=true;
   const q=st1233();
   if(ascent1233.mode==='up'){
-    q.returnSide=ascent1233.side;q.visits++;save();
+    q.returnSide=ascent1233.side;q.visits++;q.region=1;q.area=1;q.interior='';save(); /* v1586 ascent always lands Sky City entrance, never last sky spot */
     travelTo('sky',1024,1560,'n');
     toast('☁️ از میان ابرها گذشتی و روی جزیرهٔ آسمانی فرود آمدی.');
   }else{
@@ -17080,8 +17080,10 @@ const _heroStats1257=heroStats;heroStats=function(){const e=_heroStats1257();try
  if(!isFinite(hero.x)||!isFinite(hero.y)){hero.x=isFinite(S.px)?S.px:704;hero.y=isFinite(S.py)?S.py:1560}
  hero.dir=hero.dir<0?-1:1;if(!isFinite(hero.phase))hero.phase=0;if(!isFinite(hero.actionT))hero.actionT=0;if(!isFinite(hero.vx))hero.vx=0;if(!isFinite(hero.vy))hero.vy=0;
  const race=raceById1257(S.race1257),mods=race[5]||{};
+ const base1586=deriveStats(e.stats,e.lv); /* v1586 equipment/system bonus delta survives race recompute */
  for(const k of STAT_KEYS){e.stats[k]+=(mods[k]||0)+(S.skill1257.alloc[k]|0)}
  const old=e.derived;e.derived=deriveStats(e.stats,e.lv);
+ for(const k of ['maxHp','maxMp','physAtk','magAtk','physDef','magDef','crit','dodge','accuracy'])e.derived[k]+=(old[k]||0)-(base1586[k]||0);
  for(const k of Object.keys(old))if(!['maxHp','maxMp','physAtk','magAtk','physDef','magDef','crit','dodge','accuracy'].includes(k))e.derived[k]=old[k];
  e.derived.crit=Math.min(35,e.derived.crit);e.derived.dodge=Math.min(30,e.derived.dodge);e.derived.accuracy=Math.min(97,e.derived.accuracy);
  e.raceName=race[1];e.raceIcon=race[2]}catch(err){}return e};

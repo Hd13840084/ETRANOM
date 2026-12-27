@@ -69,6 +69,7 @@ func _draw() -> void:
 	# dot are tested against every placed label and the panel bounds;
 	# the first free candidate wins, so labels never overlap or clip.
 	var placed: Array = []
+	var label_draws: Array = []
 	for i in DOTS.size():
 		var p := Vector2(DOTS[i].x * size.x, DOTS[i].y * size.y)
 		var col := Color.from_hsv(fmod(i * 0.09, 1.0), 0.65, 1.0)
@@ -89,6 +90,11 @@ func _draw() -> void:
 				if rect.position.x < 6 or rect.position.y < 6 or rect.end.x > size.x - 6 or rect.end.y > size.y - 6:
 					continue
 				var free := true
+				for j in DOTS.size():
+					var dp := Vector2(DOTS[j].x * size.x, DOTS[j].y * size.y)
+					if rect.grow(2).intersects(Rect2(dp - Vector2(13, 13), Vector2(26, 26))):
+						free = false
+						break
 				for other in placed:
 					if rect.grow(3).intersects(other):
 						free = false
@@ -97,11 +103,14 @@ func _draw() -> void:
 					chosen = rect
 					break
 			placed.append(chosen)
-			draw_rect(Rect2(chosen.position - Vector2(5, 0), chosen.size + Vector2(10, 0)), Color(0.08, 0.05, 0.18, 0.82))
-			draw_string(FONT, chosen.position + Vector2(0, 14), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
+			label_draws.append([chosen, NAMES[i]]) # v1586 labels drawn after dots, never under number circles
 		draw_circle(p, 6.2 * k, Color.WHITE)
 		draw_circle(p, 5.0 * k, col)
 		draw_string(FONT, p + Vector2((-7.0 if i >= 9 else -3.5) * k, 3.5 * k), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, int(10 * k), Color(0.08, 0.04, 0.12))
+	for ld in label_draws:
+		var lr: Rect2 = ld[0]
+		draw_rect(Rect2(lr.position - Vector2(5, 0), lr.size + Vector2(10, 0)), Color(0.08, 0.05, 0.18, 0.92))
+		draw_string(FONT, lr.position + Vector2(0, 14), ld[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
 	var hp := Vector2(hero_frac.x * size.x, hero_frac.y * size.y)
 	if hero_dir.length() > 0.05:
 		draw_line(hp, hp + hero_dir.normalized() * 13.0 * k, Color.WHITE, 2.5 * k)
