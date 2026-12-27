@@ -1,0 +1,10 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const main=fs.readFileSync('assets/main.js','utf8'),d=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+assert(main.includes("BUILD='2026-12-27-etranom-v1538'"));
+assert(main.includes('v1538 fresh hero inherits no gates'),'fresh reset fields');
+assert(main.includes("regionGate1251:{unlocked:[],defeatedAt:{}}")&&main.includes("difficulty:'normal'"),'gates+difficulty reset');
+assert(main.includes("if(k1525==='named')continue")&&main.includes('mn1538'),'named loot merge');
+assert(d.includes('v1538 ensure1257 already grants'),'no double points');
+assert(!d.includes('q.statPts+=lv*5;q.skillPts+=lv*2'),'wrapper grant removed');
+assert(d.includes('v1538 no free boss-room escape'),'sky scroll guard');
+console.log('full-check-v1538 PASS');

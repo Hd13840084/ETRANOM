@@ -13359,6 +13359,8 @@ window.claimSkyScroll1237=function(side){
   q.scrollCycle=o.cycle;save();
   grantSkyScroll1237(1);skyCirclePanel1233(side)};
 window.useSkyScroll1237=function(){
+  if((typeof scene!=='undefined'&&scene==='bossroom')||(typeof bossRoom!=='undefined'&&bossRoom))return toast('در اتاق باس طومار کار نمی‌کند؛ خروج اضطراری جریمه دارد. طومار مصرف نشد.'); /* v1538 no free boss-room escape */
+  if(typeof RT!=='undefined'&&RT.foes&&RT.foes.some(f=>!f.dead))return toast('وسط نبرد طومار کار نمی‌کند؛ اول نبرد را تمام کن. طومار مصرف نشد.');
   const o=orbit1233(),q=st1233();
   if(typeof scene!=='undefined'&&scene==='sky')
     return toast('همین حالا روی جزیرهٔ آسمانی هستی؛ طومار مصرف نشد.');
@@ -17071,7 +17073,7 @@ window.__proj1267={sheet:'assets/projectiles-v1267.webp',bulletSmall:true,
 
 /* points, allocation, stats */
 const _gainXp1257=gainXp;gainXp=function(n){ensure1257();const before=S.lv,got=_gainXp1257(n);
- if(S.lv>before){const lv=S.lv-before,q=ensure1257();q.statPts+=lv*5;q.skillPts+=lv*2;q.grantedLv=S.lv;
+ if(S.lv>before){const lv=S.lv-before,q=ensure1257();q.grantedLv=S.lv; /* v1538 ensure1257 already grants 5/2 per level; wrapper granting again doubled every level */
   toast('🎉 +'+fa(lv*5)+' امتیاز آمار و +'+fa(lv*2)+' امتیاز مهارت گرفتی!');save()}return got};
 const _heroStats1257=heroStats;heroStats=function(){const e=_heroStats1257();try{ensure1257();
  /* v1322 live v1321 two bodiless shadows root: non-finite hero/pose values drew contact shadow then translated body+label to NaN (entity + repaint = two shadows, no stride); draw state sanitized every frame, single stable body label gun */
