@@ -5,7 +5,7 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
+  var loadStart=Date.now(), retries=0, citySince=0, highPctSince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1575';
+    frame.src='/godot-city/?v=1577';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -58,9 +58,12 @@
          Force-ready after 4s at 100% even if every signal is lost. */
       var st=d.getElementById('status');
       var canvas=d.querySelector('canvas');
-      if(progressPct>=100&&canvas){ if(!fullAt)fullAt=Date.now();
-        if((st&&(st.style.display==='none'||st.offsetParent===null))||Date.now()-fullAt>4000){ready=true;retries=0;}
-      }
+      /* v1577 live v1575: cover stuck at 98% for 166s, reload cycled
+         86% with resetting counter. The engine percent is not truth:
+         canvas present + (status hidden OR >=98% OR >=90% stable 5s)
+         means the city is running. Ready is latched, never un-readied. */
+      if(canvas&&progressPct>=90){ if(!highPctSince)highPctSince=Date.now(); }else highPctSince=0;
+      if(canvas&&((st&&(st.style.display==='none'||st.offsetParent===null))||progressPct>=98||(highPctSince&&Date.now()-highPctSince>5000))){ready=true;retries=0;}
       var notice=d.getElementById('status-notice');
       if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
     }catch(e){}
@@ -83,25 +86,38 @@
           document.body.classList.add('godotCity1569');
           window.__godotCityShown1569=true;
         }else{
-          frame.style.visibility='visible';frame.style.zIndex='59';frame.style.pointerEvents='none';ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');cover(false);readProgress();
-          /* previous game must not paint the old city underneath at
-             single-digit FPS while Godot loads: that starved the wasm
-             compile and was the 6-9 FPS root */
-          window.__godotCityShown1569=true;
+          readProgress();cover(false);
           if(!citySince)citySince=Date.now();
           var waited=Math.round((Date.now()-citySince)/1000);
-          overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
+          if(waited>=15){
+            /* v1577 ENTRY FIX (Eron: entry/loading broken): never trap
+               the player behind the city loading cover. After 15s the
+               previous game city is playable again (main frame paints,
+               overlay gone) while Godot keeps loading behind it; the
+               moment it is ready the redesigned city takes over. */
+            frame.style.visibility='visible';frame.style.zIndex='0';frame.style.pointerEvents='none';
+            ensureOverlay().style.display='none';document.body.classList.remove('godotCityLoading1574');
+            document.body.classList.remove('godotCity1569');
+            window.__godotCityShown1569=false;
+          }else{
+            frame.style.visibility='visible';frame.style.zIndex='59';frame.style.pointerEvents='none';ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');
+            window.__godotCityShown1569=true;
+            overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
+          }
           /* v1575 ROOT of the 316s hang: this used to reset frame.src
              every 35s, restarting the ~31MB wasm+pck download before it
              could ever finish on a slow link. Never restart while the
              download progresses; one retry only after 90s with zero
              progress, and the preload below starts at page load so most
              of the download overlaps unified loading and login. */
-          if(waited>=90&&retries<1&&Date.now()-lastProgressAt>90000){retries++;citySince=Date.now();lastProgressAt=Date.now();progressPct=0;
-            frame.src='/godot-city/?v=1575&r='+retries;}
+          /* v1577: download is NEVER restarted and the counter NEVER
+             resets while in the city — the 86%/98% reset cycle is gone.
+             The 15s playable fallback above keeps entry working while
+             the city finishes behind it. */
         }
         shown=true;
       }else{
+        if(window.__authReady1098||window.__entered1272)ensure();
         if(frame){frame.style.visibility=ready?'hidden':'visible';frame.style.zIndex='0';frame.style.pointerEvents='none';}document.body.classList.remove('godotCityLoading1574');
         ensureOverlay().style.display='none';
         document.body.classList.remove('godotCity1569');
@@ -109,7 +125,7 @@
         /* unified loading cover from first paint until entry or login form;
            never an empty green frame */
         cover(!window.__entered1272 && !gateOpen);
-        shown=false;
+        shown=false;citySince=0;
       }
     }catch(e){}
   }
@@ -120,7 +136,9 @@
     var c=document.getElementById('bootCover1569');
     if(c) c.style.display=show?'flex':'none';
   }
-  ensure(); /* v1575 preload Godot during unified loading/login, visible under the page (z0) so the browser never throttles it */
+  /* v1577 ENTRY FIX: do NOT preload the ~28MB Godot city during unified
+     loading/login — it competed with the 257 game modules and entry
+     hung. Preload starts in tick() once auth is ready or entered. */
   tick();
   setInterval(tick,250);
   window.addEventListener('message',function(ev){

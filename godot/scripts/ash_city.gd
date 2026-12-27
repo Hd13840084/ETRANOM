@@ -79,6 +79,13 @@ var smokes: Array = []
 var leaves: Array = []
 var ripples: Array = []
 var crystal_glows: Array = []
+var night_lights: Array = []
+var stars: Array = []
+var moon_glow: Sprite2D
+var moon_core: Sprite2D
+var hud_stars: Array = []
+var hud_moon: Sprite2D
+var hud_moon_core: Sprite2D
 var cullables: Array = []
 var hero_sprite: Sprite2D
 var hero_shadow: Polygon2D
@@ -94,7 +101,8 @@ var fps_frames := 0
 var fps_timer := 0.0
 # --- Game clock / day-night cycle (Eron order) ---
 # One full game day = 10 real minutes. Day = current bright design,
-# night = exactly the previous theme (neutral CanvasModulate + neutral
+# night = Eron's redesigned night (deep blue-purple dark, lit windows/
+# lamps/wall torches/crystals/fountain/river, moon and stars),
 # environment), sunset/dawn interpolate between them. Layout and the
 # reference detail are never touched; only light changes.
 var game_hour := 10.0
@@ -117,14 +125,14 @@ const GATE_POINTS := [
 const DAY_LENGTH_SEC := 600.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
-	[4.5, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
-	[6.0, Color(1.08, 0.92, 0.98), 0.98, 1.02, 1.15, 1.22],
+	[0.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
+	[4.5, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
+	[6.0, Color(1.02, 0.86, 0.94), 0.94, 1.05, 1.35, 1.20],
 	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
 	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
-	[18.5, Color(1.14, 0.88, 0.78), 0.97, 1.05, 1.20, 1.20],
-	[20.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
-	[24.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
+	[18.5, Color(1.05, 0.74, 0.72), 0.88, 1.10, 1.60, 1.18],
+	[20.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
+	[24.0, Color(0.24, 0.28, 0.58), 0.55, 1.20, 2.70, 1.08],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -303,6 +311,7 @@ func _ready() -> void:
 		spray.append([g, rng.randf(), rng.randf_range(-46, 46)])
 	# Approved design already carries exterior identity signs; no duplicate plaques.
 	_build_living_extras()
+	_build_night()
 	_build_hud()
 	_update_culling()
 	if OS.has_environment("ETRANOM_SHOT"):
@@ -467,6 +476,51 @@ func _build_living_extras() -> void:
 		var g := _ambient_sprite(GLOW, Vector2(anchor[0], anchor[1]), 0.58, 3245, Color(0.72, 0.45, 1, 0.20))
 		crystal_glows.append(g)
 
+func _night_factor() -> float:
+	return clampf((glow_boost - 0.55) / 2.15, 0.0, 1.0)
+
+func _build_night() -> void:
+	# Eron night redesign: fully dark blue-purple city, every light lit.
+	# Separate additive light entities: building windows, wall torches,
+	# gate crystals, fountain and river reflections, moon and stars.
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	var add_light := func(pos: Vector2, scale_value: float, tint: Color, base_a: float) -> void:
+		var g := _ambient_sprite(GLOW, pos, scale_value, 3260, tint)
+		g.material = add_mat
+		night_lights.append([g, base_a, rng.randf() * TAU])
+	# lit windows + door lanterns for all 11 buildings
+	for b in BUILDINGS:
+		var door: Vector2 = b[4]
+		var rect: Rect2 = b[5]
+		add_light.call(door + Vector2(-120, -150), 1.35, Color(1.5, 0.95, 0.45, 0.0), 0.85)
+		add_light.call(door + Vector2(120, -150), 1.35, Color(1.5, 0.95, 0.45, 0.0), 0.85)
+		add_light.call(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 40), 1.8, Color(1.4, 0.9, 0.42, 0.0), 0.70)
+		add_light.call(door + Vector2(0, -60), 1.5, Color(1.6, 1.05, 0.5, 0.0), 0.95)
+	# wall torches all around the circular wall
+	for i in range(28):
+		var a := i * TAU / 28.0
+		var pos := Vector2(W / 2.0 + cos(a) * 1860.0, 1140.0 + sin(a) * 1020.0)
+		add_light.call(pos, 1.15, Color(1.6, 0.95, 0.42, 0.0), 0.95)
+	# gate + tower crystals, purple
+	for pos in [Vector2(2048, 200), Vector2(2048, 1960), Vector2(360, 1000), Vector2(3760, 1000), Vector2(1510, 260), Vector2(2910, 220)]:
+		add_light.call(pos, 1.9, Color(1.1, 0.55, 1.9, 0.0), 0.95)
+	# fountain blue light + river reflections
+	add_light.call(Vector2(2048, 900), 3.2, Color(0.45, 0.9, 1.8, 0.0), 0.95)
+	for pos in RIVER:
+		add_light.call(pos + Vector2(0, 30), 0.95, Color(0.4, 0.75, 1.6, 0.0), 0.75)
+	# street lamps already in glows; stars over the dark edges + moon
+	for i in range(110):
+		var pos := Vector2(rng.randf_range(60, W - 60), rng.randf_range(40, H - 40))
+		var g := _ambient_sprite(GLOW, pos, rng.randf_range(0.05, 0.13), 3180, Color(1.4, 1.45, 1.8, 0.0))
+		g.material = add_mat
+		stars.append([g, rng.randf() * TAU])
+	moon_glow = _ambient_sprite(GLOW, Vector2(W - 430, 190), 2.6, 3170, Color(0.75, 0.85, 1.5, 0.0))
+	moon_glow.material = add_mat
+	moon_core = _ambient_sprite(GLOW, Vector2(W - 430, 190), 0.85, 3175, Color(1.9, 1.95, 2.2, 0.0))
+	moon_core.material = add_mat
+
+
 func _phase_name() -> String:
 	if game_hour >= 5.0 and game_hour < 7.5:
 		return "سپیده‌دم"
@@ -534,6 +588,32 @@ func _build_hud() -> void:
 	fps_label.add_theme_constant_override("shadow_offset_x", 1)
 	fps_label.add_theme_constant_override("shadow_offset_y", 1)
 	fps_label.position = Vector2(12, 8)
+	# Moon and stars on the city screen at night (Eron night design).
+	var add_mat := CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for i in range(70):
+		var st := Sprite2D.new()
+		st.texture = GLOW
+		st.position = Vector2(rng.randf_range(20, 1260), rng.randf_range(16, 300))
+		st.scale = Vector2.ONE * rng.randf_range(0.05, 0.12)
+		st.modulate = Color(1.5, 1.55, 1.9, 0.0)
+		st.material = add_mat
+		layer.add_child(st)
+		hud_stars.append([st, rng.randf() * TAU])
+	hud_moon = Sprite2D.new()
+	hud_moon.texture = GLOW
+	hud_moon.position = Vector2(118, 96)
+	hud_moon.scale = Vector2.ONE * 1.5
+	hud_moon.modulate = Color(0.8, 0.9, 1.6, 0.0)
+	hud_moon.material = add_mat
+	layer.add_child(hud_moon)
+	hud_moon_core = Sprite2D.new()
+	hud_moon_core.texture = GLOW
+	hud_moon_core.position = Vector2(118, 96)
+	hud_moon_core.scale = Vector2.ONE * 0.55
+	hud_moon_core.modulate = Color(2.0, 2.05, 2.3, 0.0)
+	hud_moon_core.material = add_mat
+	layer.add_child(hud_moon_core)
 	layer.add_child(fps_label)
 	# Game clock, top centre: phase + HH:MM, always visible.
 	var clock_bg := PanelContainer.new()
@@ -591,7 +671,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1575'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1577'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -820,6 +900,29 @@ func _process(delta: float) -> void:
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = view.has_point(g.position)
+		var nf := _night_factor()
+		for item in night_lights:
+			var g: Sprite2D = item[0]
+			g.modulate.a = clampf(float(item[1]) * nf * (0.88 + 0.12 * sin(time * 7.0 + float(item[2]))), 0.0, 0.98)
+			g.visible = nf > 0.02 and view.has_point(g.position)
+		for item in stars:
+			var g: Sprite2D = item[0]
+			g.modulate.a = nf * (0.45 + 0.40 * sin(time * 2.4 + float(item[1])))
+			g.visible = nf > 0.02
+		for item in hud_stars:
+			var g: Sprite2D = item[0]
+			g.modulate.a = nf * (0.5 + 0.45 * sin(time * 2.8 + float(item[1])))
+			g.visible = nf > 0.02
+		if hud_moon:
+			hud_moon.modulate.a = nf * 0.65
+			hud_moon_core.modulate.a = nf * 0.98
+			hud_moon.visible = nf > 0.02
+			hud_moon_core.visible = nf > 0.02
+		if moon_glow:
+			moon_glow.modulate.a = nf * 0.55
+			moon_core.modulate.a = nf * 0.95
+			moon_glow.visible = nf > 0.02
+			moon_core.visible = nf > 0.02
 	# Ready repeats forever (cheap, 2s): a parent that starts listening
 	# late or reloads its listener can never miss it permanently.
 	if true:
