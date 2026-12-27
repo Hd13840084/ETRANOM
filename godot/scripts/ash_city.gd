@@ -20,6 +20,10 @@ var SMOKE := preload("res://assets/city1595/smoke.png")
 var LEAF := preload("res://assets/city1595/leaf.png")
 var RIPPLE := preload("res://assets/city1595/ripple.png")
 var DOOR_GLOW := preload("res://assets/city1595/door_glow.png")
+var GRASS1597 := preload("res://assets/living1597/grass.png")
+var FLOWER1597 := preload("res://assets/living1597/flower.png")
+var CANOPY1597 := preload("res://assets/living1597/canopy.png")
+var living_sway: Array = []
 var PHOTO_ATLAS := preload("res://assets/photo_lights_city.webp")
 const PLD := preload("res://scripts/photo_lights_data.gd")
 
@@ -537,6 +541,25 @@ func _build_living_extras() -> void:
 		var g := _ambient_sprite(GLOW, Vector2(anchor[0], anchor[1]), 0.58, 3245, Color(0.72, 0.45, 1, 0.20))
 		crystal_glows.append(g)
 
+	# v1597 living environment: grass tufts, flower beds and tree
+	# canopies as separate swaying entities over gardens and verges,
+	# never on roads/fountain/river, depth by ground line.
+	var placed1597 := 0
+	var guard1597 := 0
+	while placed1597 < 340 and guard1597 < 4000:
+		guard1597 += 1
+		var p := Vector2(rng.randf_range(240, W - 240), rng.randf_range(220, H - 220))
+		if p.distance_to(Vector2(2048, 980)) < 300.0: continue
+		if absf(p.x - 2048.0) < 190.0 or absf(p.y - 1040.0) < 160.0: continue
+		var kind := placed1597 % 10
+		var tex: Texture2D = GRASS1597 if kind < 6 else (FLOWER1597 if kind < 9 else CANOPY1597)
+		var sc := rng.randf_range(0.55, 0.95) if kind < 9 else rng.randf_range(0.8, 1.25)
+		var g := _ambient_sprite(tex, p, sc, int(p.y) + 1200, Color(1, 1, 1, 0.96))
+		g.offset = Vector2(0, -tex.get_height() / 2.0)
+		g.visible = true
+		living_sway.append([g, rng.randf() * TAU, rng.randf_range(0.7, 1.3)])
+		placed1597 += 1
+
 func _night_factor() -> float:
 	return clampf(glow_boost / 6.20, 0.0, 1.0)
 
@@ -658,7 +681,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1596"
+	fps_label.text = "فریم -- - نسخه 1597"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -766,7 +789,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1596'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1597'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -1109,6 +1132,10 @@ func _process(delta: float) -> void:
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = glow_boost > 0.02 and view.has_point(g.position)
+		for item in living_sway:
+			var g: Sprite2D = item[0]
+			g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055
+			g.visible = view.grow(160).has_point(g.position)
 		var nf := _night_factor()
 		for item in night_lights:
 			var g: Node2D = item[0]
@@ -1148,7 +1175,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1596" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1597" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
