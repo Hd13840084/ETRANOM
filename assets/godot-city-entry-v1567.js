@@ -1,4 +1,4 @@
-/* v1566 Ash City in Godot inside the previous game: login/signup exactly
+/* v1567 Ash City in Godot inside the previous game: login/signup exactly
    as before; after entry, when the hero is in Ash City the integrated
    Godot city covers the screen. The city preloads hidden and only shows
    when Godot reports ready, so the first frame is never empty green.
@@ -8,7 +8,7 @@
   function ensureOverlay(){
     if(overlay) return overlay;
     overlay=document.createElement('div');
-    overlay.id='godotCityLoading1566';
+    overlay.id='godotCityLoading1567';
     overlay.style.cssText='position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3a2560 0%,#1d1433 55%,#100a20 100%);color:#ffe9b8;font:700 22px system-ui,sans-serif;text-align:center';
     overlay.textContent='شهر خاکستر · در حال بارگذاری…';
     document.body.appendChild(overlay);
@@ -17,8 +17,8 @@
   function ensure(){
     if(frame) return frame;
     frame=document.createElement('iframe');
-    frame.id='godotCity1566';
-    frame.src='/godot-city/?v=1566';
+    frame.id='godotCity1567';
+    frame.src='/godot-city/?v=1567';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -28,21 +28,38 @@
   function tick(){
     try{
       var inCity = !!window.__entered1272 && typeof scene!=='undefined' && scene==='city' && ![...document.querySelectorAll('#authGate.show,#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
-      if(inCity && !shown){
+      var gateOpen=[...document.querySelectorAll('#authGate:not(.hidden),#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
+      if(inCity){
         ensure();
-        if(ready){ frame.style.display='block'; ensureOverlay().style.display='none'; }
-        else ensureOverlay().style.display='flex';
+        if(ready){
+          frame.style.display='block'; ensureOverlay().style.display='none'; cover(false);
+          document.body.classList.add('godotCity1567');
+          window.__godotCityShown1567=true;
+        }else{
+          ensureOverlay().style.display='flex'; cover(false);
+        }
         shown=true;
-      }else if(inCity && shown && ready && frame.style.display!=='block'){
-        frame.style.display='block'; ensureOverlay().style.display='none';
-      }else if(!inCity && shown){
+      }else{
         if(frame) frame.style.display='none';
         ensureOverlay().style.display='none';
+        document.body.classList.remove('godotCity1567');
+        window.__godotCityShown1567=false;
+        /* unified loading cover from first paint until entry or login form;
+           never an empty green frame */
+        cover(!window.__entered1272 && !gateOpen);
         shown=false;
       }
     }catch(e){}
   }
-  setInterval(tick,250);
+  var style=document.createElement('style');
+  style.textContent='body.godotCity1567>*:not(#godotCity1567):not(#godotCityLoading1567){visibility:hidden!important}';
+  document.head.appendChild(style);
+  function cover(show){
+    var c=document.getElementById('bootCover1567');
+    if(c) c.style.display=show?'flex':'none';
+  }
+  tick();
+  setInterval(tick,120);
   window.addEventListener('message',function(ev){
     if(ev.origin!==location.origin) return;
     var d=ev.data||{};
@@ -60,5 +77,5 @@
       tick();
     }catch(e){}
   });
-  window.__godotCity1566={tick:tick,isReady:function(){return ready}};
+  window.__godotCity1567={tick:tick,isReady:function(){return ready}};
 })();

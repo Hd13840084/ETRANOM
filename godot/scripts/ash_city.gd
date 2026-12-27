@@ -10,7 +10,7 @@ extends Node2D
 ## Login/signup stay exactly the previous game's; this scene only appears
 ## inside that game after entry, same account, hero and server save.
 
-const VERSION := "v1566"
+const VERSION := "v1567"
 const WALL_RX := 2150.0
 const WALL_RY := 1480.0
 var FONT := preload("res://assets/font-fa.ttf")
@@ -63,6 +63,10 @@ var joy_base := Vector2.ZERO
 var joy_knob: Polygon2D
 var joy_base_node: Polygon2D
 var minimap: Node2D
+var fps_label: Label
+var fps_timer := 0.0
+var mini_timer := 1.0
+var anim_tick := 0
 var mouse_drag := false
 var doors: Array = []
 var npcs: Array = []
@@ -737,7 +741,7 @@ func _build_nature() -> void:
 # ---------- hero, NPCs, HUD ----------
 func _build_hero() -> void:
 	hero = CharacterBody2D.new()
-	hero.position = Vector2(0, 460)
+	hero.position = Vector2(700, -120) # entry view: natural road, fountain plaza and river water exactly as design
 	hero.z_index = 30
 	add_child(hero)
 	_shadow(Vector2.ZERO, 92)
@@ -809,6 +813,13 @@ func _build_hud() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.85, 0.92, 1))
 	status_label.position = Vector2(26, 56)
 	layer.add_child(status_label)
+	fps_label = Label.new()
+	fps_label.text = "FPS — · " + VERSION
+	fps_label.add_theme_font_override("font", FONT)
+	fps_label.add_theme_font_size_override("font_size", 20)
+	fps_label.add_theme_color_override("font_color", Color(1, 0.94, 0.78))
+	fps_label.position = Vector2(26, 104)
+	layer.add_child(fps_label)
 	# always-visible joystick (bottom-left) so movement is obvious and works
 	joy_base_node = Polygon2D.new()
 	var jpts := PackedVector2Array()
@@ -919,7 +930,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 			"scene": scene_id, "px": px, "py": py, "building": building_id})
 		JavaScriptBridge.eval(
 			"if(window.parent&&window.parent!==window){window.parent.postMessage("
-			+ payload + ",location.origin)}else{location.href='/game.html?v=1566'}")
+			+ payload + ",location.origin)}else{location.href='/game.html?v=1567'}")
 	transitioning = false
 
 func _check_gates() -> void:
@@ -967,8 +978,14 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	time += delta
 	var vp := get_viewport_rect().size
-	if minimap:
-		minimap.position = Vector2(vp.x - 278, 44)
+	fps_timer += delta
+	if fps_timer >= 0.5 and fps_label:
+		fps_timer = 0.0
+		fps_label.text = "FPS " + str(Engine.get_frames_per_second()) + " · " + VERSION
+	mini_timer += delta
+	if minimap and mini_timer >= 0.25:
+		mini_timer = 0.0
+		minimap.position = Vector2(vp.x - 352, 40)
 		minimap.hero_pos = hero.position
 		minimap.queue_redraw()
 	if joy_touch == -1 and not mouse_drag:
@@ -976,8 +993,15 @@ func _process(delta: float) -> void:
 		joy_knob.position = joy_base
 	if joy_base_node:
 		joy_base_node.position = joy_base
-	for s in sway:
-		(s[0] as Node2D).rotation = sin(time * 1.7 + float(s[1])) * float(s[2])
+	anim_tick += 1
+	var view_r := vp.length() / camera.zoom.x * 0.72
+	for i in sway.size():
+		if (i + anim_tick) % 2 == 1:
+			continue
+		var node := sway[i][0] as Node2D
+		if node.global_position.distance_squared_to(hero.position) > view_r * view_r:
+			continue
+		node.rotation = sin(time * 1.7 + float(sway[i][1])) * float(sway[i][2])
 	for g in glows:
 		var node := g[0] as Polygon2D
 		var c: Color = g[2]
