@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1489');
+assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1489');
 const living=fs.readFileSync(new URL('../assets/living-monsters-v227.js',import.meta.url),'utf8');
 assert(living.includes('8 normal types + miniboss per zone, region boss in zone 5: 46/region, 460 total'),'460 structure');
 assert(living.includes('function livingTypeCount()'),'type count fn');

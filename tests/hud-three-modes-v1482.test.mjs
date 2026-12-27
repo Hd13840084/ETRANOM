@@ -4,10 +4,10 @@ const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const lf=fs.readFileSync(new URL('../assets/live-faults-v290.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1482');
-assert(index.includes('content="2026-12-27-etranom-v1515"'),'meta v1482');
-assert(index.includes('assets/main.js?v=1515'),'main v1482');
-assert(index.includes('portrait-body-hud-v1440.js?v=1515'),'hud module v1482');
+assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1482');
+assert(index.includes('content="2026-12-27-etranom-v1516"'),'meta v1482');
+assert(index.includes('assets/main.js?v=1516'),'main v1482');
+assert(index.includes('portrait-body-hud-v1440.js?v=1516'),'hud module v1482');
 // final layer last in head, three modes present in Eron order
 const head=index.slice(0,index.indexOf('</head>'));
 const styles=[...head.matchAll(/<style[^>]*>/g)].map(m=>m[0]);
@@ -63,7 +63,7 @@ for(const [w,h,fs,mode] of cases){
  assert.equal(m.mode,mode,`${w}x${h} fs=${fs} mode`);
  assert.deepEqual(m.overlaps,[],`${w}x${h} ${mode} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} ${mode} centre free`);
- assert(m.hudPct<37 /* v1515 readable pills/badge, model counts hidden pills */,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
+ assert(m.hudPct<37 /* v1516 readable pills/badge, model counts hidden pills */,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
  for(const [k,r] of Object.entries({...m.rects,...Object.fromEntries(
    Object.entries(m.slots).map(([s,r])=>['slot:'+s,r]))}))
   assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,
@@ -72,7 +72,7 @@ for(const [w,h,fs,mode] of cases){
  assert.equal(sk.length,10,'ten separate skill buttons');
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1515 circular buttons, clip-path touch */
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1516 circular buttons, clip-path touch */
    `${w}x${h} ${mode} slots ${sk[i][0]}/${sk[j][0]} overlap`);}
  assert(m.slots.manual.w>m.slots.Q.w,'manual golden-sword attack largest');
  assert(m.rects.mini.x+m.rects.mini.w>=w-12&&m.rects.mini.y<=8,'minimap circular top-right');

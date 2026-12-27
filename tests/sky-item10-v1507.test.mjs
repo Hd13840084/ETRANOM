@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync('assets/main.js','utf8'),dan=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1509');
-assert(idx.includes('danger-separate-v1161.js?v=1515'),'cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1509');
+assert(idx.includes('danger-separate-v1161.js?v=1516'),'cache-bust');
 // full archipelago shape: exactly 6 regions x 4 areas of layouts,
 // so every skyGo target and boss room the traversal uses exists.
 const entries=[...dan.matchAll(/\{r:(\d),a:(\d),title:/g)].map(m=>m[1]+'-'+m[2]);

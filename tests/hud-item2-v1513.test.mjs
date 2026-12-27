@@ -1,16 +1,16 @@
 import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:vm';
-// v1515 item2 redo: Albion-style thumb arc. Rects are computed from the
+// v1516 item2 redo: Albion-style thumb arc. Rects are computed from the
 // REAL final stylesheet constants parsed out of index.html (not a free
 // abstract model), at Eron's three modes in order.
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1515');
-assert(index.includes('content="2026-12-27-etranom-v1515"'),'meta v1515');
-assert(index.includes('portrait-body-hud-v1440.js?v=1515'),'hud module v1515');
+assert(main.includes("BUILD='2026-12-27-etranom-v1516'"),'build v1516');
+assert(index.includes('content="2026-12-27-etranom-v1516"'),'meta v1516');
+assert(index.includes('portrait-body-hud-v1440.js?v=1516'),'hud module v1516');
 const head=index.slice(0,index.indexOf('</head>'));
 const css=(head.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'';
-assert(css.includes('v1515 item2 live-fault fix'),'v1515 layer marked');
+assert(css.includes('v1516 item2 live-fault fix'),'v1516 layer marked');
 // per-mode unit formulas parsed from the real stylesheet, in Eron order
 const iP=css.indexOf('body[data-hudmode="portrait"]'),iB=css.indexOf('body[data-hudmode="landbar"]'),iF=css.indexOf('body[data-hudmode="landfull"]');
 assert(iP>=0&&iB>iP&&iF>iB,'three modes in order');
@@ -65,4 +65,4 @@ for(const[w,h,fs,mode]of cases){
  assert(m.rects.act.y+m.rects.act.h<=m.rects.joy.y,'interact above joystick');
  console.log(`${mode} ${w}x${h} U=${m.unit} attack=${Math.round(m.slots.manual.w)} skill=${Math.round(m.slots.Q.w)} small=${Math.round(m.slots.potion.w)} mini=${m.mini} overlaps=[] centreFree=true`);
 }
-console.log('hud-item2-v1515 PASS Albion arc, three modes, zero overlap/clipping');
+console.log('hud-item2-v1516 PASS Albion arc, three modes, zero overlap/clipping');

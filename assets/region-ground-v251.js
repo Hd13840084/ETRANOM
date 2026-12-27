@@ -167,7 +167,7 @@ drawHeroRing();
         '🚪 اتاق مینی‌باس','#c07aff')});
     if(i.zi===5)ents.push({y:470,x:420,
       f:()=>drawBossGateDoor(420,470,'👑 تالار باس منطقه','#ffcf4d')});
-    for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil)
+    for(const e of spawnLiving(i.r,i.zi))if(!e.deadUntil||(e.deadAt&&Date.now()-e.deadAt<12000)) /* v1516 corpse lingers */
       ents.push({y:e.y,x:e.x,f:()=>drawLivingMonster(e)});
     /* lair markers preserved from v228 */
     const seen=new Set();

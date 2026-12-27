@@ -13894,7 +13894,7 @@ function mobs1233(){
   if(mobCache1505[ck1505]){const now1505=Date.now();
     for(const m of mobCache1505[ck1505])
       if(m.deadUntil&&m.deadUntil<=now1505){m.deadUntil=0;m.state='idle';m.x=m.hx;m.y=m.hy}
-    return mobCache1505[ck1505].filter(m=>!(m.deadUntil&&m.deadUntil>now1505))} /* v1505 same living bodies persist: foe moves the drawn mob, kill hides it until respawn, never a duplicate virtual copy */
+    return mobCache1505[ck1505].filter(m=>!(m.deadUntil&&m.deadUntil>now1505&&!(m.deadAt&&now1505-m.deadAt<12000)))} /* v1516 sky corpse lingers 12s */ /* v1505 same living bodies persist: foe moves the drawn mob, kill hides it until respawn, never a duplicate virtual copy */
   /* v1236 balance pass: whole archipelago lv60-100, smooth
      +6 per island, secret king exactly lv100, nothing above cap */
   const BAL1236=[[60,63,66,69],[66,69,72,75],[72,75,78,81],
@@ -13936,10 +13936,16 @@ window.__skyArchDraw1233=function(cam){
     R.areas[q.area-1],'#ffffff',24,true);
   /* living danger bodies: wings, body, legs, ground shadow */
   for(const m of mobs1233()){
-    const flap=Math.sin(T*6+m.x)*.5,bob=Math.sin(T*2.4+m.y)*5;
+    const dead1516=m.state==='dead'&&m.deadAt;
+    const age1516=dead1516?(Date.now()-m.deadAt)/1000:0;
+    const flap=dead1516?0:Math.sin(T*6+m.x)*.5,bob=dead1516?0:Math.sin(T*2.4+m.y)*5;
     shadow(m.x,m.y+8,m.boss?86:52);
     x.save();x.translate(m.x,m.y+bob);
     const sc=m.boss?1.7:m.mini?1.35:1;x.scale(sc,sc);
+    if(dead1516){const k=Math.min(1,age1516/1.1),e=1-(1-k)*(1-k);
+      x.globalAlpha=age1516>10?Math.max(0,1-(age1516-10)/2):1;
+      x.rotate(e*1.25*((m.death1516&&m.death1516.dir)||1));
+      x.scale(1+e*.25,1-e*.55)} /* v1516 sky fall + linger + fade */
     x.fillStyle=m.boss?'#ffd75e':'#c9b8ff';
     for(const s of[-1,1]){x.save();x.rotate(s*(.5+flap*.4));
       x.beginPath();x.ellipse(s*52,-34,58,20,s*.5,0,7);x.fill();
@@ -16161,7 +16167,7 @@ window.__regionGateDraw1251={gateInFinalBossRoom:true,regions:'1-9 to next area 
    mechanics/UI/telegraphs/effects hooks are live in world. No SQL. ===== */
 (function(){
 'use strict';
-const RT={foes:[],target:null,auto:true,atkT:0,cd:{Q:0,W:0,E:0,R:0},cast:null,
+const RT={foes:[],corpses:[],target:null,auto:true,atkT:0,cd:{Q:0,W:0,E:0,R:0},cast:null,
  stamina:100,potCd:0,foodCd:0,foodUntil:0,rollCd:0,rollUntil:0,dismounted:false,
  dealt:0,taken:0,kills:0,startedAt:0,nums:[],fx:[],proj:[],tele:[],lootFeed:[],
  shake:0,hitstop:0,lastTick:performance.now()/1000,sceneKey:'',pvp:false,seq:0}; /* v1259 stamina0 root: lastTick was ms while nowS() is seconds, dt went hugely negative and clamped stamina to 0 */
@@ -16303,7 +16309,7 @@ function damageFoe1255(f,mult,skill){
   const he=heroStats();let hit=statDamage(he,f.ee,mult===1?false:mult);
   if(hit.miss){const p=foePos1255(f);num1255(p.x,p.y-110,'خطا','#cfd8dc',20);return hit}
   let dmg=hit.dmg;if(RT.foodUntil>nowS())dmg=Math.round(dmg*1.08);
-  f.hp-=dmg;RT.dealt+=dmg;f.hitFlash=.18;f.aggro=true;
+  f.hp-=dmg;RT.dealt+=dmg;f.hitFlash=.18;f.aggro=true;f.hitAt=Date.now();if(f.ent){f.ent.hurtUntil=Date.now()+320;f.ent.hurtDir=foePos1255(f).x>=hero.x?1:-1} /* v1516 dedicated hit reaction: hurt frame + recoil, not flash only */
   const p=foePos1255(f);
   num1255(p.x+(Math.random()*36-18),p.y-118,(hit.crit?'💥 ':'')+fa(dmg),hit.crit?'#ffea00':'#ffffff',hit.crit?34:24);
   fx1255(p.x,p.y-40,hit.crit?'crit':'hit',skill?skill.color:'#ffd75e',hit.crit?130:84);
@@ -16336,9 +16342,20 @@ function damageHero1255(f,mult){
   hud();save();
   if(S.hp<=0)heroDeath1255(f);
 }
+function deathStyle1516(f){const def=(f.mob&&f.mob.def)||{};
+  const seed=((def.region||1)*100+(def.zi||1)*10+(def.slot||0))*2654435761>>>0;
+  const styles=['collapse','flip','shatter','melt','crumble','burst'];
+  return{style:styles[seed%6],seed,dir:seed%2?1:-1,
+    dur:1.05+(seed%40)/100,angle:.9+(seed%50)/100}}
 function killFoe1255(f){
   if(f.dead)return;f.dead=true;RT.kills++;
   const p=foePos1255(f),mob=f.mob,ee=f.ee,he=heroStats();
+  const death1516=deathStyle1516(f);f.death1516=death1516;
+  if(f.ent){f.ent.deadAt=Date.now();f.ent.death1516=death1516}
+  if(!f.ent||f.kind==='virtual'){RT.corpses.push({x:p.x,y:p.y,mob:f.mob,
+    dir:hero.x>p.x?1:-1,death1516,t0:Date.now(),sceneKey:scene});
+    if(RT.corpses.length>24)RT.corpses.splice(0,RT.corpses.length-24)}
+  /* v1516 corpse lingers 12s with own fall style, never instant vanish */
   fx1255(p.x,p.y,'death','#ffd75e',170);fx1255(p.x,p.y,'loot','#ffea00',120);
   if(f.ent&&f.kind==='living'){f.ent.state='dead';f.ent.deadUntil=Date.now()+90000;f.ent.hpFrac=0;f.ent.alert=0}
   if(f.kind==='boss'&&typeof bossRoom!=='undefined'&&bossRoom)bossRoom.defeated1251=true;
@@ -16467,7 +16484,7 @@ function foeTick1255(f,dt){
       else{f.x+=dx*sp*dt;f.y+=dy*sp*dt}}
   }else{
     f.atkT-=dt;
-    if(f.atkT<=0){f.atkT=rank==='boss'?1.5:1.9;hero.actionT=Math.max(hero.actionT||0,.12);
+    if(f.atkT<=0){f.atkT=rank==='boss'?1.5:1.9;if(f.ent){f.ent.atkT=.45;f.ent.atkUntil=Date.now()+450} /* v1516 monster own attack lunge/frames; hero hit pose comes from HP drop */
       fx1255(p.x,p.y-40,'foeAtk','#ff8a80',96);damageHero1255(f,1)}
   }
   /* monster ability: red telegraph first, dodgeable */
@@ -16754,6 +16771,34 @@ function drawOverlay1255(){
       g.setLineDash([]);g.beginPath();
       g.ellipse(c.x,c.y,tl.r*c.z*(1-remain/1.3),tl.r*.46*c.z*(1-remain/1.3),0,0,7);
       g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}
+    g.restore()}
+  RT.corpses=RT.corpses.filter(cp=>Date.now()-cp.t0<12000&&cp.sceneKey===scene);
+  for(const cp of RT.corpses){const c=w2s1255(cp.x,cp.y),age=(Date.now()-cp.t0)/1000;
+    const rg=(cp.mob&&(cp.mob.region||(cp.mob.def&&cp.mob.def.region)))||1;
+    const zi=(cp.mob&&(cp.mob.zi||(cp.mob.def&&cp.mob.def.zi)))||1;
+    const slot=(cp.mob&&cp.mob.def&&cp.mob.def.slot!==undefined)?cp.mob.def.slot:((cp.mob&&cp.mob.mi)||0);
+    const ver={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[rg]||263;
+    const key=rg+'-'+zi;window.__vfoe1448=window.__vfoe1448||{};
+    let im=window.__vfoe1448[key];
+    if(!im){im=new Image();im.src='assets/monsters-r'+rg+'z'+zi+'-painted-v'+ver+'.webp';window.__vfoe1448[key]=im}
+    const sz=118*c.z,k=Math.min(1,age/cp.death1516.dur),e=1-(1-k)*(1-k);
+    g.save();g.translate(shx,shy);
+    g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(c.x,c.y+4*c.z,sz*.34,sz*.09,0,0,7);g.fill();
+    if(im.complete&&im.naturalWidth){g.translate(c.x,c.y);
+      g.globalAlpha=age>10?Math.max(0,1-(age-10)/2):1;
+      const st=cp.death1516.style,dir=cp.death1516.dir;
+      if(st==='flip')g.rotate(e*cp.death1516.angle*dir);
+      else if(st==='collapse'){g.rotate(e*.35*dir);g.scale(1+e*.18,1-e*.42)}
+      else if(st==='melt')g.scale(1+e*.45,1-e*.72);
+      else if(st==='shatter'||st==='crumble'||st==='burst'){
+        const slices=5;for(let i=0;i<slices;i++){const sy=i*192/slices;
+          g.save();g.translate((i%2?1:-1)*e*(10+i*7)*dir,e*(i*i*2.2));
+          g.globalAlpha*=(1-e*.55);
+          g.drawImage(im,11*192,Math.min(Math.floor(im.naturalHeight/192)-1,slot)*192+sy,192,192/slices,
+            -sz/2,-sz+i*sz/slices,sz,sz/slices);g.restore()}
+        g.restore();continue}
+      g.scale(cp.dir,1);
+      g.drawImage(im,11*192,Math.min(Math.floor(im.naturalHeight/192)-1,slot)*192,192,192,-sz/2,-sz,sz,sz)}
     g.restore()}
   for(const f of RT.foes){const p=foePos1255(f),c=w2s1255(p.x,p.y);
     g.save();g.translate(shx,shy);

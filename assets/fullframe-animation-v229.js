@@ -245,9 +245,33 @@ drawLivingMonster=function(e){e.__drawnAt1268=Date.now(); /* v1268 visible-attac
   const size=boss?148:beetle1225?140:aquatic1183?(scene==='z9_3'&&e.slot===0?124:102+(e.slot%3)*5):118+(e.slot%4)*5; /* v1225 live v1224 tiny camouflaged body legs invisible: larger full readable body, beetle biggest */ /* v1193 coordinated scale */ /* v1189 live monsters huge/overlapping beside 96px hero: coordinated scale */
   const moving=e.state==='roam'||e.state==='chase'||e.state==='return';
   const lunge=e.atkT>0?Math.sin((.45-e.atkT)/.45*Math.PI)*26:0;
+  /* v1516 dedicated attack/hit/death: attack frames while atkUntil,
+     hurt frame + recoil while hurtUntil, death fall by own style
+     (collapse/flip/shatter/melt/crumble/burst seeded per monster
+     identity) lingering 12s then fade, never instant vanish */
+  const now1516=Date.now();
+  const dead1516=e.state==='dead'&&e.deadAt;
+  const age1516=dead1516?(now1516-e.deadAt)/1000:0;
+  const hurt1516=!dead1516&&e.hurtUntil&&now1516<e.hurtUntil;
+  const atk1516=!dead1516&&e.atkUntil&&now1516<e.atkUntil;
+  const state1516=dead1516?'dead':hurt1516?'hurt':atk1516?'attack':e.state;
+  const recoil1516=hurt1516?(e.hurtDir||1)*14*Math.sin((e.hurtUntil-now1516)/320*Math.PI):0;
   let ok=false;
-  try{ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge,e.y,size,e.dir||1,
-    e.phase+(moving?0:T*.16),e.state,e.alert)}catch(err){ok=false}
+  x.save();
+  if(dead1516){const d=e.death1516||{style:'collapse',dir:1,dur:1.15,angle:1.1};
+    const k=Math.min(1,age1516/d.dur),ee=1-(1-k)*(1-k);
+    x.translate(e.x,e.y);
+    x.globalAlpha=age1516>10?Math.max(0,1-(age1516-10)/2):1;
+    if(d.style==='flip')x.rotate(ee*d.angle*d.dir);
+    else if(d.style==='collapse'){x.rotate(ee*.35*d.dir);x.scale(1+ee*.18,1-ee*.42)}
+    else if(d.style==='melt')x.scale(1+ee*.45,1-ee*.72);
+    else if(d.style==='shatter'){x.rotate(ee*.22*d.dir);x.scale(1+ee*.30,1-ee*.30);x.translate(ee*16*d.dir,ee*10)}
+    else if(d.style==='crumble'){x.scale(1+ee*.12,1-ee*.58);x.translate(0,ee*14)}
+    else if(d.style==='burst'){x.rotate(ee*.55*d.dir);x.scale(1+ee*.38,1-ee*.38)}
+    x.translate(-e.x,-e.y)}
+  try{ok=drawMonsterFull(e.def,e.x+(e.dir||1)*lunge+recoil1516,e.y,size,e.dir||1,
+    e.phase+(moving?0:T*.16),state1516,dead1516?0:e.alert)}catch(err){ok=false}
+  x.restore();
   if(!ok)visibleMonsterFallback1183(e,size,moving);
   if(aquatic1183){/* body sits in the river: rings + water over feet */
     x.strokeStyle='rgba(220,245,255,.72)';x.lineWidth=3.4;
@@ -255,7 +279,7 @@ drawLivingMonster=function(e){e.__drawnAt1268=Date.now(); /* v1268 visible-attac
       size*.13,0,0,7);x.stroke();
     x.fillStyle='rgba(36,120,176,.42)';x.beginPath();
     x.ellipse(e.x,e.y+3,size*.42,size*.11,0,0,7);x.fill();}
-  if(e.alert>0&&e.alert<1)label(e.x+size*.46,e.y-size-18,'!','#ffd75e',26,true);
+  if(!dead1516&&e.alert>0&&e.alert<1)label(e.x+size*.46,e.y-size-18,'!','#ffd75e',26,true);
   else if(e.alert>=1)label(e.x+size*.46,e.y-size-18,'!!','#ff5a5a',22,true);
   else if(e.state==='sleep')label(e.x+size*.46,e.y-size-18,'z','#cbb8ff',20,true);
   else if(e.state==='eat')label(e.x+size*.46,e.y-size-18,'~','#9fe8a8',20,true);
