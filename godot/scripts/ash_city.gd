@@ -9,24 +9,50 @@ extends Node2D
 ## marker moves through the environment.
 
 const TILE := 64
-const WORLD := Rect2(-1700, -1050, 3400, 2100)
+const WORLD := Rect2(-1388, -1361, 2776, 2722)
+const ORIG_SCALE := 2.2
+const ORIG_W := 1280.0
+const ORIG_H := 720.0
 const FONT := preload("res://assets/font-fa.ttf")
 const ICON_FONT := preload("res://assets/font-icon.ttf")
 const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
 
-# sprite, name, position, display width, npc sprite, npc name
+# Exact original-game pieces: id, Persian name, box in the original
+# 1388x1361 city plate (same table as the main game), entrance fraction.
 const BUILDINGS := [
-	["guild", "تالار صنف", Vector2(-634, -703), 540.0, "toren", "تورن"],
-	["arena", "تالار نبرد", Vector2(798, -707), 530.0, "arena_master", "استاد نبرد"],
-	["smith", "آهنگری", Vector2(-1050, -465), 465.0, "bram", "برام"],
-	["inn", "مهمانخانه", Vector2(-993, -147), 432.0, "ella", "الا"],
-	["alchemy", "کیمیاگری", Vector2(492, -302), 443.0, "liora", "لیورا"],
-	["enchanter", "برج افسون", Vector2(897, -346), 300.0, "amon", "آمون"],
-	["fire_temple", "معبد آتش", Vector2(802, -72), 380.0, "sena", "سنا"],
-	["clinic", "درمانگاه", Vector2(-579, 264), 465.0, "nara", "نارا"],
-	["stable", "اصطبل", Vector2(-953, 489), 497.0, "mira", "میرا"],
-	["guardhouse", "نگهبانی", Vector2(326, 494), 380.0, "arden", "آردن"],
-	["market", "بازار رن", Vector2(620, 187), 443.0, "ren", "رن"],
+	["guild", "تالار صنف", Rect2(505, 15, 270, 200), 0.50],
+	["pvp", "تالار نبرد", Rect2(425, 55, 100, 100), 0.50],
+	["smith", "آهنگری", Rect2(85, 355, 280, 190), 0.50],
+	["inn", "مهمانخانه", Rect2(255, 145, 260, 160), 0.50],
+	["alch", "کیمیاگری", Rect2(285, 20, 145, 110), 0.50],
+	["ench", "برج افسون", Rect2(850, 20, 150, 110), 0.50],
+	["temple", "معبد آتش", Rect2(1020, 60, 140, 120), 0.50],
+	["clinic", "درمانگاه", Rect2(150, 105, 135, 110), 0.50],
+	["stable", "اصطبل", Rect2(345, 535, 160, 120), 0.50],
+	["guard", "نگهبانی", Rect2(875, 355, 290, 190), 0.50],
+	["market", "بازار رن", Rect2(875, 135, 250, 170), 0.50],
+]
+const ORIG_PIECES := [
+	["fountain", Rect2(555, 235, 170, 140)],
+	["bridge1", Rect2(425, 315, 140, 90)],
+	["bridge2", Rect2(725, 315, 140, 90)],
+	["bridge3", Rect2(425, 445, 140, 90)],
+	["bridge4", Rect2(725, 445, 140, 90)],
+	["gateS", Rect2(495, 535, 290, 180)],
+	["ship", Rect2(1075, 605, 205, 115)],
+	["towerL", Rect2(35, 250, 95, 185)],
+	["towerR", Rect2(1150, 250, 95, 185)],
+	["pinktree", Rect2(150, 225, 85, 90)],
+	["pinktree", Rect2(545, 200, 85, 90)],
+	["pinktree", Rect2(660, 200, 85, 90)],
+	["pinktree", Rect2(545, 375, 85, 90)],
+	["pinktree", Rect2(660, 375, 85, 90)],
+	["greentree", Rect2(25, 295, 90, 110)],
+	["greentree", Rect2(1165, 470, 90, 110)],
+	["lamp", Rect2(625, 205, 35, 95)],
+	["lamp", Rect2(625, 380, 35, 95)],
+	["banner", Rect2(520, 130, 35, 85)],
+	["banner", Rect2(725, 130, 35, 85)],
 ]
 const CLASSES := ["gunner", "warrior", "ranger", "wizard", "assassin",
 	"paladin", "priest", "shaman", "summoner", "monk"]
@@ -55,15 +81,16 @@ func _tex(name: String) -> Texture2D:
 
 func _ready() -> void:
 	y_sort_enabled = true
+	# ETRANOM dark-fantasy identity over the Astria layout: dusky ash sky,
+	# deep blue roofs, warm fire/window light against the dark.
+	var mood := CanvasModulate.new()
+	mood.color = Color(0.62, 0.66, 0.86)
+	add_child(mood)
 	_build_ground()
-	_build_paths()
-	_build_perimeter()
-	_build_fountain()
 	for b in BUILDINGS:
 		_build_building(b)
-	_build_props()
-	_build_detail()
-	_build_pixel_detail()
+	for pc in ORIG_PIECES:
+		_build_original_piece(pc)
 	_build_living()
 	_build_hero()
 	_build_hud()
@@ -71,7 +98,7 @@ func _ready() -> void:
 	_layout_hud()
 	hero_label.text = "نشانگر دوربین"
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۶")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۷")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -100,7 +127,7 @@ func _ready() -> void:
 	# Separate redesign preview (Eron 18:56): no login, no account —
 	# the city shows directly so the environment can be judged.
 	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۶")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۷")
 
 # ---------- ground: seamless world-space pixel shader ----------
 # One continuous ground surface whose pattern is computed from world
@@ -108,23 +135,27 @@ func _ready() -> void:
 # fringe. Plaza, roads, building paths and the stream feather into
 # grass through worn dirt bands. Every prop/detail above it remains a
 # separate entity.
+func _orig_pos(box: Rect2) -> Vector2:
+	# original plate coords -> world coords, exact same layout
+	return Vector2((box.position.x + box.size.x / 2.0 - ORIG_W / 2.0) * ORIG_SCALE,
+		(box.end.y - ORIG_H / 2.0) * ORIG_SCALE)
+
 func _build_ground() -> void:
-	var ground := Polygon2D.new()
-	ground.name = "Ground"
+	# Exact original sky/ground colours: main game bg #79b84a with the
+	# original building-empty ground plate, edge-stretched beyond.
+	var sky := Polygon2D.new()
+	sky.name = "OriginalSky"
+	sky.z_index = -110
+	sky.color = Color(0.10, 0.13, 0.24)
+	var r := Rect2(-4200, -3200, 8400, 6400)
+	sky.polygon = PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+	add_child(sky)
+	var ground := Sprite2D.new()
+	ground.name = "OriginalGround"
+	ground.texture = load("res://assets/astria/ground.png")
+	ground.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
 	ground.z_index = -100
-	# Ground continues past the city wall so portrait framing and camera
-	# positions near a gate never show a black void beyond the world.
-	var ground_rect := Rect2(-2800, -1900, 5600, 3800)
-	ground.polygon = PackedVector2Array([ground_rect.position,
-		Vector2(ground_rect.end.x, ground_rect.position.y), ground_rect.end,
-		Vector2(ground_rect.position.x, ground_rect.end.y)])
-	var mat := ShaderMaterial.new()
-	mat.shader = GROUND_SHADER
-	var door_points: Array[Vector2] = []
-	for b in BUILDINGS:
-		door_points.append((b[2] as Vector2) + Vector2(0, 34))
-	mat.set_shader_parameter("doors", door_points)
-	ground.material = mat
+	ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(ground)
 
 # ---------- entrance steps: bevelled stone at every door ----------
@@ -213,20 +244,41 @@ func _solid(parent: Node, rect: Rect2) -> void:
 
 # ---------- buildings: designed piece, exact collision, open entrance ----------
 func _build_building(b: Array) -> void:
+	var box: Rect2 = b[2]
 	var root := Node2D.new()
 	root.name = "Building_" + str(b[0])
-	root.position = b[2]
+	root.position = _orig_pos(box)
 	add_child(root)
-	var w: float = b[3]
-	_shadow(root, w * 0.52)
-	var sp := _sprite(root, str(b[0]), w)
-	var h := float(sp.texture.get_height()) * sp.scale.y
-	_label(root, str(b[1]), Vector2(0, -h - 38), 24)
-	# body collision only; entrance lane at bottom centre stays open
-	var bw := w * 0.72
-	_solid(root, Rect2(-bw / 2, -86, bw / 2 - 46, 78))
-	_solid(root, Rect2(46, -86, bw / 2 - 46, 78))
-	_solid(root, Rect2(-46, -150, 92, 56))
+	var sp := Sprite2D.new()
+	sp.texture = load("res://assets/astria/" + str(b[0]) + ".png")
+	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.offset = Vector2(0, -box.size.y / 2.0)
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	root.add_child(sp)
+	# exact original body collision (inside piece, entrance lane open)
+	var bw := box.size.x * ORIG_SCALE * 0.80
+	var bh := box.size.y * ORIG_SCALE * 0.78
+	var ex := (float(b[3]) - 0.5) * box.size.x * ORIG_SCALE
+	_solid(root, Rect2(-bw / 2, -bh, maxf(10.0, bw / 2 + ex - 46), bh - 8))
+	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
+	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.55))
+
+func _build_original_piece(pc: Array) -> void:
+	var box: Rect2 = pc[1]
+	var root := Node2D.new()
+	root.name = "Original_" + str(pc[0])
+	root.position = _orig_pos(box)
+	add_child(root)
+	var sp := Sprite2D.new()
+	sp.texture = load("res://assets/astria/" + str(pc[0]) + ".png")
+	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.offset = Vector2(0, -box.size.y / 2.0)
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	root.add_child(sp)
+	if str(pc[0]) == "fountain":
+		_solid(root, Rect2(-130, -55, 260, 50))
+	if str(pc[0]) in ["pinktree", "greentree", "banner", "ship", "lamp"]:
+		sway_nodes.append({"node": root, "base": root.position, "kind": str(pc[0]), "phase": randf() * TAU})
 
 func _build_fountain() -> void:
 	var root := Node2D.new()
@@ -315,6 +367,8 @@ func _build_detail() -> void:
 	_detail_sprite("bridge", Vector2(1330, 900), 520, 0, 0)
 
 var birds: Array = []
+var sway_nodes: Array = []
+var butterflies: Array = []
 var lamp_lights: Array = []
 
 func _glow_texture() -> GradientTexture2D:
@@ -333,7 +387,7 @@ func _glow_texture() -> GradientTexture2D:
 func _build_living() -> void:
 	# fountain water spray
 	var spray := CPUParticles2D.new()
-	spray.position = Vector2(0, -237)
+	spray.position = Vector2(0, -80)
 	spray.amount = 90
 	spray.lifetime = 1.15
 	spray.direction = Vector2(0, -1)
@@ -368,10 +422,73 @@ func _build_living() -> void:
 		var light := PointLight2D.new()
 		light.position = pos + Vector2(0, -95)
 		light.texture = glow
-		light.energy = 0.55
+		light.energy = 0.95
 		light.texture_scale = 1.5
 		add_child(light)
 		lamp_lights.append(light)
+	# pink petals + leaves drifting in the wind over the whole city
+	var petals := CPUParticles2D.new()
+	petals.amount = 220
+	petals.lifetime = 9.0
+	petals.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	petals.emission_rect_extents = Vector2(1350, 760)
+	petals.direction = Vector2(0.8, 0.45)
+	petals.spread = 32.0
+	petals.initial_velocity_min = 22.0
+	petals.initial_velocity_max = 58.0
+	petals.gravity = Vector2(6, 14)
+	petals.scale_amount_min = 2.0
+	petals.scale_amount_max = 4.5
+	petals.color = Color(1.0, 0.72, 0.86, 0.85)
+	petals.z_index = 65
+	add_child(petals)
+	# chimney smoke over the smithy
+	var smoke := CPUParticles2D.new()
+	smoke.position = Vector2(-1010, -120)
+	smoke.amount = 60
+	smoke.lifetime = 4.5
+	smoke.direction = Vector2(0.25, -1)
+	smoke.spread = 14.0
+	smoke.initial_velocity_min = 34.0
+	smoke.initial_velocity_max = 62.0
+	smoke.gravity = Vector2(8, -18)
+	smoke.scale_amount_min = 5.0
+	smoke.scale_amount_max = 11.0
+	smoke.color = Color(0.92, 0.92, 0.95, 0.35)
+	smoke.z_index = 66
+	add_child(smoke)
+	# water sparkles on river + fountain
+	for wp in [Vector2(-900, 120), Vector2(900, 120), Vector2(-900, -260), Vector2(900, -260), Vector2(0, -60), Vector2(1150, 690)]:
+		var spark := CPUParticles2D.new()
+		spark.position = wp
+		spark.amount = 36
+		spark.lifetime = 1.6
+		spark.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		spark.emission_rect_extents = Vector2(150, 70)
+		spark.direction = Vector2(0.4, 0.2)
+		spark.spread = 40.0
+		spark.initial_velocity_min = 8.0
+		spark.initial_velocity_max = 26.0
+		spark.gravity = Vector2.ZERO
+		spark.scale_amount_min = 1.6
+		spark.scale_amount_max = 3.4
+		spark.color = Color(0.75, 0.95, 1.0, 0.9)
+		spark.z_index = 64
+		add_child(spark)
+	# butterflies over flower beds
+	for i in 7:
+		var bf := Node2D.new()
+		bf.z_index = 68
+		var c1 := Polygon2D.new()
+		c1.polygon = PackedVector2Array([Vector2(0, 0), Vector2(-11, -7), Vector2(-3, 4)])
+		c1.color = Color(1.0, 0.62, 0.82, 0.95)
+		bf.add_child(c1)
+		var c2 := Polygon2D.new()
+		c2.polygon = PackedVector2Array([Vector2(0, 0), Vector2(11, -7), Vector2(3, 4)])
+		c2.color = Color(0.62, 0.82, 1.0, 0.95)
+		bf.add_child(c2)
+		add_child(bf)
+		butterflies.append({"node": bf, "wl": c1, "wr": c2, "phase": randf() * TAU, "cx": randf_range(-900.0, 900.0), "cy": randf_range(-420.0, 420.0)})
 	# birds circling the plaza
 	for i in 5:
 		var bird := Node2D.new()
@@ -393,7 +510,7 @@ func _build_living() -> void:
 func _build_hero() -> void:
 	hero = CharacterBody2D.new()
 	hero.name = "Hero"
-	hero.position = Vector2(-300, 250)
+	hero.position = Vector2(0, 260)
 	add_child(hero)
 	var shape := CollisionShape2D.new()
 	var cs := CircleShape2D.new()
@@ -503,8 +620,8 @@ func _layout_hud() -> void:
 	_round(hud_root, minimap_center, minimap_radius,
 		Color(0.08, 0.16, 0.11, 0.94), "")
 	for b in BUILDINGS:
-		var bp: Vector2 = b[2]
-		var mp := minimap_center + Vector2(bp.x / 1700.0, bp.y / 1050.0) * minimap_radius * 0.80
+		var bp: Vector2 = _orig_pos(b[2])
+		var mp := minimap_center + Vector2(bp.x / 1400.0, bp.y / 800.0) * minimap_radius * 0.80
 		var dot := _round(hud_root, mp, maxi(3, int(u * 0.10)),
 			Color(0.92, 0.68, 0.30, 0.98), "")
 		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -542,7 +659,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۴۶"
+	version.text = "نسخهٔ ۱۵۴۷"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -653,7 +770,27 @@ func _physics_process(delta: float) -> void:
 		(bd["wl"] as Polygon2D).rotation = flap
 		(bd["wr"] as Polygon2D).rotation = -flap
 	for li in lamp_lights.size():
-		(lamp_lights[li] as PointLight2D).energy = 0.52 + sin(time * 7.0 + li * 1.7) * 0.07
+		(lamp_lights[li] as PointLight2D).energy = 0.92 + sin(time * 7.0 + li * 1.7) * 0.13
+	for sw in sway_nodes:
+		var n: Node2D = sw["node"]
+		var ph: float = float(sw["phase"])
+		match str(sw["kind"]):
+			"ship":
+				n.position = (sw["base"] as Vector2) + Vector2(sin(time * 0.7 + ph) * 7.0, sin(time * 1.1 + ph) * 5.0)
+				n.rotation = sin(time * 0.9 + ph) * 0.018
+			"banner":
+				n.rotation = sin(time * 2.2 + ph) * 0.055
+			"lamp":
+				n.rotation = sin(time * 1.6 + ph) * 0.02
+			_:
+				n.rotation = sin(time * 1.3 + ph) * 0.022
+				n.position = (sw["base"] as Vector2) + Vector2(sin(time * 0.9 + ph) * 2.5, 0)
+	for bf in butterflies:
+		var bp2: float = float(bf["phase"])
+		(bf["node"] as Node2D).position = Vector2(float(bf["cx"]) + sin(time * 0.55 + bp2) * 190.0, float(bf["cy"]) + sin(time * 1.7 + bp2) * 55.0)
+		var fl := sin(time * 14.0 + bp2) * 0.8
+		(bf["wl"] as Polygon2D).rotation = fl
+		(bf["wr"] as Polygon2D).rotation = -fl
 	_animate_pixel_detail()
 
 # ---------- pixel detail layer (Eron 18:54: more detail, more pixel) ----------
