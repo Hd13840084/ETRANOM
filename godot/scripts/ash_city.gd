@@ -10,7 +10,7 @@ extends Node2D
 ## Login/signup stay exactly the previous game's; this scene only appears
 ## inside that game after entry, same account, hero and server save.
 
-const VERSION := "v1565"
+const VERSION := "v1566"
 const WALL_RX := 2150.0
 const WALL_RY := 1480.0
 var FONT := preload("res://assets/font-fa.ttf")
@@ -30,10 +30,17 @@ const BUILDINGS := [
 	["pvp", "تالار نبرد", "کای", "pvp", Vector2(1280, 650), 430.0, false],
 	["guard", "نگهبانی آردن", "آردن", "guard", Vector2(1560, -200), 430.0, false],
 ]
-const DECOR := [
-	["castle", Vector2(1380, -850), 350.0],
-	["house", Vector2(-1520, 300), 300.0],
-]
+const DECOR := []
+# exact entrance geometry cut from the approved design piece of each building:
+# centre-x, top, bottom, inner leaf width (fractions of the building sprite)
+const DOOR_GEO := {
+	"smith": [0.20, 0.54, 0.84, 0.15], "ench": [0.50, 0.68, 1.00, 0.30],
+	"alch": [0.48, 0.56, 0.90, 0.25], "inn": [0.49, 0.46, 0.76, 0.20],
+	"guild": [0.52, 0.56, 0.86, 0.17], "market": [0.48, 0.52, 0.92, 0.30],
+	"temple": [0.315, 0.56, 0.86, 0.14], "clinic": [0.43, 0.52, 0.92, 0.27],
+	"stable": [0.68, 0.46, 0.82, 0.26], "pvp": [0.24, 0.52, 0.90, 0.17],
+	"guard": [0.50, 0.60, 0.98, 0.22],
+}
 const GATES := [
 	["outside", "دروازه شمالی", Vector2(0, -WALL_RY), 10240.0, 7600.0],
 	["grainfield", "دروازه جنوبی", Vector2(0, WALL_RY), 1024.0, 1700.0],
@@ -53,7 +60,10 @@ var walk_phase := 0.0
 var joy_vector := Vector2.ZERO
 var joy_touch := -1
 var joy_base := Vector2.ZERO
-var joy_knob: ColorRect
+var joy_knob: Polygon2D
+var joy_base_node: Polygon2D
+var minimap: Node2D
+var mouse_drag := false
 var doors: Array = []
 var npcs: Array = []
 var sway: Array = []
@@ -124,34 +134,23 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		bridge.load_hero()
 	_set_status("شهر خاکستر · " + VERSION)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'" + VERSION + "'},location.origin)}")
 
 # ---------- land, river, roads: separate entities, land only bigger ----------
 func _build_land() -> void:
-	var ground := _tex("grass")
-	for gx in range(-4, 5):
-		for gy in range(-3, 4):
-			var s := Sprite2D.new()
-			s.texture = ground
-			s.position = Vector2(gx * 590, gy * 590)
-			s.scale = Vector2(2.05, 3.05)
-			s.z_index = -100
-			s.modulate = Color(0.66, 0.62, 0.86)
-			add_child(s)
-	# purple meadow patches, each its own entity
-	for i in 90:
-		var p := Polygon2D.new()
-		var c := _rand_in_wall(0.92)
-		var pts := PackedVector2Array()
-		for k in 9:
-			var a := TAU * k / 9.0
-			pts.append(Vector2(cos(a) * rng.randf_range(60, 150),
-				sin(a) * rng.randf_range(34, 80)))
-		p.polygon = pts
-		p.position = c
-		p.color = Color(0.42, 0.24, 0.62, 0.18)
-		p.z_index = -95
-		add_child(p)
-
+	# One continuous seamless ground (exact-design purple meadow texture),
+	# world-space UV so there are no tile seams or separate picture patches.
+	var ground := Polygon2D.new()
+	ground.polygon = PackedVector2Array([Vector2(-2900, -2200), Vector2(2900, -2200),
+		Vector2(2900, 2200), Vector2(-2900, 2200)])
+	ground.uv = PackedVector2Array([Vector2(-3625, -2750), Vector2(3625, -2750),
+		Vector2(3625, 2750), Vector2(-3625, 2750)])
+	ground.texture = _tex("ground_seamless")
+	ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	ground.modulate = Color(0.88, 0.84, 1.0)
+	ground.z_index = -100
+	add_child(ground)
 func _rand_in_wall(f: float) -> Vector2:
 	while true:
 		var p := Vector2(rng.randf_range(-WALL_RX, WALL_RX),
@@ -164,132 +163,181 @@ func _river_x(y: float) -> float:
 	return 1080.0 + sin(y * 0.0016) * 130.0
 
 func _build_river() -> void:
+	# Water exactly as the approved design: deep blue, bright wave sparkle,
+	# foam, reflection and flow, with stone banks and plants at the edge.
 	var pts := PackedVector2Array()
-	var y := -WALL_RY - 200.0
-	while y <= WALL_RY + 200.0:
-		pts.append(Vector2(_river_x(y) - 95, y))
-		y += 160.0
-	y = WALL_RY + 200.0
-	while y >= -WALL_RY - 200.0:
-		pts.append(Vector2(_river_x(y) + 95, y))
-		y -= 160.0
+	var uvs := PackedVector2Array()
+	var y := -WALL_RY - 260.0
+	while y <= WALL_RY + 260.0:
+		pts.append(Vector2(_river_x(y) - 98, y)); uvs.append(Vector2(0, y * 0.42)); y += 120.0
+	y = WALL_RY + 260.0
+	while y >= -WALL_RY - 260.0:
+		pts.append(Vector2(_river_x(y) + 98, y)); uvs.append(Vector2(196, y * 0.42)); y -= 120.0
 	var river := Polygon2D.new()
 	river.polygon = pts
-	river.color = Color(0.1, 0.34, 0.68, 0.94)
+	river.uv = uvs
+	river.texture = _tex("water_seamless")
+	river.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	river.modulate = Color(1.05, 1.05, 1.12)
 	river.z_index = -90
 	add_child(river)
-	# banks
+	# layered banks: wet dark edge, stone edge, moss/plant edge melted to grass
 	for side in [-1.0, 1.0]:
-		var bank := Line2D.new()
-		var bp := PackedVector2Array()
-		var yy := -WALL_RY - 200.0
-		while yy <= WALL_RY + 200.0:
-			bp.append(Vector2(_river_x(yy) + side * 100, yy))
-			yy += 160.0
-		bank.points = bp
-		bank.width = 26
-		bank.default_color = Color(0.36, 0.3, 0.42)
-		bank.z_index = -89
-		add_child(bank)
-	# moving sparkle entities on the water
-	for i in 70:
+		for layer in [[118.0, 34.0, Color(0.13, 0.2, 0.3, 0.55)], [104.0, 22.0, Color(0.34, 0.3, 0.44, 0.9)], [122.0, 13.0, Color(0.2, 0.45, 0.3, 0.5)]]:
+			var bank := Line2D.new()
+			var bp := PackedVector2Array()
+			var yy := -WALL_RY - 240.0
+			while yy <= WALL_RY + 240.0:
+				bp.append(Vector2(_river_x(yy) + side * layer[0], yy)); yy += 120.0
+			bank.points = bp; bank.width = layer[1]; bank.default_color = layer[2]
+			bank.joint_mode = Line2D.LINE_JOINT_ROUND; bank.z_index = -89
+			add_child(bank)
+	# foam + wave sparkle + reflection streaks flowing downstream
+	for i in 130:
 		var sp := Polygon2D.new()
-		sp.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(0, -4),
-			Vector2(14, 0), Vector2(0, 4)])
+		var w := rng.randf_range(12, 34)
+		sp.polygon = PackedVector2Array([Vector2(-w, 0), Vector2(-w * 0.3, -3.5),
+			Vector2(w * 0.4, -2), Vector2(w, 0), Vector2(w * 0.3, 3.5), Vector2(-w * 0.4, 2)])
 		var sy := rng.randf_range(-WALL_RY, WALL_RY)
-		sp.position = Vector2(_river_x(sy) + rng.randf_range(-70, 70), sy)
-		sp.color = Color(0.75, 0.92, 1, 0.8)
+		sp.position = Vector2(_river_x(sy) + rng.randf_range(-74, 74), sy)
+		sp.color = Color(0.82, 0.95, 1, rng.randf_range(0.45, 0.95))
 		sp.z_index = -88
 		add_child(sp)
-		sparkles.append([sp, rng.randf_range(0.5, 1.4)])
-	# river collision, open only at the two bridges
+		sparkles.append([sp, rng.randf_range(0.7, 1.7)])
+	# bank stones and waterside plants, each separate, swaying
+	for i in 90:
+		var sy := rng.randf_range(-WALL_RY, WALL_RY)
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var pos := Vector2(_river_x(sy) + side * rng.randf_range(104, 138), sy)
+		if i % 3 == 0:
+			var stone := Polygon2D.new()
+			stone.polygon = PackedVector2Array([Vector2(-16, 4), Vector2(-8, -9), Vector2(7, -12), Vector2(17, 2), Vector2(6, 9), Vector2(-8, 9)])
+			stone.position = pos; stone.color = Color(0.42, 0.38, 0.52); stone.z_index = -70
+			add_child(stone)
+		else:
+			var plant := Sprite2D.new()
+			plant.texture = _tex("flowers_blend"); plant.position = pos
+			var sc := rng.randf_range(0.22, 0.36); plant.scale = Vector2(sc, sc)
+			plant.offset = Vector2(0, -26); plant.z_index = -68
+			add_child(plant); sway.append([plant, rng.randf() * TAU, 0.1])
 	var body := StaticBody2D.new()
 	add_child(body)
-	for seg in [[-WALL_RY - 200.0, -430.0], [-90.0, 250.0], [590.0, WALL_RY + 200.0]]:
+	for seg in [[-WALL_RY - 260.0, -430.0], [-90.0, 250.0], [590.0, WALL_RY + 260.0]]:
 		var mid: float = (seg[0] + seg[1]) / 2.0
 		_solid(body, Rect2(_river_x(mid) - 92, seg[0], 184, seg[1] - seg[0]))
-	# bridges: separate entities over the river, road runs across them
 	for by in [-260.0, 420.0]:
 		var br := Sprite2D.new()
-		br.texture = _tex("bridge")
+		br.texture = _tex("bridge_blend")
 		br.position = Vector2(_river_x(by), by)
-		br.scale = Vector2(1.5, 1.5)
+		br.scale = Vector2(1.55, 1.55)
 		br.z_index = -80
 		add_child(br)
 
+func _smooth(points: Array) -> PackedVector2Array:
+	# Catmull-Rom smoothing so roads curve naturally, never angular strips.
+	var pts: Array = []
+	for p in points: pts.append(p)
+	if pts.size() < 3:
+		var out := PackedVector2Array()
+		for p in pts: out.append(p)
+		return out
+	var ext: Array = [pts[0] * 2.0 - pts[1]] + pts + [pts[-1] * 2.0 - pts[-2]]
+	var out := PackedVector2Array()
+	for i in range(1, ext.size() - 2):
+		var p0: Vector2 = ext[i - 1]; var p1: Vector2 = ext[i]
+		var p2: Vector2 = ext[i + 1]; var p3: Vector2 = ext[i + 2]
+		var steps := maxi(6, int(p1.distance_to(p2) / 42.0))
+		for k in steps:
+			var t := float(k) / steps; var t2 := t * t; var t3 := t2 * t
+			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
+	out.append(pts[-1])
+	return out
+
 func _road(points: Array, width := 120.0) -> void:
-	var line := Line2D.new()
-	var pts := PackedVector2Array()
-	for p in points:
-		pts.append(p)
-	line.points = pts
-	line.width = width
-	line.default_color = Color(0.27, 0.24, 0.37)
-	line.joint_mode = Line2D.LINE_JOINT_ROUND
-	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	line.end_cap_mode = Line2D.LINE_CAP_ROUND
-	line.z_index = -85
-	add_child(line)
-	var inner := Line2D.new()
-	inner.points = pts
-	inner.width = width * 0.82
-	inner.default_color = Color(0.78, 0.74, 0.88)
-	inner.joint_mode = Line2D.LINE_JOINT_ROUND
-	inner.begin_cap_mode = Line2D.LINE_CAP_ROUND
-	inner.end_cap_mode = Line2D.LINE_CAP_ROUND
-	inner.z_index = -84
-	inner.texture = _tex("cobble")
-	inner.texture_mode = Line2D.LINE_TEXTURE_TILE
-	inner.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	add_child(inner)
-	# cobble stones along the road, each a separate small entity
-	for i in range(pts.size() - 1):
-		var a: Vector2 = pts[i]
-		var b: Vector2 = pts[i + 1]
-		var n := int(a.distance_to(b) / 46.0)
-		for k in n:
-			var st := Polygon2D.new()
-			var c := a.lerp(b, float(k) / maxf(1.0, n)) + Vector2(
-				rng.randf_range(-width * 0.3, width * 0.3),
-				rng.randf_range(-width * 0.3, width * 0.3))
-			st.polygon = PackedVector2Array([Vector2(-13, 0), Vector2(0, -8),
-				Vector2(13, 0), Vector2(0, 8)])
-			st.position = c
-			st.color = Color(0.58, 0.52, 0.7, 0.75)
-			st.z_index = -83
-			add_child(st)
+	# Natural continuous cobblestone road melted into the grass: soft dark
+	# earth shoulder, moss edge, exact-design cobble texture, worn centre.
+	var pts := _smooth(points)
+	var layers := [
+		[width * 1.34, Color(0.16, 0.12, 0.24, 0.42), -87, false],
+		[width * 1.18, Color(0.24, 0.34, 0.28, 0.5), -86, false],
+		[width, Color(0.72, 0.68, 0.86, 1.0), -85, true],
+		[width * 0.62, Color(0.92, 0.88, 1.0, 0.34), -84, true],
+	]
+	for layer in layers:
+		var line := Line2D.new()
+		line.points = pts
+		line.width = layer[0]
+		line.default_color = layer[1]
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		line.z_index = layer[2]
+		if layer[3]:
+			line.texture = _tex("cobble_seamless")
+			line.texture_mode = Line2D.LINE_TEXTURE_TILE
+			line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		add_child(line)
+	# grass tufts and tiny stones overlapping the road edges so the road
+	# grows out of the meadow instead of sitting on it as a separate strip
+	for i in range(0, pts.size() - 1, 3):
+		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]
+		var dir := (b - a).normalized(); var nor := Vector2(-dir.y, dir.x)
+		for side in [-1.0, 1.0]:
+			if rng.randf() < 0.42: continue
+			var tuft := Polygon2D.new()
+			var tp := PackedVector2Array()
+			for k in 5:
+				var x := -18.0 + k * 9.0
+				tp.append(Vector2(x, 0)); tp.append(Vector2(x + 4, -rng.randf_range(18, 38)))
+			tuft.polygon = tp
+			tuft.position = a + nor * side * width * rng.randf_range(0.42, 0.58)
+			tuft.color = Color(0.5, 0.34, 0.82, 0.9)
+			tuft.z_index = -60
+			add_child(tuft)
+			sway.append([tuft, rng.randf() * TAU, 0.12])
 
 func _door_pos(b: Array) -> Vector2:
 	var tex := _tex(str(b[3]))
 	var h: float = float(b[5]) * tex.get_height() / tex.get_width()
-	return (b[4] as Vector2) + Vector2(0, h * 0.5)
+	var geo: Array = DOOR_GEO.get(str(b[0]), [0.5, 0.55, 0.9, 0.2])
+	return (b[4] as Vector2) + Vector2((float(geo[0]) - 0.5) * float(b[5]),
+		(float(geo[2]) - 0.5) * h)
 
 func _build_roads() -> void:
 	var plaza := Vector2(0, -60)
-	# main roads gate to gate through the plaza, on the ground, continuous
-	_road([Vector2(0, -WALL_RY - 260), Vector2(0, -700), plaza,
-		Vector2(0, 700), Vector2(0, WALL_RY + 260)], 150)
-	_road([Vector2(-WALL_RX - 260, 0), Vector2(-1100, 0), plaza,
-		Vector2(_river_x(-260) - 260, -260), Vector2(_river_x(-260), -260),
-		Vector2(_river_x(-260) + 300, -260), Vector2(WALL_RX + 260, 0)], 140)
-	_road([Vector2(300, 730), Vector2(650, 560), Vector2(_river_x(420), 420),
-		Vector2(1280, 650)], 110)
-	# plaza ring
-	var ring := PackedVector2Array()
-	for k in 25:
-		var a := TAU * k / 24.0
-		ring.append(plaza + Vector2(cos(a) * 330, sin(a) * 240))
-	var rl := Line2D.new()
-	rl.points = ring
-	rl.width = 130
-	rl.default_color = Color(0.4, 0.36, 0.52)
-	rl.z_index = -84
-	add_child(rl)
-	# a complete separate road to every building front door
+	_road([Vector2(0, -WALL_RY - 300), Vector2(0, -760), plaza,
+		Vector2(0, 720), Vector2(0, WALL_RY + 300)], 122)
+	_road([Vector2(-WALL_RX - 300, 0), Vector2(-1150, 0), plaza,
+		Vector2(_river_x(-260) - 320, -260), Vector2(_river_x(-260), -260),
+		Vector2(_river_x(-260) + 340, -260), Vector2(WALL_RX + 300, 0)], 114)
+	_road([Vector2(280, 760), Vector2(680, 580), Vector2(_river_x(420), 420),
+		Vector2(1280, 700)], 94)
+	# plaza: textured cobble disc melted into the meadow, not a flat ring
+	var disc := Polygon2D.new()
+	var dp := PackedVector2Array(); var duv := PackedVector2Array()
+	for k in 36:
+		var a := TAU * k / 36.0
+		var pt := plaza + Vector2(cos(a) * 390, sin(a) * 285)
+		dp.append(pt); duv.append(pt * 1.35)
+	disc.polygon = dp; disc.uv = duv
+	disc.texture = _tex("cobble_seamless")
+	disc.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	disc.modulate = Color(0.78, 0.74, 0.92)
+	disc.z_index = -84
+	add_child(disc)
+	var rim := Line2D.new()
+	var rp := PackedVector2Array()
+	for k in 37:
+		var a := TAU * k / 36.0
+		rp.append(plaza + Vector2(cos(a) * 390, sin(a) * 285))
+	rim.points = rp; rim.width = 34; rim.default_color = Color(0.3, 0.42, 0.34, 0.45)
+	rim.joint_mode = Line2D.LINE_JOINT_ROUND; rim.z_index = -83
+	add_child(rim)
+	# a complete natural road to every exact front door
 	for b in BUILDINGS:
-		var door := _door_pos(b) + Vector2(0, 40)
-		var mid := Vector2(door.x * 0.55, plaza.y + (door.y - plaza.y) * 0.45)
-		_road([plaza, mid, Vector2(door.x, mid.y), door], 105)
+		var door := _door_pos(b) + Vector2(0, 46)
+		var mid := Vector2(door.x * 0.52, plaza.y + (door.y - plaza.y) * 0.42)
+		_road([plaza, mid, Vector2(door.x, mid.y + (door.y - mid.y) * 0.35), door], 86)
 
 # ---------- circular wall, turrets, roofed gates in the wall ----------
 func _build_wall() -> void:
@@ -308,14 +356,17 @@ func _build_wall() -> void:
 				near_gate = true
 		var seg := Line2D.new()
 		seg.points = PackedVector2Array([p0, p1])
-		seg.width = 138
-		seg.default_color = Color(0.21, 0.18, 0.32)
+		seg.width = 142
+		seg.default_color = Color(0.62, 0.58, 0.78)
+		seg.texture = _tex("stone_seamless")
+		seg.texture_mode = Line2D.LINE_TEXTURE_TILE
+		seg.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		seg.z_index = -70
 		add_child(seg)
 		var top := Line2D.new()
 		top.points = PackedVector2Array([p0 + Vector2(0, -34), p1 + Vector2(0, -34)])
-		top.width = 44
-		top.default_color = Color(0.4, 0.34, 0.54)
+		top.width = 26
+		top.default_color = Color(0.5, 0.44, 0.66, 0.9)
 		top.z_index = -69
 		add_child(top)
 		if not near_gate:
@@ -338,7 +389,7 @@ func _build_wall() -> void:
 		if skip:
 			continue
 		var t := Sprite2D.new()
-		t.texture = _tex("turret")
+		t.texture = _tex("turret_blend")
 		t.position = p + Vector2(0, -60)
 		t.scale = Vector2(1.8, 1.8)
 		add_child(t)
@@ -348,7 +399,7 @@ func _build_wall() -> void:
 	for g in GATES:
 		var gp: Vector2 = g[2]
 		var gate := Sprite2D.new()
-		gate.texture = _tex("gate")
+		gate.texture = _tex("gate_blend")
 		gate.position = gp + Vector2(0, -70)
 		gate.scale = Vector2(1.7, 1.7)
 		if absf(gp.x) > absf(gp.y):
@@ -380,7 +431,7 @@ func _glow(pos: Vector2, radius: float, color: Color) -> void:
 		pts.append(Vector2(cos(a) * radius, sin(a) * radius * 0.72))
 	g.polygon = pts
 	g.position = pos
-	color.a *= 0.45
+	color.a *= 0.16
 	g.color = color
 	g.z_index = -60
 	add_child(g)
@@ -402,7 +453,7 @@ func _shadow(pos: Vector2, w: float) -> void:
 		pts.append(Vector2(cos(a) * w * 0.5, sin(a) * w * 0.16))
 	s.polygon = pts
 	s.position = pos
-	s.color = Color(0.05, 0.03, 0.1, 0.42)
+	s.color = Color(0.05, 0.03, 0.1, 0.26)
 	s.z_index = -65
 	add_child(s)
 
@@ -422,13 +473,32 @@ func _label(text: String, pos: Vector2, size := 26) -> Label:
 	add_child(l)
 	return l
 
-# ---------- buildings: separate entities, clear front door that opens ----------
+# ---------- buildings: separate entities, exact design door ----------
 func _build_building(b: Array) -> void:
 	var pos: Vector2 = b[4]
 	var w: float = b[5]
-	var tex := _tex(str(b[3]))
+	var tex := _tex(str(b[3]) + "_blend")
 	var h: float = w * tex.get_height() / tex.get_width()
-	_shadow(pos + Vector2(0, h * 0.48), w * 1.05)
+	var geo: Array = DOOR_GEO.get(str(b[0]), [0.5, 0.55, 0.9, 0.2])
+	var door_cx := (float(geo[0]) - 0.5) * w
+	var door_top := (float(geo[1]) - 0.5) * h
+	var door_bot := (float(geo[2]) - 0.5) * h
+	var door_w := float(geo[3]) * w
+	# cobble apron melted into the meadow under the building base
+	var apron := Polygon2D.new()
+	var ap := PackedVector2Array(); var auv := PackedVector2Array()
+	for k in 24:
+		var a := TAU * k / 24.0
+		var pt := Vector2(cos(a) * w * 0.58, sin(a) * h * 0.2)
+		ap.append(pt); auv.append((pos + pt) * 1.35)
+	apron.polygon = ap; apron.uv = auv
+	apron.texture = _tex("cobble_seamless")
+	apron.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	apron.modulate = Color(0.66, 0.62, 0.82, 0.2)
+	apron.position = pos + Vector2(0, h * 0.44)
+	apron.z_index = -66
+	add_child(apron)
+	_shadow(pos + Vector2(0, h * 0.48), w * 1.02)
 	var node := Node2D.new()
 	node.position = pos
 	add_child(node)
@@ -436,63 +506,60 @@ func _build_building(b: Array) -> void:
 	spr.texture = tex
 	spr.scale = Vector2(w / tex.get_width(), w / tex.get_width())
 	node.add_child(spr)
-	# front door entity: frame, two leaves that open and close, warm light
-	var door_y := h * 0.5
-	var frame := Polygon2D.new()
-	frame.polygon = PackedVector2Array([Vector2(-34, 0), Vector2(34, 0),
-		Vector2(34, -88), Vector2(0, -112), Vector2(-34, -88)])
-	frame.position = Vector2(0, door_y)
-	frame.color = Color(0.16, 0.1, 0.2)
-	node.add_child(frame)
-	var light := Polygon2D.new()
-	light.polygon = PackedVector2Array([Vector2(-27, -2), Vector2(27, -2),
-		Vector2(27, -84), Vector2(0, -104), Vector2(-27, -84)])
-	light.position = Vector2(0, door_y)
-	light.color = Color(1, 0.72, 0.36, 0.95)
-	node.add_child(light)
+	# Exact entrance cut from the approved design piece of THIS building:
+	# same frame, hinges, handles, steps, colours. No made-up door.
+	var entrance := Sprite2D.new()
+	entrance.texture = _tex("doors/" + str(b[0]) + "_entrance")
+	var escale := (door_w * 1.9) / entrance.texture.get_width()
+	entrance.scale = Vector2(escale, escale)
+	entrance.position = Vector2(door_cx, (door_top + door_bot) / 2.0)
+	node.add_child(entrance)
+	# warm interior revealed behind the exact leaves as they open
+	var interior := Polygon2D.new()
+	interior.polygon = PackedVector2Array([
+		Vector2(-door_w * 0.46, 0), Vector2(door_w * 0.46, 0),
+		Vector2(door_w * 0.46, -(door_bot - door_top) * 0.82),
+		Vector2(0, -(door_bot - door_top)), Vector2(-door_w * 0.46, -(door_bot - door_top) * 0.82)])
+	interior.position = Vector2(door_cx, door_bot)
+	interior.color = Color(1.0, 0.68, 0.32, 0.96)
+	node.add_child(interior)
+	# exact leaves, hinged at their real outer edges, opening naturally
 	var leaves: Array = []
 	for side in [-1.0, 1.0]:
-		var leaf := Polygon2D.new()
-		leaf.polygon = PackedVector2Array([Vector2(0, 0), Vector2(side * 27, 0),
-			Vector2(side * 27, -84), Vector2(0, -102)])
-		leaf.position = Vector2(0, door_y)
-		leaf.color = Color(0.42, 0.25, 0.14)
+		var leaf := Sprite2D.new()
+		leaf.texture = _tex("doors/" + str(b[0]) + ("_leaf_l" if side < 0 else "_leaf_r"))
+		var lscale := (door_w * 0.5) / leaf.texture.get_width()
+		leaf.scale = Vector2(lscale, lscale)
+		leaf.centered = false
+		leaf.offset = Vector2(-leaf.texture.get_width() if side > 0 else 0, -leaf.texture.get_height())
+		leaf.position = Vector2(door_cx + side * door_w * 0.5, door_bot)
 		node.add_child(leaf)
 		leaves.append(leaf)
-	for px in [-18.0, 0.0, 18.0]:
-		var plank := Line2D.new()
-		plank.points = PackedVector2Array([Vector2(px, -4), Vector2(px, -86)])
-		plank.width = 3
-		plank.default_color = Color(0.24, 0.13, 0.07)
-		plank.position = Vector2(0, door_y)
-		node.add_child(plank)
-	for kx in [-9.0, 9.0]:
-		var knob := Polygon2D.new()
-		knob.polygon = PackedVector2Array([Vector2(-5, 0), Vector2(0, -5),
-			Vector2(5, 0), Vector2(0, 5)])
-		knob.position = Vector2(kx, door_y - 44)
-		knob.color = Color(0.95, 0.78, 0.35)
-		node.add_child(knob)
-	var step := Polygon2D.new()
-	step.polygon = PackedVector2Array([Vector2(-62, 0), Vector2(62, 0),
-		Vector2(46, 20), Vector2(-46, 20)])
-	step.position = Vector2(0, door_y)
-	step.color = Color(0.55, 0.48, 0.66)
-	node.add_child(step)
 	_label(str(b[1]), pos + Vector2(0, -h * 0.52 - 26), 30)
-	_glow(pos + Vector2(0, door_y - 60), 120.0, Color(1, 0.7, 0.38, 0.3))
-	doors.append({"id": b[0], "pos": pos + Vector2(0, door_y + 26),
-		"leaves": leaves, "open": 0.0, "name": b[1]})
-	# exact collision on the visible body, door lane stays open
+	_glow(pos + Vector2(door_cx, door_bot - 60), 115.0, Color(1, 0.7, 0.38, 0.28))
+	doors.append({"id": b[0], "pos": pos + Vector2(door_cx, door_bot + 30),
+		"leaves": leaves, "interior": interior, "open": 0.0, "name": b[1]})
+	# foreground grass/flowers overlapping the base: building grows from ground
+	for i in 14:
+		var tuft := Sprite2D.new()
+		tuft.texture = _tex("flowers_blend")
+		tuft.position = pos + Vector2(rng.randf_range(-w * 0.48, w * 0.48), h * rng.randf_range(0.42, 0.52))
+		var sc := rng.randf_range(0.2, 0.34); tuft.scale = Vector2(sc, sc)
+		tuft.offset = Vector2(0, -26); tuft.z_index = 18
+		add_child(tuft); sway.append([tuft, rng.randf() * TAU, 0.09])
+	# exact collision on the visible body, exact door lane stays open
 	var body := StaticBody2D.new()
 	add_child(body)
 	var bw := w * 0.74
 	var bh := h * 0.4
 	var by := pos.y + h * 0.5 - bh
-	_solid(body, Rect2(pos.x - bw / 2, by, bw / 2 - 52, bh))
-	_solid(body, Rect2(pos.x + 52, by, bw / 2 - 52, bh))
+	var lane_l := pos.x + door_cx - door_w * 0.62
+	var lane_r := pos.x + door_cx + door_w * 0.62
+	if lane_l > pos.x - bw / 2:
+		_solid(body, Rect2(pos.x - bw / 2, by, lane_l - (pos.x - bw / 2), bh))
+	if lane_r < pos.x + bw / 2:
+		_solid(body, Rect2(lane_r, by, pos.x + bw / 2 - lane_r, bh))
 	_solid(body, Rect2(pos.x - bw / 2, pos.y - h * 0.1, bw, h * 0.28))
-	# chimney smoke for the smith and inn
 	if b[0] in ["smith", "inn"]:
 		for i in 7:
 			var sm := Polygon2D.new()
@@ -525,7 +592,7 @@ func _build_fountain() -> void:
 	var pos := Vector2(0, -60)
 	_shadow(pos + Vector2(0, 120), 380)
 	var spr := Sprite2D.new()
-	spr.texture = _tex("fountain")
+	spr.texture = _tex("fountain_blend")
 	spr.position = pos
 	spr.scale = Vector2(2.1, 2.1)
 	add_child(spr)
@@ -576,7 +643,7 @@ func _build_nature() -> void:
 			continue
 		placed += 1
 		var pink := rng.randf() < 0.3
-		var tex := _tex("pinktree" if pink else "tree")
+		var tex := _tex("pinktree_blend" if pink else "tree_blend")
 		_shadow(p + Vector2(0, 66), 150)
 		var t := Sprite2D.new()
 		t.texture = tex
@@ -598,7 +665,7 @@ func _build_nature() -> void:
 		if _blocked(p):
 			continue
 		var f := Sprite2D.new()
-		f.texture = _tex("flowers")
+		f.texture = _tex("flowers_blend")
 		f.position = p
 		var s := rng.randf_range(0.24, 0.42)
 		f.scale = Vector2(s, s)
@@ -630,7 +697,7 @@ func _build_nature() -> void:
 		lamp_spots.append(_door_pos(b) + Vector2(120, 70))
 	for p in lamp_spots:
 		var lamp := Sprite2D.new()
-		lamp.texture = _tex("lamp")
+		lamp.texture = _tex("lamp_blend")
 		lamp.position = p
 		lamp.scale = Vector2(0.85, 0.85)
 		add_child(lamp)
@@ -647,7 +714,7 @@ func _build_nature() -> void:
 		if _blocked(p):
 			continue
 		var prop := Sprite2D.new()
-		prop.texture = _tex("crystal" if i % 3 == 0 else "barrel")
+		prop.texture = _tex("crystal_blend" if i % 3 == 0 else "barrel_blend")
 		prop.position = p
 		var s := rng.randf_range(0.7, 1.05)
 		prop.scale = Vector2(s, s)
@@ -742,10 +809,28 @@ func _build_hud() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.85, 0.92, 1))
 	status_label.position = Vector2(26, 56)
 	layer.add_child(status_label)
-	joy_knob = ColorRect.new()
-	joy_knob.color = Color(1, 0.85, 0.45, 0.75)
-	joy_knob.size = Vector2(54, 54)
-	joy_knob.visible = false
+	# always-visible joystick (bottom-left) so movement is obvious and works
+	joy_base_node = Polygon2D.new()
+	var jpts := PackedVector2Array()
+	for k in 28:
+		var a := TAU * k / 28.0
+		jpts.append(Vector2(cos(a) * 74, sin(a) * 74))
+	joy_base_node.polygon = jpts
+	joy_base_node.color = Color(0.08, 0.06, 0.16, 0.55)
+	layer.add_child(joy_base_node)
+	minimap = preload("res://scripts/minimap.gd").new()
+	minimap.buildings = BUILDINGS
+	minimap.gates = GATES
+	minimap.font = FONT
+	layer.add_child(minimap)
+	joy_knob = Polygon2D.new()
+	var kpts := PackedVector2Array()
+	for k in 24:
+		var a := TAU * k / 24.0
+		kpts.append(Vector2(cos(a) * 30, sin(a) * 30))
+	joy_knob.polygon = kpts
+	joy_knob.color = Color(1, 0.85, 0.45, 0.8)
+	joy_knob.visible = true
 	layer.add_child(joy_knob)
 	var interact := Button.new()
 	interact.text = "ورود"
@@ -774,24 +859,44 @@ func _on_hero_loaded(ok: bool, msg: String) -> void:
 		if p.length() < 2400.0:
 			hero.position = p
 
+func _joy_begin(pos: Vector2) -> void:
+	joy_base = pos
+	joy_knob.visible = true
+	joy_knob.position = joy_base
+
+func _joy_drag(pos: Vector2) -> void:
+	var d: Vector2 = pos - joy_base
+	joy_vector = d / 72.0 if d.length() > 6.0 else Vector2.ZERO
+	if joy_vector.length() > 1.0:
+		joy_vector = joy_vector.normalized()
+	joy_knob.position = joy_base + joy_vector * 58.0
+
+func _joy_end() -> void:
+	joy_touch = -1
+	mouse_drag = false
+	joy_vector = Vector2.ZERO
+	var vp := get_viewport_rect().size
+	joy_base = Vector2(118, vp.y - 118)
+	joy_knob.position = joy_base
+
 func _input(event: InputEvent) -> void:
+	var vp := get_viewport_rect().size
 	if event is InputEventScreenTouch:
-		var vp := get_viewport_rect().size
-		if event.pressed and event.position.x < vp.x * 0.55 and joy_touch == -1:
+		if event.pressed and event.position.x < vp.x * 0.62 and event.position.y > vp.y * 0.3 and joy_touch == -1:
 			joy_touch = event.index
-			joy_base = event.position
-			joy_knob.visible = true
-			joy_knob.position = joy_base - Vector2(27, 27)
+			_joy_begin(event.position)
 		elif not event.pressed and event.index == joy_touch:
-			joy_touch = -1
-			joy_vector = Vector2.ZERO
-			joy_knob.visible = false
+			_joy_end()
 	elif event is InputEventScreenDrag and event.index == joy_touch:
-		var d: Vector2 = event.position - joy_base
-		joy_vector = d / 90.0 if d.length() > 12.0 else Vector2.ZERO
-		if joy_vector.length() > 1.0:
-			joy_vector = joy_vector.normalized()
-		joy_knob.position = joy_base + joy_vector * 64.0 - Vector2(27, 27)
+		_joy_drag(event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and event.position.x < vp.x * 0.62 and event.position.y > vp.y * 0.3:
+			mouse_drag = true
+			_joy_begin(event.position)
+		elif not event.pressed and mouse_drag:
+			_joy_end()
+	elif event is InputEventMouseMotion and mouse_drag:
+		_joy_drag(event.position)
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_E, KEY_ENTER, KEY_SPACE]:
 		_try_interact()
 
@@ -814,7 +919,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 			"scene": scene_id, "px": px, "py": py, "building": building_id})
 		JavaScriptBridge.eval(
 			"if(window.parent&&window.parent!==window){window.parent.postMessage("
-			+ payload + ",location.origin)}else{location.href='/game.html?v=1565'}")
+			+ payload + ",location.origin)}else{location.href='/game.html?v=1566'}")
 	transitioning = false
 
 func _check_gates() -> void:
@@ -834,7 +939,7 @@ func _physics_process(delta: float) -> void:
 		- float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)))
 	if keys.length() > 0.0:
 		input = keys.normalized()
-	hero.velocity = input * 430.0
+	hero.velocity = input * 520.0
 	hero.move_and_slide()
 	# never leave the circular wall except through a gate opening
 	var e := (hero.position.x * hero.position.x) / (WALL_RX * WALL_RX) \
@@ -861,6 +966,16 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	time += delta
+	var vp := get_viewport_rect().size
+	if minimap:
+		minimap.position = Vector2(vp.x - 278, 44)
+		minimap.hero_pos = hero.position
+		minimap.queue_redraw()
+	if joy_touch == -1 and not mouse_drag:
+		joy_base = Vector2(118, vp.y - 118)
+		joy_knob.position = joy_base
+	if joy_base_node:
+		joy_base_node.position = joy_base
 	for s in sway:
 		(s[0] as Node2D).rotation = sin(time * 1.7 + float(s[1])) * float(s[2])
 	for g in glows:
@@ -903,8 +1018,13 @@ func _process(delta: float) -> void:
 		var target := 1.0 if hero.position.distance_to(d["pos"]) < 190.0 else 0.0
 		d["open"] = lerpf(float(d["open"]), target, delta * 6.0)
 		var leaves: Array = d["leaves"]
-		(leaves[0] as Polygon2D).scale.x = 1.0 - float(d["open"]) * 0.86
-		(leaves[1] as Polygon2D).scale.x = 1.0 - float(d["open"]) * 0.86
+		var o := float(d["open"]); var ease := o * o * (3.0 - 2.0 * o)
+		for li in leaves.size():
+			var leaf := leaves[li] as Sprite2D
+			var base := absf(leaf.scale.y)
+			leaf.scale.x = base * (1.0 - ease * 0.88)
+			leaf.skew = (0.16 if li == 0 else -0.16) * ease
+		(d["interior"] as Polygon2D).modulate.a = 0.25 + ease * 0.75
 	# NPCs alive beside their own building: walk, bob, turn
 	for n in npcs:
 		var node := n["node"] as Node2D
