@@ -65,6 +65,7 @@ var name_edit: LineEdit
 var class_pick: OptionButton
 var save_timer := 0.0
 var dirty_pos := false
+var building_sprites: Array = []
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -98,7 +99,7 @@ func _ready() -> void:
 		_set_status(msg))
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۴۸")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۴۹")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -254,9 +255,10 @@ func _build_building(b: Array) -> void:
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/original/" + str(b[0]) + ".png")
 	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
-	sp.offset = Vector2(0, -box.size.y / 2.0)
+	sp.offset = Vector2(0, -float(sp.texture.get_height()) / 2.0)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
+	building_sprites.append({"sprite": sp, "root": root, "box": box})
 	# exact original body collision (inside piece, entrance lane open)
 	var bw := box.size.x * ORIG_SCALE * 0.80
 	var bh := box.size.y * ORIG_SCALE * 0.78
@@ -265,7 +267,8 @@ func _build_building(b: Array) -> void:
 	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
 	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.55))
 	_shadow(root, bw * 0.46)
-	_label(root, str(b[1]), Vector2(0, -box.size.y * ORIG_SCALE - 34), 21)
+	var bl := _label(root, str(b[1]), Vector2(0, -box.size.y * ORIG_SCALE - 34), 21)
+	bl.z_index = 5
 
 func _build_original_piece(pc: Array) -> void:
 	var box: Rect2 = pc[1]
@@ -276,7 +279,7 @@ func _build_original_piece(pc: Array) -> void:
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/original/" + str(pc[0]) + ".png")
 	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
-	sp.offset = Vector2(0, -box.size.y / 2.0)
+	sp.offset = Vector2(0, -float(sp.texture.get_height()) / 2.0)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
 	if str(pc[0]) == "fountain":
@@ -413,7 +416,7 @@ func _build_living() -> void:
 	ash.scale_amount_min = 1.4
 	ash.scale_amount_max = 3.0
 	ash.color = Color(0.85, 0.82, 0.78, 0.5)
-	ash.z_index = 60
+	ash.z_index = 6
 	add_child(ash)
 	# warm lamp/brazier glow
 	var glow := _glow_texture()
@@ -440,7 +443,7 @@ func _build_living() -> void:
 	petals.scale_amount_min = 2.0
 	petals.scale_amount_max = 4.5
 	petals.color = Color(1.0, 0.72, 0.86, 0.85)
-	petals.z_index = 65
+	petals.z_index = 7
 	add_child(petals)
 	# chimney smoke over the smithy
 	var smoke := CPUParticles2D.new()
@@ -455,7 +458,7 @@ func _build_living() -> void:
 	smoke.scale_amount_min = 5.0
 	smoke.scale_amount_max = 11.0
 	smoke.color = Color(0.92, 0.92, 0.95, 0.35)
-	smoke.z_index = 66
+	smoke.z_index = 8
 	add_child(smoke)
 	# water sparkles on river + fountain
 	for wp in [Vector2(-900, 120), Vector2(900, 120), Vector2(-900, -260), Vector2(900, -260), Vector2(0, -60), Vector2(1150, 690)]:
@@ -473,12 +476,12 @@ func _build_living() -> void:
 		spark.scale_amount_min = 1.6
 		spark.scale_amount_max = 3.4
 		spark.color = Color(0.75, 0.95, 1.0, 0.9)
-		spark.z_index = 64
+		spark.z_index = -65
 		add_child(spark)
 	# butterflies over flower beds
 	for i in 7:
 		var bf := Node2D.new()
-		bf.z_index = 68
+		bf.z_index = 9
 		var c1 := Polygon2D.new()
 		c1.polygon = PackedVector2Array([Vector2(0, 0), Vector2(-11, -7), Vector2(-3, 4)])
 		c1.color = Color(1.0, 0.62, 0.82, 0.95)
@@ -492,7 +495,7 @@ func _build_living() -> void:
 	# birds circling the plaza
 	for i in 5:
 		var bird := Node2D.new()
-		bird.z_index = 70
+		bird.z_index = 10
 		var wing_l := Polygon2D.new()
 		wing_l.polygon = PackedVector2Array([Vector2(0, 0), Vector2(-17, -6), Vector2(-4, 3)])
 		wing_l.color = Color(0.08, 0.08, 0.11, 0.9)
@@ -660,7 +663,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۴۸"
+	version.text = "نسخهٔ ۱۵۴۹"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -834,7 +837,7 @@ func _pixel_texture(rows: Array, palette: Dictionary) -> ImageTexture:
 				img.set_pixel(x, y, palette[ch])
 	return ImageTexture.create_from_image(img)
 
-func _pixel_sprite(tex: Texture2D, pos: Vector2, scale_px: float, z := -80) -> Sprite2D:
+func _pixel_sprite(tex: Texture2D, pos: Vector2, scale_px: float, z := -90) -> Sprite2D:
 	var sp := Sprite2D.new()
 	sp.texture = tex
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -903,7 +906,9 @@ func _build_pixel_detail() -> void:
 				continue
 			var blocked := false
 			for b in BUILDINGS:
-				if pos.distance_to(_orig_pos(b[2])) < 240.0:
+				var bb: Rect2 = b[2]
+				var wr := Rect2(_orig_pos(bb) - Vector2(bb.size.x, bb.size.y * 2.0), Vector2(bb.size.x * 2.0, bb.size.y * 2.0)).grow(24.0)
+				if wr.has_point(pos):
 					blocked = true
 					break
 			if blocked:
@@ -925,7 +930,7 @@ func _build_pixel_detail() -> void:
 	# flame tongues on braziers/lamps + chimney smoke over smith and inn
 	for pos in [Vector2(-430, -30), Vector2(430, -30), Vector2(-430, -420),
 			Vector2(430, -420), Vector2(0, 470), Vector2(-980, -210), Vector2(980, -210)]:
-		var f := _pixel_sprite(flame, pos, 3.4, 40)
+		var f := _pixel_sprite(flame, pos, 3.4, 5)
 		pixel_animated.append({"node": f, "kind": "flame", "phase": rng.randf() * TAU,
 			"base": pos})
 	for pos in [Vector2(-1050, -795), Vector2(-993, -467), Vector2(802, -412)]:
@@ -941,12 +946,12 @@ func _build_pixel_detail() -> void:
 		smoke.scale_amount_min = 5.0
 		smoke.scale_amount_max = 11.0
 		smoke.color = Color(0.72, 0.70, 0.68, 0.34)
-		smoke.z_index = 55
+		smoke.z_index = 8
 		add_child(smoke)
 	# falling leaves drifting across the city
 	for i in 22:
 		var lf := _pixel_sprite(leaf, Vector2(rng.randf_range(-1500, 1500),
-			rng.randf_range(-900, 900)), 2.8, 58)
+			rng.randf_range(-900, 900)), 2.8, 7)
 		pixel_animated.append({"node": lf, "kind": "leaf", "phase": rng.randf() * TAU,
 			"speed": rng.randf_range(18.0, 42.0)})
 
@@ -979,7 +984,7 @@ func _return_to_game() -> void:
 	if bridge and not bridge.hero.is_empty():
 		bridge.write_save(hero.position)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1548'},350)")
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1549'},350)")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
