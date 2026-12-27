@@ -16,17 +16,17 @@ const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
 
 # sprite, name, position, display width, npc sprite, npc name
 const BUILDINGS := [
-	["smith", "آهنگری", Vector2(-1180, -430), 470.0, "bram", "برام"],
-	["inn", "مهمانخانه", Vector2(-640, -560), 450.0, "ella", "الا"],
-	["alchemy", "کیمیاگری", Vector2(-140, -600), 360.0, "liora", "لیورا"],
-	["guild", "تالار صنف", Vector2(380, -580), 500.0, "toren", "تورن"],
-	["clinic", "درمانگاه", Vector2(920, -500), 450.0, "nara", "نارا"],
-	["enchanter", "برج افسون", Vector2(1330, -430), 330.0, "amon", "آمون"],
-	["fire_temple", "معبد آتش", Vector2(1280, 130), 470.0, "sena", "سنا"],
-	["guardhouse", "نگهبانی", Vector2(820, 330), 420.0, "arden", "آردن"],
-	["market", "بازار رن", Vector2(-880, 430), 640.0, "ren", "رن"],
-	["arena", "تالار نبرد", Vector2(60, 500), 520.0, "arena_master", "استاد نبرد"],
-	["stable", "اصطبل", Vector2(860, 700), 620.0, "mira", "میرا"],
+	["guild", "تالار صنف", Vector2(-634, -703), 540.0, "toren", "تورن"],
+	["arena", "تالار نبرد", Vector2(798, -707), 530.0, "arena_master", "استاد نبرد"],
+	["smith", "آهنگری", Vector2(-1050, -465), 465.0, "bram", "برام"],
+	["inn", "مهمانخانه", Vector2(-993, -147), 432.0, "ella", "الا"],
+	["alchemy", "کیمیاگری", Vector2(492, -302), 443.0, "liora", "لیورا"],
+	["enchanter", "برج افسون", Vector2(897, -346), 300.0, "amon", "آمون"],
+	["fire_temple", "معبد آتش", Vector2(802, -72), 380.0, "sena", "سنا"],
+	["clinic", "درمانگاه", Vector2(-579, 264), 465.0, "nara", "نارا"],
+	["stable", "اصطبل", Vector2(-953, 489), 497.0, "mira", "میرا"],
+	["guardhouse", "نگهبانی", Vector2(326, 494), 380.0, "arden", "آردن"],
+	["market", "بازار رن", Vector2(620, 187), 443.0, "ren", "رن"],
 ]
 const CLASSES := ["gunner", "warrior", "ranger", "wizard", "assassin",
 	"paladin", "priest", "shaman", "summoner", "monk"]
@@ -71,7 +71,7 @@ func _ready() -> void:
 	_layout_hud()
 	hero_label.text = "نشانگر دوربین"
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۵")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۶")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -100,7 +100,7 @@ func _ready() -> void:
 	# Separate redesign preview (Eron 18:56): no login, no account —
 	# the city shows directly so the environment can be judged.
 	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۵")
+	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۶")
 
 # ---------- ground: seamless world-space pixel shader ----------
 # One continuous ground surface whose pattern is computed from world
@@ -231,6 +231,7 @@ func _build_building(b: Array) -> void:
 func _build_fountain() -> void:
 	var root := Node2D.new()
 	root.name = "Fountain"
+	root.position = Vector2(0, 63)
 	add_child(root)
 	_shadow(root, 215)
 	_sprite(root, "fountain", 430)
@@ -332,7 +333,7 @@ func _glow_texture() -> GradientTexture2D:
 func _build_living() -> void:
 	# fountain water spray
 	var spray := CPUParticles2D.new()
-	spray.position = Vector2(0, -300)
+	spray.position = Vector2(0, -237)
 	spray.amount = 90
 	spray.lifetime = 1.15
 	spray.direction = Vector2(0, -1)
@@ -408,6 +409,9 @@ func _build_hero() -> void:
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
 	cam.zoom = Vector2(0.92, 0.92)
+	if OS.has_environment("ETRANOM_SHOT_ZOOM"):
+		var z := float(OS.get_environment("ETRANOM_SHOT_ZOOM"))
+		cam.zoom = Vector2(z, z)
 	hero.add_child(cam)
 	cam.make_current()
 
@@ -538,7 +542,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۴۵"
+	version.text = "نسخهٔ ۱۵۴۶"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -767,7 +771,7 @@ func _build_pixel_detail() -> void:
 		var f := _pixel_sprite(flame, pos, 3.4, 40)
 		pixel_animated.append({"node": f, "kind": "flame", "phase": rng.randf() * TAU,
 			"base": pos})
-	for pos in [Vector2(-1180, -760), Vector2(-640, -880), Vector2(1280, -210)]:
+	for pos in [Vector2(-1050, -795), Vector2(-993, -467), Vector2(802, -412)]:
 		var smoke := CPUParticles2D.new()
 		smoke.position = pos
 		smoke.amount = 26
