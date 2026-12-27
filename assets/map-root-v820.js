@@ -70,8 +70,8 @@
     return{scene:city?'city':b.settlement,box,base:box[3]*sy,
       entranceX:(box[0]+(box[2]-box[0])*fr)*sx,
       entranceY:box[3]*sy+14,labelY:box[3]*sy+30,
-      body:{x0:box[0]*sx+8,x1:box[2]*sx-8,
-        top:box[1]*sy+(box[3]-box[1])*sy*.04,base:box[3]*sy}};}
+      body:{x0:box[0]*sx+8+(box[2]-box[0])*sx*.10,x1:box[2]*sx-8-(box[2]-box[0])*sx*.10,
+        top:box[1]*sy+(box[3]-box[1])*sy*.22,base:box[3]*sy}};} /* v1508 body = building inside the plate piece, same shrink as buildingSolid: whole-piece body made the v993 sweep revert/teleport hero on open streets inside piece boxes (clinic/guard edges wedged click-walk forever) */
   window.__physicalTable847={table:table847,entrances:ENTRANCE847,
     buildings:Object.keys(ENTRANCE847).length,oneTable:true};
   entranceX=function(b){const t=table847(b);return t?t.entranceX:b.x};
@@ -651,8 +651,9 @@
     /* v840 whole visible body solid (was front band only: hero
        walked inside the tower and stood semi-transparent on roofs
        and walls). Only the entrance corridor stays open. */
-    const x0=box[0]*sx+8,x1=box[2]*sx-8,base=box[3]*sy,
-      top=box[1]*sy+(box[3]-box[1])*sy*.04;
+    const _bw1508=(box[2]-box[0])*sx;
+    const x0=box[0]*sx+8+_bw1508*.10,x1=box[2]*sx-8-_bw1508*.10,base=box[3]*sy,
+      top=box[1]*sy+(box[3]-box[1])*sy*.22; /* v1508 plate piece boxes include street margins: whole-box solid sealed every street between buildings/fountain (north city unreachable on foot, disposable proof); solid is the building body inside the piece, entrance corridor unchanged */
     if(px<x0||px>x1||py<top||py>base+2)return false;
     const ex=entranceX(b);
     if(Math.abs(px-ex)<42&&py>base-64)return false; /* v890 entrance corridor fits hero footprint */
@@ -686,12 +687,12 @@
         py>CITY.boxes[b.id][3]*sy-70&&py<CITY.boxes[b.id][3]*sy+150);
       if(platform905){
         for(const n of placeNpcs())
-          if(dist(px,py,n.x,n.y)<30)return true;
+          if(dist(px,py,n.x,n.y)<22)return true;
         return false}
       /* v840 basin ellipse matches the visible fountain piece
          (was a thin strip: hero stood in the upper basin) */
       if(px>1442&&px<1598&&py>1366&&py<1426)return true; /* v1041 market stall counter is a real body in the active map root too; hero entered it then joystick stuck */
-      if(((px-1024)/166)**2+((py-988)/116)**2<1)return true;
+      if(((px-1024)/150)**2+((py-1000)/92)**2<1)return true; /* v1508 basin ellipse to the visible water rim (v274 measured rx150), was sealing the plaza ring streets */
       /* v849 baked hedges/benches/lanterns are real bodies:
          hero walked through hedges and the guard */
       for(const hy of[560,760,1240,1440,1640])
@@ -707,7 +708,7 @@
         if(dist(px,py,lp[0],lp[1])<16)return true;
       if(richSolid291(px,py))return true; /* v1237 rich v291 footprints */
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<34)return true;
+        if(dist(px,py,n.x,n.y)<22 /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
       return false}
     if(SETTLEMENTS[scene]){
       const d=SETTLE.scenes[scene],st=SETTLEMENTS[scene];
@@ -726,7 +727,7 @@
         py>d.boxes[b.id][3]*sy-70&&py<d.boxes[b.id][3]*sy+150);
       if(!platform905&&bakedSolid902(scene,px,py,sx,sy))return true; /* v902 fence/garden/pen/barrel bodies */
       for(const n of placeNpcs())
-        if(dist(px,py,n.x,n.y)<34)return true;
+        if(dist(px,py,n.x,n.y)<22 /* v1508 NPC body width, was sealing entrances/streets with footprint probes */)return true;
       return false}
     return prevSolid(px,py)};
   /* labels: queued per frame, anti-overlap, nearest cat only,

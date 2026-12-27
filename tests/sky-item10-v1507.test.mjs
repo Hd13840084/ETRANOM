@@ -1,7 +1,7 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync('assets/main.js','utf8'),dan=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1507'"),'build v1507');
-assert(idx.includes('danger-separate-v1161.js?v=1507'),'cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1508'"),'build v1508');
+assert(idx.includes('danger-separate-v1161.js?v=1508'),'cache-bust');
 // full archipelago shape: exactly 6 regions x 4 areas of layouts,
 // so every skyGo target and boss room the traversal uses exists.
 const entries=[...dan.matchAll(/\{r:(\d),a:(\d),title:/g)].map(m=>m[1]+'-'+m[2]);
@@ -23,4 +23,4 @@ assert(dan.includes("!((q.region||1)===1&&(q.area||1)===1)"),'Sky City stays saf
 assert(main.includes('bosses:Array.isArray(q.bosses)'),'bosses persist');
 assert(main.includes('visited:Array.isArray(q.visited)'),'visited persist');
 assert(main.includes('skyLoot:Array.isArray(q.skyLoot)'),'skyLoot persist');
-console.log('sky-item10-v1507 PASS 6x4 layouts, boss gate, loot, persist shape');
+console.log('sky-item10-v1508 PASS 6x4 layouts, boss gate, loot, persist shape');
