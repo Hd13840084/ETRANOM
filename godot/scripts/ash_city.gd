@@ -99,7 +99,7 @@ func _ready() -> void:
 		_set_status(msg))
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۰")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۱")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -126,8 +126,11 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	# Godot on the main game (Eron 20:18): same account/save, no stuck login.
+	# Entry order (Eron): unified load complete first (engine+pack+city
+	# built above), then auto-login with stored session or login form,
+	# then straight into the city. Never back to an old form.
+	_set_status("بارگذاری یکپارچهٔ بازی کامل شد؛ در حال ورود…")
 	if bridge.has_live_session() or bridge.refresh_token != "":
-		_set_status("در حال بارگذاری قهرمان…")
 		bridge.load_hero()
 	else:
 		_show_login("با حساب بازی خودت وارد شو؛ همان قهرمان و ذخیره.")
@@ -663,7 +666,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۰"
+	version.text = "نسخهٔ ۱۵۵۱"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -984,7 +987,7 @@ func _return_to_game() -> void:
 	if bridge and not bridge.hero.is_empty():
 		bridge.write_save(hero.position)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1550'},350)")
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1551'},350)")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
