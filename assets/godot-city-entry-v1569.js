@@ -5,7 +5,7 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var loadStart=Date.now(), retries=0, citySince=0;
+  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
@@ -32,8 +32,8 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1569';
-    frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:hidden;pointer-events:none;background:#14101f';
+    frame.src='/godot-city/?v=1570';
+    frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
@@ -41,11 +41,19 @@
   window.addEventListener('message',function(ev){
     if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready')ready=true;
   });
-  if(document.body) ensure(); else document.addEventListener('DOMContentLoaded',ensure);
+  /* iframe is created only on first city entry and stays visible under
+     the loading overlay: a visibility:hidden iframe is throttled by the
+     browser and its wasm may never finish (stuck-cover root). */
   function tick(){
     migrateEntry();
     try{
-      var inCity = !!window.__entered1272 && typeof scene!=='undefined' && scene==='city' && ![...document.querySelectorAll('#authGate.show,#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
+      var gateShown=[...document.querySelectorAll('#authGate.show,#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
+      var inCity = !!window.__entered1272 && typeof scene!=='undefined' && scene==='city' && !gateShown;
+      /* latch: once the city has shown, a transient scene/cover flip must
+         never bring the loading cover back over it (live v1569 fault) */
+      if(inCity&&ready){cityLatched=true;latchGraceUntil=Date.now()+5000;}
+      if(!inCity&&cityLatched&&window.__entered1272&&!gateShown&&Date.now()<latchGraceUntil)inCity=true;
+      if(!inCity)cityLatched=false;
       var gateOpen=!window.__entered1272&&[...document.querySelectorAll('#authGate:not(.hidden),#createGate.show')].some(function(e){return e.isConnected&&e.offsetParent!==null});
       if(inCity){
         ensure();
@@ -62,8 +70,8 @@
           if(!citySince)citySince=Date.now();
           var waited=Math.round((Date.now()-citySince)/1000);
           overlay.textContent='شهر خاکستر · در حال بارگذاری… '+waited+' ثانیه';
-          if(waited>=25&&retries<3){retries++;citySince=Date.now();
-            frame.src='/godot-city/?v=1569&r='+retries;}
+          if(waited>=35&&retries<2){retries++;citySince=Date.now();
+            frame.src='/godot-city/?v=1570&r='+retries;}
         }
         shown=true;
       }else{

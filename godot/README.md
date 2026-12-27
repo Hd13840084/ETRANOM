@@ -28,3 +28,19 @@ design of that part.
 - `scripts/supabase_bridge.gd`: Auth + save RPC bridge (same account/save).
 - Design image for approval: `workspace/your_files/etranom-designs/godot-ash-city-v1/`
   (outside repo). Not applied until Eron approves.
+
+## Ash City exact build + day/night cycle (v1570, connected 2026-12-28)
+- Project root: `godot/` in the main ETRANOM repo working tree.
+- Main scene: `scenes/ash_city.tscn`; city builder: `scripts/ash_city.gd`;
+  minimap: `scripts/minimap.gd`; account/save: `scripts/supabase_bridge.gd`.
+- Every building/gate/bridge/fountain/tree/lamp is assembled in Godot from
+  separate designed pieces under `assets/city1592/pieces/`, each piece cut
+  to its own silhouette with transparent surroundings (no square frame).
+- Web export preset: `export_presets.cfg` (Web, light 2D template) exports
+  to `../godot-city/index.html`; the previous game loads that export inside
+  the same account after entry (`assets/godot-city-entry-v1569.js` in the
+  game root, with a ready-latch so the loading cover never returns).
+- Day/night cycle: bright day, sunset, previous theme at night, dawn;
+  game clock on screen (one game day = 10 real minutes); lamp/window/
+  crystal glow stronger at night. Connected to the main game in v1570
+  after Eron approved the local build and ordered the connection.
