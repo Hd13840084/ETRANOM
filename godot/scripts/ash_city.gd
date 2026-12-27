@@ -112,6 +112,7 @@ var world_env: Environment
 var glow_boost := 0.55  # lamp/window/crystal strength, 1.0+ at night
 var person_sprites: Array = []
 var ready_timer := 0.0
+var last_day_minute := -1
 var ready_sent := 0
 var transitioning := false
 var interact_btn: Button
@@ -145,7 +146,10 @@ func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 2)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var w := text.length() * size * 0.60 + 30.0
+	l.clip_text = false
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var w := text.length() * size * 0.92 + 56.0
 	l.size = Vector2(w, size + 12)
 	l.position = pos - Vector2(w / 2.0, (size + 12) / 2.0)
 	parent.add_child(l)
@@ -575,14 +579,28 @@ func _segment_distance(p: Vector2, a: Vector2, b: Vector2) -> float:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	var fps_bg := PanelContainer.new()
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = Color(0.08, 0.05, 0.18, 0.78)
+	fsb.border_color = Color(0.95, 0.78, 0.42, 0.9)
+	fsb.set_border_width_all(2)
+	fsb.set_corner_radius_all(12)
+	fsb.content_margin_left = 14
+	fsb.content_margin_right = 14
+	fsb.content_margin_top = 5
+	fsb.content_margin_bottom = 5
+	fps_bg.add_theme_stylebox_override("panel", fsb)
+	fps_bg.position = Vector2(12, 10)
+	fps_bg.custom_minimum_size = Vector2(230, 40)
+	layer.add_child(fps_bg)
 	fps_label = Label.new()
 	fps_label.add_theme_font_override("font", FONT)
-	fps_label.add_theme_font_size_override("font_size", 19)
+	fps_label.add_theme_font_size_override("font_size", 21)
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
-	fps_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	fps_label.add_theme_constant_override("shadow_offset_x", 1)
-	fps_label.add_theme_constant_override("shadow_offset_y", 1)
-	fps_label.position = Vector2(12, 8)
+	fps_label.clip_text = false
+	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	fps_label.text = "فریم -- • نسخه 1580"
+	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
 	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -609,7 +627,6 @@ func _build_hud() -> void:
 	hud_moon_core.modulate = Color(2.0, 2.05, 2.3, 0.0)
 	hud_moon_core.material = add_mat
 	layer.add_child(hud_moon_core)
-	layer.add_child(fps_label)
 	# Game clock, top centre: phase + HH:MM, always visible.
 	var clock_bg := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -666,10 +683,10 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1579'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1580'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if ready_sent <= 6 or ready_sent % 10 == 0:
+		if ready_sent <= 3:
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -775,7 +792,10 @@ func _process(delta: float) -> void:
 	time += delta
 	if not OS.has_environment("ETRANOM_FREEZE_TIME"):
 		game_hour = fmod(game_hour + delta * 24.0 / DAY_LENGTH_SEC, 24.0)
-		_apply_day_cycle()
+		var minute_key := int(game_hour * 60.0)
+		if minute_key != last_day_minute:
+			last_day_minute = minute_key
+			_apply_day_cycle()
 	fps_acc += delta
 	fps_frames += 1
 	fps_timer += delta
@@ -815,7 +835,7 @@ func _process(delta: float) -> void:
 		sp.rotation = sin(time * 1.7 + phase) * 0.018
 		sp.flip_h = cos(time * 0.42 + phase) < 0.0
 	cull_timer += delta
-	if cull_timer > 0.15:
+	if cull_timer > 0.25:
 		cull_timer = 0.0
 		_update_culling()
 	# door labels only when near the door — never covering the city
@@ -833,7 +853,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 30.0:
+	if ambient_acc >= 1.0 / 20.0:
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -954,7 +974,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "%d فریم" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d • نسخه 1580" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

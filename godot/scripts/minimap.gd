@@ -32,7 +32,7 @@ func _input(event: InputEvent) -> void:
 		var now := Time.get_ticks_msec()
 		if now - last_toggle_msec < 400:
 			return
-		var size := Vector2(324, 208) if expanded else Vector2(162, 104)
+		var size := Vector2(430, 276) if expanded else Vector2(162, 104)
 		var origin := Vector2(1280, 12) - Vector2(size.x + 12, 0)
 		if Rect2(origin, size).has_point(pos):
 			last_toggle_msec = now
@@ -41,8 +41,8 @@ func _input(event: InputEvent) -> void:
 			queue_redraw()
 
 func _draw() -> void:
-	var size := Vector2(324, 208) if expanded else Vector2(162, 104)
-	var k := 2.0 if expanded else 1.0
+	var size := Vector2(430, 276) if expanded else Vector2(162, 104)
+	var k := 2.65 if expanded else 1.0
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.20, 0.13, 0.36, 0.90))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.86, 0.5, 0.98), false, 2.0)
 	var c := size / 2.0
@@ -64,6 +64,9 @@ func _draw() -> void:
 	draw_circle(Vector2(size.x * 0.488, size.y * 0.44), 5.0 * k, Color(0.55, 0.9, 1))
 	for gp in [Vector2(0.5, 0.04), Vector2(0.5, 0.96), Vector2(0.055, 0.46), Vector2(0.945, 0.46)]:
 		draw_circle(Vector2(gp.x * size.x, gp.y * size.y), 3.6 * k, Color(1, 0.82, 0.42))
+	# v1580 expanded labels: measured width, side flips near the edge,
+	# clamped inside the panel, dark plaque behind, rows de-overlapped.
+	var label_rows: Array = []
 	for i in DOTS.size():
 		var p := Vector2(DOTS[i].x * size.x, DOTS[i].y * size.y)
 		var col := Color.from_hsv(fmod(i * 0.09, 1.0), 0.65, 1.0)
@@ -71,7 +74,18 @@ func _draw() -> void:
 		draw_circle(p, 5.0 * k, col)
 		draw_string(FONT, p + Vector2(-3.5 * k, 3.5 * k), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, int(10 * k), Color(0.08, 0.04, 0.12))
 		if expanded:
-			draw_string(FONT, p + Vector2(9, 4), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 0.96, 0.86))
+			var tw := FONT.get_string_size(NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var lx := p.x + 14.0
+			if lx + tw + 10.0 > size.x:
+				lx = p.x - 14.0 - tw
+			lx = clampf(lx, 6.0, size.x - tw - 6.0)
+			var ly := clampf(p.y + 5.0, 18.0, size.y - 8.0)
+			for row in label_rows:
+				if absf(ly - float(row[0])) < 19.0 and lx < float(row[1]) + float(row[2]) and float(row[1]) < lx + tw:
+					ly = clampf(float(row[0]) + 19.0, 18.0, size.y - 8.0)
+			label_rows.append([ly, lx, tw])
+			draw_rect(Rect2(lx - 5, ly - 14, tw + 10, 19), Color(0.08, 0.05, 0.18, 0.82))
+			draw_string(FONT, Vector2(lx, ly), NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 0.96, 0.86))
 	var hp := Vector2(hero_frac.x * size.x, hero_frac.y * size.y)
 	if hero_dir.length() > 0.05:
 		draw_line(hp, hp + hero_dir.normalized() * 13.0 * k, Color.WHITE, 2.5 * k)
