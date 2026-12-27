@@ -3,7 +3,7 @@ const assert=(c,m)=>{if(!c)throw new Error(m)};
 const main=fs.readFileSync('assets/main.js','utf8');
 const danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
 const index=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1536'"),'build');
+assert(main.includes("BUILD='2026-12-27-etranom-v1537'"),'build');
 assert(!danger.includes("contains('show'))renderCreate()};"),'renderCreate wrapper must not call itself');
 assert(danger.includes("v1526 stack root"),'stack root note');
 assert(danger.includes("if($('createGate')&&$('createGate').classList.contains('show'))renderCreate();"),'one-time module arrival refill');

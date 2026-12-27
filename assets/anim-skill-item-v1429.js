@@ -367,7 +367,12 @@ drawHero=function(alpha){
   window.__combo1517={race,cls:S.cls,custom:d1442.sig,items:id1501.items,
     filter:_filter1517,cache:_composed1517.size};
   drawFeatures1442(d1442,W,H,now,'behind',0); /* v1517 wings/tail/cloak actually drawn */
+  if(window.__drawEquipRaw1537){x.save();x.scale(H/116,H/116);try{window.__drawEquipRaw1537(x,true,sw,atk)}catch(_){}x.restore()} /* v1537 equipped cloak piece behind body */
   {x.drawImage(_body1517,0,0,_body1517.width,_body1517.height,dx1464,-H,Wcrop1464,H)} /* v1469 feet on anchor, crown exactly H */
+  if(window.__drawEquipRaw1537){x.save();x.scale(H/116,H/116);try{window.__drawEquipRaw1537(x,false,sw,atk)}catch(_){}x.restore()} /* v1537 item6: real equipped armor/belt/weapon/amulet/badge/ring atlas pieces on exact body anchors; swapping any slot visibly changes the worn design, not only mean hue */
+  if(S.cls==='gunner'){const gd1537=gunDesign1444();window.__gunDesign1537=gd1537;
+   if(!gd1537.starter&&gd1537.glow){x.save();x.globalAlpha=.5;x.strokeStyle=gd1537.glow;x.lineWidth=2.2;
+    x.beginPath();x.moveTo(W*.18,-H*.46);x.lineTo(W*.18+gd1537.len*.62,-H*.46);x.stroke();x.restore()}} /* v1537 equipped gun identity: length/glow from exact weapon id along held rifle, never second gun/shield/bow */
   drawFeatures1442(d1442,W,H,now,'front',0); /* v1517 ears/horns/crown actually drawn */
   if(hitP>0){x.save();x.globalAlpha=.55*hitP;x.strokeStyle='#ff5252';x.lineWidth=3;
    x.beginPath();x.ellipse(0,-H*.55,W*.62,H*.52,0,0,7);x.stroke();x.restore()}

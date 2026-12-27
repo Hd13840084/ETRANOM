@@ -17226,6 +17226,7 @@ function drawEquip1257(g,cx,cy,scale,dir,behind){
   const gg=c.getContext('2d');gg.translate(140,170);drawEquipRaw1257(gg,behind,swing1268,act1268);
   layer={key:key1261,cv:c};_eqLayers1261[slot1268]=layer}
  g.save();g.translate(cx,cy);g.scale(dir*scale,scale);g.drawImage(layer.cv,-140,-170);g.restore()}
+window.__drawEquipRaw1537=function(g,behind,swing,act){drawEquipRaw1257(g,behind,swing,act,true,true)}; /* v1537 final hero draw composes real equipped atlas pieces */
 function drawEquipRaw1257(g,behind,swing,act,mature1296,wholeWeapon1310){swing=swing||0;act=act||0;const eq=equipVisual1257(); /* v1296 live v1295 walking spider-legs/floating-gun root: mature body already wears weapon/gloves/boots/shield; overlay pieces separated into thin skeleton limbs, so only cloak/helmet/belt/armor compose over it and weapon sits fixed on its hand */g.save(); /* v1268 exact natural anchors vs 116px body: helmet head, armor torso, gloves hands, boots feet, belt waist, cloak behind, weapon hand, shield arm */
  /* body: feet y=0, head centre y=-96, torso y=-58, hands y=-40, waist y=-34.
     Same exact atlas shape as bag/customization; small ring/amulet/badge not drawn on body. */
