@@ -1,6 +1,6 @@
 import fs from 'node:fs';import assert from 'node:assert';
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),map=fs.readFileSync('assets/map-root-v820.js','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1534'"),'build');
+assert(main.includes("BUILD='2026-12-27-etranom-v1535'"),'build');
 assert(main.includes('fpsStats1527(now)')&&main.includes('one 5s rAF ring'),'badge one ring');
 assert(main.includes('Math.round(1000/_ms1527)')&&main.includes("_ms1527.toFixed(1)+'+'+_gap1527.toFixed(1)+'ms"),'capacity displayed ms + gap');
 assert(!map.includes('s.avg=Math.min(120'),'no avg cap');
