@@ -29,10 +29,10 @@ const OUT_PAL=[
 {g:'#4a3d6d',a:'#3a3057',b:'#5d4d85',road:'#7a6a9a',tree:'#7a4de8',acc:'#6be8ff'},
 {g:'#6d5d3d',a:'#594b30',b:'#8a7550',road:'#b09a68',tree:'#4d5d35',acc:'#ffd75e'}];
 const outHash=(a,b)=>hash(a*127+11,b*131+7);
-const outGatePlate859=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-wall-gates.webp','high'):null; /* v859 return gate = actual city gate piece */
+const outGatePlate859=typeof loadPlate==='function'?loadPlate(new Image(),'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high'):null; /* v859 return gate = actual city gate piece */
 const outLandmarkPlates865={grain:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/grainfield.webp','high'):null,
 iron:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/ironhollow.webp','high'):null};
-const outCityPieces864=typeof loadPlate==='function'?loadPlate(new Image(),'assets/ash-city-pieces-masterpiece-v792.webp','high'):null; /* v864 actual city market/fountain pieces */
+const outCityPieces864=typeof loadPlate==='function'?loadPlate(new Image(),'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high'):null; /* v864 actual city market/fountain pieces */
 const outRealPlates866={swamp:typeof loadPlate==='function'?loadPlate(new Image(),'assets/regions/r2.webp','high'):null,
 sky:typeof loadPlate==='function'?loadPlate(new Image(),'assets/regions/r9.webp','high'):null,
 root:typeof loadPlate==='function'?loadPlate(new Image(),'assets/settlements/rootwood.webp','high'):null}; /* v866 dock/harbour/boat/blossom/crystal/bridge/waterfall actual plate pieces */

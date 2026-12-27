@@ -137,7 +137,7 @@ if(typeof canonicalPlots959!=='function'){
      v915 avenues / v916 streets, ground under living entities */
   const plateStone917=typeof loadPlate==='function'?
     loadPlate(new Image(),
-      'assets/ash-city-ground-masterpiece-v792.webp','high'):null;
+      'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high'):null;
   let tile917=null;
   function stone917(){
     if(tile917)return tile917;

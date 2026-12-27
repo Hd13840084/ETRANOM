@@ -2,7 +2,7 @@
    Root fault: city-ground-r10-v249 replaced the bright coherent city
    Eron approved (screenshot 2026-12-24 00:11, FPS60) with a dark-grey
    atlas + procedural crossroads. This file composes the ACTUAL pieces
-   of that city (assets/ash-city-wall-gates.webp) as separate depth
+   of that city (data:image/gif;base64,R0lGODlhAQABAAAAACw=) as separate depth
    entities: bright ground with continuous light-stone paths, grass,
    flowers, benches, lanterns, hedges and walls; 11 buildings, market
    stalls and the blue fountain sliced with alpha masks, y-sorted with
@@ -11,9 +11,9 @@
    Rich-city v291 NOT applied. No extra button. No new SQL. */
 (function(){
   const ground=loadPlate(new Image(),
-    'assets/ash-city-ground-masterpiece-v792.webp','high');
+    'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high');
   const pieces=loadPlate(new Image(),
-    'assets/ash-city-pieces-masterpiece-v792.webp','high');
+    'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high');
   plateReady(ground);plateReady(pieces);
   const PW=1388,PH=1361,SX=WORLD.w/PW,SY=WORLD.h/PH;
   /* box = exact slice in the masterpiece; atlas = packed alpha piece */

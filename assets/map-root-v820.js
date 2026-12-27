@@ -17,8 +17,8 @@
    is the stable p10. Rich-city v291 NOT applied; interior v721 kept.
    No extra button. No new SQL. */
 (function(){
-  const CITY={pw:1388,ph:1361,empty:'assets/ash-city-ground-empty-v820.webp',
-    plate:'assets/ash-city-wall-gates.webp',bg:'#79b84a',boxes:{
+  const CITY={pw:1388,ph:1361,empty:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+    plate:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',bg:'#79b84a',boxes:{
     guild:[315,175,575,390],pvp:[880,170,1135,390],
     smith:[175,330,390,505],inn:[205,500,405,695],
     alch:[785,405,990,615],ench:[1005,325,1115,610],
