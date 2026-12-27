@@ -6,5 +6,5 @@ assert(idx.includes('__unifiedLoad1530')&&idx.includes('__coreLoad1530'));
 assert(main.includes('unifiedWaitMs'),'entry waits unified load');
 assert(!main.includes("fillText('🏰 شهر خاکستر در حال بارگذاری"),'no city loading overlay');
 assert(!main.includes("در حال بارگذاری…',cam.x,cam.y)"),'no region loading overlay');
-assert(main.includes("BUILD='2026-12-27-etranom-v1532'"));
-console.log('unified-load-v1532 PASS');
+assert(main.includes("BUILD='2026-12-27-etranom-v1533'"));
+console.log('unified-load-v1533 PASS');
