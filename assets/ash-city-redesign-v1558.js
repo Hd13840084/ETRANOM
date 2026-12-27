@@ -10,12 +10,12 @@
   const LAMPS=[[760,760],[1288,760],[760,1240],[1288,1240],
     [1024,560],[520,1020],[1528,1020],[1024,1580]];
   function plaque(b){
-    const px=b.x,py=b.y+96;
+    const px=b.x,py=(b.fp?b.fp[2]:b.y+96)+30;
     x.save();
-    x.font='900 25px Vazirmatn,Tahoma';x.direction='rtl';
-    const w=x.measureText(b.name).width+34;
+    x.font='900 22px Vazirmatn,Tahoma';x.direction='rtl';
+    const w=x.measureText(b.name).width+26;
     x.fillStyle='rgba(24,17,14,.88)';
-    x.beginPath();x.roundRect(px-w/2,py-19,w,38,10);x.fill();
+    x.beginPath();x.roundRect(px-w/2,py-16,w,32,10);x.fill();
     x.strokeStyle='rgba(212,175,55,.9)';x.lineWidth=2;x.stroke();
     x.fillStyle='#fff3d6';x.textAlign='center';x.textBaseline='middle';
     x.fillText(b.name,px,py+1);
@@ -26,7 +26,7 @@
     const vx=cam.x-cam.viewW/2,vy=cam.y-cam.viewH/2;
     x.save();
     /* dusky ash mood over the whole city view */
-    x.fillStyle='rgba(24,28,48,.20)';
+    x.fillStyle='rgba(34,24,16,.14)';
     x.fillRect(vx,vy,cam.viewW,cam.viewH);
     x.fillStyle='rgba(52,34,22,.10)';
     x.fillRect(vx,vy,cam.viewW,cam.viewH);
@@ -45,8 +45,8 @@
     /* fountain crystal glow */
     const fg=x.createRadialGradient(FOUNTAIN.x,FOUNTAIN.y-40,6,
       FOUNTAIN.x,FOUNTAIN.y-40,190);
-    fg.addColorStop(0,'rgba(120,200,255,.30)');
-    fg.addColorStop(1,'rgba(120,200,255,0)');
+    fg.addColorStop(0,'rgba(255,205,120,.26)');
+    fg.addColorStop(1,'rgba(255,205,120,0)');
     x.fillStyle=fg;x.beginPath();
     x.arc(FOUNTAIN.x,FOUNTAIN.y-40,190,0,7);x.fill();
     /* living ash + petals drifting */
@@ -54,7 +54,7 @@
       const seed=i*137.5;
       const px=vx+((seed+T*(14+(i%5)*4))%(cam.viewW+80))-40;
       const py=vy+((seed*1.7+T*(9+(i%4)*3))%(cam.viewH+80))-40;
-      x.fillStyle=i%3?'rgba(255,240,220,.55)':'rgba(255,183,200,.65)';
+      x.fillStyle=i%3?'rgba(255,240,220,.5)':'rgba(240,220,200,.55)';
       x.beginPath();x.ellipse(px,py,3.2,1.8,(seed+T)%3,0,7);x.fill();
     }
     x.restore();
