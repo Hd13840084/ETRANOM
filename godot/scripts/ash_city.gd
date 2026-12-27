@@ -78,7 +78,7 @@ func _ready() -> void:
 	# ETRANOM dark-fantasy identity over the Astria layout: dusky ash sky,
 	# deep blue roofs, warm fire/window light against the dark.
 	var mood := CanvasModulate.new()
-	mood.color = Color(0.52, 0.56, 0.78)
+	mood.color = Color(0.72, 0.74, 0.82)
 	add_child(mood)
 	_build_ground()
 	for b in BUILDINGS:
@@ -103,7 +103,7 @@ func _ready() -> void:
 	_build_city_npcs()
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۵")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۶")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -166,7 +166,7 @@ func _build_ground() -> void:
 	# mirror the ground outward, darkened, so no hard edge ever shows.
 	var atlas := AtlasTexture.new()
 	atlas.atlas = load("res://assets/original/ground.png")
-	atlas.region = Rect2(10, 10, ORIG_W - 20, ORIG_H - 20)
+	atlas.region = Rect2(30, 30, ORIG_W - 60, ORIG_H - 60)
 	var gw := ORIG_W * ORIG_SCALE
 	var gh := ORIG_H * ORIG_SCALE
 	for tx in [-1, 0, 1]:
@@ -176,11 +176,9 @@ func _build_ground() -> void:
 			ground.texture = atlas
 			ground.scale = Vector2(ORIG_SCALE * (1 if tx % 2 == 0 else -1),
 				ORIG_SCALE * (1 if ty % 2 == 0 else -1))
-			ground.position = Vector2(tx * gw, ty * gh)
+			ground.position = Vector2(tx * (gw - 6), ty * (gh - 6))
 			ground.z_index = -100
 			ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			if tx != 0 or ty != 0:
-				ground.modulate = Color(0.82, 0.86, 0.96)
 			add_child(ground)
 
 # ---------- entrance steps: bevelled stone at every door ----------
@@ -300,7 +298,7 @@ func _build_building(b: Array) -> void:
 	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
 	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.88))
 	_shadow(root, bw * 0.46)
-	var bl := _label(root, str(b[1]), Vector2(clampf(-root.position.x * 0.18, -90.0, 90.0), -34), 22)
+	var bl := _label(root, str(b[1]), Vector2(clampf(-root.position.x * 0.18, -90.0, 90.0), 26), 21)
 	bl.z_index = 60
 
 func _build_original_piece(pc: Array) -> void:
@@ -371,7 +369,7 @@ func _detail_sprite(name: String, pos: Vector2, width: float, z := 0, solid_w :=
 		_shadow(root, solid_w * 1.1)
 	_sprite(root, name, width)
 	if solid_w > 0.0:
-		_solid(root, Rect2(-solid_w, -24, solid_w * 2, 28))
+		_solid(root, Rect2(-solid_w, -86, solid_w * 2, 92))
 	return root
 
 func _build_detail() -> void:
@@ -555,7 +553,7 @@ func _build_hero() -> void:
 	shape.shape = cs
 	shape.position = Vector2(0, -8)
 	hero.add_child(shape)
-	_shadow(hero, 36)
+	_shadow(hero, 46)
 	hero_sprite = _sprite(hero, "hero", 132)
 	var h := float(hero_sprite.texture.get_height()) * hero_sprite.scale.y
 	hero_label = _label(hero, "قهرمان", Vector2(0, -h - 36), 20)
@@ -638,9 +636,9 @@ func _layout_hud() -> void:
 	orbs.clear()
 	var vp := get_viewport_rect().size
 	var mode := _hud_mode(vp)
-	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
+	var u := clampf(minf(vp.x, vp.y) * 0.060, 26.0, 36.0)
 	if mode == "portrait":
-		u = clampf(vp.x * 0.096, 33.0, 44.0)
+		u = clampf(vp.x * 0.080, 28.0, 38.0)
 	# orbs top-left, values from the real hero
 	var orb_colors := [Color(0.78, 0.16, 0.16, 0.94), Color(0.16, 0.42, 0.82, 0.94),
 		Color(0.18, 0.66, 0.30, 0.94)]
@@ -674,7 +672,7 @@ func _layout_hud() -> void:
 	var title_w := minf(236.0, vp.x - 32.0)
 	var title_y := u * 2.0 + 16.0 if mode == "portrait" else 8.0
 	title_panel.position = Vector2(vp.x / 2 - title_w / 2, title_y)
-	title_panel.size = Vector2(title_w, 76)
+	title_panel.size = Vector2(title_w, 70)
 	title_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title_sb := StyleBoxFlat.new()
 	title_sb.bg_color = Color(0.045, 0.04, 0.075, 0.90)
@@ -698,7 +696,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۵"
+	version.text = "نسخهٔ ۱۵۵۶"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -706,10 +704,10 @@ func _layout_hud() -> void:
 	version.add_theme_constant_override("shadow_offset_x", 2)
 	version.add_theme_constant_override("shadow_offset_y", 2)
 	version.size = Vector2(title_w, 30)
-	version.position = Vector2(vp.x / 2 - title_w / 2, title_y + 40)
+	version.position = Vector2(vp.x / 2 - title_w / 2, title_y + 36)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(version)
-	var back := _round(hud_root, Vector2(vp.x / 2, title_y + 112), u * 0.62,
+	var back := _round(hud_root, Vector2(vp.x / 2, title_y + 92), u * 0.58,
 		Color(0.15, 0.12, 0.20, 0.95), "بقیهٔ بازی")
 	back.add_theme_font_override("font", FONT)
 	back.add_theme_font_size_override("font_size", int(u * 0.36))
@@ -742,8 +740,8 @@ func _layout_hud() -> void:
 		sl.add_theme_color_override("font_color", Color(1, 0.96, 0.86))
 		sl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		sl.size = Vector2(u * 1.7, 22)
-		sl.position = sc + (sc - atk_c).normalized() * u * 0.78 - Vector2(u * 0.85, 11)
+		sl.size = Vector2(u * 2.2, 22)
+		sl.position = sc + Vector2(0, u * 0.62) - Vector2(u * 1.1, 11)
 		sl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hud_root.add_child(sl)
 	var footer_w := minf(vp.x - 32.0, 560.0)
@@ -794,9 +792,9 @@ func _set_status(msg: String) -> void:
 # ---------- input + living animation ----------
 func _input(event: InputEvent) -> void:
 	var vp := get_viewport_rect().size
-	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
+	var u := clampf(minf(vp.x, vp.y) * 0.060, 26.0, 36.0)
 	if vp.y > vp.x:
-		u = clampf(vp.x * 0.096, 33.0, 44.0)
+		u = clampf(vp.x * 0.080, 28.0, 38.0)
 	var base_center := Vector2(u * 2.1, vp.y - u * 2.1)
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
@@ -823,9 +821,8 @@ func _input(event: InputEvent) -> void:
 var last_joy_dir := Vector2.UP
 func _joy_set(pos: Vector2, base_center: Vector2, u: float) -> void:
 	var d := pos - base_center
-	if d.length() < u * 0.30:
-		# pressing the centre itself still moves (last direction)
-		joy_vector = last_joy_dir * 0.85
+	if d.length() < u * 0.34:
+		joy_vector = Vector2.ZERO
 		return
 	joy_vector = d.limit_length(u * 1.3) / (u * 1.3)
 	if joy_vector.length() < 0.35:
@@ -856,7 +853,7 @@ func _physics_process(delta: float) -> void:
 		if input_vec.x != 0.0:
 			hero_sprite.scale.x = absf(hero_sprite.scale.x) * signf(input_vec.x)
 	else:
-		hero_sprite.position.y = sin(time * 2.1) * 1.6
+		hero_sprite.position.y = 0.0
 		hero_sprite.rotation = lerpf(hero_sprite.rotation, 0.0, delta * 8.0)
 	# minimap hero dot follows the camera marker
 	if minimap_hero and minimap_radius > 0.0:
@@ -1094,7 +1091,7 @@ func _return_to_game() -> void:
 	if bridge and not bridge.hero.is_empty():
 		await bridge.write_save(hero.position, "game")
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("location.href='/game.html?v=1555'")
+		JavaScriptBridge.eval("location.href='/game.html?v=1556'")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
@@ -1195,8 +1192,9 @@ func _on_hero_loaded(ok: bool, msg: String) -> void:
 		_refresh_orbs()
 		var city: Dictionary = bridge.save_data.get("ashCityV150", {}) if bridge.save_data.get("ashCityV150") is Dictionary else {}
 		if city.has("godotCityX"):
-			hero.position = Vector2(clampf(float(city["godotCityX"]), WORLD.position.x + 60, WORLD.end.x - 60),
-				clampf(float(city["godotCityY"]), WORLD.position.y + 60, WORLD.end.y - 60))
+			var saved := Vector2(clampf(float(city["godotCityX"]), -900.0, 900.0),
+				clampf(float(city["godotCityY"]), -700.0, 700.0))
+			hero.position = saved if saved.length() < 980.0 else Vector2(0, 260)
 	else:
 		_show_login(msg)
 
@@ -1208,14 +1206,14 @@ func _build_city_npcs() -> void:
 		"ench": 5, "temple": 6, "clinic": 4, "stable": 10, "guard": 7, "market": 8}
 	for i in BUILDINGS.size():
 		var ni: int = npc_of.get(str(BUILDINGS[i][0]), i)
-		var pos: Vector2 = _orig_pos(BUILDINGS[i][2]) + Vector2(120, 95)
+		var pos: Vector2 = _orig_pos(BUILDINGS[i][2]) + Vector2(165, 118)
 		var root := Node2D.new()
 		root.position = pos
 		add_child(root)
 		_shadow(root, 38)
 		var sp := _sprite(root, NPC_SPRITES[ni], 118)
-		var nl := _label(root, NPC_NAMES[ni], Vector2(0, -150), 18)
+		var nl := _label(root, NPC_NAMES[ni], Vector2(0, -188), 18)
 		nl.z_index = 60
 		_solid(root, Rect2(-24, -24, 48, 28))
 		npcs.append({"node": root, "sprite": sp, "base": pos,
-			"phase": randf() * TAU, "range": randf_range(60.0, 150.0)})
+			"phase": randf() * TAU, "range": randf_range(24.0, 60.0)})
