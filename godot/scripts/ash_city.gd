@@ -212,7 +212,7 @@ func _ready() -> void:
 	_apply_day_cycle()
 	# Exact reference ground, split only as shared-texture regions for
 	# camera culling. Pixels, grass and layout are unchanged.
-	var ground_tex: Texture2D = load("res://assets/city1594/ground.webp")
+	var ground_tex: Texture2D = load("res://assets/city1597/ground.webp")
 	for ty in range(4):
 		for tx in range(8):
 			var tile := Sprite2D.new()
@@ -227,7 +227,7 @@ func _ready() -> void:
 			cullables.append([tile, Rect2(tile.position, Vector2(512, 576))])
 	for e in ENTITIES:
 		var sp := Sprite2D.new()
-		sp.texture = load("res://assets/city1594/" + e[0] + ".webp")
+		sp.texture = load("res://assets/city1597/" + e[0] + ".webp")
 		sp.centered = false
 		sp.position = Vector2(e[1], e[2])
 		sp.z_index = int(e[3])
@@ -280,7 +280,7 @@ func _ready() -> void:
 		g.modulate = Color(1, 0.78, 0.42, 0.34)
 		add_child(g)
 		glows.append(g)
-	for i in range(26):
+	for i in range(14):
 		var g := Sprite2D.new()
 		g.texture = GLOW
 		g.scale = Vector2.ONE * 0.42
@@ -288,7 +288,7 @@ func _ready() -> void:
 		g.modulate = Color(0.55, 0.85, 1, 0.55)
 		add_child(g)
 		sparkles.append([g, rng.randf()])
-	for i in range(24):
+	for i in range(10):
 		var g := Sprite2D.new()
 		g.texture = PETAL
 		g.scale = Vector2.ONE * 0.55
@@ -350,43 +350,84 @@ const THEME_COLORS := [
 	Color(0.40, 0.60, 1), Color(0.80, 0.45, 1),
 ]
 func _build_identity() -> void:
+	# Full exterior redesign per building identity (Eron order): a small
+	# hanging wooden sign beside the door (never a huge covering plaque),
+	# a themed banner pair on the facade, a roof crest icon, and a logical
+	# yard marker. Interior services stay inside.
 	for i in BUILDINGS.size():
 		var door: Vector2 = BUILDINGS[i][4]
 		var theme: Color = THEME_COLORS[i]
-		var root := Node2D.new()
-		root.position = door + Vector2(0, -168)
-		root.z_index = 3900
-		add_child(root)
-		# wooden sign plaque
-		var plaque := Polygon2D.new()
-		plaque.polygon = PackedVector2Array([Vector2(-118, -34), Vector2(118, -34), Vector2(118, 34), Vector2(-118, 34)])
-		plaque.color = Color(0.16, 0.10, 0.20, 0.92)
-		root.add_child(plaque)
+		var dark := Color(theme.r * 0.45, theme.g * 0.45, theme.b * 0.55, 0.95)
+		# hanging sign post beside the door
+		var post := Polygon2D.new()
+		post.polygon = PackedVector2Array([door + Vector2(96, -150), door + Vector2(104, -150), door + Vector2(104, -18), door + Vector2(96, -18)])
+		post.color = Color(0.24, 0.15, 0.10, 1)
+		post.z_index = int(door.y) + 40
+		add_child(post)
+		var arm := Polygon2D.new()
+		arm.polygon = PackedVector2Array([door + Vector2(58, -150), door + Vector2(104, -150), door + Vector2(104, -142), door + Vector2(58, -142)])
+		arm.color = Color(0.24, 0.15, 0.10, 1)
+		arm.z_index = int(door.y) + 41
+		add_child(arm)
+		var board := Polygon2D.new()
+		board.polygon = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92)])
+		board.color = Color(0.13, 0.09, 0.17, 0.94)
+		board.z_index = int(door.y) + 42
+		add_child(board)
 		var rim := Line2D.new()
-		rim.points = PackedVector2Array([Vector2(-118, -34), Vector2(118, -34), Vector2(118, 34), Vector2(-118, 34), Vector2(-118, -34)])
-		rim.width = 4.0
+		rim.points = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92), door + Vector2(38, -140)])
+		rim.width = 3.0
 		rim.default_color = theme
-		root.add_child(rim)
+		rim.z_index = int(door.y) + 43
+		add_child(rim)
 		var icon := Sprite2D.new()
 		icon.texture = load("res://assets/city1596/" + BUILDING_IDS[i] + ".png")
-		icon.scale = Vector2.ONE * 0.42
-		icon.position = Vector2(82, 0)
-		root.add_child(icon)
-		var name_label := _label(root, BUILDINGS[i][0], Vector2(-24, 0), 27)
-		name_label.z_index = 5
-		# themed awning strip above the front door
-		var awning := Polygon2D.new()
-		awning.polygon = PackedVector2Array([door + Vector2(-86, -118), door + Vector2(86, -118), door + Vector2(70, -92), door + Vector2(-70, -92)])
-		awning.color = Color(theme.r, theme.g, theme.b, 0.88)
-		awning.z_index = 3800
-		add_child(awning)
+		icon.scale = Vector2.ONE * 0.34
+		icon.position = door + Vector2(65, -116)
+		icon.z_index = int(door.y) + 44
+		add_child(icon)
+		# facade banner pair in the building identity colour
+		for side in [-1.0, 1.0]:
+			var banner := Polygon2D.new()
+			var bx: float = door.x + side * 118.0
+			banner.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 118), Vector2(bx, door.y - 98), Vector2(bx - 17, door.y - 118)])
+			banner.color = dark
+			banner.z_index = int(door.y) + 30
+			add_child(banner)
+			var stripe := Polygon2D.new()
+			stripe.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 182), Vector2(bx - 17, door.y - 182)])
+			stripe.color = theme
+			stripe.z_index = int(door.y) + 31
+			add_child(stripe)
+			var bicon := Sprite2D.new()
+			bicon.texture = icon.texture
+			bicon.scale = Vector2.ONE * 0.20
+			bicon.position = Vector2(bx, door.y - 148)
+			bicon.z_index = int(door.y) + 32
+			add_child(bicon)
+		# roof crest: identity icon high on the facade, softly glowing
+		var crest := Sprite2D.new()
+		crest.texture = icon.texture
+		crest.scale = Vector2.ONE * 0.46
+		crest.position = door + Vector2(0, -252)
+		crest.z_index = int(door.y) + 35
+		crest.modulate = Color(1, 1, 1, 0.96)
+		add_child(crest)
+		var crest_glow := Sprite2D.new()
+		crest_glow.texture = GLOW
+		crest_glow.position = crest.position
+		crest_glow.scale = Vector2.ONE * 0.85
+		crest_glow.z_index = int(door.y) + 34
+		crest_glow.modulate = Color(theme.r, theme.g, theme.b, 0.40)
+		add_child(crest_glow)
+		glows.append(crest_glow)
 		# door lanterns in the building theme colour
 		for side in [-1.0, 1.0]:
 			var lamp := Sprite2D.new()
 			lamp.texture = GLOW
-			lamp.position = door + Vector2(side * 78.0, -72)
-			lamp.scale = Vector2.ONE * 0.55
-			lamp.z_index = 3850
+			lamp.position = door + Vector2(side * 72.0, -70)
+			lamp.scale = Vector2.ONE * 0.52
+			lamp.z_index = int(door.y) + 45
 			lamp.modulate = Color(theme.r, theme.g, theme.b, 0.75)
 			add_child(lamp)
 			glows.append(lamp)
@@ -404,11 +445,11 @@ func _build_living_extras() -> void:
 		birds.append([g, home, rng.randf() * TAU, rng.randf_range(55, 95)])
 	# Butterflies around flower gardens.
 	for anchor in [Vector2(1660, 760), Vector2(2300, 760), Vector2(1120, 1240), Vector2(1720, 1540), Vector2(2580, 1540), Vector2(820, 1760), Vector2(3000, 1240), Vector2(1320, 940)]:
-		for i in range(2):
+		for i in range(1):
 			var g := _ambient_sprite(BUTTERFLY, anchor, 0.27, 3350, Color(1, 0.82, 1, 0.95))
 			butterflies.append([g, anchor + Vector2(rng.randf_range(-90, 90), rng.randf_range(-55, 55)), rng.randf() * TAU])
 	# Leaves drifting from trees and gardens.
-	for i in range(28):
+	for i in range(12):
 		var g := _ambient_sprite(LEAF, Vector2(rng.randf_range(260, W - 260), rng.randf_range(220, H - 220)), rng.randf_range(0.24, 0.40), 3320, Color(0.9, 1, 0.92, 0.88))
 		leaves.append([g, rng.randf_range(0.7, 1.35), rng.randf() * TAU])
 	# Fountain and river ripples.
@@ -554,7 +595,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1572'},location.origin)}")
+		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1573'},location.origin)}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
