@@ -1,0 +1,11 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),city=fs.readFileSync('assets/city-interiors-v848.js','utf8');
+assert(main.includes("BUILD='2026-12-27-etranom-v1520'"),'build v1520');
+assert(idx.includes('checkHeal1520')&&idx.includes('reloading-entered')&&idx.includes('setInterval(checkHeal1520,2000)'),'deploy heal immediate+entered');
+assert(idx.includes('cols1520=r[0]===\'a\'?12:6')&&idx.includes('skillMotif1520'),'skill crops+motifs distinct');
+assert(idx.includes('inset 0 0 0 6px #16265c'),'potion/food navy ring');
+assert(idx.includes('max-width:min(300px,58svw)'),'place pill not truncated');
+assert(main.includes('joyDownAt1027<900&&m>.12'),'short joystick drag pulse');
+assert(main.includes("interiorPhoto(curB,'high')"),'saved interior preload');
+assert(city.includes('keeper:[.60,.84]'),'Ren clear of landing');
+console.log('live-faults-v1520 PASS');
