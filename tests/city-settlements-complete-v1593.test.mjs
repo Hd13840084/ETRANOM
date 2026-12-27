@@ -4,7 +4,7 @@ import assert from 'node:assert';import fs from 'node:fs';import crypto from 'no
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),
 entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),
 gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert(main.includes("BUILD='2026-12-28-etranom-v1592'"));
+assert(main.includes("BUILD='2026-12-28-etranom-v1593'"));
 // Ash City: exactly 11 buildings, 4 gates to outside + 3 settlements
 const ids=gd.match(/BUILDING_IDS := \[([^\]]+)\]/)[1].match(/"[^"]+"/g);
 assert.equal(ids.length,11,'11 city buildings');
@@ -34,10 +34,13 @@ assert(idx.includes('etranom-content-map-v1'),'single-copy stored game');
 assert(idx.includes('دانلود کامل شد: ۱۰۰٪'),'100 percent shown');
 assert(main.includes('__entryUnifiedTimeout1590'),'entry never waits forever');
 assert(sw.includes('k!==CONTENT1588'),'stored game never purged');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1592.json','utf8'));
-assert.equal(man.version,'v1592');assert.equal(man.count,man.files.length);
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1593.json','utf8'));
+assert.equal(man.version,'v1593');assert.equal(man.count,man.files.length);
 for(const f of man.files){
   const data=fs.readFileSync(f.u);
   assert.equal(f.h,crypto.createHash('sha256').update(data).digest('hex').slice(0,16),'hash '+f.u);
 }
-console.log('city-settlements-complete-v1592 PASS city11 gates4 settlements16 interiors27 files',man.count);
+const living=fs.readFileSync('assets/interiors-living-v1593.js','utf8');
+assert(living.includes('__interiorsLiving1593'),'living interiors module');
+assert(fs.readdirSync('assets/interiors-living').length===27,'27 entity atlases');
+console.log('city-settlements-complete-v1593 PASS city11 gates4 settlements16 interiors27 files',man.count);
