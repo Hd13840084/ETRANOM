@@ -10,7 +10,7 @@ extends Node2D
 ## Login/signup stay exactly the previous game's; this scene only appears
 ## inside that game after entry, same account, hero and server save.
 
-const VERSION := "v1567"
+const VERSION := "v1568"
 const WALL_RX := 2150.0
 const WALL_RY := 1480.0
 var FONT := preload("res://assets/font-fa.ttf")
@@ -77,12 +77,39 @@ var sparkles: Array = []
 var smokes: Array = []
 var flags: Array = []
 var transitioning := false
+var piece_count := 0
+const ENTRY_POS := Vector2(520, -30)
 var save_timer := 0.0
 var dirty := false
 var rng := RandomNumberGenerator.new()
 
 func _tex(n: String) -> Texture2D:
 	return load("res://assets/city1592/" + n + ".png")
+
+func _piece(parent: Node, tex_name: String, pos: Vector2, sc: float, z: int) -> Sprite2D:
+	# One designed piece of the exact approved picture, its own node/depth.
+	var sp := Sprite2D.new()
+	sp.texture = load("res://assets/city1592/pieces/" + tex_name + ".webp")
+	sp.position = pos
+	sp.scale = Vector2(sc, sc)
+	sp.z_index = z
+	parent.add_child(sp)
+	piece_count += 1
+	return sp
+
+func _separate_ground_layer() -> void:
+	# FPS root: thousands of static ground/road/wall/detail nodes were in the
+	# root Y-sort and re-sorted every frame. They keep every pixel and detail
+	# on a follow-viewport ground layer; only buildings, trees, props, NPCs
+	# and the hero stay in the depth-sorted world.
+	var layer := CanvasLayer.new()
+	layer.layer = -1
+	layer.follow_viewport_enabled = true
+	add_child(layer)
+	for child in get_children():
+		if child is CanvasItem and child != layer and (child as CanvasItem).z_index < 0:
+			remove_child(child)
+			layer.add_child(child)
 
 func _ready() -> void:
 	rng.seed = 1592
@@ -101,6 +128,7 @@ func _ready() -> void:
 		_build_building(b)
 	_build_fountain()
 	_build_nature()
+	_separate_ground_layer()
 	_build_hero()
 	_build_npcs()
 	_build_hud()
@@ -121,7 +149,7 @@ func _ready() -> void:
 		get_tree().quit()
 		return
 	if OS.has_environment("ETRANOM_AUDIT"):
-		print("AUDIT buildings=", BUILDINGS.size(), " doors=", doors.size(),
+		print("AUDIT buildings=", BUILDINGS.size(), " pieces=", piece_count, " doors=", doors.size(),
 			" npcs=", npcs.size(), " sway=", sway.size(), " glows=", glows.size(),
 			" petals=", petals.size(), " sparkles=", sparkles.size(),
 			" flags=", flags.size(), " gates=", GATES.size())
@@ -230,12 +258,13 @@ func _build_river() -> void:
 		var mid: float = (seg[0] + seg[1]) / 2.0
 		_solid(body, Rect2(_river_x(mid) - 92, seg[0], 184, seg[1] - seg[0]))
 	for by in [-260.0, 420.0]:
-		var br := Sprite2D.new()
-		br.texture = _tex("bridge_blend")
+		var br := Node2D.new()
 		br.position = Vector2(_river_x(by), by)
-		br.scale = Vector2(1.55, 1.55)
 		br.z_index = -80
 		add_child(br)
+		_piece(br, "bridge_blend_arch", Vector2.ZERO, 1.55, 0)
+		_piece(br, "bridge_blend_deck", Vector2.ZERO, 1.55, 1)
+		_piece(br, "bridge_blend_rail", Vector2.ZERO, 1.55, 2)
 
 func _smooth(points: Array) -> PackedVector2Array:
 	# Catmull-Rom smoothing so roads curve naturally, never angular strips.
@@ -347,39 +376,54 @@ func _build_roads() -> void:
 func _build_wall() -> void:
 	var body := StaticBody2D.new()
 	add_child(body)
-	var steps := 140
-	for i in steps:
-		var a0 := TAU * i / steps
-		var a1 := TAU * (i + 1) / steps
-		var p0 := Vector2(cos(a0) * WALL_RX, sin(a0) * WALL_RY)
-		var p1 := Vector2(cos(a1) * WALL_RX, sin(a1) * WALL_RY)
-		# leave the gate openings in the wall itself
+	var steps := 180
+	var runs: Array = []
+	var run := PackedVector2Array()
+	for i in steps + 1:
+		var a := TAU * (i % steps) / steps
+		var pt := Vector2(cos(a) * WALL_RX, sin(a) * WALL_RY)
 		var near_gate := false
 		for g in GATES:
-			if p0.distance_to(g[2]) < 190.0:
+			if pt.distance_to(g[2]) < 190.0:
 				near_gate = true
+		if near_gate:
+			if run.size() > 1: runs.append(run)
+			run = PackedVector2Array()
+		else:
+			run.append(pt)
+	if run.size() > 1: runs.append(run)
+	for pts in runs:
 		var seg := Line2D.new()
-		seg.points = PackedVector2Array([p0, p1])
-		seg.width = 142
+		seg.points = pts; seg.width = 142
 		seg.default_color = Color(0.62, 0.58, 0.78)
 		seg.texture = _tex("stone_seamless")
 		seg.texture_mode = Line2D.LINE_TEXTURE_TILE
 		seg.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		seg.joint_mode = Line2D.LINE_JOINT_ROUND
 		seg.z_index = -70
 		add_child(seg)
 		var top := Line2D.new()
-		top.points = PackedVector2Array([p0 + Vector2(0, -34), p1 + Vector2(0, -34)])
-		top.width = 26
+		var tp := PackedVector2Array()
+		for pt in pts: tp.append(pt + Vector2(0, -34))
+		top.points = tp; top.width = 26
 		top.default_color = Color(0.5, 0.44, 0.66, 0.9)
-		top.z_index = -69
+		top.joint_mode = Line2D.LINE_JOINT_ROUND; top.z_index = -69
 		add_child(top)
+	for i in range(0, steps, 3):
+		var a0 := TAU * i / steps
+		var a1 := TAU * (i + 3) / steps
+		var p0 := Vector2(cos(a0) * WALL_RX, sin(a0) * WALL_RY)
+		var p1 := Vector2(cos(a1) * WALL_RX, sin(a1) * WALL_RY)
+		var near_gate := false
+		for g in GATES:
+			if p0.distance_to(g[2]) < 210.0 or p1.distance_to(g[2]) < 210.0:
+				near_gate = true
 		if not near_gate:
-			var mid := (p0 + p1) / 2.0
 			var cs := CollisionShape2D.new()
 			var rect := RectangleShape2D.new()
 			rect.size = Vector2(p0.distance_to(p1) + 30, 86)
 			cs.shape = rect
-			cs.position = mid
+			cs.position = (p0 + p1) / 2.0
 			cs.rotation = (p1 - p0).angle()
 			body.add_child(cs)
 	# turrets around the wall, each separate, with a waving flag
@@ -402,13 +446,15 @@ func _build_wall() -> void:
 	# roofed gates exactly in the wall, road runs out through the opening
 	for g in GATES:
 		var gp: Vector2 = g[2]
-		var gate := Sprite2D.new()
-		gate.texture = _tex("gate_blend")
+		var gate := Node2D.new()
 		gate.position = gp + Vector2(0, -70)
-		gate.scale = Vector2(1.7, 1.7)
 		if absf(gp.x) > absf(gp.y):
 			gate.rotation = PI / 2.0 if gp.x > 0 else -PI / 2.0
 		add_child(gate)
+		_piece(gate, "gate_blend_left", Vector2.ZERO, 1.7, 0)
+		_piece(gate, "gate_blend_right", Vector2.ZERO, 1.7, 0)
+		_piece(gate, "gate_blend_arch", Vector2.ZERO, 1.7, 1)
+		_piece(gate, "gate_blend_roof", Vector2.ZERO, 1.7, 2)
 		_label(g[1], gp + Vector2(0, -215), 30)
 		_glow(gp + Vector2(0, -60), 150.0, Color(1, 0.66, 0.34, 0.4))
 		_flag(gp + Vector2(-120, -230), Color(0.3, 0.7, 1))
@@ -506,10 +552,53 @@ func _build_building(b: Array) -> void:
 	var node := Node2D.new()
 	node.position = pos
 	add_child(node)
-	var spr := Sprite2D.new()
-	spr.texture = tex
-	spr.scale = Vector2(w / tex.get_width(), w / tex.get_width())
-	node.add_child(spr)
+	# Built piece by piece from the exact approved design, never one pasted
+	# building picture: wings, body, base, roof, tower/dome and glowing
+	# windows are separate designed pieces with their own depth; assembled
+	# at the exact design offsets so the result is exactly Eron's picture.
+	var psc := w / tex.get_width()
+	var bname := str(b[3]) + "_blend_"
+	_piece(node, bname + "wing_l", Vector2.ZERO, psc, 0)
+	_piece(node, bname + "wing_r", Vector2.ZERO, psc, 0)
+	_piece(node, bname + "body", Vector2.ZERO, psc, 1)
+	_piece(node, bname + "base", Vector2.ZERO, psc, 2)
+	_piece(node, bname + "roof", Vector2.ZERO, psc, 3)
+	_piece(node, bname + "tower", Vector2.ZERO, psc, 4)
+	var win := _piece(node, bname + "windows", Vector2.ZERO, psc, 5)
+	glows.append([win, rng.randf() * TAU, Color(1, 1, 1, 0.55)])
+	# separate designed details: sign plaque, front steps, chimney, awning
+	var sign := Polygon2D.new()
+	sign.polygon = PackedVector2Array([Vector2(-42, -11), Vector2(42, -11), Vector2(36, 11), Vector2(-36, 11)])
+	sign.position = Vector2(door_cx, door_top - 26)
+	sign.color = Color(0.16, 0.1, 0.3, 0.72)
+	sign.z_index = 6
+	node.add_child(sign); piece_count += 1
+	flags.append([sign, rng.randf() * TAU])
+	for si in 3:
+		var step := Polygon2D.new()
+		var sw := door_w * (0.72 + si * 0.22)
+		step.polygon = PackedVector2Array([Vector2(-sw / 2, 0), Vector2(sw / 2, 0), Vector2(sw / 2 - 10, 13), Vector2(-sw / 2 + 10, 13)])
+		step.position = Vector2(door_cx, door_bot + 4 + si * 13)
+		step.color = Color(0.55, 0.5, 0.72).lightened(si * 0.08)
+		step.z_index = 2
+		node.add_child(step); piece_count += 1
+	if b[0] in ["smith", "inn", "stable", "clinic"]:
+		var chim := Polygon2D.new()
+		chim.polygon = PackedVector2Array([Vector2(-17, 0), Vector2(17, 0), Vector2(13, -64), Vector2(-13, -64)])
+		chim.position = Vector2(w * 0.24, -h * 0.42)
+		chim.color = Color(0.42, 0.36, 0.55)
+		chim.z_index = 5
+		node.add_child(chim); piece_count += 1
+	if b[0] in ["market", "inn"]:
+		for ai in 6:
+			var awn := Polygon2D.new()
+			var ax := door_cx - door_w * 0.75 + ai * door_w * 0.25
+			awn.polygon = PackedVector2Array([Vector2(0, 0), Vector2(door_w * 0.25, 0), Vector2(door_w * 0.19, 34), Vector2(door_w * 0.06, 34)])
+			awn.position = Vector2(ax, door_top - 20)
+			awn.color = Color(0.25, 0.55, 0.95) if ai % 2 == 0 else Color(0.95, 0.94, 1)
+			awn.z_index = 6
+			node.add_child(awn); piece_count += 1
+			flags.append([awn, rng.randf() * TAU])
 	# Exact entrance cut from the approved design piece of THIS building:
 	# same frame, hinges, handles, steps, colours. No made-up door.
 	var entrance := Sprite2D.new()
@@ -595,11 +684,14 @@ func _build_decor(d: Array) -> void:
 func _build_fountain() -> void:
 	var pos := Vector2(0, -60)
 	_shadow(pos + Vector2(0, 120), 380)
-	var spr := Sprite2D.new()
-	spr.texture = _tex("fountain_blend")
-	spr.position = pos
-	spr.scale = Vector2(2.1, 2.1)
-	add_child(spr)
+	var fnode := Node2D.new()
+	fnode.position = pos
+	add_child(fnode)
+	_piece(fnode, "fountain_blend_left", Vector2.ZERO, 2.1, 0)
+	_piece(fnode, "fountain_blend_right", Vector2.ZERO, 2.1, 0)
+	_piece(fnode, "fountain_blend_basin", Vector2.ZERO, 2.1, 1)
+	var fwater := _piece(fnode, "fountain_blend_water", Vector2.ZERO, 2.1, 2)
+	glows.append([fwater, 0.0, Color(1, 1, 1, 0.5)])
 	_label("فوارهٔ خاکستر", pos + Vector2(0, -230), 28)
 	_glow(pos + Vector2(0, -40), 230.0, Color(0.45, 0.8, 1, 0.32))
 	var body := StaticBody2D.new()
@@ -649,14 +741,14 @@ func _build_nature() -> void:
 		var pink := rng.randf() < 0.3
 		var tex := _tex("pinktree_blend" if pink else "tree_blend")
 		_shadow(p + Vector2(0, 66), 150)
-		var t := Sprite2D.new()
-		t.texture = tex
+		var t := Node2D.new()
 		t.position = p
-		var s := rng.randf_range(0.75, 1.05)
-		t.scale = Vector2(s, s)
-		t.offset = Vector2(0, -40)
 		add_child(t)
-		sway.append([t, rng.randf() * TAU, 0.035])
+		var s := rng.randf_range(0.75, 1.05)
+		var tname := ("pinktree" if pink else "tree") + "_blend_"
+		var trunk := _piece(t, tname + "trunk", Vector2(0, -40 * s), s, 0)
+		var canopy := _piece(t, tname + "canopy", Vector2(0, -40 * s), s, 1)
+		sway.append([canopy, rng.randf() * TAU, 0.035])
 		var cs := CollisionShape2D.new()
 		var circle := CircleShape2D.new()
 		circle.radius = 26
@@ -700,11 +792,12 @@ func _build_nature() -> void:
 		lamp_spots.append(_door_pos(b) + Vector2(-120, 70))
 		lamp_spots.append(_door_pos(b) + Vector2(120, 70))
 	for p in lamp_spots:
-		var lamp := Sprite2D.new()
-		lamp.texture = _tex("lamp_blend")
+		var lamp := Node2D.new()
 		lamp.position = p
-		lamp.scale = Vector2(0.85, 0.85)
 		add_child(lamp)
+		_piece(lamp, "lamp_blend_post", Vector2.ZERO, 0.85, 0)
+		var flame := _piece(lamp, "lamp_blend_flame", Vector2.ZERO, 0.85, 1)
+		sway.append([flame, rng.randf() * TAU, 0.06])
 		_glow(p + Vector2(0, -52), 105.0, Color(1, 0.64, 0.3, 0.42))
 		var cs := CollisionShape2D.new()
 		var circle := CircleShape2D.new()
@@ -741,7 +834,7 @@ func _build_nature() -> void:
 # ---------- hero, NPCs, HUD ----------
 func _build_hero() -> void:
 	hero = CharacterBody2D.new()
-	hero.position = Vector2(700, -120) # entry view: natural road, fountain plaza and river water exactly as design
+	hero.position = ENTRY_POS # entry on the open road: fountain plaza left, river water right, exactly as design
 	hero.z_index = 30
 	add_child(hero)
 	_shadow(Vector2.ZERO, 92)
@@ -757,7 +850,7 @@ func _build_hero() -> void:
 	cs.position = Vector2(0, 8)
 	hero.add_child(cs)
 	camera = Camera2D.new()
-	camera.zoom = Vector2(0.64, 0.64)
+	camera.zoom = Vector2(0.58, 0.58)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	hero.add_child(camera)
@@ -771,7 +864,7 @@ func _build_npcs() -> void:
 		"clinic": "nara", "stable": "mira", "pvp": "arena_master",
 		"guard": "arden"}
 	for b in BUILDINGS:
-		var home := _door_pos(b) + Vector2(150, 96)
+		var home := _door_pos(b) + Vector2(200, 165) # open floor south-east of the door, never on the arch/capital
 		var node := Node2D.new()
 		node.position = home
 		node.z_index = 25
@@ -785,7 +878,7 @@ func _build_npcs() -> void:
 		node.add_child(spr)
 		var lab := _label(str(b[2]), Vector2.ZERO, 25)
 		npcs.append({"node": node, "spr": spr, "label": lab, "home": home,
-			"phase": rng.randf() * TAU, "range": rng.randf_range(60, 130)})
+			"phase": rng.randf() * TAU, "range": rng.randf_range(36, 60)})
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -867,8 +960,24 @@ func _on_hero_loaded(ok: bool, msg: String) -> void:
 		if bridge.save_data.get("ashCityV150") is Dictionary else {}
 	if city.has("godotCityX") and str(city.get("godotPlace", "city")) == "city":
 		var p := Vector2(float(city["godotCityX"]), float(city["godotCityY"]))
-		if p.length() < 2400.0:
-			hero.position = p
+		hero.position = p if _open_floor(p) else ENTRY_POS
+
+func _open_floor(p: Vector2) -> bool:
+	# Saved hero must land on open road/plaza floor, never on a door arch,
+	# capital, building body, fountain basin, river or wall.
+	var e := (p.x * p.x) / (WALL_RX * WALL_RX) + (p.y * p.y) / (WALL_RY * WALL_RY)
+	if e > 0.86: return false
+	if p.distance_to(Vector2(0, -60)) < 210.0: return false
+	if absf(p.x - _river_x(p.y)) < 165.0 and absf(p.y + 260.0) > 95.0 and absf(p.y - 420.0) > 95.0: return false
+	for b in BUILDINGS:
+		var tex := _tex(str(b[3]) + "_blend")
+		var bh: float = float(b[5]) * tex.get_height() / tex.get_width()
+		var bp: Vector2 = b[4]
+		if absf(p.x - bp.x) < float(b[5]) * 0.48 and p.y > bp.y - bh * 0.58 and p.y < bp.y + bh * 0.66:
+			return false
+	for g in GATES:
+		if p.distance_to(g[2]) < 230.0: return false
+	return true
 
 func _joy_begin(pos: Vector2) -> void:
 	joy_base = pos
@@ -892,6 +1001,19 @@ func _joy_end() -> void:
 
 func _input(event: InputEvent) -> void:
 	var vp := get_viewport_rect().size
+	var press_pos := Vector2(-9999, -9999)
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		press_pos = event.position
+	elif event is InputEventScreenTouch and event.pressed:
+		press_pos = event.position
+	if minimap and press_pos.x > -9000.0:
+		var msize := Vector2(356, 438) * minimap.scale.x
+		if Rect2(minimap.position, msize).has_point(press_pos):
+			minimap.expanded = not minimap.expanded
+			minimap.scale = Vector2.ONE * (1.72 if minimap.expanded else 1.0)
+			minimap.queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventScreenTouch:
 		if event.pressed and event.position.x < vp.x * 0.62 and event.position.y > vp.y * 0.3 and joy_touch == -1:
 			joy_touch = event.index
@@ -930,7 +1052,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 			"scene": scene_id, "px": px, "py": py, "building": building_id})
 		JavaScriptBridge.eval(
 			"if(window.parent&&window.parent!==window){window.parent.postMessage("
-			+ payload + ",location.origin)}else{location.href='/game.html?v=1567'}")
+			+ payload + ",location.origin)}else{location.href='/game.html?v=1568'}")
 	transitioning = false
 
 func _check_gates() -> void:
@@ -985,7 +1107,7 @@ func _process(delta: float) -> void:
 	mini_timer += delta
 	if minimap and mini_timer >= 0.25:
 		mini_timer = 0.0
-		minimap.position = Vector2(vp.x - 352, 40)
+		minimap.position = Vector2(vp.x - 356.0 * minimap.scale.x - 16, 16)
 		minimap.hero_pos = hero.position
 		minimap.queue_redraw()
 	if joy_touch == -1 and not mouse_drag:
@@ -999,32 +1121,45 @@ func _process(delta: float) -> void:
 		if (i + anim_tick) % 2 == 1:
 			continue
 		var node := sway[i][0] as Node2D
-		if node.global_position.distance_squared_to(hero.position) > view_r * view_r:
+		var near_view := node.global_position.distance_squared_to(hero.position) <= view_r * view_r
+		node.visible = near_view
+		if not near_view:
 			continue
 		node.rotation = sin(time * 1.7 + float(sway[i][1])) * float(sway[i][2])
-	for g in glows:
-		var node := g[0] as Polygon2D
+	for gi in glows.size():
+		if (gi + anim_tick) % 2 == 1: continue
+		var g = glows[gi]
+		var node := g[0] as CanvasItem
 		var c: Color = g[2]
 		c.a = c.a * (0.82 + 0.3 * sin(time * 7.0 + float(g[1])))
-		node.color = c
-	for f in flags:
+		if node is Polygon2D: (node as Polygon2D).color = c
+		else: node.modulate.a = clampf(c.a * 1.7, 0.25, 1.0)
+	for fi in flags.size():
+		if (fi + anim_tick) % 2 == 1: continue
+		var f = flags[fi]
 		var node := f[0] as Polygon2D
 		node.scale.x = 0.78 + 0.3 * sin(time * 5.2 + float(f[1]))
 		node.rotation = sin(time * 5.2 + float(f[1])) * 0.08
-	for sp in sparkles:
+	for spi in sparkles.size():
+		if (spi + anim_tick) % 2 == 1: continue
+		var sp = sparkles[spi]
 		var node := sp[0] as Polygon2D
-		node.position.y += float(sp[1]) * 46.0 * delta
+		node.position.y += float(sp[1]) * 92.0 * delta
 		node.position.x = _river_x(node.position.y) + sin(time * 2.0 + node.position.y * 0.01) * 52.0
 		if node.position.y > WALL_RY + 160.0:
 			node.position.y = -WALL_RY - 160.0
-	for sm in smokes:
+	for smi in smokes.size():
+		if (smi + anim_tick) % 2 == 1: continue
+		var sm = smokes[smi]
 		var node := sm[0] as Polygon2D
 		var ph: float = fmod(time * 0.16 + float(sm[1]), 1.0)
 		node.position = (sm[2] as Vector2) + Vector2(ph * 90.0, -ph * 230.0)
 		var sc := 0.6 + ph * 1.7
 		node.scale = Vector2(sc, sc)
 		node.modulate.a = 0.42 * (1.0 - ph)
-	for p in petals:
+	for pi in petals.size():
+		if (pi + anim_tick) % 2 == 1: continue
+		var p = petals[pi]
 		var node := p["node"] as Polygon2D
 		if p["kind"] == "spray":
 			var ph: float = fmod(time * 0.85 + float(p["phase"]), 1.0)
@@ -1033,8 +1168,8 @@ func _process(delta: float) -> void:
 				cos(ang) * ph * 118.0, -sin(ph * PI) * 150.0 + ph * 128.0)
 			node.modulate.a = 0.95 * (1.0 - ph * 0.55)
 		else:
-			node.position += Vector2(float(p["speed"]), sin(time * 2.2 + float(p["phase"])) * 26.0) * delta
-			node.rotation += delta * 2.4
+			node.position += Vector2(float(p["speed"]), sin(time * 2.2 + float(p["phase"])) * 26.0) * delta * 2.0
+			node.rotation += delta * 4.8
 			if node.position.x > WALL_RX:
 				node.position.x = -WALL_RX
 	# doors open as the hero approaches, close behind him
@@ -1054,7 +1189,7 @@ func _process(delta: float) -> void:
 		var node := n["node"] as Node2D
 		var ph: float = time * 0.42 + float(n["phase"])
 		node.position = (n["home"] as Vector2) + Vector2(sin(ph) * float(n["range"]),
-			cos(ph * 1.7) * 22.0)
+			cos(ph * 1.7) * 13.0)
 		var spr := n["spr"] as Sprite2D
 		spr.position.y = -absf(sin(time * 6.0 + float(n["phase"]))) * 6.0
 		spr.flip_h = cos(ph) < 0.0

@@ -1,6 +1,6 @@
 import fs from 'node:fs'; import assert from 'node:assert';
 const gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8');
-const entry=fs.readFileSync('assets/godot-city-entry-v1567.js','utf8');
+const entry=fs.readFileSync('assets/godot-city-entry-v1568.js','utf8');
 const index=fs.readFileSync('index.html','utf8');
 const mini=fs.readFileSync('godot/scripts/minimap.gd','utf8');
 const block=gd.split('const BUILDINGS := [')[1].split('const DECOR')[0];
@@ -10,10 +10,14 @@ assert.ok(gd.includes('_smooth')&&gd.includes('moss edge'),'natural curved blend
 assert.ok(gd.includes('doors/')&&gd.includes('_entrance')&&gd.includes('_leaf_l'),'exact design doors, no made-up door');
 assert.ok(!gd.includes('frame.polygon')&&!gd.includes('plank'),'fake polygon door removed');
 assert.ok(gd.includes('water_seamless')&&gd.includes('foam'),'exact-design water with foam/flow');
-assert.ok(entry.includes('etranom-godot-ready')&&entry.includes('godotCityLoading1567'),'no empty first frame');
+assert.ok(entry.includes('etranom-godot-ready')&&entry.includes('godotCityLoading1568'),'no empty first frame');
 assert.ok(gd.includes('InputEventMouseMotion')&&gd.includes('joy_base_node'),'visible joystick, mouse+touch');
 assert.ok(mini.includes('۱۱ ساختمان')&&mini.includes('buildings.size()'),'readable minimap count');
-assert.ok(index.includes('godot-city-entry-v1567')&&index.includes('v1567'),'main link version');
+assert.ok(index.includes('godot-city-entry-v1568')&&index.includes('v1568'),'main link version');
 for(const n of ['smith','ench','alch','inn','guild','market','temple','clinic','stable','pvp','guard'])
   for(const s of ['entrance','leaf_l','leaf_r']) assert.ok(fs.existsSync(`godot/assets/city1592/doors/${n}_${s}.png`),`${n} ${s}`);
-console.log('godot-city-v1567 PASS');
+assert.ok(gd.includes('_piece(node, bname + \"tower\"')&&gd.includes('windows')&&gd.includes('piece_count'),'buildings piece by piece');
+assert.ok(gd.includes('_separate_ground_layer')&&gd.includes('_open_floor')&&gd.includes('ENTRY_POS'),'entry open floor + FPS ground layer');
+assert.ok(mini.includes('expanded')&&gd.includes('minimap.expanded'),'minimap click expands');
+assert.ok(entry.includes('migrateEntry')&&entry.includes('ASH='),'entry inside market migrates to city');
+console.log('godot-city-v1568 PASS');
