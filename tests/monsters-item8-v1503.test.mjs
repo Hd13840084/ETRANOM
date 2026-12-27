@@ -3,8 +3,8 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   liv=fs.readFileSync('assets/living-monsters-v227.js','utf8'),
   dan=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1509'"),'build v1503');
-assert(idx.includes('living-monsters-v227.js?v=1509')&&idx.includes('danger-separate-v1161.js?v=1509'),'cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1510'"),'build v1503');
+assert(idx.includes('living-monsters-v227.js?v=1510')&&idx.includes('danger-separate-v1161.js?v=1510'),'cache-bust');
 // fault 1: boss solid r74 + hero radius keep centres ~90 apart, old
 // contact d<84 could never fire -> no boss/miniboss fight ever started.
 assert(liv.includes('if(d<140){const z=zoneObj(b.r,b.zi)'),'boss contact reachable');

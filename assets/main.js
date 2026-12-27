@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='2026-12-27-etranom-v1509';
+const BUILD='2026-12-27-etranom-v1510';
 function badgeOlder1482(build,want){const b=String(build||'').match(/v(\d+)$/),w=String(want||'').match(/v(\d+)$/);return !!(b&&w&&+b[1]<+w[1])} /* v1492 live v1481: index meta lagged main (served index older, main.js already v1481) so stale __badgeOlder1203 kept ⟳ beside the equal actual version forever; ⟳ only when actual BUILD < requested version, equal/newer never marked */function badgeText1481(f,avg,worst,ms,hz,ver){return 'FPS '+f+' ~'+avg+' \u2193'+worst+'\n'+(+ms||0).toFixed(1)+'ms \u2022 \u062a\u0648\u0627\u0646 '+(ms>0?Math.min(999,Math.round(1000/ms)):'\u2014')+' \u2022 \u0633\u0642\u0641 '+(hz||'\u2014')+' \u2022 '+ver}function snapHz1481(iv){if(!iv||iv.length<60)return 0;const mn=Math.min.apply(null,iv);for(const hz of[165,144,120,90,60,30]){const t=1000/hz;if(mn<t*.88)continue;let n=0;for(const v of iv)if(Math.abs(v-t)<=t*.10)n++;if(n>=iv.length*.4)return hz}return 0}function medianMs1481(win,raw){if(raw>0){win.push(raw);if(win.length>8)win.shift()}if(!win.length)return 0;const s=[...win].sort((a,b)=>a-b);return s[s.length>>1]}function smoothMs1481(prev,raw){if(!(raw>0))return prev||0;if(!(prev>0))return raw;const c=Math.max(prev*.7,Math.min(prev*1.4,raw));return prev*.88+c*.12} /* v1479 exact badge always visible two lines: visible FPS avg worst / frame-work ms, capacity headroom, display ceiling, version; fields never omitted, ceiling shows dash only until measured *//* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
 try{window.__boot1409=window.__boot1409||{};window.__boot1409.mainExecStartAt=Math.round(performance.now())}catch(_){}/* v1193 served BUILD is badged exactly; competing self-update reload deleted *//* exit entrance ring only, no door shape; building footprint solid, natural entrance step open; two contact shadows; NPC walks at a real 62px/s; old-video HUD minimap; FPS60 adaptive; 62px inset from every wall edge; v144 tap-to-move; tap target kept; tap-to-move eases into arrival; joystick overrides tap target; blocked: settle against wall; gate label above hero; v148 NPC scale harmonized; v148 cat scale harmonized; natural acceleration and braking; no instant start/stop jerk; frame blend removes popping; hip/shoulder sway; walk bob tied to real steps; dust only on a real footfall; facing hysteresis; smooth camera follow; keeper harmonious with furniture; guest strolls naturally; cats wander, pause, turn and step naturally; real online players in Ash City; 30s heartbeat, hidden tab silent; facing hysteresis: no mirror flicker; v152 calm breathing, feet planted; v152 slower with rest between strokes; v152 keeper calm, no ghost blend; v152 guest calm steps, no ghost blend; v152 calm quest marker; rescue a cat left on a roof edge; slide along building edges instead of climbing them; online players in regions; no world render behind login gate; near scan throttled; minimap plate/buildings/title cached */
 if(document.fonts&&document.fonts.load){document.fonts.load('800 25px Vazirmatn');document.fonts.load('900 34px Vazirmatn')}
@@ -847,7 +847,7 @@ knob.style.transform='translate(-50%,-50%)'}
 function clickMove1231(e,src1231){window.__inputGate1393();if(panelOpen||authOpen||battle)return false; /* v1398 click1398 live v1397 ground clicks no displacement: click path never healed stale panel/auth gates like keyboard, frame drain erased target */
 holdTarget={x:e.clientX,y:e.clientY}; /* v552 no click-move behind panel/auth/battle */
 const cam=camera(),r1180=cv.getBoundingClientRect();
-moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z);
+moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z);if(moveTarget)moveTarget._at1510=Date.now(); /* v1510 click timestamp: interior-entry poll must not clear a fresh click */
 window.__lastClick1231={src:src1231,x:e.clientX,y:e.clientY,tx:moveTarget&&moveTarget.x,ty:moveTarget&&moveTarget.y,heroX:hero.x,heroY:hero.y,scene}; /* v1231 live v1230 click ground no move, joystick works: click target recorded for live diagnosis */
 return true}
 cv.addEventListener('pointerdown',e=>clickMove1231(e,'canvas')); /* v1180 click from canvas rect, not window origin */
@@ -858,9 +858,28 @@ clickMove1231(e,'overlay:'+(t.id||t.tagName))});
 cv.addEventListener('pointermove',e=>{if(holdTarget&&!panelOpen&&!authOpen){holdTarget={x:e.clientX,y:e.clientY};
 const cam=camera(),r1180=cv.getBoundingClientRect();moveTarget=freeTarget552(cam.x+(e.clientX-r1180.left-r1180.width/2)/cam.z,cam.y+(e.clientY-r1180.top-r1180.height/2)/cam.z)}});
 addEventListener('pointerup',()=>holdTarget=null);addEventListener('pointercancel',()=>holdTarget=null); /* v1041 cancelled touch never leaves click routing in hold mode */
-function freeTarget552(px,py){if(!solidAt(px,py))return{x:px,y:py}; /* v1508 a free street point beside a building is the destination itself; the old rect test retargeted guild/pvp fronts to inn/ench entrances */ /* v716 click on a building body/roof goes to its measured entrance front, never inside/behind it */
+function freeTarget552(px,py){if(!window.__solidFoot1396(px,py))return{x:px,y:py}; /* v1510 footprint-free point is the destination itself (was centre-only: a click beside a stall/prop edge kept a footprint-solid target and click-walk wedged at the edge, live v1509 market) */ /* v1508 a free street point beside a building is the destination itself; the old rect test retargeted guild/pvp fronts to inn/ench entrances */ /* v716 click on a building body/roof goes to its measured entrance front, never inside/behind it */
 for(const b of placeBuildings()){const bw=b.w||300;if(px>b.x-bw/2&&px<b.x+bw/2&&py>b.y-300&&py<b.y+64){const ex=entranceX(b),ey=entranceY(b);for(const dy of[54,96,140,196])if(!solidAt(ex,ey+dy))return{x:ex,y:ey+dy};return{x:ex,y:ey+54}}}
-if(!window.__solidFoot1396(px,py))return{x:px,y:py};for(let r=24;r<=360;r+=24)for(let a=0;a<16;a++){const qx=px+Math.cos(a*Math.PI/8)*r,qy=py+Math.sin(a*Math.PI/8)*r;if(!window.__solidFoot1396(qx,qy))return{x:qx,y:qy}} /* v1398 click1398 footprint-free target */return{x:hero.x,y:hero.y}} /* v552 click into fountain/wall retargets nearest free ground */
+/* v1510 click inside/near a solid prop/stall resolves to the nearest
+   footprint-free edge point on the hero side, searching deep enough
+   for a whole stall (was r<=360 first-angle: deep clicks returned the
+   hero's own spot = no movement, or a far-side edge). */
+let _first1510=null,_tests1510=0;
+for(let r=16;r<=760;r+=16){const _cands1510=[];
+for(let a=0;a<24;a++){const qx=px+Math.cos(a*Math.PI/12)*r,qy=py+Math.sin(a*Math.PI/12)*r;
+if(!window.__solidFoot1396(qx,qy))_cands1510.push({x:qx,y:qy,d:dist(qx,qy,hero.x,hero.y)})}
+_cands1510.sort((a,b)=>a.d-b.d);
+for(const _c1510 of _cands1510){
+ if(!_first1510)_first1510=_c1510;
+ /* v1510 nearest edge can be a sealed pocket (far side of a stall
+    between two others): verify A* reachability from the hero and
+    keep searching outward for a reachable edge instead of wedging */
+ if(scene==='outside'||scene==='bossroom'||!window.__path1508||_tests1510>=12)
+   return{x:_c1510.x,y:_c1510.y};
+ _tests1510++;
+ try{if(window.__path1508(_c1510.x,_c1510.y,16,14))return{x:_c1510.x,y:_c1510.y}}catch(e){return{x:_c1510.x,y:_c1510.y}}
+}}
+return _first1510?{x:_first1510.x,y:_first1510.y}:{x:hero.x,y:hero.y}} /* v552 click into fountain/wall retargets nearest free ground */
 function insideWall(px,py){let inside=false;
 for(let i=0,j=WALL_POLY.length-1;i<WALL_POLY.length;j=i++){const xi=WALL_POLY[i][0],yi=WALL_POLY[i][1],xj=WALL_POLY[j][0],yj=WALL_POLY[j][1];
 if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}
@@ -909,7 +928,7 @@ window.__depen1393=function(px,py,dx,dy,solidFn){ /* v1393 keyboard1393+collisio
   const score=r-(m?56*((ex-px)*ux+(ey-py)*uy)/r:0)+(ey>py?0:6);
   if(score<bs){bs=score;best=[ex,ey]}}
  return best};
-window.__solidFoot1396=function(px,py){return solidAt(px,py)||solidAt(px-24,py)||solidAt(px+24,py)||solidAt(px,py-12)||solidAt(px,py+12)||solidAt(px-18,py-9)||solidAt(px+18,py-9)||solidAt(px-18,py+9)||solidAt(px+18,py+9) /* v1508 footprint = feet/ring width (44px ring): the v1471 68px probes sealed Ash City streets and wedged click-walk on every building corner; body still stops at visible bodies */}; /* v1398 collision1398 live v1397 hero on planter/pillar/arch/sack/crate/counter/wall: probes narrower than feet+ring */ /* v1396 collision1396 live v1395 ring floated on gate/crate/planter and hero stuck on pillar: centre-only probes let the 44px ring/feet enter visible bodies; hero footprint probes feet width/depth, depenetration exits the whole footprint */
+window.__solidFoot1396=function(px,py){return (window.__cityBody993&&window.__cityBody993(px,py))||solidAt(px,py)|| /* v1510 footprint truth includes the swept-movement building body (entrance notch kept inside cityBody993) */solidAt(px-24,py)||solidAt(px+24,py)||solidAt(px,py-12)||solidAt(px,py+12)||solidAt(px-18,py-9)||solidAt(px+18,py-9)||solidAt(px-18,py+9)||solidAt(px+18,py+9) /* v1508 footprint = feet/ring width (44px ring): the v1471 68px probes sealed Ash City streets and wedged click-walk on every building corner; body still stops at visible bodies */}; /* v1398 collision1398 live v1397 hero on planter/pillar/arch/sack/crate/counter/wall: probes narrower than feet+ring */ /* v1396 collision1396 live v1395 ring floated on gate/crate/planter and hero stuck on pillar: centre-only probes let the 44px ring/feet enter visible bodies; hero footprint probes feet width/depth, depenetration exits the whole footprint */
 const solidFoot1396=window.__solidFoot1396;
 window.__path1508=function(tx,ty,stepIn,inflateIn){ /* v1508 click routing root: sampled tangent routing oscillated south of the fountain forever and never reached north Ash City/guild/north gate (disposable proof 20s, dist 701); grid A* over the same footprint collision finds the real channels around fountain/buildings/props. Bounded scenes only; outside keeps sampled routing. */
  if(scene==='outside'||scene==='bossroom')return null;
@@ -917,12 +936,12 @@ window.__path1508=function(tx,ty,stepIn,inflateIn){ /* v1508 click routing root:
  if(scene==='in'){const z=indoorSize();x0=64;y0=292;x1=z.w-64;y1=1696}
  const step=stepIn||16,nx=Math.floor((x1-x0)/step)+1,ny=Math.floor((y1-y0)/step)+1;
  if(nx*ny>26000)return null;
- const _gk1508=scene+'|'+step+'|'+x0+'|'+y0;
+ const _gk1508=scene+'|'+(scene==='in'&&typeof curB!=='undefined'&&curB?curB.id:'')+'|'+step+'|'+x0+'|'+y0; /* v1510 grid key includes the interior: scene 'in' shared one cached grid across all buildings, guard/temple clicks routed on the market grid and cleared instantly in disposable proof */
  window.__grid1508=window.__grid1508||{};
  let _dist1508;
  const _gc1508=window.__grid1508[_gk1508];if(_gc1508&&performance.now()-_gc1508.at<8000)_dist1508=_gc1508.dist; /* v1508 one cached distance grid per scene (8s): every clearance is a threshold on it, so watchdog repaths never rebuild; NPC drift inside the TTL is handled by body collision + repath */
  else{const _solid1508=new Uint8Array(nx*ny);_dist1508=new Float32Array(nx*ny);
-  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;_solid1508[k]=solidAt(x0+i*step,y0+j*step)?1:0;_dist1508[k]=_solid1508[k]?0:1e9}
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;_solid1508[k]=(()=>{const _cx1510=x0+i*step,_cy1510=y0+j*step;return (window.__cityBody993&&window.__cityBody993(_cx1510,_cy1510))||solidAt(_cx1510,_cy1510)||solidAt(_cx1510-24,_cy1510)||solidAt(_cx1510+24,_cy1510)||solidAt(_cx1510,_cy1510-12)||solidAt(_cx1510,_cy1510+12)?1:0})() /* v1510 grid cells are footprint-free centres (was centre-only: low-clearance waypoints sat 18px from a stall, inside the footprint, and click-walk wedged on the corner); clearance below is only extra margin beyond the footprint */;_dist1508[k]=_solid1508[k]?0:1e9}
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(!_dist1508[k])continue;
    if(i>0)_dist1508[k]=Math.min(_dist1508[k],_dist1508[k-1]+1);
    if(j>0)_dist1508[k]=Math.min(_dist1508[k],_dist1508[k-nx]+1);
@@ -934,10 +953,10 @@ window.__path1508=function(tx,ty,stepIn,inflateIn){ /* v1508 click routing root:
    if(i<nx-1&&j<ny-1)_dist1508[k]=Math.min(_dist1508[k],_dist1508[k+nx+1]+1.414);
    if(i>0&&j<ny-1)_dist1508[k]=Math.min(_dist1508[k],_dist1508[k+nx-1]+1.414)} /* v1508 chamfer distance transform: clearance grids used to probe solidAt 5x per cell per clearance (130-220ms hitch per repath in disposable proof); one centre grid + distance thresholds routes mid-street at every clearance */
   window.__grid1508[_gk1508]={at:performance.now(),dist:_dist1508};for(const _k1508 in window.__grid1508)if(performance.now()-window.__grid1508[_k1508].at>=8000)delete window.__grid1508[_k1508]} /* v1508 per-key cache: step16/step12 grids must not evict each other on every repath */
- const _inf1508=(inflateIn||0)/step;
+ const _inf1508=(inflateIn||0)/step; /* v1510 clearance = extra margin beyond footprint cells; the earlier min-24+step clamp demanded 40px from every solid cell centre and sealed the market landing pocket (flowerpot/Darya gap 57px, Ren ring) so A* was null to everywhere and click-north cleared in 2s in disposable proof */
  const solid=k=>_dist1508[k]<=_inf1508;
  const cell=(px,py)=>[Math.max(0,Math.min(nx-1,Math.round((px-x0)/step))),Math.max(0,Math.min(ny-1,Math.round((py-y0)/step)))];
- const freeNear=(px,py)=>{const[ci,cj]=cell(px,py);for(let r=0;r<14;r++)for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(i<0||j<0||i>=nx||j>=ny)continue;if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r)continue;if(!solid(j*nx+i))return[i,j]}return null};
+ const freeNear=(px,py)=>{const[ci,cj]=cell(px,py);for(let r=0;r<44;r++) /* v1510 goal/start deep inside a stall or wedged pocket: r<14 cells (168px) returned null path and sampled routing wedged; nearest open cell now searched to ~528px */for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){if(i<0||j<0||i>=nx||j>=ny)continue;if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r)continue;if(!solid(j*nx+i))return[i,j]}return null};
  const start=freeNear(hero.x,hero.y),goal=freeNear(tx,ty);
  if(!start||!goal)return null;
  const si=start[1]*nx+start[0],gi=goal[1]*nx+goal[0];
@@ -967,7 +986,7 @@ window.__path1508=function(tx,ty,stepIn,inflateIn){ /* v1508 click routing root:
  const out=[];let ax=hero.x,ay=hero.y,idx=0;
  while(idx<pts.length){let far=idx;for(let q=Math.min(pts.length-1,idx+5);q>idx;q--)if(los(ax,ay,pts[q][0],pts[q][1])){far=q;break} /* v1508 dense waypoints: long smoothed legs cut building corners the body cannot pass */
   out.push({x:pts[far][0],y:pts[far][1]});ax=pts[far][0];ay=pts[far][1];idx=far+1}
- if(!solidAt(tx,ty))out.push({x:tx,y:ty});
+ if(!solidFoot1396(tx,ty))out.push({x:tx,y:ty}); /* v1510 final leg only to a footprint-free target, else end at the goal cell edge */
  return out};
 function moveHero(dt){let dx=joyVec.x,dy=joyVec.y;if(!dx&&!dy&&performance.now()<joyPulseUntil1126){dx=joyPulse1027.x;dy=joyPulse1027.y} /* v1027 short drag steps */ if(dx||dy)moveTarget=null;
 const kd=c=>keys[c]||(keyPulseSteps[c]||0)>0||performance.now()<(keyPulse[c]||0); /* v1235 sim-step tap pulse */
@@ -983,13 +1002,19 @@ if(!dx&&!dy&&moveTarget){const d=dist(hero.x,hero.y,moveTarget.x,moveTarget.y);
 if(d>6&&d<56&&!moveTarget.final&&moveTarget._p1508&&moveTarget._pi1508>=moveTarget._p1508.length-1){moveTarget=null;hero.stuckT=0} /* v1508 final waypoint beside an NPC/stall body: its edge is arrival */
 else if(d>6&&d<44&&!moveTarget.final&&hero.stuckT>.6){moveTarget=null;hero.stuckT=0} /* v1508 click target beside an NPC/stall body: standing at its edge is arrival, not a 30s wedge */
 else if(d>6){let _wp1508=null; /* v1508 follow A* waypoints; recompute on new target cell or when wedged */
- const _pk1508=scene+'|'+Math.round(moveTarget.x/48)+'|'+Math.round(moveTarget.y/48);
+ const _pk1508=scene+'|'+(scene==='in'&&curB?curB.id:'')+'|'+Math.round(moveTarget.x/48)+'|'+Math.round(moveTarget.y/48); /* v1510 path key per interior too */
  if(!moveTarget._p1508||moveTarget._pk1508!==_pk1508||(hero.stuckT>.6&&performance.now()-(moveTarget._pat1508||0)>1500)){
   if(!moveTarget._p1508||performance.now()-(moveTarget._pat1508||0)>400){
    try{const _seq1508=[30,22,14,0],_off1508=moveTarget._try1508||0;moveTarget._p1508=null;
-   for(let _q1508=0;_q1508<4&&!moveTarget._p1508;_q1508++){const _inf1508=_seq1508[(_off1508+_q1508)%4];moveTarget._p1508=window.__path1508(moveTarget.x,moveTarget.y,_inf1508?16:12,_inf1508)}}catch(e){moveTarget._p1508=null} /* v1508 wedge repath tries a different clearance instead of the same corner */ /* v1508 clearance first, then narrower grids for tight channels */
-   moveTarget._pi1508=0;moveTarget._pk1508=_pk1508;moveTarget._pat1508=performance.now();hero.stuckT=0}}
- if(moveTarget._p1508&&moveTarget._p1508.length){
+   for(let _q1508=0;_q1508<4&&!moveTarget._p1508;_q1508++){const _inf1508=_seq1508[(_off1508+_q1508)%4];moveTarget._p1508=window.__path1508(moveTarget.x,moveTarget.y,_inf1508?16:12,_inf1508)}
+   if(!moveTarget._p1508&&scene!=='outside'&&scene!=='bossroom'){ /* v1510 target in a sealed pocket (click resolved to the far edge of a stall): A* null at every clearance on a rebuilt grid means unreachable — stop instead of sampled-routing into the stall forever (25s wedge in proof); next click works at once */
+    if(performance.now()-(moveTarget._failAt1510||0)>400){ /* v1510 time-gated: path recomputes every frame while null, per-frame counting cleared valid clicks in ~100ms */
+     moveTarget._failAt1510=performance.now();
+     moveTarget._fail1510=(moveTarget._fail1510||0)+1;
+     if(window.__grid1508)for(const _k1510 in window.__grid1508)if(_k1510.startsWith(scene+'|'))delete window.__grid1508[_k1510];
+     if(moveTarget._fail1510>=6)moveTarget=null}}}catch(e){if(moveTarget)moveTarget._p1508=null} /* v1508 wedge repath tries a different clearance instead of the same corner */ /* v1508 clearance first, then narrower grids for tight channels */
+   if(moveTarget){moveTarget._pi1508=0;moveTarget._pk1508=_pk1508;moveTarget._pat1508=performance.now();hero.stuckT=0}}}
+ if(moveTarget&&moveTarget._p1508&&moveTarget._p1508.length){
   {const _cw1508=moveTarget._p1508[moveTarget._pi1508],_cd1508=dist(hero.x,hero.y,_cw1508.x,_cw1508.y);
    if(moveTarget._pw1508!==moveTarget._pi1508||_cd1508<(moveTarget._pd1508||1e9)-8){moveTarget._pw1508=moveTarget._pi1508;moveTarget._pd1508=_cd1508;moveTarget._pt1508=performance.now()}
    else if(performance.now()-(moveTarget._pt1508||0)>1800){ /* v1508 progress watchdog: corner oscillation counts as movement, so stuckT never fired and click-walk wedged for 30s; no real progress toward the waypoint means take the next one (or arrive at the final edge) */
@@ -1004,7 +1029,7 @@ else if(d>6){let _wp1508=null; /* v1508 follow A* waypoints; recompute on new ta
     if(solidFoot1396(hero.x+_rx1508*42,hero.y+_ry1508*42))continue;
     const _sc1508=_rx1508*dx+_ry1508*dy;if(_sc1508>_bs1508){_bs1508=_sc1508;_bb1508=[_rx1508,_ry1508]}}
    if(_bb1508){dx=_bb1508[0];dy=_bb1508[1]}}} /* v1508 slow into waypoint corners: full run speed overshot into building corners and wedged */
- else{dx=(moveTarget.x-hero.x)/d; /* v1398 click1398 old 18px dead zone */dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1);
+ else if(moveTarget){dx=(moveTarget.x-hero.x)/d; /* v1510 fail-clear above may null the target mid-frame */ /* v1398 click1398 old 18px dead zone */dy=(moveTarget.y-hero.y)/d;arrive=clamp(d/120,.28,1);
 const _rk1241=_frame919+'|'+Math.round(moveTarget.x/16)+'|'+Math.round(moveTarget.y/16)+'|'+Math.round(hero.x/48)+'|'+Math.round(hero.y/48);const _rc1241=frame._route1241;if(_rc1241&&_rc1241.k===_rk1241){dx=_rc1241.dx;dy=_rc1241.dy}else{const _blocked900=(rx,ry)=>[40,80,120].some(d=>solidFoot1396(hero.x+rx*d,hero.y+ry*d));if(_blocked900(dx,dy)){let best=null,bs=1e18; /* v900 sampled routing, no fence-corner cut */
 for(const a of[.45,-.45,.8,-.8,1.15,-1.15,1.55,-1.55,2,-2]){const c=Math.cos(a),sn=Math.sin(a),rx=dx*c-dy*sn,ry=dx*sn+dy*c;
 if(_blocked900(rx,ry))continue;

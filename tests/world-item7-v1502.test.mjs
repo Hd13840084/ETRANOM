@@ -3,8 +3,8 @@ const hud=fs.readFileSync('assets/portrait-body-hud-v1440.js','utf8'),
   trav=fs.readFileSync('assets/world-traversal-v1430.js','utf8'),
   main=fs.readFileSync('assets/main.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1509'"),'build v1502');
-assert(idx.includes('portrait-body-hud-v1440.js?v=1509'),'hud cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1510'"),'build v1502');
+assert(idx.includes('portrait-body-hud-v1440.js?v=1510'),'hud cache-bust');
 // fault: v1440 interior branch returned false without prevSolid,
 // killing v1430 settlement-interior prop collision (32 drawn props
 // walk-through). Fix restores only those props, exact v1430 ellipse.

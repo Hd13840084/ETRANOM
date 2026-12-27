@@ -2526,6 +2526,7 @@
     }
     return null;
   }
+  window.__cityBody993=cityBody993; /* v1510 click routing must see the same building-body truth as the swept movement: A* routed through the guard body west strip (solidAt entrance corridor said free, sweep said solid) and click-to-market wedged at 1124,1544 in disposable proof */
   let northGateLatch994=false;
   if(typeof moveHero==='function'){
     const prevMove980=moveHero;

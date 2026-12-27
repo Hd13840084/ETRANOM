@@ -376,7 +376,13 @@
     const isIn=typeof scene!=='undefined'&&scene==='in';
     if(isIn&&!wasIn871){
       enteredAt871=Date.now();
-      if(typeof moveTarget!=='undefined')moveTarget=null;
+      /* v1510 only the pre-entry entrance click is cleared: a fresh
+         click after entry (within this 600ms poll window) was being
+         erased, click-north inside a just-entered interior did
+         nothing in disposable proof */
+      if(typeof moveTarget!=='undefined'&&moveTarget&&
+         !(moveTarget._at1510&&Date.now()-moveTarget._at1510<900))
+        moveTarget=null;
       if(typeof near!=='undefined')near=null;
     }
     wasIn871=isIn;
