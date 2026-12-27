@@ -1,0 +1,43 @@
+import assert from 'node:assert';import fs from 'node:fs';import crypto from 'node:crypto';
+// Final city + 3 settlements + whole-game integration audit (Eron order:
+// finish these, integrate everything, then STOP before the 10 regions).
+const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),
+entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),
+gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8'),sw=fs.readFileSync('sw.js','utf8');
+assert(main.includes("BUILD='2026-12-28-etranom-v1592'"));
+// Ash City: exactly 11 buildings, 4 gates to outside + 3 settlements
+const ids=gd.match(/BUILDING_IDS := \[([^\]]+)\]/)[1].match(/"[^"]+"/g);
+assert.equal(ids.length,11,'11 city buildings');
+for(const g of ['"outside"','"grainfield"','"rootwood"','"ironhollow"'])
+  assert(gd.includes('['+g+','),'gate to '+g);
+assert(gd.includes('_apply_render_cap'),'FPS render cap');
+assert(gd.includes('pending_impulse'),'joystick short drag');
+// 3 settlements: 16 buildings total, day+night plates, every interior exists
+let settleBuildings=0;
+for(const sid of ['grainfield','rootwood','ironhollow']){
+  assert(main.includes(sid+':{name:'),'settlement '+sid);
+  assert(fs.existsSync('assets/settlements/'+sid+'.webp'),'day plate '+sid);
+  assert(fs.existsSync('assets/settlements/'+sid+'-night.webp'),'night plate '+sid);
+}
+const settleIds=[...main.matchAll(/id:'((?:grain|root|iron)-[a-z]+)'/g)].map(m=>m[1]);
+const uniq=[...new Set(settleIds)];
+assert.equal(uniq.length,16,'16 settlement buildings: '+uniq.join(','));
+for(const id of [...ids.map(s=>s.replaceAll('"','')),...uniq])
+  assert(fs.existsSync('assets/interiors/'+id+'.webp'),'interior exists '+id);
+// whole game integrated: HUD/buttons/panels above city, login/save intact
+for(const id of ['#status','#quick','#pot','#rt1255','#panelWrap','#placePill','#questTrack','#onlineBadge'])
+  assert(entry.includes(':not('+id+')'),'HUD over city '+id);
+assert(entry.includes('z-index:70')&&entry.includes('z-index:80'),'buttons+panels above city');
+assert(idx.includes('id="authGate"')&&idx.includes('id="createGate"'),'login/signup as before');
+// one-time download, entry never hangs, 100% shown
+assert(idx.includes('etranom-content-map-v1'),'single-copy stored game');
+assert(idx.includes('دانلود کامل شد: ۱۰۰٪'),'100 percent shown');
+assert(main.includes('__entryUnifiedTimeout1590'),'entry never waits forever');
+assert(sw.includes('k!==CONTENT1588'),'stored game never purged');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1592.json','utf8'));
+assert.equal(man.version,'v1592');assert.equal(man.count,man.files.length);
+for(const f of man.files){
+  const data=fs.readFileSync(f.u);
+  assert.equal(f.h,crypto.createHash('sha256').update(data).digest('hex').slice(0,16),'hash '+f.u);
+}
+console.log('city-settlements-complete-v1592 PASS city11 gates4 settlements16 interiors27 files',man.count);
