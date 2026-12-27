@@ -1,14 +1,14 @@
 import fs from 'node:fs';import assert from 'node:assert';
-// v1514 item2 live v1513 faults: badge wrapped a 3rd line over the orbs,
+// v1515 item2 live v1513 faults: badge wrapped a 3rd line over the orbs,
 // skill arc uneven with small buttons interleaved, potion/food square dark
 // tiles, cluster low contrast, place/online pills thin, camera pinned at
 // interior edge (hero at 1/3 width).
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1514');
+assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1515');
 const head=index.slice(0,index.indexOf('</head>'));
 const css=(head.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'';
-assert(css.includes('v1514 item2 live-fault fix'),'v1514 layer');
+assert(css.includes('v1515 item2 live-fault fix'),'v1515 layer');
 // badge: two exact lines, never wraps over orbs; width fits line 2
 assert(css.includes('white-space:pre!important'),'badge nowrap');
 for(const t of ['--badgeW:min(198px,49svw)','--badgeW:min(214px,34svw)','--badgeW:min(254px,36svw)',
@@ -50,4 +50,4 @@ assert(css.includes('brightness(1.18)'),'icon contrast');
 assert(css.includes('--feedLeft:50%;--feedT:translateX(-50%)'),'feed centre landscape');
 // camera interior overscroll centres hero near walls
 assert(main.includes("const pad=scene==='in'?110:36;"),'interior camera pad');
-console.log('hud-item2-v1514 PASS badge/orbs, exact arc, round consumables, camera centre');
+console.log('hud-item2-v1515 PASS badge/orbs, exact arc, round consumables, camera centre');

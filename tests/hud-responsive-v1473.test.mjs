@@ -3,10 +3,10 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1478');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1478');
-assert(index.includes('city-interiors-v848.js?v=1514'),'interiors v1473');
+assert(index.includes('portrait-body-hud-v1440.js?v=1515'),'hud module v1478');
+assert(index.includes('city-interiors-v848.js?v=1515'),'interiors v1473');
 let style=(index.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
  document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
@@ -19,7 +19,7 @@ for(const [w,h] of sizes){
  const m=ctx.__portraitBodyHud1440.hudModel(w,h);
  assert.deepEqual(m.overlaps,[],`${w}x${h} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} centre free`);
- assert(m.hudPct<37 /* v1514 readable pills/badge, model counts hidden pills */,`${w}x${h} hud footprint ${m.hudPct}`);
+ assert(m.hudPct<37 /* v1515 readable pills/badge, model counts hidden pills */,`${w}x${h} hud footprint ${m.hudPct}`);
  assert(m.mini<=148&&m.skill<=290,`${w}x${h} mini/skill bounded`);
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
 }

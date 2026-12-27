@@ -4,12 +4,12 @@ const main=fs.readFileSync('assets/main.js','utf8'),
   hud=fs.readFileSync('assets/portrait-body-hud-v1440.js','utf8'),
   ash=fs.readFileSync('assets/world-ash-v1392.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1509');
-assert(idx.includes('content="2026-12-27-etranom-v1514"'),'meta v1509');
-assert(idx.includes('assets/main.js?v=1514'),'main cache-bust');
-assert(idx.includes('assets/city-interiors-v848.js?v=1514'),'interiors cache-bust');
-assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1514'),'hud cache-bust');
-assert(idx.includes('assets/world-ash-v1392.js?v=1514'),'world-ash cache-bust');
+assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1509');
+assert(idx.includes('content="2026-12-27-etranom-v1515"'),'meta v1509');
+assert(idx.includes('assets/main.js?v=1515'),'main cache-bust');
+assert(idx.includes('assets/city-interiors-v848.js?v=1515'),'interiors cache-bust');
+assert(idx.includes('assets/portrait-body-hud-v1440.js?v=1515'),'hud cache-bust');
+assert(idx.includes('assets/world-ash-v1392.js?v=1515'),'world-ash cache-bust');
 // Spawn relocation is entry-only: it must never push the walking hero
 // south out of solid862 (Ren column / gate pillars / crate margin),
 // which sealed joystick north/east/west from the market landing and
@@ -17,7 +17,7 @@ assert(idx.includes('assets/world-ash-v1392.js?v=1514'),'world-ash cache-bust');
 assert(ci.includes('if(entered862===b.id)return;entered862=b.id;'),'ensureOpen entry-only');
 assert(!ci.includes('entered862===b.id&&!solid862'),'walking push gone');
 // Ren/Darya clear of the market landing/exit lane.
-assert(ci.includes('market:{keeper:[.55,.84]'),'Ren east of lane');
+assert(ci.includes('market:{keeper:[.55,.88]'),'Ren east of lane');
 assert(ci.includes('guest:[.42,.90]'),'Darya west of lane');
 // Interior movement collision uses the drawn keeper/guest bodies, not
 // the generic INDOOR spots (invisible walls, drawn NPCs walk-through).

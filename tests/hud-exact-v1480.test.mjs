@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1514'"),'build v1481');
-assert(index.includes('assets/main.js?v=1514'),'main v1481 (script+preload)');
+assert(main.includes("BUILD='2026-12-27-etranom-v1515'"),'build v1481');
+assert(index.includes('assets/main.js?v=1515'),'main v1481 (script+preload)');
 assert(!index.includes('assets/main.js?v=1478'),'stale main query gone');
-assert(index.includes('portrait-body-hud-v1440.js?v=1514'),'hud module v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1515'),'hud module v1481');
 // real snap/smooth/badge functions executed
 const src=main.match(/function badgeText1481[\s\S]*?function smoothMs1481\(prev,raw\)\{[^}]*\}/)[0];
 const {badgeText1481,snapHz1481,smoothMs1481}=vm.runInNewContext(src+';({badgeText1481,snapHz1481,smoothMs1481})');
@@ -42,7 +42,7 @@ for(const [w,h] of sizes){
  const sk=Object.entries(m.slots);
  for(let i=0;i<sk.length;i++)for(let j=i+1;j<sk.length;j++){
   const a=sk[i][1],b=sk[j][1];
-  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1514 circular buttons, clip-path touch */
+  assert(Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2)>=(a.w+b.w)/2-.5, /* v1515 circular buttons, clip-path touch */
    `${w}x${h} slots ${sk[i][0]}/${sk[j][0]} overlap`);}
  assert(m.slots.manual.w>m.slots.Q.w,'manual largest');
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);

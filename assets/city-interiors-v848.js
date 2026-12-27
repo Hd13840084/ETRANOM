@@ -21,13 +21,13 @@
     pvp:{keeper:[.50,.32],guest:[.40,.80],solids:[[.28,.06,.72,.24],[.02,.24,.24,.76],[.76,.24,.98,.76],[.04,.80,.36,.94],[.64,.80,.96,.94]]},
     stable:{keeper:[.50,.48],guest:[.50,.82],solids:[[.34,.02,.66,.15],[0,.18,.35,.86],[.65,.18,1,.86]]},
     smith:{keeper:[.38,.60],guest:[.52,.84],solids:[[.30,.03,.58,.30],[0,.30,.27,.78],[.66,.34,.98,.72],[.66,.78,.92,.96]]},
-    inn:{keeper:[.50,.80],guest:[.36,.68],solids:[[0,.02,1,.23],[.04,.28,.44,.56],[.58,.34,.97,.74],[.06,.76,.30,.94],[.72,.80,.96,.95]]},
-    alch:{keeper:[.52,.64],guest:[.36,.82],solids:[[0,.02,.29,.44],[.71,.02,1,.62],[.37,.23,.62,.44],[.07,.21,.33,.37],[.02,.58,.24,.84]]},
-    clinic:{keeper:[.50,.70],guest:[.38,.84],solids:[[0,.07,.42,.38],[.48,.03,.97,.24],[.62,.30,.93,.68],[0,.48,.29,.66],[.35,.50,.53,.64],[.56,.70,.64,.81]]}, /* v871 clinic plant pot solid */
+    inn:{keeper:[.62,.80] /* v1515 Ella east of exit lane */,guest:[.36,.68],solids:[[0,.02,1,.23],[.04,.28,.44,.56],[.58,.34,.97,.74],[.06,.76,.30,.94],[.72,.80,.96,.95]]},
+    alch:{keeper:[.64,.64] /* v1515 Liora east of exit lane */,guest:[.36,.82],solids:[[0,.02,.29,.44],[.71,.02,1,.62],[.37,.23,.62,.44],[.07,.21,.33,.37],[.02,.58,.24,.84]]},
+    clinic:{keeper:[.38,.70] /* v1515 Nara west of exit lane */,guest:[.38,.84],solids:[[0,.07,.42,.38],[.48,.03,.97,.24],[.62,.30,.93,.68],[0,.48,.29,.66],[.35,.50,.53,.64],[.56,.70,.64,.81]]}, /* v871 clinic plant pot solid */
     ench:{keeper:[.50,.34],guest:[.40,.80],solids:[[.29,.09,.71,.28],[0,.04,.23,.56],[.77,.04,1,.56],[.05,.62,.29,.83],[.71,.62,.95,.83]]},
     temple:{keeper:[.50,.40],guest:[.40,.80],solids:[[.35,.03,.65,.30],[0,.24,.29,.86],[.71,.24,1,.86]]},
-    guard:{keeper:[.50,.72],guest:[.36,.84],solids:[[0,.04,.31,.48],[.65,.15,.98,.44],[.37,.50,.63,.68],[.70,.62,.98,.86],[0,.78,.29,.96]]},
-    market:{keeper:[.55,.84] /* v1509 Ren east of the exit/landing lane: keeper column x704 sealed joystick-north from the landing */ /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.42,.90] /* v1509 Darya west clear of the landing lane */ /* v1382 darya1382 live v1381 on arch/door edge: centre-south open floor */ /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.17,.04,.44,.29],[.015,.10,.215,.38],[.68,.08,.94,.37],[0,.36,.23,.60],[.16,.57,.26,.66],[.16,.33,.44,.57],[.40,.27,.615,.43],[.69,.33,1,.61],[0,.58,.26,.87],[.315,.52,.635,.81],[.71,.58,1,.88],[.28,.86,.355,.96],[.64,.87,.72,.95]] /* v1510 market stalls re-measured from the plate (NW blue, W fruit, NE green, bakery+crates, yellow, scales table, meat, teal, centre fruit, SE blue, gate flowerpots/crates): old 5 coarse rects + .055 margin sealed the room band-to-band, so they could never be movement collision; these keep west/east aisles footprint-wide */}};
+    guard:{keeper:[.62,.72] /* v1515 Arden east of exit carpet, lane clear */,guest:[.36,.84],solids:[[0,.04,.31,.48],[.65,.15,.98,.44],[.37,.50,.63,.68],[.70,.62,.98,.86],[0,.78,.29,.96]]},
+    market:{keeper:[.55,.88] /* v1515 Ren south: path south of centre stall open, lane centre clear */ /* v1509 Ren east of the exit/landing lane: keeper column x704 sealed joystick-north from the landing */ /* v1367 ren-frame1367 live v1366 Ren top clipped: keeper south in frame, label margin below */,guest:[.42,.90] /* v1509 Darya west clear of the landing lane */ /* v1382 darya1382 live v1381 on arch/door edge: centre-south open floor */ /* v1380 darya1380 live v1379 guest on crate edge: east/south onto open floor */ /* v1368 darya-frame1368 live v1367 Darya label top-left covering FPS: guest east/south, label centred below HUD */ /* v1363 darya-frame1363 live v1362 Darya half-cut no label: guest north/east in frame, label above head inside view */ /* v1362 darya-frame1362 */ /* v1332 Darya grounded1332: guest feet on open floor south of crates, never floating on crates */,solids:[[.17,.04,.44,.29],[.015,.10,.215,.38],[.68,.08,.94,.37],[0,.36,.23,.60],[.16,.57,.26,.66],[.16,.33,.44,.57],[.40,.27,.615,.43],[.69,.33,1,.61],[0,.58,.26,.87],[.315,.52,.635,.81],[.71,.58,1,.88],[.28,.86,.355,.96],[.64,.87,.72,.95]] /* v1510 market stalls re-measured from the plate (NW blue, W fruit, NE green, bakery+crates, yellow, scales table, meat, teal, centre fruit, SE blue, gate flowerpots/crates): old 5 coarse rects + .055 margin sealed the room band-to-band, so they could never be movement collision; these keep west/east aisles footprint-wide */}};
   const px862=u=>u*1408,py862=v=>v*1760;
   const layoutCache862={};
   /* v1397 interiors section (approved 2026-12-26 13:54): separate
@@ -112,8 +112,15 @@
       if(u>r[0]&&u<r[2]&&v>r[1]&&v<r[3]+.006)return true;
     }
     for(const pr of PROPS1397[(b||curB).id]||[]){
-      const ex=(px-pr[1])/(pr[4]+10),ey=(py-pr[2])/(pr[5]+8); /* v1510 prop ellipse = visible body, footprint probes add feet (was +26/+14 double-count) */
-      if(ex*ex+ey*ey<1)return true} /* v1397 exact ellipse = visible prop body + feet */
+      /* v1515 live guardhouse hero stood ON crate/fence: base ellipse ry15
+         left drawn body (h~81-105) walkable. Tall ellipse over drawn body;
+         market props sit on plate crates already solid, keep base ellipse
+         so aisle mouths stay open (v1510). */
+      const sp=SPR1397[pr[0]],ph=sp?pr[3]*sp[3]/sp[2]:40;
+      const tall=(b||curB).id!=='market';
+      const cy=tall?pr[2]-ph*.30:pr[2],ry=tall?(pr[5]+8)+ph*.28:pr[5]+8;
+      const ex=(px-pr[1])/(pr[4]+10),ey=(py-cy)/ry;
+      if(ex*ex+ey*ey<1)return true}
     if(furn1510)return false;
     const g=guestPos862(b||curB);
     return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
@@ -153,7 +160,7 @@
       x.restore()}
     if(vb.x0<0){const sw=Math.min(560,-vb.x0);
       x.save();x.translate(0,0);x.scale(-1,1);
-      x.drawImage(im,0,iy0*ky,sw*kx,(iy1-iy0)*ky,-sw,iy0,sw,iy1-iy0);
+      x.drawImage(im,0,iy0*ky,sw*kx,(iy1-iy0)*ky,0,iy0,sw,iy1-iy0); /* v1515 left mirror dest -sw flipped onto plate 0..sw = repeated seam strip; dest 0 flips to -sw..0 */
       x.restore()}
     if(vb.x1>z.w){const sw=Math.min(560,vb.x1-z.w);
       x.save();x.translate(z.w*2,0);x.scale(-1,1);

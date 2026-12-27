@@ -5,9 +5,9 @@ const main=fs.readFileSync('assets/main.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const drain=fs.readFileSync('assets/sign-out-drain-v300.js','utf8');
 // version pinned everywhere
-assert.match(idx,/2026-12-27-etranom-v1514/);
-assert.match(main,/BUILD='2026-12-27-etranom-v1514'/);
-assert.match(idx,/assets\/main\.js\?v=1514/);
+assert.match(idx,/2026-12-27-etranom-v1515/);
+assert.match(main,/BUILD='2026-12-27-etranom-v1515'/);
+assert.match(idx,/assets\/main\.js\?v=1515/);
 // loader backpressure: bounded pool/window, 3ms slices, FPS pause
 assert.match(idx,/pool:3,fetchWindow:24/);
 assert.match(idx,/nextFetch>=executed1511\+24/);
@@ -15,7 +15,7 @@ assert.match(idx,/for\(let k=0;k<3;k\+\+\)pool\.push\(fetchOne\(\)\)/);
 assert.match(idx,/_fps1511<30\|\|_gap1511>50\)\?50:0/);
 assert.doesNotMatch(idx,/for\(let k=0;k<12;k\+\+\)pool\.push/);
 // main retry: same build only, hang watchdog, authReady verify
-assert.match(idx,/assets\/main\.js\?v=1514&cb=/);
+assert.match(idx,/assets\/main\.js\?v=1515&cb=/);
 assert.doesNotMatch(idx,/main\.js\?v=147[01]/);
 assert.match(idx,/setTimeout\(\(\)=>\{if\(!window\.__authReady1098&&!window\.__entered1272\)window\.__mainRetry1416\(\)\},7000\)/);
 // boot release frees buttons; relogin opens real gate/password
@@ -34,7 +34,7 @@ assert.match(main,/entry timeout/);
 assert.match(main,/window\.__entered1272=false;window\.__accountPending1033=null/);
 assert.match(drain,/serverWritesBlocked300=false;\s+hardBlock300=false;/);
 // service worker: new cache, no precache-all, main network-first
-assert.match(sw,/etranom-assets-v1514/);
+assert.match(sw,/etranom-assets-v1515/);
 assert.match(sw,/no precache-all/);
 assert.doesNotMatch(sw,/180000/);
 assert.match(sw,/main is network-first/);
