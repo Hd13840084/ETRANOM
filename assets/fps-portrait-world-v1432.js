@@ -52,13 +52,21 @@
     outside:{kind:'leaf',n:9,color:'rgba(190,225,150,.7)'},
     sky:{kind:'mote',n:12,color:'rgba(210,225,255,.7)'}
   };
+  const REGIONAMB1518=[ /* v1518 ash, spores, snow, salt, sand, glow-spores, dust, embers, ice, star-ash */
+    {kind:'mote',n:12,color:'rgba(255,170,90,.75)'},{kind:'firefly',n:12,color:'rgba(150,255,190,.7)'},
+    {kind:'mote',n:12,color:'rgba(230,245,255,.85)'},{kind:'mote',n:11,color:'rgba(200,235,255,.7)'},
+    {kind:'mote',n:11,color:'rgba(255,225,160,.7)'},{kind:'firefly',n:13,color:'rgba(140,255,220,.85)'},
+    {kind:'mote',n:10,color:'rgba(220,205,170,.65)'},{kind:'firefly',n:13,color:'rgba(255,120,60,.85)'},
+    {kind:'mote',n:12,color:'rgba(210,240,255,.9)'},{kind:'firefly',n:13,color:'rgba(255,215,130,.9)'}];
   function sectionFor(){
     if(typeof scene==='undefined')return null;
     if(scene==='city')return SECTIONS.city;
     if(scene==='in')return SECTIONS.in;
     if(scene==='outside')return SECTIONS.outside;
     if(scene==='sky')return SECTIONS.sky;
-    if(/^z\d+_\d+$/.test(scene)||/^r\d+$/.test(scene))return SECTIONS.region;
+    const _rz=/^z(\d+)_\d+$/.exec(scene); /* v1518 each danger region own living ambience */
+    if(_rz)return REGIONAMB1518[Math.min(10,Math.max(1,+_rz[1]))-1];
+    if(/^r\d+$/.test(scene))return SECTIONS.region;
     return SECTIONS.settlement;
   }
   const sprite1433={};
@@ -103,7 +111,8 @@
     return true;
   }
   const wrapped={city:wrap('drawCity'),settlement:wrap('drawSettlement'),
-    region:wrap('drawRegionScene'),outside:wrap('drawOutside')};
+    region:wrap('drawRegionScene'),outside:wrap('drawOutside'),
+    sky:wrap('drawSky1233')}; /* v1518 sky ambience was never wrapped */
   const prevInterior=(typeof drawInterior==='function')?drawInterior:null;
   if(prevInterior)drawInterior=function(){
     const r=prevInterior.apply(this,arguments);
