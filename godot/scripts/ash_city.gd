@@ -21,48 +21,44 @@ var DOOR_GLOW := preload("res://assets/city1595/door_glow.png")
 
 # entity, x, y, base_y(depth)
 const ENTITIES := [
-	["spire_r", 2344, 0, 688], ["gate_n", 1864, 68, 452],
-	["spire_l", 1444, 28, 788], ["castle", 3264, 412, 816],
-	["smith", 896, 224, 736], ["market", 2340, 612, 1012],
-	["inn", 1032, 688, 1024], ["alch", 544, 568, 1076],
-	["fountain", 1860, 744, 1096], ["gate_w", 316, 780, 1124],
-	["gate_e", 3700, 776, 1128], ["bridge_u", 2720, 900, 1184],
-	["bridge_l", 2764, 1096, 1404], ["guard", 3280, 744, 1432],
-	["guild", 1280, 848, 1456], ["temple", 2300, 1088, 1504],
-	["pinkhouse", 740, 1268, 1568], ["stable", 2080, 1408, 1736],
-	["pvp", 2856, 1432, 1788], ["clinic", 848, 1508, 1808],
-	["wall_sw", 120, 1400, 2304], ["wall_se", 2390, 1120, 2304],
-	["gate_s", 1716, 1824, 2304],
+	["ench", 1390, 30, 770], ["gate_n", 1750, 80, 460],
+	["alch", 990, 100, 620], ["temple", 2250, 250, 670],
+	["guard", 2750, 60, 760], ["market", 3230, 380, 780],
+	["guild", 590, 400, 870], ["fountain", 1850, 720, 1080],
+	["gate_w", 160, 740, 1140], ["gate_e", 3670, 710, 1130],
+	["bridge", 2630, 850, 1170], ["inn", 330, 970, 1410],
+	["clinic", 1230, 990, 1390], ["pvp", 3250, 900, 1400],
+	["stable", 2110, 1020, 1700], ["smith", 770, 1310, 1790],
+	["wall_sw", 0, 1280, 2304], ["wall_se", 2048, 1280, 2304],
+	["gate_s", 1690, 1680, 2304],
 ]
 # fa name, entity, npc sprite, npc name, door, footprint rect
 const BUILDINGS := [
-	["آهنگری برام", "smith", "bram", "برام", Vector2(984, 676), Rect2(904, 536, 496, 184)],
-	["کیمیاگری لیورا", "alch", "liora", "لیورا", Vector2(784, 1010), Rect2(564, 860, 384, 200)],
-	["مسافرخانه الا", "inn", "ella", "الا", Vector2(1200, 984), Rect2(1048, 840, 300, 172)],
-	["انجمن ماجراجویان", "guild", "toren", "تورن", Vector2(1484, 1384), Rect2(1296, 1200, 376, 236)],
-	["بازار رن", "market", "ren", "رن", Vector2(2496, 956), Rect2(2352, 820, 372, 180)],
-	["معبد آتش سنا", "temple", "sena", "سنا", Vector2(2456, 1424), Rect2(2316, 1300, 416, 188)],
-	["درمانگاه نارا", "clinic", "nara", "نارا", Vector2(944, 1756), Rect2(856, 1640, 184, 160)],
-	["اصطبل میرا", "stable", "mira", "میرا", Vector2(2224, 1684), Rect2(2092, 1552, 332, 176)],
-	["تالار نبرد", "pvp", "arena_master", "کای", Vector2(2976, 1716), Rect2(2872, 1584, 392, 192)],
-	["نگهبانی آردن", "guard", "arden", "آردن", Vector2(3456, 1364), Rect2(3296, 1180, 392, 236)],
-	["افسونگر آمون", "castle", "amon", "آمون", Vector2(3396, 764), Rect2(3276, 632, 296, 176)],
+	["آهنگری برام", "smith", "bram", "برام", Vector2(1010, 1670), Rect2(800, 1450, 380, 210)],
+	["کیمیاگری لیورا", "alch", "liora", "لیورا", Vector2(1220, 590), Rect2(1040, 420, 400, 180)],
+	["مسافرخانه الا", "inn", "ella", "الا", Vector2(590, 1330), Rect2(360, 1120, 380, 200)],
+	["انجمن ماجراجویان", "guild", "toren", "تورن", Vector2(890, 840), Rect2(620, 620, 520, 220)],
+	["بازار رن", "market", "ren", "رن", Vector2(3450, 730), Rect2(3260, 560, 380, 170)],
+	["معبد آتش سنا", "temple", "sena", "سنا", Vector2(2480, 640), Rect2(2280, 470, 400, 180)],
+	["درمانگاه نارا", "clinic", "nara", "نارا", Vector2(1450, 1320), Rect2(1260, 1140, 420, 180)],
+	["اصطبل میرا", "stable", "mira", "میرا", Vector2(2270, 1510), Rect2(2140, 1240, 620, 260)],
+	["تالار نبرد", "pvp", "arena_master", "کای", Vector2(3490, 1260), Rect2(3280, 1080, 600, 200)],
+	["نگهبانی آردن", "guard", "arden", "آردن", Vector2(2910, 670), Rect2(2780, 470, 460, 210)],
+	["افسونگر آمون", "ench", "amon", "آمون", Vector2(1510, 730), Rect2(1410, 560, 200, 190)],
 ]
 const EXTRA_FOOT := [
-	Rect2(1872, 940, 264, 148), Rect2(756, 1412, 280, 148),
-	Rect2(1452, 600, 144, 176), Rect2(2352, 504, 144, 172),
+	Rect2(1880, 900, 340, 150),
 ]
 const LAMPS := [
-	Vector2(1910, 560), Vector2(2190, 560), Vector2(1880, 820), Vector2(2220, 820),
-	Vector2(1760, 1020), Vector2(2340, 1020), Vector2(1900, 1240), Vector2(2200, 1240),
-	Vector2(1920, 1560), Vector2(2180, 1560), Vector2(1940, 1900), Vector2(2160, 1900),
-	Vector2(760, 1120), Vector2(1340, 1120), Vector2(2780, 1120), Vector2(3360, 1120),
-	Vector2(1080, 1560), Vector2(3000, 1560),
+	Vector2(1960, 560), Vector2(2140, 560), Vector2(1960, 820), Vector2(2140, 820),
+	Vector2(1840, 1080), Vector2(2260, 1080), Vector2(1960, 1400), Vector2(2140, 1400),
+	Vector2(1960, 1720), Vector2(2140, 1720), Vector2(900, 1040), Vector2(1500, 1040),
+	Vector2(2600, 1040), Vector2(3200, 1040), Vector2(1100, 1500), Vector2(3000, 1500),
 ]
 const RIVER := [
-	Vector2(3380, 430), Vector2(3160, 560), Vector2(2960, 680), Vector2(3020, 900),
-	Vector2(3260, 1080), Vector2(3180, 1300), Vector2(3360, 1560), Vector2(3680, 1720),
-	Vector2(3920, 1900),
+	Vector2(3260, 600), Vector2(3000, 860), Vector2(2860, 1080),
+	Vector2(3000, 1300), Vector2(3240, 1520), Vector2(3500, 1720),
+	Vector2(3800, 1920),
 ]
 
 var hero: Node2D
@@ -113,22 +109,22 @@ var transitioning := false
 var interact_btn: Button
 const BUILDING_IDS := ["smith", "alch", "inn", "guild", "market", "temple", "clinic", "stable", "pvp", "guard", "ench"]
 const GATE_POINTS := [
-	["outside", Vector2(2048, 400), 10240.0, 7600.0],
-	["grainfield", Vector2(2048, 1960), 1024.0, 1700.0],
-	["rootwood", Vector2(470, 1060), 1900.0, 1040.0],
-	["ironhollow", Vector2(3780, 1060), 150.0, 1040.0],
+	["outside", Vector2(2048, 380), 10240.0, 7600.0],
+	["grainfield", Vector2(2048, 2020), 1024.0, 1700.0],
+	["rootwood", Vector2(400, 1040), 1900.0, 1040.0],
+	["ironhollow", Vector2(3800, 1040), 150.0, 1040.0],
 ]
 const DAY_LENGTH_SEC := 600.0
 # hour, canvas colour, env brightness, env saturation, glow, person lift
 const DAY_KEYS := [
-	[0.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
-	[4.5, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
-	[6.0, Color(1.10, 1.00, 1.04), 1.03, 0.98, 1.05, 1.14],
-	[8.0, Color(1.18, 1.17, 1.14), 1.06, 0.98, 0.55, 1.32],
-	[16.5, Color(1.18, 1.17, 1.14), 1.06, 0.98, 0.55, 1.32],
-	[18.5, Color(1.16, 0.99, 0.87), 1.03, 1.02, 1.05, 1.18],
-	[20.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
-	[24.0, Color(0.99, 0.99, 1.0), 1.0, 0.94, 1.55, 1.0],
+	[0.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
+	[4.5, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
+	[6.0, Color(1.08, 0.92, 0.98), 0.98, 1.02, 1.15, 1.22],
+	[8.0, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
+	[16.5, Color(1.10, 1.09, 1.06), 1.04, 1.00, 0.55, 1.32],
+	[18.5, Color(1.14, 0.88, 0.78), 0.97, 1.05, 1.20, 1.20],
+	[20.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
+	[24.0, Color(0.60, 0.56, 0.80), 0.82, 1.06, 1.85, 1.12],
 ]
 
 func _label(parent: Node, text: String, pos: Vector2, size: int) -> Label:
@@ -212,7 +208,7 @@ func _ready() -> void:
 	_apply_day_cycle()
 	# Exact reference ground, split only as shared-texture regions for
 	# camera culling. Pixels, grass and layout are unchanged.
-	var ground_tex: Texture2D = load("res://assets/city1597/ground.webp")
+	var ground_tex: Texture2D = load("res://assets/city1598/ground.webp")
 	for ty in range(4):
 		for tx in range(8):
 			var tile := Sprite2D.new()
@@ -227,7 +223,7 @@ func _ready() -> void:
 			cullables.append([tile, Rect2(tile.position, Vector2(512, 576))])
 	for e in ENTITIES:
 		var sp := Sprite2D.new()
-		sp.texture = load("res://assets/city1597/" + e[0] + ".webp")
+		sp.texture = load("res://assets/city1598/" + e[0] + ".webp")
 		sp.centered = false
 		sp.position = Vector2(e[1], e[2])
 		sp.z_index = int(e[3])
@@ -257,7 +253,7 @@ func _ready() -> void:
 		add_child(dg)
 		door_glows.append([dg, door])
 	# hero on the avenue south of the fountain
-	hero = _person("hero", Vector2(2048, 1340), 150.0)
+	hero = _person("hero", Vector2(2048, 1280), 150.0)
 	hero_sprite = hero.get_meta("sprite")
 	hero_shadow = hero.get_meta("shadow")
 	var hl := _label(hero, "ارون", Vector2(0, -174), 33)
@@ -305,7 +301,7 @@ func _ready() -> void:
 		g.modulate = Color(0.6, 0.9, 1, 0.8)
 		add_child(g)
 		spray.append([g, rng.randf(), rng.randf_range(-46, 46)])
-	_build_identity()
+	# Approved design already carries exterior identity signs; no duplicate plaques.
 	_build_living_extras()
 	_build_hud()
 	_update_culling()
@@ -434,7 +430,7 @@ func _build_identity() -> void:
 
 func _build_living_extras() -> void:
 	# Chimney smoke rising from smithy, inn, market, stable and clinic.
-	for anchor in [Vector2(1010, 300), Vector2(1170, 760), Vector2(2550, 690), Vector2(2260, 1470), Vector2(940, 1580), Vector2(3380, 820)]:
+	for anchor in [Vector2(910, 1300), Vector2(520, 1010), Vector2(3380, 420), Vector2(2500, 1080), Vector2(1380, 1030), Vector2(2980, 180)]:
 		for i in range(3):
 			var g := _ambient_sprite(SMOKE, anchor, 0.34, 3300, Color(0.82, 0.78, 0.95, 0.34))
 			smokes.append([g, anchor, rng.randf(), rng.randf_range(0.75, 1.15)])
@@ -453,21 +449,21 @@ func _build_living_extras() -> void:
 		var g := _ambient_sprite(LEAF, Vector2(rng.randf_range(260, W - 260), rng.randf_range(220, H - 220)), rng.randf_range(0.24, 0.40), 3320, Color(0.9, 1, 0.92, 0.88))
 		leaves.append([g, rng.randf_range(0.7, 1.35), rng.randf() * TAU])
 	# Fountain and river ripples.
-	for anchor in [Vector2(2000, 1015), Vector2(3160, 620), Vector2(3220, 1160), Vector2(3480, 1640)]:
+	for anchor in [Vector2(2048, 980), Vector2(3020, 900), Vector2(3120, 1400), Vector2(3560, 1780)]:
 		for i in range(3):
 			var g := _ambient_sprite(RIPPLE, anchor, 0.45, 3150, Color(0.65, 0.9, 1, 0.45))
 			ripples.append([g, anchor, rng.randf()])
 	# Crystal and window light breathing without changing the reference art.
-	for anchor in [Vector2(1484, 1040), Vector2(1524, 420), Vector2(2424, 380), Vector2(2048, 250), Vector2(2048, 1940), Vector2(760, 820), Vector2(3400, 900)]:
+	for anchor in [Vector2(1510, 420), Vector2(2048, 180), Vector2(2048, 1900), Vector2(400, 900), Vector2(3800, 900), Vector2(2480, 420)]:
 		var g := _ambient_sprite(GLOW, anchor, 0.85, 3250, Color(0.72, 0.45, 1, 0.28))
 		crystal_glows.append(g)
 
 	# Exact warm/crystal light anchors measured from Eron's reference with
 	# NumPy + SciPy; small additive-looking glows, reference art unchanged.
-	for anchor in [[2214, 2064], [1872, 2066], [1390, 846], [2216, 312], [1038, 856], [1362, 652], [2880, 1686], [2184, 686], [1854, 192], [508, 994], [332, 1058], [2536, 1628], [1910, 684], [2770, 674], [1212, 960], [1786, 1908], [3770, 992], [2394, 1680], [2780, 1100], [1562, 672], [2544, 1454], [3228, 972], [2320, 1338], [2978, 172]]:
+	for anchor in [[1960,560],[2140,560],[900,840],[3450,650],[1010,1560],[2270,1400],[2910,600],[590,1240],[1450,1240],[3490,1180]]:
 		var g := _ambient_sprite(GLOW, Vector2(anchor[0], anchor[1]), 0.48, 3240, Color(1, 0.72, 0.36, 0.20))
 		crystal_glows.append(g)
-	for anchor in [[2200, 1374], [1280, 1182], [1630, 1424], [1314, 1690], [1346, 1402], [3962, 960], [3770, 882], [496, 880], [1320, 2116], [1244, 142], [422, 426], [2988, 74], [1412, 668], [1678, 1232], [1608, 124], [1846, 1198], [318, 962], [3756, 118]]:
+	for anchor in [[1510,300],[2048,150],[2048,1960],[400,860],[3800,860],[1220,300]]:
 		var g := _ambient_sprite(GLOW, Vector2(anchor[0], anchor[1]), 0.58, 3245, Color(0.72, 0.45, 1, 0.20))
 		crystal_glows.append(g)
 
@@ -595,7 +591,7 @@ func _build_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1574'},location.origin)}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1575'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -652,17 +648,17 @@ func _collide(feet: Vector2) -> Vector2:
 			else:
 				feet.y = r.position.y + r.size.y + 2.0
 	# River is solid except on the two bridge decks.
-	var on_bridge := Rect2(2760, 955, 455, 125).has_point(feet) or Rect2(2805, 1155, 455, 125).has_point(feet)
+	var on_bridge := Rect2(2620, 930, 560, 170).has_point(feet)
 	if not on_bridge:
 		for i in range(RIVER.size() - 1):
 			if _segment_distance(feet, RIVER[i], RIVER[i + 1]) < 72.0:
 				feet = hero.position
 				break
 	# Fountain basin ellipse; the path around it stays open.
-	var fd := Vector2((feet.x - 2000.0) / 150.0, (feet.y - 1015.0) / 82.0)
+	var fd := Vector2((feet.x - 2048.0) / 160.0, (feet.y - 980.0) / 86.0)
 	if fd.length() < 1.0:
 		var fn := fd.normalized() if fd.length() > 0.001 else Vector2.DOWN
-		feet = Vector2(2000, 1015) + Vector2(fn.x * 150.0, fn.y * 82.0)
+		feet = Vector2(2048, 980) + Vector2(fn.x * 160.0, fn.y * 86.0)
 	# Keeper NPCs are solid bodies, with room to pass beside them.
 	for item in npcs:
 		var npc: Node2D = item[0]
@@ -767,7 +763,7 @@ func _process(delta: float) -> void:
 		for item in spray:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.55, 1.0)
-			g.position = Vector2(2000.0 + float(item[2]) * t, 905.0 - sin(t * PI) * 210.0)
+			g.position = Vector2(2048.0 + float(item[2]) * t, 880.0 - sin(t * PI) * 210.0)
 			g.modulate.a = 0.85 * (1.0 - t)
 		# Deeper living city: smoke, birds, butterflies, leaves, ripples, crystals.
 		var view := _view_rect()

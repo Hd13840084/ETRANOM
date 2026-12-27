@@ -2,10 +2,10 @@ extends Node2D
 ## Minimap: wall, river, bridges, fountain, gates, 11 numbered buildings,
 ## live hero + direction. Click/tap toggles a larger readable version.
 const DOTS := [
-	Vector2(0.240, 0.293), Vector2(0.191, 0.438), Vector2(0.293, 0.427),
-	Vector2(0.362, 0.600), Vector2(0.609, 0.415), Vector2(0.600, 0.618),
-	Vector2(0.230, 0.762), Vector2(0.543, 0.731), Vector2(0.727, 0.745),
-	Vector2(0.844, 0.592), Vector2(0.829, 0.332),
+	Vector2(0.238, 0.677), Vector2(0.300, 0.156), Vector2(0.143, 0.512),
+	Vector2(0.213, 0.286), Vector2(0.836, 0.247), Vector2(0.600, 0.208),
+	Vector2(0.357, 0.521), Vector2(0.604, 0.590), Vector2(0.861, 0.495),
+	Vector2(0.736, 0.173), Vector2(0.368, 0.260),
 ]
 const NAMES := ["آهنگری", "کیمیاگری", "مسافرخانه", "انجمن", "بازار", "معبد", "درمانگاه", "اصطبل", "تالار نبرد", "نگهبانی", "افسونگر"]
 var hero_frac := Vector2(0.5, 0.58)

@@ -5,7 +5,7 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0;
+  var loadStart=Date.now(), retries=0, citySince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1574';
+    frame.src='/godot-city/?v=1575';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -49,6 +49,17 @@
       var pr=d.getElementById('status-progress');
       if(pr&&pr.max>0){ var pct=Math.min(100,Math.round(pr.value/pr.max*100));
         if(pct!==progressPct){progressPct=pct;lastProgressAt=Date.now();}
+      }
+      /* v1575 ROOT of the 579s stuck cover: download reached 100% but
+         the Godot ready postMessage never arrived, so the overlay
+         waited forever on a signal that was not coming. The iframe
+         document itself is the proof: progress complete + canvas
+         present + engine status hidden means the city is running.
+         Force-ready after 4s at 100% even if every signal is lost. */
+      var st=d.getElementById('status');
+      var canvas=d.querySelector('canvas');
+      if(progressPct>=100&&canvas){ if(!fullAt)fullAt=Date.now();
+        if((st&&(st.style.display==='none'||st.offsetParent===null))||Date.now()-fullAt>4000){ready=true;retries=0;}
       }
       var notice=d.getElementById('status-notice');
       if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
@@ -80,14 +91,14 @@
           if(!citySince)citySince=Date.now();
           var waited=Math.round((Date.now()-citySince)/1000);
           overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
-          /* v1574 ROOT of the 316s hang: this used to reset frame.src
+          /* v1575 ROOT of the 316s hang: this used to reset frame.src
              every 35s, restarting the ~31MB wasm+pck download before it
              could ever finish on a slow link. Never restart while the
              download progresses; one retry only after 90s with zero
              progress, and the preload below starts at page load so most
              of the download overlaps unified loading and login. */
           if(waited>=90&&retries<1&&Date.now()-lastProgressAt>90000){retries++;citySince=Date.now();lastProgressAt=Date.now();progressPct=0;
-            frame.src='/godot-city/?v=1574&r='+retries;}
+            frame.src='/godot-city/?v=1575&r='+retries;}
         }
         shown=true;
       }else{
@@ -109,7 +120,7 @@
     var c=document.getElementById('bootCover1569');
     if(c) c.style.display=show?'flex':'none';
   }
-  ensure(); /* v1574 preload Godot during unified loading/login, visible under the page (z0) so the browser never throttles it */
+  ensure(); /* v1575 preload Godot during unified loading/login, visible under the page (z0) so the browser never throttles it */
   tick();
   setInterval(tick,250);
   window.addEventListener('message',function(ev){
