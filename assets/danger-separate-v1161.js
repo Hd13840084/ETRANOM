@@ -16678,7 +16678,7 @@ function updateBar1255(){
      Bars/cast/target update cheaply below; structural DOM only on real change. */
   const key=[S.coins,S.pot,S.lv,S.cls,S.race1257,JSON.stringify((S.skill1257||{}).loadout||[]),JSON.stringify((S.skill1257||{}).levels||{}),
     sk.map(s=>s.key+s.id+s.name+s.shape+Math.ceil(Math.max(0,(RT.cd[s.key]||0)-t))).join(','), /* v1261 art persists: class/race/loadout in structural key */
-    RT.target?RT.target.id:'',RT.auto,RT.dismounted,
+    RT.target?RT.target.id:'',RT.auto,RT.dismounted,RT.foodUntil>t,
     Math.ceil(Math.max(0,RT.potCd-t)),Math.ceil(Math.max(0,RT.foodCd-t)),
     Math.ceil(Math.max(0,RT.rollCd-t)),RT.lootFeed.join('|')].join('|');
   const structSame1259=key===barCache1255;barCache1255=key;
@@ -16708,7 +16708,7 @@ function updateBar1255(){
     const _bw1420=clamp1255(v/m*100,0,100)+'%';const _bi1420=e.querySelector('i');
     if(_bi1420.__w1420!==_bw1420){_bi1420.__w1420=_bw1420;_bi1420.style.width=_bw1420} /* v1420 bar width write only on change, no layout/paint tick */
     const sp=e.querySelector('span'),tx=fa(Math.round(v))+'/'+fa(m);if(e.title!==label)e.title=label; /* v1267 gauge label+value clipped in circle */
-    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML=uiIcon1259(icon)+'<b>'+tx+'</b>'}};
+    if(sp.__tx1259!==tx){sp.__tx1259=tx;sp.innerHTML='<b class="orbLabel1527">'+label+'</b><strong class="orbValue1527">'+tx+'</strong>'} /* v1527 live v1525 orbs: جان/انرژی/استقامت label + readable value inside oval orb, no tiny icon crowding */};
   setBar('rtHp',S.hp,maxHp(),'heart','جان');setBar('rtMp',S.mp,maxMp(),'energy','انرژی');
   setBar('rtSt',RT.stamina,100,'stamina','استقامت');
   const cast=$id('rtCast');
@@ -16725,11 +16725,11 @@ function updateBar1255(){
   const small=(fn,icon,title,cd,on,slot)=>'<button data-slot="'+slot+'" class="rtSkill rtSmall'+(on?' on':'')+'" title="'+title+
     '" onclick="'+fn+'()">'+icon+(cd>0?'<span class="cd">'+Math.ceil(cd)+'</span>':'')+'</button>'; /* v1381 tofu1381 label spans removed at root in live HUD render, designed picture only */
   h+=small('rtRoll1255',uiIcon1259('roll','#80d8ff'),'غلت',Math.max(0,RT.rollCd-t),false,'roll');
-  h+=small('rtPotion1255',itemArt1261('starter-potion','potion',42),'معجون',Math.max(0,RT.potCd-t),false,'potion');
-  h+=small('rtFood1255',itemArt1261('starter-food','food',42),'غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food');
-  h+=small('rtMount1255',uiIcon1259('mount','#ffd75e'),'مرکب',0,!RT.dismounted,'mount');
-  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+uiIcon1259('sword','#ffd75e')+'</button>'; /* v1381 no label text */
-  h+=small('rtAuto1255',uiIcon1259('sword','#ffd75e'),'خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1268 auto toggle separate+clear */
+  h+=small('rtPotion1255',uiIcon1259('potion')+'<span class="btnState1527">'+fa(S.pot||0)+'</span>','معجون',Math.max(0,RT.potCd-t),false,'potion'); /* v1527 potion own red-flask atlas picture + count */
+  h+=small('rtFood1255',uiIcon1259('food')+'<span class="btnState1527">'+(RT.foodUntil>t?'فعال':'غذا')+'</span>','غذا',Math.max(0,RT.foodCd-t),RT.foodUntil>t,'food'); /* v1527 food own bread atlas picture, bright, active state readable */
+  h+=small('rtMount1255',uiIcon1259('mount')+'<span class="btnState1527">'+(RT.dismounted?'پیاده':'سوار')+'</span>','مرکب',0,!RT.dismounted,'mount'); /* v1527 mount horse-head picture + سوار/پیاده state */
+  h+='<button data-slot="manual" class="rtSkill rtManual1268" title="حمله دستی" onclick="rtManual1268()">'+itemArt1261('starter-sword','sword',64)+'</button>'; /* v1527 manual single painted golden sword, auto crossed-swords atlas: never same picture */ /* v1381 no label text */
+  h+=small('rtAuto1255',uiIcon1259('auto')+'<span class="btnState1527 '+(RT.auto?'isOn1527':'isOff1527')+'">'+(RT.auto?'خودکار روشن':'خودکار خاموش')+'</span>','خودکار '+(RT.auto?'روشن':'خاموش'),0,RT.auto,'auto'); /* v1527 auto own crossed-swords atlas picture (manual keeps single golden sword) + روشن/خاموش readable */ /* v1268 auto toggle separate+clear */
   $id('rtSkills').innerHTML=h;
   const pill=$id('placePill');
   if(pill){const zone=typeof sceneName==='function'?sceneName(scene):'';
