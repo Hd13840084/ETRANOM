@@ -170,7 +170,7 @@ func create_hero(hero_name: String, hero_class: String) -> void:
 ## Writes the Godot position back into the SAME save row through the SAME
 ## save RPC the main game uses, merging over the loaded save so nothing
 ## else (coins, items, quests) is ever erased.
-func write_save(godot_pos: Vector2, godot_place := "city") -> bool:
+func write_save(godot_pos: Vector2, godot_place := "city", scene_id := "city", px := 1024.0, py := 1270.0, building_id := "") -> bool:
 	if hero.is_empty() or not has_live_session():
 		save_done.emit(false, "ذخیره انجام نشد")
 		return false
@@ -183,7 +183,18 @@ func write_save(godot_pos: Vector2, godot_place := "city") -> bool:
 	city["godotCityX"] = godot_pos.x
 	city["godotCityY"] = godot_pos.y
 	city["godotPlace"] = godot_place
+	city["pscene"] = scene_id
+	city["px"] = px
+	city["py"] = py
+	city["pbuilding"] = building_id
+	city["posUser"] = user_id
+	city["posAt1238"] = int(Time.get_unix_time_from_system() * 1000.0)
 	city["savedAt1046"] = int(Time.get_unix_time_from_system() * 1000.0)
+	if OS.has_feature("web"):
+		# Keep the same game's local copy in step so re-entry continues
+		# at the exact place instead of bouncing back to the city.
+		var js := "try{var k='etranom-ashcity-v118',o=JSON.parse(localStorage.getItem(k)||'{}');o.pscene=%s;o.px=%s;o.py=%s;o.pbuilding=%s;o.posUser=%s;o.savedAt1046=Date.now();localStorage.setItem(k,JSON.stringify(o))}catch(e){}" % [JSON.stringify(scene_id), str(px), str(py), JSON.stringify(building_id), JSON.stringify(user_id)]
+		JavaScriptBridge.eval(js)
 	var merged := save_data.duplicate(true)
 	merged["ashCityV150"] = city
 	merged["character"] = {"name": hero["name"], "classId": hero["class"],
@@ -205,7 +216,7 @@ func write_save(godot_pos: Vector2, godot_place := "city") -> bool:
 		# adopt the server revision/state and retry the merge once
 		save_data = row["server_state"]
 		save_revision = row.get("server_updated_at")
-		return await write_save(godot_pos, godot_place)
+		return await write_save(godot_pos, godot_place, scene_id, px, py, building_id)
 	else:
 		save_done.emit(false, "ذخیره با تعارض روبه‌رو شد؛ دوباره تلاش می‌شود")
 		return false

@@ -66,6 +66,8 @@ var class_pick: OptionButton
 var save_timer := 0.0
 var dirty_pos := false
 var building_sprites: Array = []
+var transitioning := false
+var entered_city := false
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -103,7 +105,7 @@ func _ready() -> void:
 	_build_city_npcs()
 	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۶")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۵۷")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -696,7 +698,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۵۶"
+	version.text = "نسخهٔ ۱۵۵۷"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -707,11 +709,6 @@ func _layout_hud() -> void:
 	version.position = Vector2(vp.x / 2 - title_w / 2, title_y + 36)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(version)
-	var back := _round(hud_root, Vector2(vp.x / 2, title_y + 92), u * 0.58,
-		Color(0.15, 0.12, 0.20, 0.95), "بقیهٔ بازی")
-	back.add_theme_font_override("font", FONT)
-	back.add_theme_font_size_override("font_size", int(u * 0.36))
-	back.pressed.connect(_return_to_game)
 	# joystick bottom-left
 	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
 	var joy_base := _round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
@@ -845,6 +842,8 @@ func _physics_process(delta: float) -> void:
 		bridge.write_save(hero.position)
 	hero.position.x = clampf(hero.position.x, WORLD.position.x + 40, WORLD.end.x - 40)
 	hero.position.y = clampf(hero.position.y, WORLD.position.y + 40, WORLD.end.y - 40)
+	if entered_city and not transitioning:
+		_check_natural_exit()
 	# walk cycle on the whole designed body: bob, sway, lean, flip by direction
 	if input_vec.length() > 0.05:
 		walk_phase += delta * 10.5
@@ -1086,12 +1085,35 @@ func _animate_pixel_detail() -> void:
 
 
 
-func _return_to_game() -> void:
-	_set_status("در حال ذخیره و رفتن به بقیهٔ بازی…")
+func _check_natural_exit() -> void:
+	# One game, no extra button: walking through a city gate or into a
+	# building door continues into the rest of the same game, and coming
+	# back to Ash City lands here again (watcher in game.html).
+	var p := hero.position
+	if p.y < -940.0 and absf(p.x) < 210.0:
+		_transition("outside", 10240.0, 7600.0, "")
+	elif p.y > 940.0 and absf(p.x) < 210.0:
+		_transition("grainfield", 1024.0, 1700.0, "")
+	elif p.x < -1560.0 and absf(p.y) < 210.0:
+		_transition("rootwood", 1900.0, 1040.0, "")
+	elif p.x > 1560.0 and absf(p.y) < 210.0:
+		_transition("ironhollow", 150.0, 1040.0, "")
+	else:
+		for b in BUILDINGS:
+			var door: Vector2 = _orig_pos(b[2]) + Vector2(0, 26)
+			if p.distance_to(door) < 62.0:
+				_transition("in", 704.0, 1560.0, str(b[0]))
+				return
+
+func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
+	if transitioning:
+		return
+	transitioning = true
+	_set_status("در حال رفتن…")
 	if bridge and not bridge.hero.is_empty():
-		await bridge.write_save(hero.position, "game")
+		await bridge.write_save(hero.position, scene_id, scene_id, px, py, building_id)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("location.href='/game.html?v=1556'")
+		JavaScriptBridge.eval("location.href='/game.html?v=1557'")
 
 # ---------- login / hero creation overlay (same account as the game) ----------
 func _build_login(layer: CanvasLayer) -> void:
@@ -1187,6 +1209,13 @@ func _on_auth_done(ok: bool, msg: String) -> void:
 func _on_hero_loaded(ok: bool, msg: String) -> void:
 	_set_status(msg)
 	if ok:
+		var saved_scene := str(bridge.save_data.get("ashCityV150", {}).get("pscene", "city")) if bridge.save_data.get("ashCityV150") is Dictionary else "city"
+		if saved_scene != "city" and saved_scene != "":
+			# Same game: the hero was elsewhere, continue exactly there.
+			if OS.has_feature("web"):
+				JavaScriptBridge.eval("location.href='/game.html?v=1557'")
+			return
+		entered_city = true
 		login_panel.visible = false
 		hero_label.text = str(bridge.hero["name"]) + " • سطح " + str(bridge.hero["level"])
 		_refresh_orbs()
