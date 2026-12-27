@@ -11769,6 +11769,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       if(impossible1086){
         if(typeof toast==='function')toast(impossible1086);
         return Promise.resolve(false)}
+      window.__mktPending1525=(window.__mktPending1525||0)+1; /* v1525 cloud save waits for optimistic market tap, no double charge */
       const snap=applyMarket1050(name,args);
       window.__mktCache1250=null; /* v1504 tap itself stales the cached panel body */
       if(snap)mktPending1050.push(snap);
@@ -11801,6 +11802,7 @@ v1022 Eron bridges still warped/unnatural, too few,
       const done1086=()=>{if(mktTaps1086.get(key1086)===p)
         mktTaps1086.delete(key1086)};
       p.then(done1086,done1086);
+      p.then(()=>{window.__mktPending1525=Math.max(0,(window.__mktPending1525||1)-1)},()=>{window.__mktPending1525=Math.max(0,(window.__mktPending1525||1)-1)});
       return p;
     };
     if(window.__pending1062)

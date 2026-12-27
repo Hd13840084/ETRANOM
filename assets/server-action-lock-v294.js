@@ -14,7 +14,7 @@ let serverRpcBusy294=0;
 let houseActionBusy294=false;
 let saveWait294=null;
 function serverActionBusy294(){
-  return serverRpcBusy294>0||
+  return serverRpcBusy294>0||(window.__mktPending1525>0)|| /* v1525 optimistic market queue */
     (typeof mktBusy!=='undefined'&&!!mktBusy);
 }
 if(typeof houseRpc255==='function'){
@@ -49,7 +49,7 @@ if(typeof saveCloudNow==='function'){
          save then carries the fresh coins/items/materials and the
          revision the RPC returned. Bounded so a stuck RPC cannot
          block saving forever. */
-      for(let i=0;i<100&&serverActionBusy294();i++)
+      for(let i=0;i<300&&serverActionBusy294();i++)
         await new Promise(r=>setTimeout(r,100));
       return _saveCloudNow294(opts1057);
     })().finally(()=>{saveWait294=null});

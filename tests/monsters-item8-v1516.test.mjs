@@ -3,7 +3,7 @@ import fs from 'node:fs';import assert from 'node:assert';
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const d=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const ff=fs.readFileSync(new URL('../assets/fullframe-animation-v229.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1524'"),'build v1516');
+assert(main.includes("BUILD='2026-12-27-etranom-v1525'"),'build v1516');
 assert(d.includes('function deathStyle1516(f)'),'death style per identity');
 for(const s of ['collapse','flip','shatter','melt','crumble','burst'])
  assert(d.includes("'"+s+"'")&&ff.includes("d.style==='"+s+"'"),'style '+s);
