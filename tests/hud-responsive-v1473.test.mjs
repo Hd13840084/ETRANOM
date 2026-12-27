@@ -3,10 +3,10 @@ const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const interiors=fs.readFileSync(new URL('../assets/city-interiors-v848.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1478');
+assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1478');
 assert(main.includes('hero-gunner-brute-v1471.webp'),'item1 sprite preserved');
-assert(index.includes('portrait-body-hud-v1440.js?v=1512'),'hud module v1478');
-assert(index.includes('city-interiors-v848.js?v=1512'),'interiors v1473');
+assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1478');
+assert(index.includes('city-interiors-v848.js?v=1513'),'interiors v1473');
 let style=(index.match(/<style id="hudFinal1482">([\s\S]*?)<\/style>/)||[])[1]||'',fsCalls=0,listeners={};
 const ctx={console,setInterval:()=>0,addEventListener:(t,f)=>listeners[t]=f,
  document:{createElement:()=>({set textContent(v){style=v},get textContent(){return style}}),
@@ -19,11 +19,11 @@ for(const [w,h] of sizes){
  const m=ctx.__portraitBodyHud1440.hudModel(w,h);
  assert.deepEqual(m.overlaps,[],`${w}x${h} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} centre free`);
- assert(m.hudPct<25,`${w}x${h} hud footprint ${m.hudPct}`);
- assert(m.mini<=148&&m.skill<=232,`${w}x${h} mini/skill bounded`);
+ assert(m.hudPct<35,`${w}x${h} hud footprint ${m.hudPct}`);
+ assert(m.mini<=148&&m.skill<=290,`${w}x${h} mini/skill bounded`);
  console.log(`${w}x${h} unit=${m.unit} mini=${m.mini} skills=${m.skill} hud=${m.hudPct}% overlaps=[] centreFree=true`);
 }
-for(const t of ['--hudU:clamp(28px,8.2svw,36px)','100dvh','env(safe-area-inset-top',
+for(const t of ['--hudU:clamp(42px,11.7svw,50px)','100dvh','env(safe-area-inset-top',
  'body #mini{','body #quick{','grid-template-columns:repeat(2','body #rtSkills{',
  'data-slot="manual"','data-slot="potion"','body #joy{','body .rtBar{',
  'body #skyPill1434{','body #questTrack{','body #act{'])

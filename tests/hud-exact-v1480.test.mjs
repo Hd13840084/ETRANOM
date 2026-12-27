@@ -2,10 +2,10 @@ import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:v
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1481');
-assert(index.includes('assets/main.js?v=1512'),'main v1481 (script+preload)');
+assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1481');
+assert(index.includes('assets/main.js?v=1513'),'main v1481 (script+preload)');
 assert(!index.includes('assets/main.js?v=1478'),'stale main query gone');
-assert(index.includes('portrait-body-hud-v1440.js?v=1512'),'hud module v1481');
+assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1481');
 // real snap/smooth/badge functions executed
 const src=main.match(/function badgeText1481[\s\S]*?function smoothMs1481\(prev,raw\)\{[^}]*\}/)[0];
 const {badgeText1481,snapHz1481,smoothMs1481}=vm.runInNewContext(src+';({badgeText1481,snapHz1481,smoothMs1481})');
@@ -51,13 +51,13 @@ const desk=ctx.__portraitBodyHud1440.hudModel(1920,959);
 assert(desk.mini>=110,'desktop minimap readable '+desk.mini);
 assert(desk.rects.orbs.h>=46,'desktop orbs readable '+desk.rects.orbs.h);
 assert(desk.rects.quick.w>=92,'desktop quick readable '+desk.rects.quick.w);
-assert(desk.rects.skills.y+desk.rects.skills.h<=959-14,'skill bottom row margin');
+assert(desk.rects.skills.y+desk.rects.skills.h<=959-10,'skill bottom row margin');
 // actual CSS cascade values (not only abstract model)
-for(const t of ['--hudU:clamp(28px,min(7.6svh,8.5svw),64px)',
- '--hudMini:min(148px,calc(var(--hudU)*2.9))',
- '--badgeF:clamp(10px,calc(var(--hudU)*.30),16px)',
+for(const t of ['--hudU:clamp(44px,min(14svh,7.5svw),56px)',
+ '--hudMini:clamp(88px,24svh,128px)',
+ '--badgeF:clamp(10px,2.6svh,13px)',
  '--quickRight:calc(16px + var(--hudMini))',
- 'bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;margin:0!important;padding:0!important;box-sizing:border-box!important',
+ 'bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;margin:0!important;padding:0!important;box-sizing:border-box!important',
  'body #toast{position:fixed!important;top:var(--toastTop)!important;bottom:var(--toastBottom)!important;',
  'max-height:46px!important','border-radius:999px!important',
  'body #mini{display:block!important','white-space:pre-line!important'])

@@ -1,8 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert';import vm from 'node:vm';
 const main=fs.readFileSync('assets/main.js','utf8'),
   idx=fs.readFileSync('index.html','utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1506');
-assert(idx.includes('monster-distinct-unified-v313.js?v=1512'),'v313 cache-bust so renamed table actually loads');
+assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1506');
+assert(idx.includes('monster-distinct-unified-v313.js?v=1513'),'v313 cache-bust so renamed table actually loads');
 // Real code path in load order: monsters-all -> living -> v313 wrapper.
 // Root cause was the v313 extraNames table itself: 7 duplicated names,
 // 451/460 distinct live, undoing the v1497 base-layer fix.

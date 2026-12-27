@@ -12,8 +12,8 @@ assert(css.length>8000,'final css present');
 assert(!hud.includes("createElement('style')"),'portrait module style injection removed');
 // parse actual CSS constants (model cannot diverge from stylesheet)
 const num=(re)=>{const m=css.match(re);assert(m,'css '+re);return parseFloat(m[1])};
-const uCap=num(/--hudU:clamp\(28px,min\(7\.6svh,8\.5svw\),([\d.]+)px\)/);
-const miniCap=num(/--hudMini:min\((148)px,calc\(var\(--hudU\)\*2\.9\)\)/);
+const uCap=num(/--hudU:clamp\(44px,min\(14svh,7\.5svw\),([\d.]+)px\)/);
+const miniCap=num(/--hudMini:clamp\(88px,24svh,(128)px\)/);
 const skillU=num(/#rtSkills\{[^}]*width:calc\(var\(--hudU\)\*([\d.]+)\)/);
 const skillBottom=num(/#rtSkills\{[^}]*bottom:calc\(([\d.]+)px/);
 const manual=num(/data-slot="manual"\]\{left:calc\(var\(--hudU\)\*([\d.]+)\)!important;top:calc\(var\(--hudU\)\*[\d.]+\)!important;bottom:auto!important;width:calc\(var\(--hudU\)\*([\d.]+)\)/);
@@ -23,20 +23,20 @@ assert((index.match(/id="toast"/g)||[]).length===1,'single toast element');
 assert(main.includes('setTimeout(()=>e.style.opacity=0,2600)'),'toast auto-dismiss');
 // rects computed from parsed CSS at required sizes
 for(const [w,h] of [[1920,959],[1920,1080],[915,412],[915,342],[412,915]]){
-  const u=h>w?Math.max(28,Math.min(36,w*.082)):h<400?Math.max(24,Math.min(30,h*.074)):Math.max(28,Math.min(uCap,h*.076,w*.085));
-  const mini=h>w?Math.min(74,w*.20):Math.min(miniCap,u*2.9);
-  const orb=u*.95,skill=u*skillU;
+  const u=h>w?Math.max(42,Math.min(50,w*.117)):h<400?Math.max(42,Math.min(50,h*.135)):Math.max(44,Math.min(uCap,h*.14,w*.075));
+  const mini=h>w?Math.max(84,Math.min(96,w*.23)):h<400?Math.max(78,Math.min(92,h*.24)):Math.max(88,Math.min(miniCap,h*.24));
+  const orb=h>w?Math.max(36,Math.min(42,w*.098)):h<400?Math.max(34,Math.min(40,h*.105)):Math.max(38,Math.min(48,h*.11)),skill=u*skillU,qb=h>w?Math.max(40,Math.min(46,w*.11)):h<400?Math.max(38,Math.min(46,h*.12)):Math.max(40,Math.min(50,h*.115)),joy=h>w?Math.max(92,Math.min(108,w*.26)):h<400?Math.max(88,Math.min(104,h*.28)):Math.max(92,Math.min(118,h*.27));
   const rects={mini:{x:w-6-mini,y:6,w:mini,h:mini},
-    quick:{x:w-16-mini-(orb*2+5),y:8,w:orb*2+5,h:orb*2+5},
-    orbs:{x:w/2-(orb*3+12)/2,y:6,w:orb*3+12,h:orb},
-    skills:{x:w-14-skill,y:h-skillBottom-skill,w:skill,h:skill},
-    manual:{x:w-14-skill+u*2.2,y:h-skillBottom-skill+u*2.2,w:u*1.35,h:u*1.35},
-    joy:{x:8,y:h-8-u*2.2,w:u*2.2,h:u*2.2}};
-  if(h>w)rects.quick={x:w-8-(u*.92*2+5),y:16+mini,w:u*.92*2+5,h:u*.92*2+5};
+    quick:{x:w-16-mini-(qb*2+5),y:8,w:qb*2+5,h:qb*2+5},
+    orbs:{x:8,y:h>w?52:h<400?49:51,w:orb*3+10,h:orb},
+    skills:{x:w-10-skill,y:h-skillBottom-u*4.65,w:skill,h:u*4.65},
+    manual:{x:w-10-skill+u*3.63,y:h-skillBottom-u*4.65+u*3.23,w:u*1.34,h:u*1.34},
+    joy:{x:12,y:h-12-joy,w:joy,h:joy}};
+  if(h>w)rects.quick={x:w-8-(qb*2+5),y:14+mini,w:qb*2+5,h:qb*2+5};
   for(const [k,r] of Object.entries(rects))
     assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,`${w}x${h} ${k} inside ${JSON.stringify(r)}`);
   assert(!(w/2>=rects.skills.x&&h/2>=rects.skills.y),'centre free '+w+'x'+h);
-  if(w>=1920){assert(mini>=140,'desktop minimap readable '+mini);assert(orb>=55,'desktop orbs readable '+orb)}
+  if(w>=1920){assert(mini>=120,'desktop minimap readable '+mini);assert(orb>=46,'desktop orbs readable '+orb)}
   console.log(`${w}x${h} u=${u.toFixed(1)} mini=${mini.toFixed(0)} orb=${orb.toFixed(0)} skill=${skill.toFixed(0)} bottomMargin=${skillBottom}`);
 }
 // honest badge: served build shown, never want version

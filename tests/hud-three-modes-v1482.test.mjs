@@ -4,10 +4,10 @@ const main=fs.readFileSync(new URL('../assets/main.js',import.meta.url),'utf8');
 const hud=fs.readFileSync(new URL('../assets/portrait-body-hud-v1440.js',import.meta.url),'utf8');
 const danger=fs.readFileSync(new URL('../assets/danger-separate-v1161.js',import.meta.url),'utf8');
 const lf=fs.readFileSync(new URL('../assets/live-faults-v290.js',import.meta.url),'utf8');
-assert(main.includes("BUILD='2026-12-27-etranom-v1512'"),'build v1482');
-assert(index.includes('content="2026-12-27-etranom-v1512"'),'meta v1482');
-assert(index.includes('assets/main.js?v=1512'),'main v1482');
-assert(index.includes('portrait-body-hud-v1440.js?v=1512'),'hud module v1482');
+assert(main.includes("BUILD='2026-12-27-etranom-v1513'"),'build v1482');
+assert(index.includes('content="2026-12-27-etranom-v1513"'),'meta v1482');
+assert(index.includes('assets/main.js?v=1513'),'main v1482');
+assert(index.includes('portrait-body-hud-v1440.js?v=1513'),'hud module v1482');
 // final layer last in head, three modes present in Eron order
 const head=index.slice(0,index.indexOf('</head>'));
 const styles=[...head.matchAll(/<style[^>]*>/g)].map(m=>m[0]);
@@ -17,8 +17,8 @@ assert(css.length>9000,'final css present');
 const iP=css.indexOf('body[data-hudmode="portrait"]'),iB=css.indexOf('body[data-hudmode="landbar"]'),iF=css.indexOf('body[data-hudmode="landfull"]');
 assert(iP>=0&&iB>iP&&iF>iB,'three modes in order portrait/landbar/landfull');
 for(const t of ['@media(orientation:portrait)','@media(orientation:landscape) and (max-height:399px)',
- '@media(orientation:landscape) and (min-height:400px)','--hudU:clamp(28px,8.2svw,36px)',
- '--hudU:clamp(24px,7.4svh,30px)','--hudU:clamp(28px,min(7.6svh,8.5svw),64px)',
+ '@media(orientation:landscape) and (min-height:400px)','--hudU:clamp(42px,11.7svw,50px)',
+ '--hudU:clamp(42px,13.5svh,50px)','--hudU:clamp(44px,min(14svh,7.5svw),56px)',
  'background:none!important;top:calc(var(--quickTop)','body #rtSkills{position:fixed!important;background:none!important',
  'border-radius:50%!important','data-slot="manual"','data-slot="mount"','data-slot="potion"',
  'body #toast{position:fixed!important;top:var(--toastTop)','max-height:46px!important',
@@ -63,7 +63,7 @@ for(const [w,h,fs,mode] of cases){
  assert.equal(m.mode,mode,`${w}x${h} fs=${fs} mode`);
  assert.deepEqual(m.overlaps,[],`${w}x${h} ${mode} overlaps ${m.overlaps}`);
  assert.equal(m.centreFree,true,`${w}x${h} ${mode} centre free`);
- assert(m.hudPct<25,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
+ assert(m.hudPct<35,`${w}x${h} ${mode} hud footprint ${m.hudPct}`);
  for(const [k,r] of Object.entries({...m.rects,...Object.fromEntries(
    Object.entries(m.slots).map(([s,r])=>['slot:'+s,r]))}))
   assert(r.x>=4&&r.y>=4&&r.x+r.w<=w-4&&r.y+r.h<=h-4,

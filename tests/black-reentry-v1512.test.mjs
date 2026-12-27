@@ -4,10 +4,10 @@ const idx=fs.readFileSync('index.html','utf8');
 const main=fs.readFileSync('assets/main.js','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const settle=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
-assert.match(idx,/2026-12-27-etranom-v1512/);
-assert.match(main,/BUILD='2026-12-27-etranom-v1512'/);
-assert.match(sw,/etranom-assets-v1512/);
-assert.match(idx,/settlement-interiors-v721\.js\?v=1512/);
+assert.match(idx,/2026-12-27-etranom-v1513/);
+assert.match(main,/BUILD='2026-12-27-etranom-v1513'/);
+assert.match(sw,/etranom-assets-v1513/);
+assert.match(idx,/settlement-interiors-v721\.js\?v=1513/);
 // no unconditional 16-plate settlement preload; LRU cap 4 with src release
 assert.doesNotMatch(settle,/Object\.keys\(ROOM16\)\.forEach/);
 assert.match(settle,/NO unconditional preload/);

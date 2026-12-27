@@ -38,7 +38,7 @@ assert.equal(ctx.solidAt(200,400),false,'room open');
 assert(manualBtn&&manualBtn.title==='حمله دستی');
 // portrait model
 const m=ctx.__portraitBodyHud1440.portraitModel(412,915);
-assert.deepEqual(m.overlaps,[]);assert(m.hudPct<25,'hud '+m.hudPct);
+assert.deepEqual(m.overlaps,[]);assert(m.hudPct<35,'hud '+m.hudPct);
 assert(m.heroPx>55&&m.heroPx<75,'heroPx '+m.heroPx);
 assert.equal(m.heroPx,m.npcPx);
 console.log('v1440 PASS race identity, label shift, exact interior collision, manual attack, portrait model',JSON.stringify(m));
