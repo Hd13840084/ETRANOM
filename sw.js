@@ -1,68 +1,10 @@
-/* v1416 sw1416 live v1415: cold entry OK, ~35s reload landed on
-   login 'main load failed' and reload never recovered. Served
-   profile: a MISSING asset returns 200 text/html (SPA fallback)
-   with immutable headers; cache-first stored that HTML under the
-   main/module URL and kept serving it forever (nosniff blocks it
-   as a script). Now: only content-type-valid JS/images are ever
-   cached, a poisoned hit is evicted and refetched bypassing HTTP
-   cache, and the cache name bump purges poisoned entries in
-   existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1540' /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
-const valid1416=(url,res)=>{
-  if(!res||!res.ok)return false;
-  const ct=(res.headers.get('content-type')||'').toLowerCase();
-  if(url.pathname.endsWith('.js'))return ct.includes('javascript')||ct.includes('ecmascript');
-  if(/\.(webp|png|jpe?g|gif|svg|ico)$/.test(url.pathname))return ct.startsWith('image/');
-  return !ct.includes('text/html');
-};
-self.addEventListener('install',e=>{
-  self.skipWaiting();
-  /* v1511 no precache-all: fetching all 256 modules (4.44MB) 3min after entry competed with play and decoded-image memory on phone; versioned assets cache on demand only. */
-});
-self.addEventListener('activate',e=>{e.waitUntil(
-  caches.keys().then(ks=>Promise.all(
-    ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
-  .then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
-  if(u.pathname.endsWith('/assets/main.js')||u.search.includes('cb=')||u.search.includes('heal=')){
-    /* v1511 main is network-first and cache-bust retries are never
-       stored: deploy propagation once returned older main bytes for
-       a new ?v= key and cache-first served that stale main forever,
-       which broke entry/re-entry against new index/modules. */
-    e.respondWith(fetch(e.request.url,{cache:'no-store'}).then(async res=>{
-      if(u.pathname.endsWith('/assets/main.js')&&valid1416(u,res)&&!u.search.includes('cb=')){
-        try{const want=(u.search.match(/v=(\d+)/)||[])[1];
-          const text=await res.clone().text();
-          if(!want||text.includes("BUILD='2026-12-27-etranom-v"+want+"'")||text.includes('v'+want)){
-            const copy=res.clone();
-            caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
-        }catch(_){}}
-      return res;
-    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
-    return;
-  }
-  if(u.pathname.endsWith('.js')&&!u.search.includes('v=')){
-    e.respondWith(fetch(e.request).then(res=>{
-      if(valid1416(u,res)){const copy=res.clone();
-        caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
-      return res;
-    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
-    return;
-  }
-  /* Versioned JS/images: cache-first, poison-proof. */
-  e.respondWith(caches.open(CACHE).then(async c=>{
-    const hit=await c.match(e.request);
-    if(hit&&valid1416(u,hit))return hit;
-    if(hit)await c.delete(e.request); /* poisoned HTML evicted */
-    let res=await fetch(e.request);
-    if(!valid1416(u,res)){
-      /* SPA-fallback HTML (deploy race / poisoned HTTP cache):
-         one bypass refetch; never cache the HTML. */
-      try{const r2=await fetch(e.request.url,{cache:'reload'});
-        if(valid1416(u,r2))res=r2}catch(_){}
-    }
-    if(valid1416(u,res))c.put(e.request,res.clone());
-    return res}))});
+/* v1550 kill-switch: Godot serves the main address now; the old game
+   service worker must not intercept or cache anything. Clear every
+   cache, unregister, and reload open clients once onto fresh Godot. */
+self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
+  try{await self.registration.unregister()}catch(_){}
+  try{const cs=await self.clients.matchAll({type:'window'});
+    for(const c of cs){try{c.navigate(c.url)}catch(_){}}}catch(_){}
+})())});

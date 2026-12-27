@@ -3,6 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<!-- ETRANOM Godot v1550 -->
 		<title>ETRANOM — شهر خاکستر (Godot) · ETRANOM</title>
 		<style>
 html, body, #canvas {
@@ -110,6 +111,13 @@ body {
 		</div>
 
 		<script>
+/* v1550: old game loader/service-worker must never intercept Godot */
+(function(){try{
+ if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){})}
+ if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}
+}catch(e){}})();
+</script>
+<script>
 /* ETRANOM: reassemble the split Godot engine (Pages per-file limit) */
 (function(){
   var parts=4, origFetch=window.fetch.bind(window), cache=null;
