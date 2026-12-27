@@ -10,9 +10,9 @@ extends Node2D
 
 const TILE := 64
 const WORLD := Rect2(-1388, -1361, 2776, 2722)
-const ORIG_SCALE := 2.2
-const ORIG_W := 1280.0
-const ORIG_H := 720.0
+const ORIG_SCALE := 2.0
+const ORIG_W := 1388.0
+const ORIG_H := 1361.0
 const FONT := preload("res://assets/font-fa.ttf")
 const ICON_FONT := preload("res://assets/font-icon.ttf")
 const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
@@ -20,39 +20,20 @@ const GROUND_SHADER := preload("res://shaders/ash_ground.gdshader")
 # Exact original-game pieces: id, Persian name, box in the original
 # 1388x1361 city plate (same table as the main game), entrance fraction.
 const BUILDINGS := [
-	["guild", "تالار صنف", Rect2(505, 15, 270, 200), 0.50],
-	["pvp", "تالار نبرد", Rect2(425, 55, 100, 100), 0.50],
-	["smith", "آهنگری", Rect2(85, 355, 280, 190), 0.50],
-	["inn", "مهمانخانه", Rect2(255, 145, 260, 160), 0.50],
-	["alch", "کیمیاگری", Rect2(285, 20, 145, 110), 0.50],
-	["ench", "برج افسون", Rect2(850, 20, 150, 110), 0.50],
-	["temple", "معبد آتش", Rect2(1020, 60, 140, 120), 0.50],
-	["clinic", "درمانگاه", Rect2(150, 105, 135, 110), 0.50],
-	["stable", "اصطبل", Rect2(345, 535, 160, 120), 0.50],
-	["guard", "نگهبانی", Rect2(875, 355, 290, 190), 0.50],
-	["market", "بازار رن", Rect2(875, 135, 250, 170), 0.50],
+	["guild", "تالار صنف", Rect2(315, 175, 260, 215), 0.50],
+	["pvp", "تالار نبرد", Rect2(880, 170, 255, 220), 0.50],
+	["smith", "آهنگری", Rect2(175, 330, 215, 175), 0.50],
+	["inn", "مهمانخانه", Rect2(205, 500, 200, 195), 0.50],
+	["alch", "کیمیاگری", Rect2(785, 405, 205, 210), 0.50],
+	["ench", "برج افسون", Rect2(985, 355, 103, 260), 0.50],
+	["temple", "معبد آتش", Rect2(930, 555, 158, 170), 0.50],
+	["clinic", "درمانگاه", Rect2(360, 730, 215, 200), 0.50],
+	["stable", "اصطبل", Rect2(205, 870, 230, 175), 0.50],
+	["guard", "نگهبانی", Rect2(740, 870, 165, 180), 0.50],
+	["market", "بازار رن", Rect2(835, 675, 205, 225), 0.50],
 ]
 const ORIG_PIECES := [
-	["fountain", Rect2(555, 235, 170, 140)],
-	["bridge1", Rect2(425, 315, 140, 90)],
-	["bridge2", Rect2(725, 315, 140, 90)],
-	["bridge3", Rect2(425, 445, 140, 90)],
-	["bridge4", Rect2(725, 445, 140, 90)],
-	["gateS", Rect2(495, 535, 290, 180)],
-	["ship", Rect2(1075, 605, 205, 115)],
-	["towerL", Rect2(35, 250, 95, 185)],
-	["towerR", Rect2(1150, 250, 95, 185)],
-	["pinktree", Rect2(150, 225, 85, 90)],
-	["pinktree", Rect2(545, 200, 85, 90)],
-	["pinktree", Rect2(660, 200, 85, 90)],
-	["pinktree", Rect2(545, 375, 85, 90)],
-	["pinktree", Rect2(660, 375, 85, 90)],
-	["greentree", Rect2(25, 295, 90, 110)],
-	["greentree", Rect2(1165, 470, 90, 110)],
-	["lamp", Rect2(625, 205, 35, 95)],
-	["lamp", Rect2(625, 380, 35, 95)],
-	["banner", Rect2(520, 130, 35, 85)],
-	["banner", Rect2(725, 130, 35, 85)],
+	["fountain", Rect2(570, 540, 250, 210)],
 ]
 const CLASSES := ["gunner", "warrior", "ranger", "wizard", "assassin",
 	"paladin", "priest", "shaman", "summoner", "monk"]
@@ -75,6 +56,15 @@ var status_panel: Panel
 var minimap_center := Vector2.ZERO
 var minimap_radius := 0.0
 var minimap_hero: Button
+var bridge: Node
+var hud_layer: CanvasLayer
+var login_panel: PanelContainer
+var email_edit: LineEdit
+var pass_edit: LineEdit
+var name_edit: LineEdit
+var class_pick: OptionButton
+var save_timer := 0.0
+var dirty_pos := false
 
 func _tex(name: String) -> Texture2D:
 	return load("res://assets/sprites/" + name + ".png")
@@ -84,21 +74,31 @@ func _ready() -> void:
 	# ETRANOM dark-fantasy identity over the Astria layout: dusky ash sky,
 	# deep blue roofs, warm fire/window light against the dark.
 	var mood := CanvasModulate.new()
-	mood.color = Color(0.62, 0.66, 0.86)
+	mood.color = Color(0.52, 0.56, 0.78)
 	add_child(mood)
 	_build_ground()
 	for b in BUILDINGS:
 		_build_building(b)
 	for pc in ORIG_PIECES:
 		_build_original_piece(pc)
+	_build_pixel_detail()
 	_build_living()
 	_build_hero()
 	_build_hud()
 	get_viewport().size_changed.connect(_layout_hud)
 	_layout_hud()
-	hero_label.text = "نشانگر دوربین"
+	bridge = preload("res://scripts/supabase_bridge.gd").new()
+	bridge.name = "SupabaseBridge"
+	add_child(bridge)
+	bridge.auth_done.connect(_on_auth_done)
+	bridge.hero_loaded.connect(_on_hero_loaded)
+	bridge.save_done.connect(func(ok: bool, msg: String) -> void:
+		if ok:
+			dirty_pos = false
+		_set_status(msg))
+	_build_login(hud_layer)
 	_refresh_orbs()
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۷")
+	_set_status("شهر خاکستر، نسخهٔ ۱۵۴۸")
 	if OS.has_environment("ETRANOM_MOVE_TEST"):
 		var start_pos := hero.position
 		joy_vector = Vector2.RIGHT
@@ -124,10 +124,12 @@ func _ready() -> void:
 		img.save_png(OS.get_environment("ETRANOM_SHOT"))
 		get_tree().quit()
 		return
-	# Separate redesign preview (Eron 18:56): no login, no account —
-	# the city shows directly so the environment can be judged.
-	hero_label.text = "نشانگر دوربین"
-	_set_status("شهر خاکستر، نمونهٔ جدا، نسخهٔ ۱۵۴۷")
+	# Godot on the main game (Eron 20:18): same account/save, no stuck login.
+	if bridge.has_live_session() or bridge.refresh_token != "":
+		_set_status("در حال بارگذاری قهرمان…")
+		bridge.load_hero()
+	else:
+		_show_login("با حساب بازی خودت وارد شو؛ همان قهرمان و ذخیره.")
 
 # ---------- ground: seamless world-space pixel shader ----------
 # One continuous ground surface whose pattern is computed from world
@@ -152,7 +154,7 @@ func _build_ground() -> void:
 	add_child(sky)
 	var ground := Sprite2D.new()
 	ground.name = "OriginalGround"
-	ground.texture = load("res://assets/astria/ground.png")
+	ground.texture = load("res://assets/original/ground.png")
 	ground.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
 	ground.z_index = -100
 	ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -250,8 +252,8 @@ func _build_building(b: Array) -> void:
 	root.position = _orig_pos(box)
 	add_child(root)
 	var sp := Sprite2D.new()
-	sp.texture = load("res://assets/astria/" + str(b[0]) + ".png")
-	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.texture = load("res://assets/original/" + str(b[0]) + ".png")
+	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
 	sp.offset = Vector2(0, -box.size.y / 2.0)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
@@ -262,6 +264,8 @@ func _build_building(b: Array) -> void:
 	_solid(root, Rect2(-bw / 2, -bh, maxf(10.0, bw / 2 + ex - 46), bh - 8))
 	_solid(root, Rect2(ex + 46, -bh, maxf(10.0, bw / 2 - ex - 46), bh - 8))
 	_solid(root, Rect2(ex - 46, -bh, 92, bh * 0.55))
+	_shadow(root, bw * 0.46)
+	_label(root, str(b[1]), Vector2(0, -box.size.y * ORIG_SCALE - 34), 21)
 
 func _build_original_piece(pc: Array) -> void:
 	var box: Rect2 = pc[1]
@@ -270,13 +274,13 @@ func _build_original_piece(pc: Array) -> void:
 	root.position = _orig_pos(box)
 	add_child(root)
 	var sp := Sprite2D.new()
-	sp.texture = load("res://assets/astria/" + str(pc[0]) + ".png")
-	sp.scale = Vector2(ORIG_SCALE, ORIG_SCALE)
+	sp.texture = load("res://assets/original/" + str(pc[0]) + ".png")
+	sp.scale = Vector2(box.size.x * ORIG_SCALE / float(sp.texture.get_width()), box.size.y * ORIG_SCALE / float(sp.texture.get_height()))
 	sp.offset = Vector2(0, -box.size.y / 2.0)
 	sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	root.add_child(sp)
 	if str(pc[0]) == "fountain":
-		_solid(root, Rect2(-130, -55, 260, 50))
+		_solid(root, Rect2(-190, -70, 380, 62))
 	if str(pc[0]) in ["pinktree", "greentree", "banner", "ship", "lamp"]:
 		sway_nodes.append({"node": root, "base": root.position, "kind": str(pc[0]), "phase": randf() * TAU})
 
@@ -305,7 +309,7 @@ func _build_props() -> void:
 			continue
 		var blocked := false
 		for b in BUILDINGS:
-			if pos.distance_to(b[2]) < 330.0 or pos.distance_to((b[2] as Vector2) + Vector2(float(b[3]) * 0.34, 58)) < 190.0:
+			if pos.distance_to(_orig_pos(b[2])) < 330.0 or pos.distance_to(_orig_pos(b[2]) + Vector2(0, 58)) < 190.0:
 				blocked = true
 				break
 		if blocked:
@@ -348,7 +352,7 @@ func _build_detail() -> void:
 			continue
 		var blocked := false
 		for b in BUILDINGS:
-			if pos.distance_to(b[2]) < 300.0:
+			if pos.distance_to(_orig_pos(b[2])) < 300.0:
 				blocked = true
 				break
 		if blocked:
@@ -359,12 +363,8 @@ func _build_detail() -> void:
 			d.scale.x = -1.0
 		placed += 1
 	# north city gate on the north road, fences, carts, bridge over the stream
-	_detail_sprite("gate", Vector2(0, -980), 560, 0, 215)
-	for fx in [-620.0, -380.0, 380.0, 620.0]:
-		_detail_sprite("fence", Vector2(fx, -930), 250, 0, 112)
 	_detail_sprite("cart", Vector2(-430, 190), 265, 0, 105)
 	_detail_sprite("cart", Vector2(520, -210), 240, 0, 95)
-	_detail_sprite("bridge", Vector2(1330, 900), 520, 0, 0)
 
 var birds: Array = []
 var sway_nodes: Array = []
@@ -387,7 +387,7 @@ func _glow_texture() -> GradientTexture2D:
 func _build_living() -> void:
 	# fountain water spray
 	var spray := CPUParticles2D.new()
-	spray.position = Vector2(0, -80)
+	spray.position = Vector2(2, -60)
 	spray.amount = 90
 	spray.lifetime = 1.15
 	spray.direction = Vector2(0, -1)
@@ -556,6 +556,7 @@ func _round(parent: Control, center: Vector2, radius: float, color: Color, text:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	hud_layer = layer
 	add_child(layer)
 	hud_root = Control.new()
 	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -659,7 +660,7 @@ func _layout_hud() -> void:
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(place)
 	var version := Label.new()
-	version.text = "نسخهٔ ۱۵۴۷"
+	version.text = "نسخهٔ ۱۵۴۸"
 	version.add_theme_font_override("font", FONT)
 	version.add_theme_font_size_override("font_size", 19)
 	version.add_theme_color_override("font_color", Color(1, 0.88, 0.58))
@@ -670,6 +671,11 @@ func _layout_hud() -> void:
 	version.position = Vector2(vp.x / 2 - title_w / 2, title_y + 40)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_root.add_child(version)
+	var back := _round(hud_root, Vector2(vp.x / 2, title_y + 112), u * 0.62,
+		Color(0.15, 0.12, 0.20, 0.95), "بازگشت")
+	back.add_theme_font_override("font", FONT)
+	back.add_theme_font_size_override("font_size", int(u * 0.36))
+	back.pressed.connect(_return_to_game)
 	# joystick bottom-left
 	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
 	_round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
@@ -700,9 +706,16 @@ func _layout_hud() -> void:
 
 func _refresh_orbs() -> void:
 	if orbs.size() >= 3:
-		orbs[0].text = "جان\n108"
-		orbs[1].text = "انرژی\n72"
-		orbs[2].text = "استقامت\n100"
+		var hp := 108
+		var en := 72
+		var st := 100
+		if bridge and not bridge.hero.is_empty():
+			hp = int(bridge.hero.get("hp", hp))
+			en = int(bridge.hero.get("energy", en))
+			st = int(bridge.hero.get("stamina", st))
+		orbs[0].text = "جان\n" + str(hp)
+		orbs[1].text = "انرژی\n" + str(en)
+		orbs[2].text = "استقامت\n" + str(st)
 
 func _set_status(msg: String) -> void:
 	if status_label:
@@ -733,8 +746,15 @@ func _physics_process(delta: float) -> void:
 	var input_vec := joy_vector
 	if input_vec == Vector2.ZERO:
 		input_vec = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var before := hero.position
 	hero.velocity = input_vec * 340.0
 	hero.move_and_slide()
+	if hero.position.distance_to(before) > 0.5:
+		dirty_pos = true
+	save_timer += delta
+	if dirty_pos and save_timer > 5.0 and bridge and not bridge.hero.is_empty():
+		save_timer = 0.0
+		bridge.write_save(hero.position)
 	hero.position.x = clampf(hero.position.x, WORLD.position.x + 40, WORLD.end.x - 40)
 	hero.position.y = clampf(hero.position.y, WORLD.position.y + 40, WORLD.end.y - 40)
 	# walk cycle on the whole designed body: bob, sway, lean, flip by direction
@@ -883,7 +903,7 @@ func _build_pixel_detail() -> void:
 				continue
 			var blocked := false
 			for b in BUILDINGS:
-				if pos.distance_to(b[2]) < 240.0:
+				if pos.distance_to(_orig_pos(b[2])) < 240.0:
 					blocked = true
 					break
 			if blocked:
@@ -953,4 +973,115 @@ func _animate_pixel_detail() -> void:
 				if node.position.y > WORLD.end.y - 30:
 					node.position.y = WORLD.position.y + 40
 
+
+
+func _return_to_game() -> void:
+	if bridge and not bridge.hero.is_empty():
+		bridge.write_save(hero.position)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1548'},350)")
+
+# ---------- login / hero creation overlay (same account as the game) ----------
+func _build_login(layer: CanvasLayer) -> void:
+	login_panel = PanelContainer.new()
+	login_panel.set_anchors_preset(Control.PRESET_CENTER)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.05, 0.13, 0.96)
+	sb.set_corner_radius_all(22)
+	sb.border_color = Color(0.85, 0.66, 0.30)
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(22)
+	login_panel.add_theme_stylebox_override("panel", sb)
+	layer.add_child(login_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	login_panel.add_child(vb)
+	var title := Label.new()
+	title.text = "ETRANOM — شهر خاکستر"
+	title.add_theme_font_override("font", FONT)
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	email_edit = _line(vb, "ایمیل")
+	pass_edit = _line(vb, "رمز عبور")
+	pass_edit.secret = true
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
+	var login_btn := _panel_button(row, "ورود")
+	login_btn.pressed.connect(func() -> void:
+		_set_status("در حال ورود…")
+		bridge.sign_in(email_edit.text.strip_edges(), pass_edit.text))
+	var signup_btn := _panel_button(row, "ساخت حساب")
+	signup_btn.pressed.connect(func() -> void:
+		_set_status("در حال ساخت حساب…")
+		bridge.sign_up(email_edit.text.strip_edges(), pass_edit.text))
+	name_edit = _line(vb, "نام قهرمان (اگر قهرمان نداری)")
+	class_pick = OptionButton.new()
+	class_pick.add_theme_font_override("font", FONT)
+	for c in CLASS_FA:
+		class_pick.add_item(c)
+	vb.add_child(class_pick)
+	var create_btn := _panel_button(vb, "ساخت قهرمان")
+	create_btn.pressed.connect(func() -> void:
+		var n := name_edit.text.strip_edges()
+		if n.length() < 2 or n.length() > 20:
+			_set_status("نام قهرمان باید ۲ تا ۲۰ نویسه باشد.")
+			return
+		_set_status("در حال ساخت قهرمان…")
+		bridge.create_hero(n, CLASSES[class_pick.selected]))
+	login_panel.visible = false
+	login_panel.reset_size()
+	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
+
+func _line(parent: Control, placeholder: String) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = placeholder
+	e.add_theme_font_override("font", FONT)
+	e.add_theme_font_size_override("font_size", 19)
+	e.custom_minimum_size = Vector2(330, 48)
+	parent.add_child(e)
+	return e
+
+func _panel_button(parent: Control, text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", 20)
+	b.custom_minimum_size = Vector2(160, 50)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.24, 0.16, 0.08, 0.97)
+	sb.set_corner_radius_all(14)
+	sb.border_color = Color(0.85, 0.66, 0.30)
+	sb.set_border_width_all(2)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sb)
+	b.add_theme_stylebox_override("pressed", sb)
+	parent.add_child(b)
+	return b
+
+func _show_login(msg: String) -> void:
+	_set_status(msg)
+	login_panel.visible = true
+	login_panel.reset_size()
+	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
+
+func _on_auth_done(ok: bool, msg: String) -> void:
+	_set_status(msg)
+	if ok:
+		bridge.load_hero()
+
+func _on_hero_loaded(ok: bool, msg: String) -> void:
+	_set_status(msg)
+	if ok:
+		login_panel.visible = false
+		hero_label.text = str(bridge.hero["name"]) + " • سطح " + str(bridge.hero["level"])
+		_refresh_orbs()
+		var city: Dictionary = bridge.save_data.get("ashCityV150", {}) if bridge.save_data.get("ashCityV150") is Dictionary else {}
+		if city.has("godotCityX"):
+			hero.position = Vector2(clampf(float(city["godotCityX"]), WORLD.position.x + 60, WORLD.end.x - 60),
+				clampf(float(city["godotCityY"]), WORLD.position.y + 60, WORLD.end.y - 60))
+	else:
+		_show_login(msg)
 
