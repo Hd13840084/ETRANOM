@@ -64,6 +64,7 @@ func _ready() -> void:
 		_build_building(b)
 	_build_props()
 	_build_detail()
+	_build_pixel_detail()
 	_build_living()
 	_build_npcs()
 	_build_hero()
@@ -111,6 +112,14 @@ func _build_ground() -> void:
 				Vector2(x + TILE - 1, y + TILE - 1), Vector2(x, y + TILE - 1)])
 			tile.color = Color(base.r + v, base.g + v, base.b + v)
 			ground.add_child(tile)
+			var gtex := _ground_texture(0 if plaza else (1 if road else 2))
+			var gspr := Sprite2D.new()
+			gspr.texture = gtex
+			gspr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			gspr.position = c
+			gspr.scale = Vector2(TILE / 16.0, TILE / 16.0)
+			gspr.modulate = Color(1, 1, 1, 0.88)
+			ground.add_child(gspr)
 			var inset := Polygon2D.new()
 			inset.polygon = PackedVector2Array([Vector2(x + 5, y + 5), Vector2(x + TILE - 6, y + 5),
 				Vector2(x + TILE - 6, y + TILE - 6), Vector2(x + 5, y + TILE - 6)])
@@ -726,8 +735,196 @@ func _physics_process(delta: float) -> void:
 		(bd["wr"] as Polygon2D).rotation = -flap
 	for li in lamp_lights.size():
 		(lamp_lights[li] as PointLight2D).energy = 0.52 + sin(time * 7.0 + li * 1.7) * 0.07
+	_animate_pixel_detail()
 	# throttled save of the same hero row
 	save_timer += delta
 	if dirty_pos and save_timer > 5.0 and bridge and not bridge.hero.is_empty():
 		save_timer = 0.0
 		bridge.write_save(hero.position)
+
+# ---------- pixel detail layer (Eron 18:54: more detail, more pixel) ----------
+# Hundreds of separate small pixel entities: pebbles, grass blades, dry
+# leaves, cracks, moss, ash piles, flowers, stone chips, planks, puddle
+# sparkle, fountain ripples, flame tongues, chimney smoke, falling leaves.
+# Sharp nearest-neighbour pixels, multi-layer shading, readable not cluttered.
+var pixel_animated: Array = []
+
+func _pixel_texture(rows: Array, palette: Dictionary) -> ImageTexture:
+	var h := rows.size()
+	var w := 0
+	for r in rows:
+		w = maxi(w, str(r).length())
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in h:
+		var row := str(rows[y])
+		for x in row.length():
+			var ch := row[x]
+			if palette.has(ch):
+				img.set_pixel(x, y, palette[ch])
+	return ImageTexture.create_from_image(img)
+
+func _pixel_sprite(tex: Texture2D, pos: Vector2, scale_px: float, z := -80) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sp.position = pos
+	sp.scale = Vector2(scale_px, scale_px)
+	sp.z_index = z
+	add_child(sp)
+	return sp
+
+func _build_pixel_detail() -> void:
+	var pebble := _pixel_texture([
+		"..gg..", ".gGGg.", "gGWWGg", ".gGGg.", "..dd.."],
+		{"g": Color(0.42, 0.40, 0.38), "G": Color(0.62, 0.59, 0.54),
+		"W": Color(0.82, 0.79, 0.72), "d": Color(0.25, 0.23, 0.21)})
+	var grass := _pixel_texture([
+		".g..g..g.", ".g..g..g.", "gg.gG.gg.", "gG.gG.gG.", ".gGGGGGg.", "..ddddd.."],
+		{"g": Color(0.24, 0.45, 0.20), "G": Color(0.42, 0.66, 0.28),
+		"d": Color(0.16, 0.28, 0.13)})
+	var leaf := _pixel_texture([
+		"..oo.", ".oOOo", "oOYOo", ".oOo.", "..s.."],
+		{"o": Color(0.62, 0.34, 0.14), "O": Color(0.82, 0.52, 0.20),
+		"Y": Color(0.95, 0.72, 0.30), "s": Color(0.40, 0.24, 0.12)})
+	var crack := _pixel_texture([
+		"d........", ".d...d...", "..d.d....", "...dd..d.", "..d...dd.", ".d......d"],
+		{"d": Color(0.16, 0.14, 0.13, 0.85)})
+	var moss := _pixel_texture([
+		"..mm.m..", ".mMMmMm.", "mMMMMMMm", ".mMMmMm."],
+		{"m": Color(0.20, 0.38, 0.18, 0.9), "M": Color(0.34, 0.55, 0.24, 0.9)})
+	var ash := _pixel_texture([
+		"...aa...", ".aAAAAa.", "aAWWWWaA", ".dddddd."],
+		{"a": Color(0.55, 0.52, 0.48), "A": Color(0.74, 0.71, 0.66),
+		"W": Color(0.90, 0.88, 0.83), "d": Color(0.36, 0.33, 0.30)})
+	var flower := _pixel_texture([
+		".p.p.", "pYWYp", ".pWp.", "..g..", ".gGg."],
+		{"p": Color(0.85, 0.45, 0.62), "Y": Color(0.98, 0.82, 0.35),
+		"W": Color(0.98, 0.95, 0.88), "g": Color(0.30, 0.52, 0.24),
+		"G": Color(0.45, 0.68, 0.30)})
+	var chip := _pixel_texture([
+		".ss.", "sSSs", "sSWs", ".dd."],
+		{"s": Color(0.48, 0.45, 0.42), "S": Color(0.68, 0.64, 0.58),
+		"W": Color(0.88, 0.84, 0.76), "d": Color(0.30, 0.27, 0.24)})
+	var plank := _pixel_texture([
+		"wwwwwwww", "wWWddWWw", "wwwwwwww"],
+		{"w": Color(0.45, 0.30, 0.17), "W": Color(0.62, 0.43, 0.24),
+		"d": Color(0.30, 0.19, 0.10)})
+	var spark := _pixel_texture([
+		"..w..", "..w..", "wwWww", "..w..", "..w.."],
+		{"w": Color(0.75, 0.95, 0.98, 0.9), "W": Color(1, 1, 1, 0.95)})
+	var flame := _pixel_texture([
+		"...y...", "..yYy..", ".yYOYy.", ".YOOOY.", "yORROYy", ".RRRRR."],
+		{"y": Color(0.98, 0.80, 0.30), "Y": Color(0.98, 0.62, 0.16),
+		"O": Color(0.94, 0.42, 0.10), "R": Color(0.78, 0.22, 0.06)})
+	var kinds := [[pebble, 4.6, 300], [grass, 4.8, 340], [leaf, 4.2, 180],
+		[crack, 5.6, 140], [moss, 5.0, 160], [ash, 4.8, 140],
+		[flower, 4.2, 120], [chip, 4.2, 180], [plank, 4.6, 52]]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261227
+	for k in kinds:
+		var placed := 0
+		var guard := 0
+		while placed < int(k[2]) and guard < int(k[2]) * 14:
+			guard += 1
+			var pos := Vector2(rng.randf_range(WORLD.position.x + 60, WORLD.end.x - 60),
+				rng.randf_range(WORLD.position.y + 70, WORLD.end.y - 40))
+			if pos.length() < 300.0:
+				continue
+			var blocked := false
+			for b in BUILDINGS:
+				if pos.distance_to(b[2]) < 240.0:
+					blocked = true
+					break
+			if blocked:
+				continue
+			var sp := _pixel_sprite(k[0], pos, float(k[1]) * rng.randf_range(0.8, 1.35))
+			if rng.randf() < 0.5:
+				sp.scale.x = -sp.scale.x
+			sp.modulate.a = rng.randf_range(0.82, 1.0)
+			placed += 1
+	# fountain ripples + stream sparkle (animated)
+	for i in 5:
+		var ring := _pixel_sprite(spark, Vector2(rng.randf_range(-150, 150),
+			rng.randf_range(-40, 30)), 3.0, -70)
+		pixel_animated.append({"node": ring, "kind": "ripple", "phase": rng.randf() * TAU})
+	for i in 14:
+		var s := _pixel_sprite(spark, Vector2(rng.randf_range(1080, 1660),
+			rng.randf_range(800, 1010)), 2.6, -70)
+		pixel_animated.append({"node": s, "kind": "sparkle", "phase": rng.randf() * TAU})
+	# flame tongues on braziers/lamps + chimney smoke over smith and inn
+	for pos in [Vector2(-430, -30), Vector2(430, -30), Vector2(-430, -420),
+			Vector2(430, -420), Vector2(0, 470), Vector2(-980, -210), Vector2(980, -210)]:
+		var f := _pixel_sprite(flame, pos, 3.4, 40)
+		pixel_animated.append({"node": f, "kind": "flame", "phase": rng.randf() * TAU,
+			"base": pos})
+	for pos in [Vector2(-1180, -760), Vector2(-640, -880), Vector2(1280, -210)]:
+		var smoke := CPUParticles2D.new()
+		smoke.position = pos
+		smoke.amount = 26
+		smoke.lifetime = 4.5
+		smoke.direction = Vector2(0.25, -1)
+		smoke.spread = 14.0
+		smoke.initial_velocity_min = 26.0
+		smoke.initial_velocity_max = 48.0
+		smoke.gravity = Vector2(6, -12)
+		smoke.scale_amount_min = 5.0
+		smoke.scale_amount_max = 11.0
+		smoke.color = Color(0.72, 0.70, 0.68, 0.34)
+		smoke.z_index = 55
+		add_child(smoke)
+	# falling leaves drifting across the city
+	for i in 22:
+		var lf := _pixel_sprite(leaf, Vector2(rng.randf_range(-1500, 1500),
+			rng.randf_range(-900, 900)), 2.8, 58)
+		pixel_animated.append({"node": lf, "kind": "leaf", "phase": rng.randf() * TAU,
+			"speed": rng.randf_range(18.0, 42.0)})
+
+func _animate_pixel_detail() -> void:
+	for it in pixel_animated:
+		var node: Sprite2D = it["node"]
+		var ph: float = it["phase"]
+		match str(it["kind"]):
+			"ripple":
+				var s := 2.2 + sin(time * 2.4 + ph) * 1.1
+				node.scale = Vector2(s, s * 0.45)
+				node.modulate.a = 0.45 + sin(time * 2.4 + ph) * 0.3
+			"sparkle":
+				node.modulate.a = 0.25 + absf(sin(time * 3.1 + ph)) * 0.7
+				node.rotation = sin(time * 1.7 + ph) * 0.4
+			"flame":
+				var f := 3.4 + sin(time * 11.0 + ph) * 0.55
+				node.scale = Vector2(f * 0.92, f * (1.0 + sin(time * 13.0 + ph) * 0.16))
+				node.position = (it["base"] as Vector2) + Vector2(sin(time * 9.0 + ph) * 2.0, 0)
+			"leaf":
+				node.position += Vector2(sin(time * 1.6 + ph) * 0.7,
+					float(it["speed"]) * 0.016)
+				node.rotation += 0.02
+				if node.position.y > WORLD.end.y - 30:
+					node.position.y = WORLD.position.y + 40
+
+
+var _ground_textures: Array = []
+
+func _ground_texture(kind: int) -> Texture2D:
+	if _ground_textures.size() == 3:
+		return _ground_textures[kind]
+	var palettes := [
+		{"a": Color(0.30, 0.29, 0.32), "b": Color(0.38, 0.36, 0.39),
+			"c": Color(0.24, 0.23, 0.26), "d": Color(0.48, 0.45, 0.42),
+			"e": Color(0.20, 0.34, 0.20)},
+		{"a": Color(0.34, 0.30, 0.26), "b": Color(0.42, 0.37, 0.31),
+			"c": Color(0.27, 0.23, 0.20), "d": Color(0.54, 0.48, 0.40),
+			"e": Color(0.24, 0.38, 0.20)},
+		{"a": Color(0.20, 0.24, 0.17), "b": Color(0.26, 0.32, 0.20),
+			"c": Color(0.16, 0.19, 0.13), "d": Color(0.36, 0.42, 0.26),
+			"e": Color(0.42, 0.52, 0.28)}]
+	var rows := [
+		"aaabbbcaaaabbbca", "abdddbcaabdddbca", "abdbbbcaabdbbbca",
+		"aaabbbcaaaabbbca", "ccccccceccccccce", "aaabbbcaaaabbbca",
+		"abdddbcaabdddbca", "abdbbbcaabdbbbca", "aaabbbcaaaabbbca",
+		"ccccccceccccccce", "aaabbbcaaaabbbca", "abdddbcaabdddbca",
+		"abdbbbcaabdbbbca", "aaabbbcaaaabbbca", "ccccccceccccccce",
+		"aaabbbcaaaabbbca"]
+	for pal in palettes:
+		_ground_textures.append(_pixel_texture(rows, pal))
+	return _ground_textures[kind]
