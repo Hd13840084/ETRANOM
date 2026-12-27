@@ -4,7 +4,7 @@ import assert from 'node:assert';import fs from 'node:fs';import crypto from 'no
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),
 entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),
 gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert(main.includes("BUILD='2026-12-28-etranom-v1595'"));
+assert(main.includes("BUILD='2026-12-28-etranom-v1596'"));
 // Ash City: exactly 11 buildings, 4 gates to outside + 3 settlements
 const ids=gd.match(/BUILDING_IDS := \[([^\]]+)\]/)[1].match(/"[^"]+"/g);
 assert.equal(ids.length,11,'11 city buildings');
@@ -34,8 +34,8 @@ assert(idx.includes('etranom-content-map-v1'),'single-copy stored game');
 assert(idx.includes('دانلود کامل شد: ۱۰۰٪'),'100 percent shown');
 assert(main.includes('__entryUnifiedTimeout1590'),'entry never waits forever');
 assert(sw.includes('k!==CONTENT1588'),'stored game never purged');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1595.json','utf8'));
-assert.equal(man.version,'v1595');assert.equal(man.count,man.files.length);
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1596.json','utf8'));
+assert.equal(man.version,'v1596');assert.equal(man.count,man.files.length);
 for(const f of man.files){
   const data=fs.readFileSync(f.u);
   assert.equal(f.h,crypto.createHash('sha256').update(data).digest('hex').slice(0,16),'hash '+f.u);
@@ -48,4 +48,8 @@ assert(entry.includes('#rtSkills button{pointer-events:auto'),'attack/skill butt
 assert(entry.includes('__etranomInteract1594'),'interact wired to city');
 assert(entry.includes('__etranomAttack1594'),'attack wired to city hero');
 assert(entry.includes('updateBar1255'),'skill HUD refreshed in city');
-console.log('city-settlements-complete-v1595 PASS city11 gates4 settlements16 interiors27 files',man.count);
+for(const id of ['#joy','#mini','#fps','#act'])
+  assert(entry.includes(':not('+id+')'),'previous-game HUD like before '+id);
+assert(entry.includes('__etranomJoy1596'),'previous joystick drives city hero');
+assert(gd.includes('travel_cooldown'),'walk-in door/gate entry like before');
+console.log('city-settlements-complete-v1596 PASS city11 gates4 settlements16 interiors27 files',man.count);

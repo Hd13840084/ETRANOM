@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1595';
+    frame.src='/godot-city/?v=1596';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1595&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1596&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -148,10 +148,11 @@
   style.textContent=
    'body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569)'
    +':not(#status):not(#quick):not(#placePill):not(#questTrack):not(#pot)'
-   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act)'
+   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act):not(#joy):not(#mini):not(#fps)'
    +'{visibility:hidden!important;content-visibility:hidden;pointer-events:none}'
    +'body.godotCity1569 #status,body.godotCity1569 #quick,body.godotCity1569 #pot,'
-   +'body.godotCity1569 #questTrack,body.godotCity1569 #act'
+   +'body.godotCity1569 #questTrack,body.godotCity1569 #act,body.godotCity1569 #joy,'
+   +'body.godotCity1569 #mini,body.godotCity1569 #fps'
    +'{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:70}'
    /* v1594 ROOT: #rt1255 is a full-screen layer; pointer-events:auto on
       it swallowed every touch, so the joystick could not be used at
@@ -204,6 +205,13 @@
   }
   tick();
   setInterval(function(){tick();wire1594();
+    if(document.body.classList.contains('godotCity1569')){
+      /* v1596 exactly like before: the previous game's own joystick
+         drives the hero in the new city, its minimap/FPS/buttons show. */
+      try{var jr=window.__movementReport&&window.__movementReport();
+        if(frame&&frame.contentWindow&&jr&&jr.joy)
+          frame.contentWindow.__etranomJoy1596=jr.joy;}catch(e){}
+    }
     if(document.body.classList.contains('godotCity1569')&&++hudTick1594%4===0){
       try{if(typeof hud==='function')hud()}catch(e){}
       try{if(typeof updateBar1255==='function')updateBar1255()}catch(e){}

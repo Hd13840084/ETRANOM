@@ -104,6 +104,8 @@ var moved_since_press := 0.0
 var painted_reports := 0
 var attack_timer := 0.0
 var flag_timer := 0.0
+var travel_cooldown := 2.0
+var dom_joy := Vector2.ZERO
 var render_cap_target := Vector2i.ZERO
 var joy_base: Polygon2D
 var joy_origin := Vector2(82, 494)
@@ -656,7 +658,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1595"
+	fps_label.text = "فریم -- - نسخه 1596"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -764,7 +766,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1595'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1596'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -883,12 +885,25 @@ func _process(delta: float) -> void:
 	time += delta
 	# v1594 DOM interact/attack buttons drive the city hero directly.
 	flag_timer += delta
+	travel_cooldown = maxf(0.0, travel_cooldown - delta)
 	if flag_timer >= 0.2 and OS.has_feature("web"):
 		flag_timer = 0.0
 		if str(JavaScriptBridge.eval("window.__etranomInteract1594?(window.__etranomInteract1594=false,'1'):'0'")) == "1":
 			_try_interact()
 		if str(JavaScriptBridge.eval("window.__etranomAttack1594?(window.__etranomAttack1594=false,'1'):'0'")) == "1":
 			attack_timer = 0.45
+		var joy_json := str(JavaScriptBridge.eval("window.__etranomJoy1596?JSON.stringify(window.__etranomJoy1596):''"))
+		if joy_json != "":
+			var parsed = JSON.parse_string(joy_json)
+			if parsed is Dictionary:
+				dom_joy = Vector2(float(parsed.get("x", 0.0)), float(parsed.get("y", 0.0)))
+		# v1596 exactly like before: previous game's HUD shows, duplicate
+		# city joystick/minimap/FPS/interact hide.
+		if joy_base: joy_base.visible = false
+		if joy_knob: joy_knob.visible = false
+		if mini: mini.visible = false
+		if fps_bg: fps_bg.visible = false
+		if interact_btn: interact_btn.visible = false
 	if attack_timer > 0.0:
 		attack_timer -= delta
 		if hero_sprite:
@@ -911,6 +926,8 @@ func _process(delta: float) -> void:
 	if joy_knob:
 		joy_knob.position = joy_knob.position.lerp(joy_origin + joy_vector * 34.0, clampf(delta * 18.0, 0.0, 1.0))
 	var dir := joy_vector
+	if dom_joy.length() > 0.03:
+		dir = dom_joy
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
 		dir.x -= 1
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
@@ -947,6 +964,17 @@ func _process(delta: float) -> void:
 		hero.position = _collide(hero.position + Vector2(0.0, step.y))
 		pending_impulse -= step
 	hero.z_index = int(hero.position.y) + 1606
+	if travel_cooldown <= 0.0 and move_dir.length() > 0.0:
+		var door_i := _nearest_door()
+		if door_i >= 0 and hero.position.distance_to(BUILDINGS[door_i][4]) < 78.0:
+			travel_cooldown = 3.0
+			_transition("in", 704.0, 1490.0, BUILDING_IDS[door_i])
+		else:
+			for g in GATE_POINTS:
+				if hero.position.distance_to(g[1]) < 92.0:
+					travel_cooldown = 3.0
+					_transition(str(g[0]), float(g[2]), float(g[3]), "")
+					break
 	var walking := move_dir.length() > 0.0
 	var bob := sin(time * (11.0 if walking else 2.2)) * (5.0 if walking else 1.6)
 	if hero_sprite:
@@ -1120,7 +1148,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1595" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1596" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
