@@ -55,6 +55,19 @@
           if(((px-z.cx)/360)**2+((py-1072)/46)**2<1)return true; /* counter body */
           if(z.keeper&&Math.hypot(px-z.keeper[0],py-z.keeper[1])<34)return true;
           if(z.guest&&Math.hypot(px-z.guest[0],py-z.guest[1])<34)return true;
+          /* v1502 item7: this branch returned false without prevSolid,
+             killing v1430 settlement-interior prop collision (all 32
+             drawn crates/barrels/benches/planters/fences/lanterns were
+             walk-through live). Restore ONLY those separate drawn
+             props, exact ellipse as v1430; the old wide counter rect
+             and keeper/guest r68 invisible walls stay deleted. */
+          const wt1502=window.__worldTraversal1430;
+          if(wt1502&&typeof curB!=='undefined'&&curB&&curB.settlement)
+            for(const pr1502 of wt1502.propsFor(curB.id)){
+              const rx1502=pr1502[3]*.42+14;
+              if(((px-pr1502[1])/rx1502)**2+((py-pr1502[2])/26)**2<1)
+                return true;
+            }
           return false;
         }
       }catch(_){}
