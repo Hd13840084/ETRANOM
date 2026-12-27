@@ -185,13 +185,13 @@
        backdrop+margins resample. Overscan cache like plate:
        paint view+48 backing px margin, blit shifted by exact
        delta, rebuild only past 32px drift. Identical pixels. */
-    const PAD1420=192; /* v1561 overscan 192: backdrop rebuilds ~5x less while walking, identical pixels */
+    const PAD1420=96; /* v1564 overscan 96: smaller cache, cheaper strip rebuilds, identical pixels */
     const scx1420=cv.width/Math.max(1,vb.x1-vb.x0);
     const scy1420=cv.height/Math.max(1,vb.y1-vb.y0);
     const dx1420=_backVb1420?(vb.x0-_backVb1420.x0)*scx1420:0;
     const dy1420=_backVb1420?(vb.y0-_backVb1420.y0)*scy1420:0;
     const key=b.id+'|'+Math.round(vb.x1-vb.x0)+'|'+Math.round(vb.y1-vb.y0)+'|'+cv.width+'x'+cv.height;
-    if(key!==_backKey1414||Math.abs(dx1420)>160||Math.abs(dy1420)>160){ /* v1561 drift threshold inside overscan */
+    if(key!==_backKey1414||Math.abs(dx1420)>80||Math.abs(dy1420)>80){ /* v1564 drift threshold inside overscan */
       const _same1562=key===_backKey1414&&_backCache1414&&_backVb1420;
       _backKey1414=key;_backVb1420={x0:vb.x0,y0:vb.y0};
       if(!_backCache1414)_backCache1414=document.createElement('canvas');
@@ -218,7 +218,7 @@
     }else if(window.__backCache1414)window.__backCache1414.hits++;
     x.save();x.setTransform(1,0,0,1,0,0);
     x.imageSmoothingEnabled=false;
-    x.drawImage(_backCache1414,-PAD1420-(vb.x0-_backVb1420.x0)*scx1420,-PAD1420-(vb.y0-_backVb1420.y0)*scy1420);x.restore();
+    x.drawImage(_backCache1414,PAD1420+(vb.x0-_backVb1420.x0)*scx1420,PAD1420+(vb.y0-_backVb1420.y0)*scy1420,cv.width,cv.height,0,0,cv.width,cv.height);x.restore(); /* v1564 exact viewport source-rect blit, overscan never rastered per frame */
   }
   /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';
