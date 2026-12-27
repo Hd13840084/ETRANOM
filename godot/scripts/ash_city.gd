@@ -1,40 +1,60 @@
 extends Node2D
-## ETRANOM — Ash City (Godot redesign skeleton)
-## Same shape/identity as the live game; every visible thing is a separate
-## entity: tile ground, buildings (roof/body/entrance/collision), trees,
-## props, hero, NPCs. No backdrop plate image.
+## ETRANOM — Ash City in Godot, approved design applied (2026-12-27).
+## Every visible thing is a separate entity with its own exact sprite piece:
+## tile ground, 11 buildings (roof/body/entrance in one designed piece,
+## exact collision, open entrance lane, y-sort depth), fountain, trees,
+## lamps, crates, barrels, stalls, braziers, benches, hero and 11 NPCs
+## full-body with living animation. No backdrop plate, no stuck-on picture,
+## no temporary simple shapes. Same account/save as the live game through
+## supabase_bridge.gd; entering here never signs the player out.
 
 const TILE := 64
-const WORLD := Rect2(-1600, -1000, 3200, 2000)
+const WORLD := Rect2(-1700, -1050, 3400, 2100)
+const FONT := preload("res://assets/font-fa.ttf")
+const ICON_FONT := preload("res://assets/font-icon.ttf")
 
-# name, position, size, roof color, body color, npc name
+# sprite, name, position, display width, npc sprite, npc name
 const BUILDINGS := [
-	["آهنگری", Vector2(-1050, -520), Vector2(360, 260), Color(0.16,0.18,0.24), Color(0.32,0.27,0.24), "برام"],
-	["مهمانخانه", Vector2(-560, -620), Vector2(340, 280), Color(0.13,0.16,0.22), Color(0.42,0.34,0.26), "الا"],
-	["کیمیاگری", Vector2(-120, -660), Vector2(300, 300), Color(0.10,0.22,0.24), Color(0.24,0.30,0.30), "لیورا"],
-	["تالار صنف", Vector2(330, -640), Vector2(420, 320), Color(0.15,0.17,0.25), Color(0.36,0.34,0.32), "تورن"],
-	["درمانگاه", Vector2(820, -560), Vector2(320, 260), Color(0.14,0.18,0.23), Color(0.40,0.38,0.34), "نارا"],
-	["برج افسون", Vector2(1220, -480), Vector2(240, 420), Color(0.12,0.20,0.28), Color(0.28,0.30,0.36), "آمون"],
-	["معبد آتش", Vector2(1180, 60), Vector2(360, 300), Color(0.24,0.12,0.10), Color(0.38,0.30,0.26), "سنا"],
-	["نگهبانی", Vector2(760, 300), Vector2(340, 280), Color(0.18,0.19,0.22), Color(0.34,0.34,0.36), "آردن"],
-	["بازار رن", Vector2(-760, 420), Vector2(520, 240), Color(0.20,0.24,0.22), Color(0.40,0.32,0.24), "رن"],
-	["تالار نبرد", Vector2(120, 460), Vector2(380, 300), Color(0.22,0.13,0.13), Color(0.36,0.30,0.28), "استاد نبرد"],
-	["اصطبل", Vector2(760, 640), Vector2(420, 240), Color(0.16,0.14,0.12), Color(0.38,0.30,0.22), "میرا"],
+	["smith", "آهنگری", Vector2(-1180, -430), 470.0, "bram", "برام"],
+	["inn", "مهمانخانه", Vector2(-640, -560), 450.0, "ella", "الا"],
+	["alchemy", "کیمیاگری", Vector2(-140, -600), 360.0, "liora", "لیورا"],
+	["guild", "تالار صنف", Vector2(380, -580), 500.0, "toren", "تورن"],
+	["clinic", "درمانگاه", Vector2(920, -500), 450.0, "nara", "نارا"],
+	["enchanter", "برج افسون", Vector2(1330, -430), 330.0, "amon", "آمون"],
+	["fire_temple", "معبد آتش", Vector2(1280, 130), 470.0, "sena", "سنا"],
+	["guardhouse", "نگهبانی", Vector2(820, 330), 420.0, "arden", "آردن"],
+	["market", "بازار رن", Vector2(-880, 430), 640.0, "ren", "رن"],
+	["arena", "تالار نبرد", Vector2(60, 500), 520.0, "arena_master", "استاد نبرد"],
+	["stable", "اصطبل", Vector2(860, 700), 620.0, "mira", "میرا"],
 ]
+const CLASSES := ["gunner", "warrior", "ranger", "wizard", "assassin",
+	"paladin", "priest", "shaman", "summoner", "monk"]
+const CLASS_FA := ["تفنگ‌دار", "جنگجو", "کماندار", "جادوگر", "قاتل",
+	"پالادین", "کشیش", "شمن", "احضارگر", "راهب"]
 
 var hero: CharacterBody2D
-var hero_visual: Node2D
-var leg_l: Polygon2D
-var leg_r: Polygon2D
-var arm_l: Polygon2D
-var arm_r: Polygon2D
+var hero_sprite: Sprite2D
+var hero_label: Label
 var walk_phase := 0.0
 var joy_vector := Vector2.ZERO
-var joy_base: Control
-var joy_knob: Control
+var joy_knob: Button
 var joy_touch_id := -1
 var npcs: Array = []
 var time := 0.0
+var bridge: Node
+var hud_root: Control
+var orbs: Array = []
+var status_label: Label
+var login_panel: PanelContainer
+var email_edit: LineEdit
+var pass_edit: LineEdit
+var name_edit: LineEdit
+var class_pick: OptionButton
+var save_timer := 0.0
+var dirty_pos := false
+
+func _tex(name: String) -> Texture2D:
+	return load("res://assets/sprites/" + name + ".png")
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -43,14 +63,35 @@ func _ready() -> void:
 	for b in BUILDINGS:
 		_build_building(b)
 	_build_props()
+	_build_detail()
+	_build_living()
 	_build_npcs()
 	_build_hero()
 	_build_hud()
-	var bridge := preload("res://scripts/supabase_bridge.gd").new()
+	bridge = preload("res://scripts/supabase_bridge.gd").new()
 	bridge.name = "SupabaseBridge"
 	add_child(bridge)
+	bridge.auth_done.connect(_on_auth_done)
+	bridge.hero_loaded.connect(_on_hero_loaded)
+	bridge.save_done.connect(func(ok: bool, msg: String) -> void:
+		if ok:
+			dirty_pos = false
+		_set_status(msg))
+	get_viewport().size_changed.connect(_layout_hud)
+	_layout_hud()
+	if OS.has_environment("ETRANOM_SHOT"):
+		await get_tree().create_timer(1.2).timeout
+		var img := get_viewport().get_texture().get_image()
+		img.save_png(OS.get_environment("ETRANOM_SHOT"))
+		get_tree().quit()
+		return
+	if bridge.has_live_session() or bridge.refresh_token != "":
+		_set_status("در حال بارگذاری قهرمان…")
+		bridge.load_hero()
+	else:
+		_show_login("با حساب بازی خودت وارد شو؛ همان قهرمان و ذخیره.")
 
-# ---------- ground: real tiles, not one plate image ----------
+# ---------- ground: real tiles with plaza rings and roads ----------
 func _build_ground() -> void:
 	var ground := Node2D.new()
 	ground.name = "Ground"
@@ -60,190 +101,330 @@ func _build_ground() -> void:
 	rng.seed = 20261227
 	for x in range(int(WORLD.position.x), int(WORLD.end.x), TILE):
 		for y in range(int(WORLD.position.y), int(WORLD.end.y), TILE):
-			var plaza := Vector2(x, y).length() < 430.0
-			var road := absf(y) < 90.0 or absf(x) < 90.0
-			var base := Color(0.23, 0.22, 0.24) if plaza else (Color(0.27, 0.25, 0.24) if road else Color(0.16, 0.17, 0.15))
-			var v := rng.randf_range(-0.025, 0.025)
+			var c := Vector2(x + TILE / 2.0, y + TILE / 2.0)
+			var plaza := c.length() < 460.0
+			var road := absf(c.y) < 105.0 or absf(c.x) < 105.0
+			var base := Color(0.27, 0.26, 0.28) if plaza else (Color(0.30, 0.28, 0.26) if road else Color(0.19, 0.20, 0.17))
+			var v := rng.randf_range(-0.03, 0.03)
 			var tile := Polygon2D.new()
-			tile.polygon = PackedVector2Array([Vector2(x, y), Vector2(x + TILE - 2, y), Vector2(x + TILE - 2, y + TILE - 2), Vector2(x, y + TILE - 2)])
+			tile.polygon = PackedVector2Array([Vector2(x, y), Vector2(x + TILE - 1, y),
+				Vector2(x + TILE - 1, y + TILE - 1), Vector2(x, y + TILE - 1)])
 			tile.color = Color(base.r + v, base.g + v, base.b + v)
 			ground.add_child(tile)
+			var inset := Polygon2D.new()
+			inset.polygon = PackedVector2Array([Vector2(x + 5, y + 5), Vector2(x + TILE - 6, y + 5),
+				Vector2(x + TILE - 6, y + TILE - 6), Vector2(x + 5, y + TILE - 6)])
+			inset.color = Color(base.r + v + 0.035, base.g + v + 0.035, base.b + v + 0.03)
+			ground.add_child(inset)
+			for sp_i in 3:
+				var dot := Polygon2D.new()
+				var dp := Vector2(x + rng.randf_range(8, TILE - 8), y + rng.randf_range(8, TILE - 8))
+				dot.polygon = PackedVector2Array([dp + Vector2(-3, 0), dp + Vector2(3, 0),
+					dp + Vector2(2, 3), dp + Vector2(-2, 3)])
+				dot.color = Color(0, 0, 0, 0.16)
+				ground.add_child(dot)
+			if plaza and rng.randf() < 0.05:
+				var rune := Polygon2D.new()
+				rune.polygon = PackedVector2Array([c + Vector2(0, -13), c + Vector2(13, 0),
+					c + Vector2(0, 13), c + Vector2(-13, 0)])
+				rune.color = Color(0.15, 0.75, 0.72, 0.55)
+				ground.add_child(rune)
+	for ring_r in [300.0, 395.0, 455.0]:
+		var ring := Line2D.new()
+		ring.width = 5.0
+		ring.default_color = Color(0.55, 0.42, 0.22, 0.8)
+		for i in 73:
+			var a := TAU * float(i) / 72.0
+			ring.add_point(Vector2(cos(a) * ring_r, sin(a) * ring_r * 0.62))
+		ground.add_child(ring)
 
-func _poly(parent: Node, points: Array, color: Color, z := 0) -> Polygon2D:
-	var p := Polygon2D.new()
-	p.polygon = PackedVector2Array(points)
-	p.color = color
-	p.z_index = z
-	parent.add_child(p)
-	return p
+func _shadow(parent: Node, w: float) -> void:
+	var s := Polygon2D.new()
+	s.polygon = PackedVector2Array([Vector2(-w, 0), Vector2(w, 0),
+		Vector2(w * 0.78, 13), Vector2(-w * 0.78, 13)])
+	s.color = Color(0, 0, 0, 0.38)
+	s.z_index = -1
+	parent.add_child(s)
 
-func _label(parent: Node, text: String, pos: Vector2, size := 22) -> Label:
+func _label(parent: Node, text: String, pos: Vector2, size := 21) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.position = pos
+	l.add_theme_font_override("font", FONT)
 	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", Color(0.95, 0.92, 0.85))
-	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_color_override("font_color", Color(0.97, 0.93, 0.85))
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
 	l.add_theme_constant_override("shadow_offset_x", 2)
 	l.add_theme_constant_override("shadow_offset_y", 2)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(220, 30)
+	l.position = pos - Vector2(110, 0)
 	parent.add_child(l)
 	return l
 
-# ---------- buildings: separate entities, roof/body/entrance/collision ----------
+func _sprite(parent: Node, name: String, width: float) -> Sprite2D:
+	var sp := Sprite2D.new()
+	sp.texture = _tex(name)
+	var tex_w := float(sp.texture.get_width())
+	var s := width / tex_w
+	sp.scale = Vector2(s, s)
+	sp.offset = Vector2(0, -float(sp.texture.get_height()) / 2.0)
+	parent.add_child(sp)
+	return sp
+
+func _solid(parent: Node, rect: Rect2) -> void:
+	var body := StaticBody2D.new()
+	parent.add_child(body)
+	var shape := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = rect.size
+	shape.shape = rs
+	shape.position = rect.get_center()
+	body.add_child(shape)
+
+# ---------- buildings: designed piece, exact collision, open entrance ----------
 func _build_building(b: Array) -> void:
-	var pos: Vector2 = b[1]
-	var size: Vector2 = b[2]
-	var roof_c: Color = b[3]
-	var body_c: Color = b[4]
 	var root := Node2D.new()
 	root.name = "Building_" + str(b[0])
-	root.position = pos
+	root.position = b[2]
 	add_child(root)
-	var w := size.x
-	var h := size.y
-	# contact shadow
-	_poly(root, [Vector2(-w/2-14, 8), Vector2(w/2+14, 8), Vector2(w/2+30, 34), Vector2(-w/2+2, 34)], Color(0,0,0,0.35), -2)
-	# side wall (right, darker) + front wall
-	_poly(root, [Vector2(w/2, -h*0.42), Vector2(w/2+44, -h*0.42-34), Vector2(w/2+44, -34), Vector2(w/2, 0)], body_c.darkened(0.28))
-	_poly(root, [Vector2(-w/2, -h*0.42), Vector2(w/2, -h*0.42), Vector2(w/2, 0), Vector2(-w/2, 0)], body_c)
-	# roof: front slope + side slope + ridge
-	_poly(root, [Vector2(-w/2-26, -h*0.42), Vector2(0, -h), Vector2(w/2+26, -h*0.42)], roof_c)
-	_poly(root, [Vector2(w/2+26, -h*0.42), Vector2(0, -h), Vector2(44, -h-34), Vector2(w/2+70, -h*0.42-34)], roof_c.darkened(0.22))
-	# entrance (the entrance itself is the entry point; no separate door shape)
-	_poly(root, [Vector2(-34, -86), Vector2(34, -86), Vector2(34, 0), Vector2(-34, 0)], Color(0.10, 0.07, 0.05))
-	_poly(root, [Vector2(-44, -96), Vector2(44, -96), Vector2(34, -86), Vector2(-34, -86)], Color(0.45, 0.32, 0.18))
-	# lit windows
-	for wx in [-w/2 + 52.0, w/2 - 84.0]:
-		_poly(root, [Vector2(wx, -h*0.34), Vector2(wx + 34, -h*0.34), Vector2(wx + 34, -h*0.34 + 44), Vector2(wx, -h*0.34 + 44)], Color(1.0, 0.72, 0.34, 0.95))
-	_label(root, str(b[0]), Vector2(-60, -h - 44), 24)
-	# exact collision: building body only, entrance lane open
-	var body := StaticBody2D.new()
-	root.add_child(body)
-	for rect in [Rect2(-w/2, -h*0.42, w/2 - 40, h*0.42), Rect2(40, -h*0.42, w/2 - 40, h*0.42), Rect2(-40, -h*0.42, 80, h*0.42 - 92)]:
-		var shape := CollisionShape2D.new()
-		var rs := RectangleShape2D.new()
-		rs.size = rect.size
-		shape.shape = rs
-		shape.position = rect.get_center()
-		body.add_child(shape)
+	var w: float = b[3]
+	_shadow(root, w * 0.52)
+	var sp := _sprite(root, str(b[0]), w)
+	var h := float(sp.texture.get_height()) * sp.scale.y
+	_label(root, str(b[1]), Vector2(0, -h - 38), 24)
+	# body collision only; entrance lane at bottom centre stays open
+	var bw := w * 0.72
+	_solid(root, Rect2(-bw / 2, -86, bw / 2 - 46, 78))
+	_solid(root, Rect2(46, -86, bw / 2 - 46, 78))
+	_solid(root, Rect2(-46, -150, 92, 56))
 
 func _build_fountain() -> void:
 	var root := Node2D.new()
 	root.name = "Fountain"
 	add_child(root)
-	_poly(root, [Vector2(-150, 0), Vector2(150, 0), Vector2(120, 54), Vector2(-120, 54)], Color(0.30, 0.32, 0.36))
-	_poly(root, [Vector2(-128, -16), Vector2(128, -16), Vector2(104, 26), Vector2(-104, 26)], Color(0.16, 0.55, 0.62))
-	_poly(root, [Vector2(-16, -170), Vector2(16, -170), Vector2(34, -16), Vector2(-34, -16)], Color(0.20, 0.22, 0.28))
-	var body := StaticBody2D.new()
-	root.add_child(body)
-	var shape := CollisionShape2D.new()
-	var rs := RectangleShape2D.new()
-	rs.size = Vector2(260, 64)
-	shape.shape = rs
-	shape.position = Vector2(0, 8)
-	body.add_child(shape)
+	_shadow(root, 215)
+	_sprite(root, "fountain", 430)
+	_solid(root, Rect2(-180, -58, 360, 66))
 
 func _build_props() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 777
-	for i in 46:
-		var pos := Vector2(rng.randf_range(WORLD.position.x + 80, WORLD.end.x - 80), rng.randf_range(WORLD.position.y + 80, WORLD.end.y - 80))
-		if pos.length() < 520.0:
+	rng.seed = 4242
+	var kinds := [["tree", 300.0, 34.0], ["lamp", 62.0, 16.0], ["crate", 92.0, 40.0],
+		["barrel", 66.0, 30.0], ["stall", 250.0, 105.0], ["brazier", 104.0, 42.0],
+		["bench", 150.0, 62.0], ["sign", 84.0, 14.0]]
+	var placed := 0
+	var guard := 0
+	while placed < 52 and guard < 600:
+		guard += 1
+		var pos := Vector2(rng.randf_range(WORLD.position.x + 120, WORLD.end.x - 120),
+			rng.randf_range(WORLD.position.y + 120, WORLD.end.y - 80))
+		if pos.length() < 540.0 or absf(pos.y) < 130.0 or absf(pos.x) < 130.0:
 			continue
-		var kind := i % 4
+		var blocked := false
+		for b in BUILDINGS:
+			if pos.distance_to(b[2]) < 330.0 or pos.distance_to((b[2] as Vector2) + Vector2(float(b[3]) * 0.34, 58)) < 190.0:
+				blocked = true
+				break
+		if blocked:
+			continue
+		var k: Array = kinds[placed % kinds.size()]
 		var root := Node2D.new()
 		root.position = pos
 		add_child(root)
-		match kind:
-			0: # dead ash tree
-				_poly(root, [Vector2(-7, 0), Vector2(7, 0), Vector2(4, -92), Vector2(-4, -92)], Color(0.16, 0.12, 0.10))
-				_poly(root, [Vector2(0, -70), Vector2(-58, -128), Vector2(-46, -132), Vector2(4, -86)], Color(0.16, 0.12, 0.10))
-				_poly(root, [Vector2(0, -84), Vector2(54, -140), Vector2(64, -134), Vector2(6, -98)], Color(0.16, 0.12, 0.10))
-			1: # lamp with ember light
-				_poly(root, [Vector2(-4, 0), Vector2(4, 0), Vector2(3, -104), Vector2(-3, -104)], Color(0.12, 0.12, 0.14))
-				_poly(root, [Vector2(-13, -128), Vector2(13, -128), Vector2(13, -100), Vector2(-13, -100)], Color(1.0, 0.62, 0.26))
-			2: # crate
-				_poly(root, [Vector2(-26, -44), Vector2(26, -44), Vector2(26, 0), Vector2(-26, 0)], Color(0.42, 0.31, 0.20))
-				_poly(root, [Vector2(-26, -44), Vector2(0, -60), Vector2(26, -44)], Color(0.50, 0.38, 0.25))
-			3: # barrel
-				_poly(root, [Vector2(-20, -52), Vector2(20, -52), Vector2(24, 0), Vector2(-24, 0)], Color(0.36, 0.26, 0.18))
+		_shadow(root, float(k[2]) * 1.15)
+		_sprite(root, str(k[0]), float(k[1]))
+		_solid(root, Rect2(-float(k[2]), -26, float(k[2]) * 2, 30))
+		placed += 1
 
-# ---------- characters: full body, animated limbs, ground contact ----------
-func _make_character(parent: Node, body_c: Color, hair_c: Color, label_text: String) -> Dictionary:
+
+# ---------- city detail: every piece its own entity ----------
+func _detail_sprite(name: String, pos: Vector2, width: float, z := 0, solid_w := 0.0) -> Node2D:
 	var root := Node2D.new()
-	parent.add_child(root)
-	# contact shadow
-	var shadow := _poly(root, [Vector2(-30, -4), Vector2(30, -4), Vector2(22, 6), Vector2(-22, 6)], Color(0, 0, 0, 0.4), -1)
-	shadow.z_index = -1
-	var leg_l := _poly(root, [Vector2(-16, -52), Vector2(-3, -52), Vector2(-4, -6), Vector2(-17, -6)], body_c.darkened(0.35))
-	var leg_r := _poly(root, [Vector2(3, -52), Vector2(16, -52), Vector2(17, -6), Vector2(4, -6)], body_c.darkened(0.25))
-	# boots
-	_poly(root, [Vector2(-18, -12), Vector2(-2, -12), Vector2(-2, 0), Vector2(-20, 0)], Color(0.10, 0.09, 0.10))
-	_poly(root, [Vector2(2, -12), Vector2(18, -12), Vector2(20, 0), Vector2(2, 0)], Color(0.10, 0.09, 0.10))
-	# torso armour
-	_poly(root, [Vector2(-24, -104), Vector2(24, -104), Vector2(19, -50), Vector2(-19, -50)], body_c)
-	_poly(root, [Vector2(-24, -104), Vector2(0, -104), Vector2(0, -50), Vector2(-19, -50)], body_c.lightened(0.12))
-	# arms
-	var arm_l := _poly(root, [Vector2(-32, -100), Vector2(-21, -100), Vector2(-24, -54), Vector2(-34, -54)], body_c.darkened(0.15))
-	var arm_r := _poly(root, [Vector2(21, -100), Vector2(32, -100), Vector2(34, -54), Vector2(24, -54)], body_c.darkened(0.05))
-	# head: natural proportion, face visible
-	_poly(root, [Vector2(-15, -140), Vector2(15, -140), Vector2(13, -106), Vector2(-13, -106)], Color(0.96, 0.80, 0.68))
-	_poly(root, [Vector2(-17, -146), Vector2(17, -146), Vector2(15, -128), Vector2(6, -136), Vector2(-4, -128), Vector2(-15, -136)], hair_c)
-	_poly(root, [Vector2(-9, -122), Vector2(-4, -122), Vector2(-4, -117), Vector2(-9, -117)], Color(0.08, 0.08, 0.10))
-	_poly(root, [Vector2(4, -122), Vector2(9, -122), Vector2(9, -117), Vector2(4, -117)], Color(0.08, 0.08, 0.10))
-	_label(root, label_text, Vector2(-46, -178), 20)
-	return {"root": root, "leg_l": leg_l, "leg_r": leg_r, "arm_l": arm_l, "arm_r": arm_r}
+	root.position = pos
+	root.z_index = z
+	add_child(root)
+	if solid_w > 0.0:
+		_shadow(root, solid_w * 1.1)
+	_sprite(root, name, width)
+	if solid_w > 0.0:
+		_solid(root, Rect2(-solid_w, -24, solid_w * 2, 28))
+	return root
 
+func _build_detail() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9911
+	# worn cobblestone patches across plaza and roads (ground layer)
+	for i in 26:
+		var ang := rng.randf() * TAU
+		var rad := rng.randf_range(240.0, 1500.0)
+		var pos := Vector2(cos(ang) * rad, sin(ang) * rad * 0.66)
+		var p := _detail_sprite("cobble", pos, rng.randf_range(300.0, 460.0), -90)
+		p.rotation = rng.randf_range(-0.12, 0.12)
+		p.modulate = Color(1, 1, 1, 0.92)
+	# grass, pebbles, bushes, flowers scattered off the roads
+	var kinds := [["grass", 150.0], ["pebbles", 105.0], ["bush", 165.0], ["flowers", 150.0]]
+	var placed := 0
+	var guard := 0
+	while placed < 110 and guard < 900:
+		guard += 1
+		var pos := Vector2(rng.randf_range(WORLD.position.x + 70, WORLD.end.x - 70),
+			rng.randf_range(WORLD.position.y + 90, WORLD.end.y - 50))
+		if pos.length() < 500.0 or absf(pos.y) < 125.0 or absf(pos.x) < 125.0:
+			continue
+		var blocked := false
+		for b in BUILDINGS:
+			if pos.distance_to(b[2]) < 300.0:
+				blocked = true
+				break
+		if blocked:
+			continue
+		var k: Array = kinds[placed % kinds.size()]
+		var d := _detail_sprite(str(k[0]), pos, float(k[1]) * rng.randf_range(0.8, 1.25))
+		if rng.randf() < 0.5:
+			d.scale.x = -1.0
+		placed += 1
+	# north city gate on the north road, fences, carts, bridge over the stream
+	_detail_sprite("gate", Vector2(0, -980), 560, 0, 215)
+	for fx in [-620.0, -380.0, 380.0, 620.0]:
+		_detail_sprite("fence", Vector2(fx, -930), 250, 0, 112)
+	_detail_sprite("cart", Vector2(-430, 190), 265, 0, 105)
+	_detail_sprite("cart", Vector2(520, -210), 240, 0, 95)
+	var stream := Polygon2D.new()
+	stream.polygon = PackedVector2Array([Vector2(1050, 880), Vector2(1700, 760),
+		Vector2(1700, 1050), Vector2(1050, 1050)])
+	stream.color = Color(0.10, 0.42, 0.52, 0.9)
+	stream.z_index = -95
+	add_child(stream)
+	_detail_sprite("bridge", Vector2(1330, 900), 520, 0, 0)
+
+var birds: Array = []
+var lamp_lights: Array = []
+
+func _glow_texture() -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 0.72, 0.38, 0.85))
+	g.set_color(1, Color(1, 0.72, 0.38, 0.0))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.5)
+	t.fill_to = Vector2(1.0, 0.5)
+	t.width = 256
+	t.height = 256
+	return t
+
+func _build_living() -> void:
+	# fountain water spray
+	var spray := CPUParticles2D.new()
+	spray.position = Vector2(0, -300)
+	spray.amount = 90
+	spray.lifetime = 1.15
+	spray.direction = Vector2(0, -1)
+	spray.spread = 26.0
+	spray.initial_velocity_min = 120.0
+	spray.initial_velocity_max = 190.0
+	spray.gravity = Vector2(0, 330)
+	spray.scale_amount_min = 2.0
+	spray.scale_amount_max = 4.0
+	spray.color = Color(0.55, 0.92, 0.95, 0.85)
+	add_child(spray)
+	# drifting ash over the whole city
+	var ash := CPUParticles2D.new()
+	ash.amount = 130
+	ash.lifetime = 7.0
+	ash.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	ash.emission_rect_extents = Vector2(1500, 900)
+	ash.direction = Vector2(0.35, 1)
+	ash.spread = 18.0
+	ash.initial_velocity_min = 14.0
+	ash.initial_velocity_max = 34.0
+	ash.gravity = Vector2(0, 6)
+	ash.scale_amount_min = 1.4
+	ash.scale_amount_max = 3.0
+	ash.color = Color(0.85, 0.82, 0.78, 0.5)
+	ash.z_index = 60
+	add_child(ash)
+	# warm lamp/brazier glow
+	var glow := _glow_texture()
+	for pos in [Vector2(-430, 60), Vector2(430, 60), Vector2(-430, -330),
+			Vector2(430, -330), Vector2(0, 560), Vector2(-980, -120), Vector2(980, -120)]:
+		var light := PointLight2D.new()
+		light.position = pos + Vector2(0, -95)
+		light.texture = glow
+		light.energy = 0.55
+		light.texture_scale = 1.5
+		add_child(light)
+		lamp_lights.append(light)
+	# birds circling the plaza
+	for i in 5:
+		var bird := Node2D.new()
+		bird.z_index = 70
+		var wing_l := Polygon2D.new()
+		wing_l.polygon = PackedVector2Array([Vector2(0, 0), Vector2(-17, -6), Vector2(-4, 3)])
+		wing_l.color = Color(0.08, 0.08, 0.11, 0.9)
+		bird.add_child(wing_l)
+		var wing_r := Polygon2D.new()
+		wing_r.polygon = PackedVector2Array([Vector2(0, 0), Vector2(17, -6), Vector2(4, 3)])
+		wing_r.color = Color(0.08, 0.08, 0.11, 0.9)
+		bird.add_child(wing_r)
+		add_child(bird)
+		birds.append({"node": bird, "wl": wing_l, "wr": wing_r,
+			"phase": randf() * TAU, "radius": randf_range(520.0, 980.0),
+			"speed": randf_range(0.05, 0.09)})
+
+# ---------- characters: full-body designed sprites, living animation ----------
 func _build_npcs() -> void:
-	var colors := [Color(0.45,0.30,0.20), Color(0.30,0.42,0.34), Color(0.24,0.48,0.50), Color(0.34,0.36,0.52), Color(0.72,0.70,0.66), Color(0.40,0.26,0.55), Color(0.62,0.28,0.18), Color(0.36,0.38,0.42), Color(0.52,0.38,0.22), Color(0.50,0.24,0.24), Color(0.40,0.34,0.24)]
 	for i in BUILDINGS.size():
 		var b: Array = BUILDINGS[i]
 		var holder := Node2D.new()
-		holder.position = (b[1] as Vector2) + Vector2(120, 66)
+		holder.position = (b[2] as Vector2) + Vector2(float(b[3]) * 0.34, 58)
 		add_child(holder)
-		var c := _make_character(holder, colors[i % colors.size()], Color(0.12, 0.10, 0.12), str(b[5]))
-		npcs.append({"holder": holder, "parts": c, "home": holder.position, "phase": randf() * TAU})
+		_shadow(holder, 34)
+		var sp := _sprite(holder, str(b[4]), 118)
+		var h := float(sp.texture.get_height()) * sp.scale.y
+		_label(holder, str(b[5]), Vector2(0, -h - 34), 20)
+		npcs.append({"holder": holder, "sprite": sp, "home": holder.position,
+			"phase": randf() * TAU})
 
 func _build_hero() -> void:
 	hero = CharacterBody2D.new()
 	hero.name = "Hero"
-	hero.position = Vector2(0, 300)
+	hero.position = Vector2(-300, 250)
 	add_child(hero)
 	var shape := CollisionShape2D.new()
 	var cs := CircleShape2D.new()
-	cs.radius = 22.0
+	cs.radius = 21.0
 	shape.shape = cs
 	shape.position = Vector2(0, -8)
 	hero.add_child(shape)
-	var c := _make_character(hero, Color(0.16, 0.18, 0.24), Color(0.08, 0.08, 0.10), "Eron • سطح ۱")
-	hero_visual = c["root"]
-	leg_l = c["leg_l"]
-	leg_r = c["leg_r"]
-	arm_l = c["arm_l"]
-	arm_r = c["arm_r"]
-	# gun in right hand
-	_poly(hero_visual, [Vector2(28, -66), Vector2(74, -76), Vector2(76, -66), Vector2(30, -54)], Color(0.10, 0.10, 0.12))
+	_shadow(hero, 36)
+	hero_sprite = _sprite(hero, "hero", 132)
+	var h := float(hero_sprite.texture.get_height()) * hero_sprite.scale.y
+	hero_label = _label(hero, "قهرمان", Vector2(0, -h - 36), 20)
 	var cam := Camera2D.new()
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 6.0
+	cam.zoom = Vector2(0.92, 0.92)
 	hero.add_child(cam)
 	cam.make_current()
 
-# ---------- HUD: joystick left, attack+skills arc right, orbs, minimap ----------
-func _round_button(parent: Control, pos: Vector2, radius: float, color: Color, text: String) -> Button:
+# ---------- HUD: three exact phone modes, separate circular buttons ----------
+func _round(parent: Control, center: Vector2, radius: float, color: Color, text: String) -> Button:
 	var btn := Button.new()
-	btn.position = pos - Vector2(radius, radius)
+	btn.position = center - Vector2(radius, radius)
 	btn.size = Vector2(radius * 2, radius * 2)
 	btn.text = text
-	btn.add_theme_font_size_override("font_size", int(radius * 0.9))
+	btn.add_theme_font_override("font", ICON_FONT)
+	btn.add_theme_font_size_override("font_size", int(radius * 0.72))
+	btn.add_theme_color_override("font_color", Color(0.98, 0.94, 0.86))
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = color
-	sb.corner_radius_top_left = int(radius)
-	sb.corner_radius_top_right = int(radius)
-	sb.corner_radius_bottom_left = int(radius)
-	sb.corner_radius_bottom_right = int(radius)
+	sb.set_corner_radius_all(int(radius))
 	sb.border_color = Color(0.85, 0.66, 0.30)
 	sb.set_border_width_all(3)
+	sb.shadow_color = Color(0, 0, 0, 0.55)
+	sb.shadow_size = 5
 	btn.add_theme_stylebox_override("normal", sb)
 	btn.add_theme_stylebox_override("hover", sb)
 	btn.add_theme_stylebox_override("pressed", sb)
@@ -253,49 +434,243 @@ func _round_button(parent: Control, pos: Vector2, radius: float, color: Color, t
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	layer.add_child(root)
-	# orbs top-left
-	var orb_colors := [Color(0.78, 0.16, 0.16), Color(0.16, 0.42, 0.82), Color(0.18, 0.66, 0.30)]
-	var orb_text := ["۱۰۸", "۷۲", "۱۰۰"]
+	hud_root = Control.new()
+	hud_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(hud_root)
+	status_label = Label.new()
+	status_label.add_theme_font_override("font", FONT)
+	status_label.add_theme_font_size_override("font_size", 19)
+	status_label.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	status_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	status_label.add_theme_constant_override("shadow_offset_x", 2)
+	status_label.add_theme_constant_override("shadow_offset_y", 2)
+	status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_root.add_child(status_label)
+	_build_login(layer)
+
+func _hud_mode(vp: Vector2) -> String:
+	if vp.y > vp.x:
+		return "portrait"
+	if OS.has_feature("web"):
+		var fs = JavaScriptBridge.eval("!!document.fullscreenElement")
+		if fs == true:
+			return "landfull"
+	return "landbar"
+
+func _layout_hud() -> void:
+	if hud_root == null:
+		return
+	for child in hud_root.get_children():
+		if child != status_label:
+			child.queue_free()
+	orbs.clear()
+	var vp := get_viewport_rect().size
+	var mode := _hud_mode(vp)
+	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
+	if mode == "portrait":
+		u = clampf(vp.x * 0.105, 36.0, 50.0)
+	# orbs top-left, values from the real hero
+	var orb_colors := [Color(0.78, 0.16, 0.16, 0.94), Color(0.16, 0.42, 0.82, 0.94),
+		Color(0.18, 0.66, 0.30, 0.94)]
 	for i in 3:
-		_round_button(root, Vector2(56 + i * 76, 56), 32, orb_colors[i], orb_text[i])
-	# minimap top-right
-	_round_button(root, Vector2(-84, 84), 68, Color(0.10, 0.14, 0.12, 0.9), "◎").set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		orbs.append(_round(hud_root, Vector2(u + 10 + i * (u * 2 + 8), u + 10), u * 0.82,
+			orb_colors[i], "—"))
+	_refresh_orbs()
+	# minimap top-right + place pill top-centre
+	_round(hud_root, Vector2(vp.x - u * 1.55, u * 1.55), u * 1.18,
+		Color(0.08, 0.13, 0.11, 0.92), "◎")
+	var place := Label.new()
+	place.text = "شهر خاکستر"
+	place.add_theme_font_override("font", FONT)
+	place.add_theme_font_size_override("font_size", 22)
+	place.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	place.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	place.add_theme_constant_override("shadow_offset_x", 2)
+	place.add_theme_constant_override("shadow_offset_y", 2)
+	place.size = Vector2(240, 34)
+	place.position = Vector2(vp.x / 2 - 120, 10)
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_root.add_child(place)
+	# return to the main game, safe and explicit
+	var back := Button.new()
+	back.text = "بازگشت به بازی"
+	back.add_theme_font_override("font", FONT)
+	back.add_theme_font_size_override("font_size", 17)
+	back.size = Vector2(150, 40)
+	back.position = Vector2(vp.x / 2 - 75, 46)
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = Color(0.10, 0.09, 0.14, 0.88)
+	bsb.set_corner_radius_all(20)
+	bsb.border_color = Color(0.85, 0.66, 0.30)
+	bsb.set_border_width_all(2)
+	back.add_theme_stylebox_override("normal", bsb)
+	back.add_theme_stylebox_override("hover", bsb)
+	back.add_theme_stylebox_override("pressed", bsb)
+	back.pressed.connect(_return_to_game)
+	hud_root.add_child(back)
 	# joystick bottom-left
-	joy_base = _round_button(root, Vector2(120, -120), 78, Color(0.10, 0.10, 0.12, 0.55), "")
-	joy_base.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	joy_knob = _round_button(root, Vector2(120, -120), 34, Color(0.85, 0.66, 0.30, 0.9), "")
-	joy_knob.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	# attack largest bottom-right + skill arc + small outer arc
-	var attack := _round_button(root, Vector2(-96, -96), 52, Color(0.24, 0.16, 0.08), "🗡")
-	attack.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	var skills := ["✦", "☄", "🐉", "🛡"]
+	var joy_c := Vector2(u * 2.1, vp.y - u * 2.1)
+	_round(hud_root, joy_c, u * 1.62, Color(0.08, 0.08, 0.11, 0.55), "")
+	joy_knob = _round(hud_root, joy_c + joy_vector * u * 0.95, u * 0.72,
+		Color(0.85, 0.66, 0.30, 0.92), "")
+	# attack largest at the right thumb, skills in an exact arc, smalls outside
+	var atk_c := Vector2(vp.x - u * 1.95, vp.y - u * 1.95)
+	_round(hud_root, atk_c, u * 1.28, Color(0.30, 0.19, 0.07, 0.96), "🗡")
+	var skills := ["✦", "☄", "♞", "🛡"]
 	for i in 4:
 		var ang := deg_to_rad(180.0 - i * 30.0)
-		var p := Vector2(-96, -96) + Vector2(cos(ang), -sin(ang)) * 128.0
-		_round_button(root, p, 34, Color(0.14, 0.20, 0.34), skills[i]).set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	var smalls := ["🧪", "🍞", "🐴", "↻", "⚔"]
+		_round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 2.85,
+			u * 0.86, Color(0.13, 0.20, 0.36, 0.95), skills[i])
+	var smalls := ["معجون", "غذا", "مرکب", "غلت", "خودکار"]
 	for i in 5:
 		var ang := deg_to_rad(180.0 - i * 22.5)
-		var p := Vector2(-96, -96) + Vector2(cos(ang), -sin(ang)) * 196.0
-		_round_button(root, p, 27, Color(0.16, 0.16, 0.20), smalls[i]).set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		var sm := _round(hud_root, atk_c + Vector2(cos(ang), -sin(ang)) * u * 4.35,
+			u * 0.66, Color(0.15, 0.15, 0.20, 0.95), smalls[i])
+		sm.add_theme_font_override("font", FONT)
+		sm.add_theme_font_size_override("font_size", int(u * 0.34))
+	status_label.size = Vector2(vp.x - 40, 30)
+	status_label.position = Vector2(20, vp.y - 38)
+	hud_root.move_child(status_label, hud_root.get_child_count() - 1)
 
+func _refresh_orbs() -> void:
+	if orbs.size() < 3 or bridge == null or bridge.hero.is_empty():
+		return
+	orbs[0].text = str(bridge.hero.get("hp", "—"))
+	orbs[1].text = str(bridge.hero.get("energy", "—"))
+	orbs[2].text = str(bridge.hero.get("stamina", "—"))
+
+func _set_status(msg: String) -> void:
+	if status_label:
+		status_label.text = msg
+
+func _return_to_game() -> void:
+	if bridge and not bridge.hero.is_empty():
+		bridge.write_save(hero.position)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("setTimeout(function(){location.href='/?v=2026-12-27-etranom-v1540'},350)")
+
+# ---------- login / hero creation overlay (same account as the game) ----------
+func _build_login(layer: CanvasLayer) -> void:
+	login_panel = PanelContainer.new()
+	login_panel.set_anchors_preset(Control.PRESET_CENTER)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.05, 0.13, 0.96)
+	sb.set_corner_radius_all(22)
+	sb.border_color = Color(0.85, 0.66, 0.30)
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(22)
+	login_panel.add_theme_stylebox_override("panel", sb)
+	layer.add_child(login_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	login_panel.add_child(vb)
+	var title := Label.new()
+	title.text = "ETRANOM — شهر خاکستر"
+	title.add_theme_font_override("font", FONT)
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(1, 0.93, 0.78))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(title)
+	email_edit = _line(vb, "ایمیل")
+	pass_edit = _line(vb, "رمز عبور")
+	pass_edit.secret = true
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
+	var login_btn := _panel_button(row, "ورود")
+	login_btn.pressed.connect(func() -> void:
+		_set_status("در حال ورود…")
+		bridge.sign_in(email_edit.text.strip_edges(), pass_edit.text))
+	var signup_btn := _panel_button(row, "ساخت حساب")
+	signup_btn.pressed.connect(func() -> void:
+		_set_status("در حال ساخت حساب…")
+		bridge.sign_up(email_edit.text.strip_edges(), pass_edit.text))
+	name_edit = _line(vb, "نام قهرمان (اگر قهرمان نداری)")
+	class_pick = OptionButton.new()
+	class_pick.add_theme_font_override("font", FONT)
+	for c in CLASS_FA:
+		class_pick.add_item(c)
+	vb.add_child(class_pick)
+	var create_btn := _panel_button(vb, "ساخت قهرمان")
+	create_btn.pressed.connect(func() -> void:
+		var n := name_edit.text.strip_edges()
+		if n.length() < 2 or n.length() > 20:
+			_set_status("نام قهرمان باید ۲ تا ۲۰ نویسه باشد.")
+			return
+		_set_status("در حال ساخت قهرمان…")
+		bridge.create_hero(n, CLASSES[class_pick.selected]))
+	login_panel.visible = false
+	login_panel.reset_size()
+	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
+
+func _line(parent: Control, placeholder: String) -> LineEdit:
+	var e := LineEdit.new()
+	e.placeholder_text = placeholder
+	e.add_theme_font_override("font", FONT)
+	e.add_theme_font_size_override("font_size", 19)
+	e.custom_minimum_size = Vector2(330, 48)
+	parent.add_child(e)
+	return e
+
+func _panel_button(parent: Control, text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", 20)
+	b.custom_minimum_size = Vector2(160, 50)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.24, 0.16, 0.08, 0.97)
+	sb.set_corner_radius_all(14)
+	sb.border_color = Color(0.85, 0.66, 0.30)
+	sb.set_border_width_all(2)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sb)
+	b.add_theme_stylebox_override("pressed", sb)
+	parent.add_child(b)
+	return b
+
+func _show_login(msg: String) -> void:
+	_set_status(msg)
+	login_panel.visible = true
+	login_panel.reset_size()
+	login_panel.position = (get_viewport_rect().size - login_panel.size) / 2
+
+func _on_auth_done(ok: bool, msg: String) -> void:
+	_set_status(msg)
+	if ok:
+		bridge.load_hero()
+
+func _on_hero_loaded(ok: bool, msg: String) -> void:
+	_set_status(msg)
+	if ok:
+		login_panel.visible = false
+		hero_label.text = str(bridge.hero["name"]) + " • سطح " + str(bridge.hero["level"])
+		_refresh_orbs()
+		var city: Dictionary = bridge.save_data.get("ashCityV150", {}) if bridge.save_data.get("ashCityV150") is Dictionary else {}
+		if city.has("godotCityX"):
+			hero.position = Vector2(clampf(float(city["godotCityX"]), WORLD.position.x + 60, WORLD.end.x - 60),
+				clampf(float(city["godotCityY"]), WORLD.position.y + 60, WORLD.end.y - 60))
+	else:
+		_show_login(msg)
+
+# ---------- input + living animation ----------
 func _input(event: InputEvent) -> void:
 	var vp := get_viewport_rect().size
-	var base_center := Vector2(120, vp.y - 120)
+	var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
+	if vp.y > vp.x:
+		u = clampf(vp.x * 0.105, 36.0, 50.0)
+	var base_center := Vector2(u * 2.1, vp.y - u * 2.1)
 	if event is InputEventScreenTouch:
 		var t := event as InputEventScreenTouch
-		if t.pressed and t.position.distance_to(base_center) < 110.0:
+		if t.pressed and t.position.distance_to(base_center) < u * 2.0:
 			joy_touch_id = t.index
 		elif not t.pressed and t.index == joy_touch_id:
 			joy_touch_id = -1
 			joy_vector = Vector2.ZERO
 	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == joy_touch_id:
 		var d := (event as InputEventScreenDrag).position - base_center
-		joy_vector = d.limit_length(64.0) / 64.0
+		joy_vector = d.limit_length(u * 1.3) / (u * 1.3)
 		if joy_vector.length() < 0.12:
 			joy_vector = Vector2.ZERO
 
@@ -304,30 +679,55 @@ func _physics_process(delta: float) -> void:
 	var input_vec := joy_vector
 	if input_vec == Vector2.ZERO:
 		input_vec = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	hero.velocity = input_vec * 330.0
+	var before := hero.position
+	hero.velocity = input_vec * 340.0
 	hero.move_and_slide()
 	hero.position.x = clampf(hero.position.x, WORLD.position.x + 40, WORLD.end.x - 40)
 	hero.position.y = clampf(hero.position.y, WORLD.position.y + 40, WORLD.end.y - 40)
-	# walk animation: limbs swing, body bob, no fragmentation
+	if hero.position.distance_to(before) > 0.5:
+		dirty_pos = true
+	# walk cycle on the whole designed body: bob, sway, lean, flip by direction
 	if input_vec.length() > 0.05:
-		walk_phase += delta * 11.0
+		walk_phase += delta * 10.5
+		hero_sprite.position.y = -absf(sin(walk_phase)) * 7.0
+		hero_sprite.rotation = sin(walk_phase) * 0.045
+		if input_vec.x != 0.0:
+			hero_sprite.scale.x = absf(hero_sprite.scale.x) * signf(input_vec.x)
 	else:
-		walk_phase = lerpf(walk_phase, roundf(walk_phase / PI) * PI, delta * 10.0)
-	var swing := sin(walk_phase) * 13.0
-	leg_l.position.y = -absf(sin(walk_phase)) * 7.0
-	leg_r.position.y = -absf(cos(walk_phase)) * 7.0
-	arm_l.position.y = swing * 0.35
-	arm_r.position.y = -swing * 0.35
-	hero_visual.position.y = -absf(sin(walk_phase * 2.0)) * 3.0
-	if input_vec.x != 0.0:
-		hero_visual.scale.x = signf(input_vec.x)
-	# NPC idle life: breathing bob + small patrol around home
+		hero_sprite.position.y = sin(time * 2.1) * 1.6
+		hero_sprite.rotation = lerpf(hero_sprite.rotation, 0.0, delta * 8.0)
+	# NPCs: breathing, gentle patrol, flip toward travel
 	for n in npcs:
 		var holder: Node2D = n["holder"]
 		var ph: float = n["phase"]
-		holder.position = (n["home"] as Vector2) + Vector2(sin(time * 0.35 + ph) * 26.0, 0)
-		(n["parts"]["root"] as Node2D).position.y = sin(time * 2.0 + ph) * 2.0
-	# joystick knob follows vector
+		var dx := sin(time * 0.32 + ph) * 30.0
+		holder.position = (n["home"] as Vector2) + Vector2(dx, 0)
+		var sp: Sprite2D = n["sprite"]
+		sp.position.y = -absf(sin(time * 3.2 + ph)) * 3.5
+		sp.rotation = sin(time * 3.2 + ph) * 0.02
+		var dir := cos(time * 0.32 + ph)
+		if absf(dir) > 0.25:
+			sp.scale.x = absf(sp.scale.x) * signf(dir)
+	# joystick knob follows
 	if joy_knob:
 		var vp := get_viewport_rect().size
-		joy_knob.position = Vector2(120, vp.y - 120) + joy_vector * 46.0 - Vector2(34, 34)
+		var u := clampf(minf(vp.x, vp.y) * 0.072, 30.0, 44.0)
+		if vp.y > vp.x:
+			u = clampf(vp.x * 0.105, 36.0, 50.0)
+		joy_knob.position = Vector2(u * 2.1, vp.y - u * 2.1) + joy_vector * u * 0.95 \
+			- Vector2(u * 0.72, u * 0.72)
+	for bd in birds:
+		var a: float = time * float(bd["speed"]) + float(bd["phase"])
+		var node: Node2D = bd["node"]
+		node.position = Vector2(cos(a) * float(bd["radius"]),
+			sin(a) * float(bd["radius"]) * 0.55 - 240.0)
+		var flap := sin(time * 9.0 + float(bd["phase"])) * 0.55
+		(bd["wl"] as Polygon2D).rotation = flap
+		(bd["wr"] as Polygon2D).rotation = -flap
+	for li in lamp_lights.size():
+		(lamp_lights[li] as PointLight2D).energy = 0.52 + sin(time * 7.0 + li * 1.7) * 0.07
+	# throttled save of the same hero row
+	save_timer += delta
+	if dirty_pos and save_timer > 5.0 and bridge and not bridge.hero.is_empty():
+		save_timer = 0.0
+		bridge.write_save(hero.position)
