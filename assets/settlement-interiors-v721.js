@@ -108,7 +108,7 @@
   const PLATE_Y861=0,PLATE_H861=1760,SCALE861=148; /* v1174 near city 152 (was 136: hero/keeper/guest read small vs furniture); v902 exact city geometry */
   const GEO16={
     'grain-mill':{keeper:[.58,.60],guest:[.74,.80],solids:[[.02,.38,.34,.62],[.30,.18,.55,.45],[0,.62,.18,.92],[.62,.34,.76,.52]]},
-    'grain-bakery':{keeper:[.52,.56],guest:[.68,.78],solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
+    'grain-bakery':{keeper:[.52,.56],guest:[.82,.84] /* v1534 guest off stool */,solids:[[.34,.12,.66,.42],[.70,.20,.98,.55],[.02,.38,.34,.66],[0,.66,.16,.90],[.40,.56,.64,.78],[.62,.70,.74,.86]]}, /* v871 bakery centre table + stool are solid, spawn never on shelf/table */
     'grain-granary':{keeper:[.58,.64],guest:[.38,.82],solids:[[.38,.10,.78,.48],[.76,.42,.96,.62],[.18,.42,.38,.66],[0,.72,.20,.96],[.78,.78,.96,.98]]},
     'grain-farmhouse':{keeper:[.45,.60],guest:[.36,.84],solids:[[.08,.20,.36,.52],[.72,.08,.96,.48],[.58,.48,.96,.78],[0,.62,.24,.88]]},
     'grain-herbhouse':{keeper:[.52,.64],guest:[.40,.86],solids:[[.08,.42,.42,.68],[.64,.44,.94,.72],[0,.62,.24,.92]]},
@@ -203,8 +203,7 @@
     if(px<70||px>1338||py<290||py>1640)return true;
     if(py>1620&&Math.abs(px-L.exit[0])<84)return true; /* door itself only */
     if(geo){const u=px/1408,v=py/1760;
-      for(const r of geo.solids){const fy=r[3]-(r[3]-r[1])*.42;
-        if(u>r[0]+.02&&u<r[2]-.02&&v>fy&&v<r[3]+.02)return true}}
+      for(const r of geo.solids){if(u>r[0]+.02&&u<r[2]-.02&&v>r[1]+.02&&v<r[3]+.02)return true} /* v1534 NPC routes avoid whole drawn furniture, not only footprint */}
     return false}
   const routeCache1243={};
   function route1243(b,who,base,maxX,maxY){
