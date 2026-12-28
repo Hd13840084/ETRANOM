@@ -1,4 +1,4 @@
-/* v1683 Ash City (شهر خاکستر) — the same Ash City, separated from the
+/* v1684 Ash City (شهر خاکستر) — the same Ash City, separated from the
    separate engine/frame and fully combined into the main game. No iframe,
    no engine bundle, no ready/painted gate: the city pieces live in
    assets/ash-city/ and are drawn by the main game's own canvas, depth
@@ -33,10 +33,10 @@ const imgs={};
 function img(name){if(!imgs[name]){const im=new Image();
  im.src='assets/ash-city/'+name+(name==='light_sharp'||name==='light_pool'||
  ['bird','butterfly','smoke','leaf','ripple','door_glow','petal','grass',
- 'flower','canopy'].includes(name)?'.png':'.webp');
+ 'flower',].includes(name)?'.png':'.webp');
  if(typeof plateReady==='function')plateReady(im);imgs[name]=im}return imgs[name]}
 ENT.forEach(e=>img(e[0]));['bird','butterfly','petal','leaf','grass','flower',
- 'canopy','light_sharp','door_glow','smoke','ripple'].forEach(img);
+ 'light_sharp','door_glow','smoke','ripple'].forEach(img);
 /* ground plate = the same Ash City ground, now a main-game asset */
 try{cityPhoto.src='assets/ash-city/ground.webp';
  if(typeof plateReady==='function')plateReady(cityPhoto)}catch(e){}
@@ -77,16 +77,18 @@ if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=FOUNTAIN.x;hero.y=FOUNTAIN.y+1
 function hour1681(){return ((Date.now()/1000)%1800)/1800*24}
 window.__gameHour1681=hour1681;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18? (h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
-const swayPts=[];{let seed=1597;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
- for(let i=0;i<90;i++){const gx=120+rnd()*3850,gy=180+rnd()*1950;
-  let bad=false;for(const id in DOOR){const d=DOOR[id];
-   if(gx>d[2]-30&&gx<d[2]+d[4]+30&&gy>d[3]-30&&gy<d[3]+d[5]+30)bad=true}
-  if(!bad)swayPts.push([px(gx),py(gy),rnd()*6.28,i%3])}}
+/* v1684 root of live v1683 green rectangles + translucent blobs:
+   sway points were seeded random over the whole map (54 of 78 landed
+   on stone paths/plaza/water, only 24 on grass) and every third was
+   a flat alpha-150 blob disc with no trunk. Sway now only
+   grass/flower tufts on ground-verified green spots (mean colour
+   sampled from ground.webp), blob sprite deleted, tufts smaller. */
+const swayPts=[[3799,305,0],[2836,1229,1],[760,1733,0],[530,247,1],[2338,708,0],[1206,231,0],[3850,390,0],[656,375,1],[3131,214,1],[604,1536,1],[1933,345,1],[724,977,1],[382,631,1]].map(p=>[px(p[0]),py(p[1]),p[0]%6.28,p[2]]);
 /* v1682 FPS: static city pieces are pre-scaled once to their exact world
    draw size and culled before any per-frame list is built; no closures
    for buildings/grass, no detail removed. */
 const ENT1682=ENT.map(e=>({kind:0,name:e[0],x:px(e[1]),y:py(e[2]),depth:py(e[3]),img:img(e[0]),scaled:null,w:0,h:0}));
-const SWAY1682=swayPts.map(p=>({kind:1,x:p[0],y:p[1],depth:p[1],phase:p[2],img:img(p[3]===0?'grass':p[3]===1?'flower':'canopy'),scaled:null,w:0,h:0}));
+const SWAY1682=swayPts.map(p=>({kind:1,x:p[0],y:p[1],depth:p[1],phase:p[2],img:img(p[3]===0?'grass':'flower'),scaled:null,w:0,h:0}));
 const LAMPS1682=LAMPS.map(l=>[px(l[0]),py(l[1])]);
 function scaled1682(r,w,h){
  if(r.scaled)return r.scaled;
@@ -128,7 +130,7 @@ drawCity=function(cam){
     x.drawImage(scaled1682(r,w,hh)||im,r.x,r.y,w,hh)}}
   else if(r.kind===1){const im=r.img;
    if(im.complete&&im.naturalWidth){
-    const sw=Math.sin(T*1.6+r.phase)*3,w=im.naturalWidth*.5,hh=im.naturalHeight*.5;
+    const sw=Math.sin(T*1.6+r.phase)*2,w=im.naturalWidth*.34,hh=im.naturalHeight*.34;
     x.drawImage(scaled1682(r,w,hh)||im,r.x-w/2+sw,r.y-hh,w,hh)}}
   else if(r.kind===2)drawNpc(r.n);
   else if(r.kind===3)drawCat(r.c);
@@ -186,7 +188,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1683={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1684={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
