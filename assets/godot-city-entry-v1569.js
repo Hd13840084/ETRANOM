@@ -11,7 +11,7 @@
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
      Godot now repeats ready until acknowledged by visibility. */
-  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); }; /* v1629 ack only after painted-bright proof, so Godot keeps sampling until content really paints */
+  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); ready=true; }; /* v1630 loading-loop root: painted-frame sampling read black, so the 8s watchdog reloaded the city at 100% forever; engine-ready now latches ready once, painted mean is diagnostic only */
   var ASH=['smith','ench','alch','inn','guild','market','temple','clinic','stable','pvp','guard'];
   function migrateEntry(){
     if(!window.__entered1272||interiorIntent) return;
@@ -34,14 +34,14 @@
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
     /* v1629 black-content root: v1626 preloaded the city then set the ready iframe visibility:hidden before entry, and presented it through a transparent translateZ layer; HUD/FPS stayed alive at 44 while the WebGL content presented black. Keep the exact bright presentation and never hide the preloaded city before first entry. */
-    frame.src='/godot-city/?v=1629';
+    frame.src='/godot-city/?v=1630';
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1629 exact bright v1611 iframe presentation: transparent+translateZ layer presented black live; fullscreen always */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
   }
   window.addEventListener('message',function(ev){
-    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready'){if(!readyAt)readyAt=Date.now();}
+    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready'){if(!readyAt)readyAt=Date.now();ready=true;}
   });
   /* iframe is created only on first city entry and stays visible under
      the loading overlay: a visibility:hidden iframe is throttled by the
@@ -87,19 +87,14 @@
       var gateOpen=!window.__entered1272&&!!((_ag1605&&!_ag1605.classList.contains('hidden'))||(_cg1605&&_cg1605.classList.contains('show')));
       if(inCity){
         ensure();
-        if(window.__cityWasHidden1629&&ready){window.__cityWasHidden1629=false;ready=false;readyAt=0;paintedMean=-1;progressPct=0;citySince=0;blackRetries=0;frameState1608='';frame.src='/godot-city/?v=1629&cb='+Date.now();} /* v1629 return to city reloads presentation fresh, visible under loading overlay */
+        if(window.__cityWasHidden1629){window.__cityWasHidden1629=false;} /* v1630 return to city never reloads/restarts loading; ready stays latched */
         /* v1629 isolation root: city was started occluded behind the boot
            cover, painted-black retries were exhausted before entry, then
            engine-ready alone showed a black canvas at FPS74. City now
            starts only when visible in-city and shows only on painted-
            bright proof; black proof reloads only in-city. */
         readProgress();
-        if(paintedMean>=0.03)ready=true;
-        if(readyAt&&paintedMean<0.03&&citySince&&Date.now()-readyAt>8000&&blackRetries<3){
-          blackRetries++;ready=false;readyAt=0;paintedMean=-1;progressPct=0;citySince=Date.now();frameState1608='';
-          window.__godotCityBlack1629={retry:blackRetries,at:Date.now()};
-          frame.src='/godot-city/?v=1629&cb='+Date.now();
-        }
+        if(readyAt||progressPct>=100)ready=true; /* v1630 once 100%/engine-ready, loading ends forever; no black-frame reload cycle */
         if(ready){
           setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           document.body.classList.add('godotCity1569');
@@ -233,7 +228,7 @@
   window.addEventListener('message',function(ev){
     if(ev.origin!==location.origin) return;
     var d=ev.data||{};
-    if(d.type==='etranom-godot-ready'){ if(!readyAt)readyAt=Date.now(); tick(); return; }
+    if(d.type==='etranom-godot-ready'){ if(!readyAt)readyAt=Date.now(); ready=true; tick(); return; }
     if(d.type==='etranom-godot-fps'){
       /* v1598: badge froze at the pre-city value because the previous
          game's frame loop sleeps under the city. Godot now reports
@@ -246,7 +241,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1629';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1630';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
@@ -277,6 +272,6 @@
       tick();
     }catch(e){}
   });
-  window.__godotCityPreload1629=function(){return Promise.resolve(true)}; /* v1629 isolation: whole content already downloaded/stored by index; Godot presentation starts only when city is visible, never occluded behind boot/auth cover */
+  window.__godotCityPreload1630=function(){return Promise.resolve(true)}; /* v1630 isolation: whole content already downloaded/stored by index; Godot presentation starts only when city is visible, never occluded behind boot/auth cover */
   window.__godotCity1569={tick:tick,isReady:function(){return ready},isEngineReady:function(){return !!readyAt},paintedMean:function(){return paintedMean}};
 })();
