@@ -129,7 +129,7 @@ var joy_touch_index := -1
 var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
-var painted_reports := 0
+var interact_target := "" # v1622 hysteresis: label never flickers between entrances
 var attack_timer := 0.0
 var flag_timer := 0.0
 var travel_cooldown := 2.0
@@ -995,7 +995,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1621"
+	fps_label.text = "فریم -- - نسخه 1622"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1103,7 +1103,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1621'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1622'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1621 measured root: viewport get_image readback outside frame_post_draw returned black/stall in live software WebGL and the parent gate then hid the city behind the deleted old city (black, FPS4). No readback ever; ready is the proof.
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
@@ -1115,23 +1115,45 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage(" + payload + ",location.origin)}")
 	transitioning = false
 
-func _nearest_door() -> int:
-	var best := -1
-	var best_d := 300.0
+const GATE_NAMES := {"outside": "دروازهٔ بیرون شهر", "grainfield": "دروازهٔ گرین‌فیلد", "rootwood": "دروازهٔ روت‌وود", "ironhollow": "دروازهٔ آیرون‌هالو"}
+func _entrance_target() -> Array:
+	# v1622 Eron: interact button shows ONLY the exact door/gate name when
+	# truly near it, never flickers, tap enters that exact place. No fountain.
+	var cands: Array = []
 	for i in BUILDINGS.size():
 		var d := hero.position.distance_to(BUILDINGS[i][4])
-		if d < best_d:
-			best_d = d
-			best = i
-	return best
+		if d < 200.0:
+			cands.append([d, "door:" + BUILDING_IDS[i], "ورود به " + str(BUILDINGS[i][0])])
+	for g in GATE_POINTS:
+		var d2 := hero.position.distance_to(g[1])
+		if d2 < 230.0:
+			cands.append([d2, "gate:" + str(g[0]), "ورود از " + GATE_NAMES[str(g[0])]])
+	if cands.is_empty():
+		interact_target = ""
+		return []
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	for c in cands:
+		if c[1] == interact_target and c[0] < cands[0][0] + 70.0:
+			return c
+	interact_target = cands[0][1]
+	return cands[0]
+
+func _nearest_door() -> int:
+	var t := _entrance_target()
+	if t.size() > 1 and str(t[1]).begins_with("door:"):
+		return BUILDING_IDS.find(str(t[1]).substr(5))
+	return -1
 
 func _try_interact() -> void:
-	var i := _nearest_door()
-	if i >= 0:
-		_transition("in", 704.0, 1490.0, BUILDING_IDS[i])
+	var t := _entrance_target()
+	if t.is_empty():
+		return
+	var key := str(t[1])
+	if key.begins_with("door:"):
+		_transition("in", 704.0, 1490.0, key.substr(5))
 		return
 	for g in GATE_POINTS:
-		if hero.position.distance_to(g[1]) < 320.0:
+		if str(g[0]) == key.substr(5):
 			_transition(str(g[0]), float(g[2]), float(g[3]), "")
 			return
 
@@ -1531,25 +1553,15 @@ func _process(delta: float) -> void:
 			if hero.position.distance_to(g[1]) < 320.0:
 				near_gate = true
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
-	if fps_timer > 1.0: # v1601 DOM state/mini/label 1Hz, movement/ambient unchanged
+	if fps_timer > 0.25: # v1622 interact label 4Hz exact door/gate only
 		fps_timer = 0.0
 		if OS.has_feature("web"):
-			# v1601: report hero frac + nearest interact label; empty
-			# label hides the DOM interact button (stale fountain root).
-			var lbl := ""
-			var di := _nearest_door()
-			if di >= 0:
-				lbl = "ورود " + str(BUILDINGS[di][0])
-			elif hero.position.distance_to(Vector2(2048, 1080)) < 420.0:
-				lbl = "نوشیدن از فواره کریستال"
-			else:
-				for gt in GATE_POINTS:
-					if hero.position.distance_to(gt[1]) < 320.0:
-						lbl = "سفر از دروازه"
+			var _tgt := _entrance_target()
+			var lbl := str(_tgt[2]) if _tgt.size() > 2 else ""
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1621" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1622" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
