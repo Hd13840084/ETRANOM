@@ -262,13 +262,10 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	return root
 
 func _apply_render_cap() -> void:
-	# v1629 isolation: render target is computed ONCE when the city first
-	# becomes visible and never resized again; repeated content-scale
-	# resizes blackened the presented WebGL canvas while _process/FPS
-	# stayed alive (live v1628 FPS74 black). Design/FPS work can never
-	# resize the presentation again.
-	if render_cap_target != Vector2i.ZERO:
-		return
+	# v1631 old healthy method restored (v1605-v1611 bright live): the
+	# render cap adapts and content-scale resizes re-present the canvas;
+	# locking the target once (v1619+) left a black presented frame
+	# while _process/FPS stayed alive.
 	# v1589 FPS root: canvas_items rendered at full window/backing size;
 	# fill rate collapsed FPS on big/high-DPR screens (1920x1080 local
 	# 8.3 FPS vs 22 at 1024x576, same 177 draws). Cap rendered pixels to
@@ -1004,7 +1001,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1629"
+	fps_label.text = "فریم -- - نسخه 1631"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1112,7 +1109,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1629'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1631'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1627 painted-content proof (bright v1611 path): sample the real
 		# painted frame; parent reloads presentation fresh if it is black.
 		if painted_reports < 3:
@@ -1299,7 +1296,17 @@ func _process(delta: float) -> void:
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
 		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0), "render": str(render_cap_target.x) + "x" + str(render_cap_target.y), "win": str(DisplayServer.window_get_size().x) + "x" + str(DisplayServer.window_get_size().y), "soft": software_renderer})
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
-		# v1629 no adaptive render resize: presentation target fixed once.
+		# v1631 adaptive fill cap restored from bright v1611: sustained
+		# low FPS steps rendered pixels down, fast devices step back up;
+		# each resize re-presents the city canvas. Detail unchanged.
+		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
+			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1588,7 +1595,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1629" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1631" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
