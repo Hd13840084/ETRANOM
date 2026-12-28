@@ -1,0 +1,14 @@
+import fs from 'node:fs';import assert from 'node:assert';
+const idx=fs.readFileSync('index.html','utf8'),entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),city=fs.readFileSync('godot-city/index.html','utf8');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1680.json','utf8'));
+let n=0;const t=(name,fn)=>{fn();n++;console.log('PASS',name)};
+t('stamps v1680 one version',()=>{for(const s of[idx,entry,main,sw,city])assert(s.includes('v1680'));assert(!idx.includes('etranom-v1679'))});
+t('bundle v1677 truthfully accepted',()=>assert(entry.includes("cityVersion1669==='v1677'")));
+t('loading frame fully visible not throttled',()=>assert(entry.includes("loading1680','visible','59','none');frame.style.opacity='1'")));
+t('fallback deadline 25s',()=>assert(entry.includes('cityEnterAt1644>25000')));
+t('entered unsticks authOpen parent paint',()=>assert(main.includes('if(authOpen&&window.__entered1272)authOpen=false')));
+t('whole content first kept',()=>assert(idx.includes('__wholeContentReady1654')));
+t('red all-errors fix+where kept',()=>assert(entry.includes('issue1650')&&entry.includes('راه‌حل')||entry.includes('fix')));
+t('manifest exact 465',()=>{assert.equal(man.version,'v1680');assert.equal(man.files.length,465);for(const f of man.files)assert.equal(fs.statSync(f.u).size,f.s,f.u)});
+t('previous manifest retained for deploy lag',()=>assert(fs.existsSync('assets/preload-manifest-v1679.json')));
+console.log(`entry-city-v1680 ${n}/${n}`);

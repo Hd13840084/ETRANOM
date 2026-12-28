@@ -128,7 +128,7 @@ body {
    the parent red panel with file+section+fix; doc heartbeat proves the
    iframe document itself arrived (CITY-IFRAME-BLOCKED otherwise). */
 (function(){
- function post1669(type,code,message,file){try{window.parent.postMessage({type:type,code:code||'',message:String(message||''),file:file||'',version:'v1679',href:location.href},location.origin)}catch(e){}}
+ function post1669(type,code,message,file){try{window.parent.postMessage({type:type,code:code||'',message:String(message||''),file:file||'',version:'v1680',href:location.href},location.origin)}catch(e){}}
  window.__cityPost1669=post1669;
  window.addEventListener('error',function(ev){var t=ev&&ev.target;
    if(t&&t!==window&&(t.src||t.href)){post1669('etranom-city-error','CITY-ASSET-404','resource failed: '+(t.tagName||''),String(t.src||t.href||''));return}
@@ -242,7 +242,7 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			try{window.parent.postMessage({type:'etranom-godot-started',version:'v1679'},location.origin)}catch(e){} /* v1666 parent knows engine started even before first painted report */
+			try{window.parent.postMessage({type:'etranom-godot-started',version:'v1680'},location.origin)}catch(e){} /* v1666 parent knows engine started even before first painted report */
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
