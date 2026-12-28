@@ -218,7 +218,7 @@ const Preloader = /** @constructor */ function () { // eslint-disable-line no-un
 			}
 		}
 		if (!progressIsFinal) {
-			requestAnimationFrame(animateProgress);
+			setTimeout(animateProgress, 100); /* v1663 progress must advance even if rAF is throttled */
 		}
 	};
 
@@ -685,7 +685,7 @@ const Engine = (function () {
 		if (loadPromise == null) {
 			loadPath = basePath;
 			loadPromise = preloader.loadPromise(`${loadPath}.wasm`, size, true);
-			requestAnimationFrame(preloader.animateProgress);
+			setTimeout(preloader.animateProgress, 0); /* v1663 progress timer, never rAF-gated */
 		}
 		return loadPromise;
 	};
