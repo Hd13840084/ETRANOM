@@ -1003,7 +1003,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1647"
+	fps_label.text = "فریم -- - نسخه 1648"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1111,38 +1111,48 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		# v1644 CITY-NO-PAINTED-REPORT root (live v1643 loading 136s, no
-		# banner): parent acked ready BEFORE painted proof, so
-		# ready_acked stopped _send_ready forever after the first call;
-		# if that first painted mean was black/-1 (frame under the opaque
-		# loading overlay / readback unavailable) no second painted
-		# report ever reached the parent and the loading gate trapped.
-		# Now: painted proof is computed and posted FIRST on every call,
-		# ready second, and the parent acks ONLY after painted-bright,
-		# so this repeats every 2s until the city is proven displayed.
-		var mean := -1.0
-		var img := get_viewport().get_texture().get_image()
-		if img and img.get_width() > 8 and img.get_height() > 8:
-			var total := 0.0
-			var n := 0
-			var step_x := maxi(1, img.get_width() / 24)
-			var step_y := maxi(1, img.get_height() / 16)
-			var yy := step_y / 2
-			while yy < img.get_height():
-				var xx := step_x / 2
-				while xx < img.get_width():
-					var c := img.get_pixel(xx, yy)
-					total += (c.r + c.g + c.b) / 3.0
-					n += 1
-					xx += step_x
-				yy += step_y
-			if n > 0:
-				mean = total / float(n)
-		if mean >= 0.03:
-			painted_reports += 1
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
+		# v1648 CITY-NO-PAINTED-REPORT root (live v1647 city black):
+		# the painted report was posted only AFTER
+		# get_viewport().get_texture().get_image() GPU readback. On the
+		# live web renderer that readback can fail/abort this function,
+		# so neither painted nor ready was ever posted, while FPS/state
+		# (separate code) stayed alive and the parent inferred ready
+		# from progress and showed a black city. Now the drawn-frame
+		# painted report (mean=-1 = readback not yet proven) and ready
+		# are posted FIRST, unconditionally, every call; brightness
+		# readback runs afterwards in its own function and can never
+		# destroy the report. Readback stops once bright is proven, so
+		# repeated GPU readback cannot stall/blacken presentation.
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:-1,hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 		painted_sent1647 += 1
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1647'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1648'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		if painted_reports == 0:
+			_send_painted_mean1648()
+
+func _send_painted_mean1648() -> void:
+	# Brightness proof only; failure here must never affect entry.
+	var mean := -1.0
+	var img := get_viewport().get_texture().get_image()
+	if img and img.get_width() > 8 and img.get_height() > 8:
+		var total := 0.0
+		var n := 0
+		var step_x := maxi(1, img.get_width() / 24)
+		var step_y := maxi(1, img.get_height() / 16)
+		var yy := step_y / 2
+		while yy < img.get_height():
+			var xx := step_x / 2
+			while xx < img.get_width():
+				var c := img.get_pixel(xx, yy)
+				total += (c.r + c.g + c.b) / 3.0
+				n += 1
+				xx += step_x
+			yy += step_y
+		if n > 0:
+			mean = total / float(n)
+	if mean >= 0.03:
+		painted_reports += 1
+	if mean >= 0.0:
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1606,7 +1616,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1647" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1648" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
