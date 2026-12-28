@@ -995,7 +995,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1620"
+	fps_label.text = "فریم -- - نسخه 1621"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1042,7 +1042,7 @@ func _build_hud() -> void:
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
-	clock_label.add_theme_font_size_override("font_size", 16) # v1620 small clock font only, exact bright v1611 city otherwise # v1605 live: giant clock covered fountain
+	clock_label.add_theme_font_size_override("font_size", 16) # v1621 small clock font only, exact bright v1611 city otherwise # v1605 live: giant clock covered fountain
 	clock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.82))
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_bg.add_child(clock_label)
@@ -1103,29 +1103,8 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1605'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		# v1579 black-canvas proof: sample the actually painted frame and
-		# report its mean brightness; parent never shows a black canvas.
-		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
-			var img := get_viewport().get_texture().get_image()
-			if img and img.get_width() > 8:
-				var total := 0.0
-				var n := 0
-				var step_x := maxi(1, img.get_width() / 24)
-				var step_y := maxi(1, img.get_height() / 16)
-				var yy := step_y / 2
-				while yy < img.get_height():
-					var xx := step_x / 2
-					while xx < img.get_width():
-						var c := img.get_pixel(xx, yy)
-						total += (c.r + c.g + c.b) / 3.0
-						n += 1
-						xx += step_x
-					yy += step_y
-				var mean := total / maxf(float(n), 1.0)
-				if mean >= 0.03:
-					painted_reports += 1
-				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1621'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1621 measured root: viewport get_image readback outside frame_post_draw returned black/stall in live software WebGL and the parent gate then hid the city behind the deleted old city (black, FPS4). No readback ever; ready is the proof.
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1271,14 +1250,7 @@ func _process(delta: float) -> void:
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
-			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
-			render_cap_target = Vector2i.ZERO
-			_apply_render_cap()
-		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
-			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
-			render_cap_target = Vector2i.ZERO
-			_apply_render_cap()
+		# v1621 render target locked once at start: repeated content_scale resizes cleared/blackened the presented canvas in live software WebGL and collapsed FPS. Same detail/entities/living, fullscreen.
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1577,7 +1549,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1620" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1621" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

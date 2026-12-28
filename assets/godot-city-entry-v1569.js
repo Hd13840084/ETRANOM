@@ -35,7 +35,7 @@
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
     soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.src='/godot-city/?v=1620'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
+    frame.src='/godot-city/?v=1621'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -88,50 +88,20 @@
       var gateOpen=!window.__entered1272&&!!((_ag1605&&!_ag1605.classList.contains('hidden'))||(_cg1605&&_cg1605.classList.contains('show')));
       if(inCity){
         ensure();
-        /* v1579 black-canvas watchdog (live v1575: 100% then black page):
-           the city frame only covers the screen after Godot reports a
-           painted frame with real brightness. Ready-but-black for 8s ->
-           one automatic reload retry; still black -> previous game city
-           stays playable, never a black trap. */
-        if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
-          blackRetries++;readyAt=0;paintedMean=-1;
-          window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1620'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
-        }
-        if(paintedMean>=0.03)ready=true;
+        /* v1621 measured root: painted gate never latched live (readback black/stall), 15s fallback put Godot behind the deleted old city = black scene + parent loop awake FPS4. City shows fullscreen on engine ready/progress, never behind, parent loop sleeps via body class. */
+        readProgress();
+        if(readyAt)ready=true;
         if(ready){
           setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           document.body.classList.add('godotCity1569');
           window.__godotCityShown1569=true;
         }else{
-          readProgress();cover(false);
+          cover(false);
           if(!citySince)citySince=Date.now();
           var waited=Math.round((Date.now()-citySince)/1000);
-          if(waited>=15){
-            /* v1577 ENTRY FIX (Eron: entry/loading broken): never trap
-               the player behind the city loading cover. After 15s the
-               previous game city is playable again (main frame paints,
-               overlay gone) while Godot keeps loading behind it; the
-               moment it is ready the redesigned city takes over. */
-            setFrame1608('behind','visible','0','none');
-            ensureOverlay().style.display='none';document.body.classList.remove('godotCityLoading1574');
-            document.body.classList.remove('godotCity1569');
-            window.__godotCityShown1569=false;
-          }else{
-            setFrame1608('loading','visible','59','none');ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');
-            window.__godotCityShown1569=true;
-            overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
-          }
-          /* v1575 ROOT of the 316s hang: this used to reset frame.src
-             every 35s, restarting the ~31MB wasm+pck download before it
-             could ever finish on a slow link. Never restart while the
-             download progresses; one retry only after 90s with zero
-             progress, and the preload below starts at page load so most
-             of the download overlaps unified loading and login. */
-          /* v1577: download is NEVER restarted and the counter NEVER
-             resets while in the city — the 86%/98% reset cycle is gone.
-             The 15s playable fallback above keeps entry working while
-             the city finishes behind it. */
+          setFrame1608('loading','visible','59','none');ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');
+          window.__godotCityShown1569=true;
+          overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
         }
         shown=true;
       }else{
@@ -225,7 +195,7 @@
   }
   tick();
   setInterval(function(){tick();wire1594();
-    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1620 HUD/minimap 0.25Hz, button layout audit 0.05Hz: forced layout reads no longer fight city FPS; buttons self-heal on resize */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
+    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1621 HUD/minimap 0.25Hz, button layout audit 0.05Hz: forced layout reads no longer fight city FPS; buttons self-heal on resize */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
       try{if(typeof hud==='function')hud()}catch(e){}
       try{if(typeof updateBar1255==='function')updateBar1255();if(hudTick1594%80!==0)throw 0;var _sk=[...document.querySelectorAll('#rtSkills button')].filter(function(b){var r=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});window.__cityButtons1603=_sk.length;window.__cityButtonSlots1603=_sk.map(function(b){return b.dataset.slot})}catch(e){}
       /* v1598: the previous game's frame loop sleeps under the city,
@@ -267,7 +237,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1620';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1621';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
