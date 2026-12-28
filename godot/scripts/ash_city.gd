@@ -115,7 +115,11 @@ var flag_timer := 0.0
 var travel_cooldown := 2.0
 var dom_joy := Vector2.ZERO
 var render_cap_target := Vector2i.ZERO
-var render_cap_px := 704.0 * 396.0 # v1604 adaptive fill: steps down only while FPS stays low, back up when fast; detail/entities/living unchanged
+var render_cap_px := 704.0 * 396.0 # v1605 measured root: trilinear mipmap sampling + parent compositing collapsed software WebGL to 3-8 FPS; bilinear sampling keeps every pixel/entity, adaptive fill only steps down while FPS stays low
+var render_cap_floor_px := 480.0 * 270.0
+var software_renderer := false
+var ready_acked := false
+var web_window: JavaScriptObject
 var ambient_night_on := true
 var ambient_day_glow_on := true
 var ambient_crystal_on := true
@@ -258,6 +262,13 @@ func _apply_render_cap() -> void:
 
 func _ready() -> void:
 	rng.seed = 1594
+	if OS.has_feature("web"):
+		web_window = JavaScriptBridge.get_interface("window")
+		var search := str(web_window.location.search)
+		if search.contains("soft=1"):
+			software_renderer = true
+			render_cap_px = 512.0 * 288.0
+			render_cap_floor_px = 384.0 * 216.0
 	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
 	# buildings, roads, river, wall, hero, NPCs — without washing colours
@@ -273,25 +284,21 @@ func _ready() -> void:
 	# Exact reference ground, split only as shared-texture regions for
 	# camera culling. Pixels, grass and layout are unchanged.
 	var ground_tex: Texture2D = load("res://assets/city1598/ground.webp")
-	for ty in range(4):
-		for tx in range(8):
-			var tile := Sprite2D.new()
-			tile.texture = ground_tex
-			tile.region_enabled = true
-			tile.region_rect = Rect2(tx * 512, ty * 576, 512, 576)
-			tile.centered = false
-			tile.position = Vector2(tx * 512, ty * 576)
-			tile.z_index = -4000
-			tile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			add_child(tile)
-			cullables.append([tile, Rect2(tile.position, Vector2(512, 576))])
+	# v1605 measured: 32 ground region draws -> one clipped ground draw.
+	# Same exact ground pixels/detail; the GPU clips the quad to screen.
+	var tile := Sprite2D.new()
+	tile.texture = ground_tex
+	tile.centered = false
+	tile.z_index = -4000
+	tile.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(tile)
 	for e in ENTITIES:
 		var sp := Sprite2D.new()
 		sp.texture = load("res://assets/city1598/" + e[0] + ".webp")
 		sp.centered = false
 		sp.position = Vector2(e[1], e[2])
 		sp.z_index = int(e[3])
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(sp)
 		cullables.append([sp, Rect2(sp.position, sp.texture.get_size())])
 		entity_rects.append(Rect2(sp.position, sp.texture.get_size()))
@@ -401,7 +408,7 @@ func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, t
 	g.scale = Vector2.ONE * scale_value
 	g.z_index = z
 	g.modulate = tint
-	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	g.visible = false
 	add_child(g)
 	return g
@@ -617,7 +624,7 @@ func _build_night() -> void:
 		g.visible = false
 		g.material = add_mat
 		g.modulate = Color(1.18, 1.08, 0.95, 0) if int(li[8]) == 0 else (Color(1.05, 0.95, 1.18, 0) if int(li[8]) == 1 else Color(0.95, 1.08, 1.18, 0)) # v1587 natural photo colour
-		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(g)
 		var pool := Sprite2D.new()
 		pool.texture = at
@@ -626,7 +633,7 @@ func _build_night() -> void:
 		pool.z_index = 2349
 		pool.material = add_mat
 		pool.modulate = g.modulate
-		pool.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pool.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(pool)
 		night_lights.append([pool, float(li[9]) * 0.30, rng.randf() * TAU, 0.06, 3.0])
 		var warm := int(li[8]) == 0
@@ -711,7 +718,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1604"
+	fps_label.text = "فریم -- - نسخه 1605"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -758,7 +765,7 @@ func _build_hud() -> void:
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
-	clock_label.add_theme_font_size_override("font_size", 19) # v1604 live: giant clock covered fountain
+	clock_label.add_theme_font_size_override("font_size", 19) # v1605 live: giant clock covered fountain
 	clock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.82))
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_bg.add_child(clock_label)
@@ -819,7 +826,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1604'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1605'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
@@ -943,19 +950,21 @@ func _process(delta: float) -> void:
 		# v1598: one combined eval at 20Hz (was three at 5Hz); a short
 		# joystick drag now reaches the hero while it is still held.
 		flag_timer = 0.0
-		var poll_json := str(JavaScriptBridge.eval("JSON.stringify({i:window.__etranomInteract1594?(window.__etranomInteract1594=false,1):0,a:window.__etranomAttack1594?(window.__etranomAttack1594=false,1):0,j:window.__etranomJoy1596||null})"))
-		var poll = JSON.parse_string(poll_json)
-		if poll is Dictionary:
-			if int(poll.get("i", 0)) == 1:
-				_try_interact()
-			if int(poll.get("a", 0)) == 1:
-				attack_timer = 0.45
-			var pj = poll.get("j")
-			if pj is Dictionary:
-				# v1604 overshoot root: a held vector forwarded before a
-				# lag spike kept walking into the temple door. Drop stale.
-				var joy_age := Time.get_ticks_msec() - int(pj.get("t", 0))
-				dom_joy = Vector2(float(pj.get("x", 0.0)), float(pj.get("y", 0.0))) if joy_age < 300 else Vector2.ZERO
+		# v1605: direct window-object reads, no eval + JSON parse at 20Hz.
+		if web_window == null:
+			web_window = JavaScriptBridge.get_interface("window")
+		if bool(web_window.__etranomInteract1594):
+			web_window.__etranomInteract1594 = false
+			_try_interact()
+		if bool(web_window.__etranomAttack1594):
+			web_window.__etranomAttack1594 = false
+			attack_timer = 0.45
+		if bool(web_window.__godotReadyAck1605):
+			ready_acked = true
+		var pj = web_window.__etranomJoy1596
+		if pj != null:
+			var joy_age := Time.get_ticks_msec() - int(pj.t)
+			dom_joy = Vector2(float(pj.x), float(pj.y)) if joy_age < 300 else Vector2.ZERO
 		# v1596 exactly like before: previous game's HUD shows, duplicate
 		# city joystick/minimap/FPS/interact hide.
 		if joy_base: joy_base.visible = false
@@ -988,11 +997,11 @@ func _process(delta: float) -> void:
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
 		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0)})
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
-		# v1604 adaptive fill cap: sustained low FPS steps rendered
+		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		if avg_fps < 20.0 and render_cap_px > 480.0 * 270.0:
-			render_cap_px = maxf(480.0 * 270.0, render_cap_px * 0.72)
+		if avg_fps < 20.0 and render_cap_px > render_cap_floor_px:
+			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.72)
 			render_cap_target = Vector2i.ZERO
 			_apply_render_cap()
 		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
@@ -1029,7 +1038,7 @@ func _process(delta: float) -> void:
 		# v1589 axis-separated slide: a drag into the fountain/wall slides
 		# along it instead of looking completely ineffective (live v1587).
 		var speed_factor := maxf(move_dir.length(), 0.45)
-		var remaining := 430.0 * speed_factor * minf(delta, 0.1) # v1604: 0.5 cap moved 215u in one low-FPS frame, through doors
+		var remaining := 430.0 * speed_factor * minf(delta, 0.1) # v1605: 0.5 cap moved 215u in one low-FPS frame, through doors
 		var before := hero.position
 		while remaining > 0.0:
 			var step_len := minf(remaining, 20.0)
@@ -1109,7 +1118,7 @@ func _process(delta: float) -> void:
 		ambient_acc = 0.0
 		# living light, staggered phases
 		var glow_view := _view_rect()
-		# v1604 FPS: in full day the glow/crystal/night arrays (~600
+		# v1605 FPS: in full day the glow/crystal/night arrays (~600
 		# items) were re-hidden every ambient tick; touch them only on
 		# the day<->night transition. Living motion unchanged.
 		var day_glow := _night_factor() > 0.03
@@ -1232,9 +1241,9 @@ func _process(delta: float) -> void:
 				moon_core.modulate.a = nf * 0.95
 				moon_glow.visible = nf > 0.02
 				moon_core.visible = nf > 0.02
-	# Ready repeats forever (cheap, 2s): a parent that starts listening
-	# late or reloads its listener can never miss it permanently.
-	if true:
+	# Ready repeats until the parent acknowledges it, then stops forever;
+	# a late parent listener still cannot miss it permanently.
+	if not ready_acked:
 		ready_timer += delta
 		if ready_timer >= 2.0:
 			ready_timer = 0.0
@@ -1263,7 +1272,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1604" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1605" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

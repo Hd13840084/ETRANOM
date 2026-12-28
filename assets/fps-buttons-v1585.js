@@ -94,7 +94,7 @@
  }
  window.__placeButtons1603=place1602;
  place1602();requestAnimationFrame(place1602);
- setInterval(()=>{const a=audit(); /* v1604 audit 0.5Hz: layout reads never fight city FPS */const labs=document.querySelectorAll('#rtSkills .rtLabel1603').length;if(a.clipped.length||window.__buttons1603?.count!==8||labs<8)place1602()},2000);
+ setInterval(()=>{const a=audit(); /* v1604 audit 0.5Hz: layout reads never fight city FPS */const labs=document.querySelectorAll('#rtSkills .rtLabel1603').length;if(a.clipped.length||window.__buttons1603?.count!==8||labs<8)place1602()},5000); /* v1605 audit layout reads 0.2Hz, resize still instant */
  addEventListener('resize',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  addEventListener('orientationchange',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  document.addEventListener('fullscreenchange',()=>{place1602();window.__fpsButtons1585.last=audit()});if(window.visualViewport)visualViewport.addEventListener('resize',place1602);
