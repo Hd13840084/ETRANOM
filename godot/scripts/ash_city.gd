@@ -707,7 +707,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1602"
+	fps_label.text = "فریم -- - نسخه 1603"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -815,10 +815,10 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1602'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1603'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
-		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
+		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8:
 				var total := 0.0
@@ -1235,7 +1235,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1602" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1603" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

@@ -7,7 +7,7 @@
  const css=document.createElement('style');
  css.textContent=`
  #fps,#quick,#joy,#rtBottom{contain:layout paint style} /* v1601 paint containment clipped big minimap/buttons */
- #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent} body.godotCity1569 #rtSkills .atlasIcon,body.godotCity1569 #rtSkills .skillPaint,body.godotCity1569 #quick .atlasIcon{filter:none!important} body.godotCity1569 #fps{box-shadow:none!important;text-shadow:none!important}
+ #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent} body.godotCity1569 #rtSkills .atlasIcon,body.godotCity1569 #rtSkills .skillPaint,body.godotCity1569 #quick .atlasIcon{filter:none!important} body.godotCity1569 #fps{box-shadow:none!important;text-shadow:none!important} body.godotCity1569 #rtSkills *,body.godotCity1569 #quick *,body.godotCity1569 #status *,body.godotCity1569 #mini *,body.godotCity1569 #joy *{filter:none!important;animation:none!important;transition:none!important;backdrop-filter:none!important} body.godotCity1569 .rtSkill,body.godotCity1569 .qb{box-shadow:none!important} #rtSkills .rtLabel1603{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);z-index:7;background:rgba(13,10,6,.92);border:1px solid #c9a86a;border-radius:99px;color:#ffe9c4;font-size:10.5px;font-weight:900;line-height:14px;padding:0 6px;white-space:nowrap;pointer-events:none;max-width:118%} #rtSkills .rtSkill[data-slot=manual] .rtLabel1603{bottom:3px;font-size:11px}
  #joyKnob{will-change:transform}
  body[data-hudmode="portrait"]{--hudU:clamp(40px,11.2svw,48px);--hudMini:clamp(80px,22svw,92px);--qb:clamp(38px,10.5svw,44px);--joyS:clamp(88px,25svw,104px)}
  body[data-hudmode="landbar"]{--hudU:clamp(40px,12.5svh,48px);--hudMini:clamp(74px,22svh,88px);--qb:clamp(36px,11svh,44px);--joyS:clamp(84px,26svh,100px)}
@@ -82,14 +82,19 @@
    imp(b,'right','auto');imp(b,'bottom','auto');
    imp(b,'width',Math.round(g[2]*u)+'px');imp(b,'height',Math.round(g[2]*u)+'px');
    imp(b,'min-width','0');imp(b,'min-height','0');imp(b,'transform','none');
-   imp(b,'filter','none');imp(b,'box-shadow','0 3px 8px rgba(0,0,0,.55)');
+   imp(b,'filter','none');imp(b,'box-shadow','none');imp(b,'overflow','visible');
+   /* v1603 live: 6 of 8 labels unreadable - skills carried title only,
+      .rtLabel1266 display:none since v1381. Visible chip from title. */
+   let lab=b.querySelector('.rtLabel1603');
+   if(!lab){lab=document.createElement('span');lab.className='rtLabel1603';b.appendChild(lab)}
+   const nm=(b.title||slot).split('؛')[0].trim();if(lab.textContent!==nm)lab.textContent=nm;
   }
-  window.__buttons1602={count:n,u:Math.round(u*10)/10,w:vw,h:vh,mode};
+  window.__buttons1603={count:n,u:Math.round(u*10)/10,w:vw,h:vh,mode};
   return n===8;
  }
- window.__placeButtons1602=place1602;
+ window.__placeButtons1603=place1602;
  place1602();requestAnimationFrame(place1602);
- setInterval(()=>{const a=audit();if(a.clipped.length||window.__buttons1602?.count!==8)place1602()},1000);
+ setInterval(()=>{const a=audit();const labs=document.querySelectorAll('#rtSkills .rtLabel1603').length;if(a.clipped.length||window.__buttons1603?.count!==8||labs<8)place1602()},1000);
  addEventListener('resize',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  addEventListener('orientationchange',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  document.addEventListener('fullscreenchange',()=>{place1602();window.__fpsButtons1585.last=audit()});if(window.visualViewport)visualViewport.addEventListener('resize',place1602);
