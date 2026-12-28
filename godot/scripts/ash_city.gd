@@ -130,6 +130,7 @@ var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
 var painted_reports := 0
+var painted_pending := false # v1639 one readback at a time
 var interact_target := "" # v1627 hysteresis: label never flickers between entrances
 var attack_timer := 0.0
 var flag_timer := 0.0
@@ -1001,7 +1002,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1634"
+	fps_label.text = "فریم -- - نسخه 1639"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1109,12 +1110,21 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1634'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		# v1579 black-canvas proof: sample the actually painted frame and
-		# report its mean brightness; parent never shows a black canvas.
-		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1639'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1639 CITY-NO-PAINTED-REPORT root: the painted report was only
+		# sent when viewport get_image() returned a wide image; live web
+		# readback can return null/empty, so the report NEVER reached the
+		# parent, its painted-bright gate never opened and the city stayed
+		# black behind the cover. Now: wait for the actually drawn frame,
+		# then ALWAYS send the report (mean -1 = readback unavailable,
+		# engine alive; parent shows the city on ready+heartbeat and the
+		# exact red diagnostic still names a truly black frame).
+		if painted_reports < 3 and not painted_pending:
+			painted_pending = true
+			await RenderingServer.frame_post_draw
+			var mean := -1.0
 			var img := get_viewport().get_texture().get_image()
-			if img and img.get_width() > 8:
+			if img and img.get_width() > 8 and img.get_height() > 8:
 				var total := 0.0
 				var n := 0
 				var step_x := maxi(1, img.get_width() / 24)
@@ -1128,10 +1138,12 @@ func _send_ready() -> void:
 						n += 1
 						xx += step_x
 					yy += step_y
-				var mean := total / maxf(float(n), 1.0)
-				if mean >= 0.03:
-					painted_reports += 1
-				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
+				if n > 0:
+					mean = total / float(n)
+			if mean >= 0.03:
+				painted_reports += 1
+			painted_pending = false
+			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1595,7 +1607,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1634" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1639" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
