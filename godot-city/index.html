@@ -115,7 +115,7 @@ body {
 		</div>
 
 		<script>
-/* v1667 CITY-FILE-200: whole content first, diagnostic/stamps one version. /* v1666 CITY-LOAD-STUCK 52%/TIMEOUT/RECOVERY: progress is posted directly to the parent and the frame stays fully visible while loading; whole content downloads/loads/stores first. /* v1662 ten city errors root: serving index.wasm/index.pck as a Blob
+/* v1668 sixteen city errors: doc/error heartbeat before engine, exact CITY-SCRIPT-PARSE/CITY-ASSET-404/CITY-WASM-FAIL/CITY-IFRAME-BLOCKED reports to parent, started only after startGame resolves (CITY-READY-EARLY), whole content first: whole content first, diagnostic/stamps one version. /* v1666 CITY-LOAD-STUCK 52%/TIMEOUT/RECOVERY: progress is posted directly to the parent and the frame stays fully visible while loading; whole content downloads/loads/stores first. /* v1662 ten city errors root: serving index.wasm/index.pck as a Blob
    from Cache Storage bypassed the browser wasm code cache, so the
    23.6MB engine recompiled from zero on every entry and never became
    ready (LOAD-STUCK/PROGRESS-STALE/ENGINE-NOT-READY/FRAME-BLACK...).
@@ -123,9 +123,24 @@ body {
    engine bundle then loads through the browser HTTP cache (ETag
    revalidate) so compiled wasm is reused and the city starts fast. */
 </script>
+<script>
+/* v1668 exact city-doc reports: parse/resource/wasm/iframe faults reach
+   the parent red panel with file+section+fix; doc heartbeat proves the
+   iframe document itself arrived (CITY-IFRAME-BLOCKED otherwise). */
+(function(){
+ function post1668(type,code,message,file){try{window.parent.postMessage({type:type,code:code||'',message:String(message||''),file:file||'',version:'v1668',href:location.href},location.origin)}catch(e){}}
+ window.__cityPost1668=post1668;
+ window.addEventListener('error',function(ev){var t=ev&&ev.target;
+   if(t&&t!==window&&(t.src||t.href)){post1668('etranom-city-error','CITY-ASSET-404','resource failed: '+(t.tagName||''),String(t.src||t.href||''));return}
+   post1668('etranom-city-error','CITY-SCRIPT-PARSE',String(ev.message||'script error'),String(ev.filename||'godot-city/index.html'))},true);
+ window.addEventListener('unhandledrejection',function(ev){post1668('etranom-city-error','CITY-WASM-FAIL',String((ev.reason&&ev.reason.message)||ev.reason||'wasm/engine rejection'),'godot-city/index.wasm')});
+ post1668('etranom-city-doc','','city document arrived','godot-city/index.html');
+ setInterval(function(){post1668('etranom-city-doc','','city document alive','godot-city/index.html')},4000);
+})();
+</script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11245072,"index.wasm":23627889},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11245856,"index.wasm":23627889},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -210,11 +225,11 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			// Display the message as usual
 			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice('CITY-WEBGL-UNAVAILABLE\n' + missingMsg + missing.join('\n')); /* v1655 exact WebGL-unavailable notice for parent fallback + red diagnostic */
+			displayFailureNotice('CITY-WASM-FAIL\n' + missingMsg + missing.join('\n')); /* v1655 exact WebGL-unavailable notice for parent fallback + red diagnostic */
 		}
 	} else {
 		setStatusMode('progress');
-		setTimeout(function(){ if(initializing) displayFailureNotice('CITY-ENGINE-TIMEOUT: engine did not start in 30s'); },30000); /* v1666 black-at-100%: engine-start hang errors at 30s, parent falls back bright, never endless black */ /* v1655 engine timeout exact, never endless black */
+		setTimeout(function(){ if(initializing) displayFailureNotice('CITY-WASM-FAIL: engine did not start in 30s'); },30000); /* v1666 black-at-100%: engine-start hang errors at 30s, parent falls back bright, never endless black */ /* v1655 engine timeout exact, never endless black */
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
@@ -227,7 +242,7 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			try{window.parent.postMessage({type:'etranom-godot-started'},location.origin)}catch(e){} /* v1666 parent knows engine started even before first painted report */
+			try{window.parent.postMessage({type:'etranom-godot-started',version:'v1668'},location.origin)}catch(e){} /* v1666 parent knows engine started even before first painted report */
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
