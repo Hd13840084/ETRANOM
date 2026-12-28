@@ -128,6 +128,7 @@ var joy_origin := Vector2(82, 494)
 var JOY_HOME := Vector2(82, 494)
 var joy_center := Vector2(82, 494)
 var ambient_acc := 0.0
+var npc_acc1610 := 0.0 # v1610 NPC/door motion 20Hz, hero every frame
 var ambient_slow1606 := 0 # v1606 glow/crystal/night arrays stay 2Hz, living motion 10Hz
 var cull_timer := 0.0
 var rng := RandomNumberGenerator.new()
@@ -218,6 +219,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	var s := height / float(sp.texture.get_height())
 	sp.scale = Vector2.ONE * s
 	sp.position = Vector2(0, -height / 2.0)
+	sp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # v1610 measured nearest sampling cheaper, pixel body sharper
 	sp.modulate = Color(1.60, 1.57, 1.52)  # hero/NPCs read bright like the city
 	# dark outline copy behind the body so the character never blends
 	# into the street pavement
@@ -225,6 +227,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	outline.texture = sp.texture
 	outline.scale = sp.scale * 1.10
 	outline.position = sp.position + Vector2(0, -3)
+	outline.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	outline.modulate = Color(1, 0.88, 0.55, 0.55)
 	root.add_child(outline)
 	root.add_child(sp)
@@ -381,6 +384,12 @@ func _ready() -> void:
 	_build_identity()
 	_build_night()
 	_build_hud()
+	if OS.has_feature("web"): # v1610 previous-game HUD owns these; hide duplicates once, no per-tick property writes
+		joy_base.visible = false
+		joy_knob.visible = false
+		mini.visible = false
+		fps_bg.visible = false
+		interact_btn.visible = false
 	_layout_hud()
 	get_tree().root.size_changed.connect(_layout_hud)
 	_update_culling()
@@ -409,7 +418,7 @@ func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, t
 	g.scale = Vector2.ONE * scale_value
 	g.z_index = z
 	g.modulate = tint
-	g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # v1610 living sprites nearest: measured cheaper, same entities/detail
 	g.visible = false
 	add_child(g)
 	return g
@@ -433,40 +442,40 @@ func _build_identity() -> void:
 	for i in BUILDINGS.size():
 		var door: Vector2 = BUILDINGS[i][4]
 		var theme: Color = THEME_COLORS[i]
+		var id_root := Node2D.new() # v1610 one cull check per building; every sign/banner/crest piece stays a separate child entity
+		id_root.z_as_relative = false
+		add_child(id_root)
+		cullables.append([id_root, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var dark := Color(theme.r * 0.45, theme.g * 0.45, theme.b * 0.55, 0.95)
 		# hanging sign post beside the door
 		var post := Polygon2D.new()
 		post.polygon = PackedVector2Array([door + Vector2(96, -150), door + Vector2(104, -150), door + Vector2(104, 4), door + Vector2(96, 4)])
 		post.color = Color(0.24, 0.15, 0.10, 1)
 		post.z_index = int(door.y) + 40
-		add_child(post)
-		cullables.append([post, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		id_root.add_child(post)
 		var arm := Polygon2D.new()
 		arm.polygon = PackedVector2Array([door + Vector2(58, -150), door + Vector2(104, -150), door + Vector2(104, -142), door + Vector2(58, -142)])
 		arm.color = Color(0.24, 0.15, 0.10, 1)
 		arm.z_index = int(door.y) + 41
-		add_child(arm)
-		cullables.append([arm, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		id_root.add_child(arm)
 		var board := Polygon2D.new()
 		board.polygon = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92)])
 		board.color = Color(0.13, 0.09, 0.17, 0.94)
 		board.z_index = int(door.y) + 42
-		add_child(board)
-		cullables.append([board, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		id_root.add_child(board)
 		var rim := Line2D.new()
 		rim.points = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92), door + Vector2(38, -140)])
 		rim.width = 3.0
 		rim.default_color = theme
 		rim.z_index = int(door.y) + 43
-		add_child(rim)
-		cullables.append([rim, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		id_root.add_child(rim)
 		var icon := Sprite2D.new()
 		icon.texture = load("res://assets/city1596/" + BUILDING_IDS[i] + ".png")
 		icon.scale = Vector2.ONE * 0.34
 		icon.position = door + Vector2(65, -116)
 		icon.z_index = int(door.y) + 44
-		add_child(icon)
-		cullables.append([icon, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		id_root.add_child(icon)
 		# facade banner pair in the building identity colour
 		for side in [-1.0, 1.0]:
 			var banner := Polygon2D.new()
@@ -474,21 +483,19 @@ func _build_identity() -> void:
 			banner.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 118), Vector2(bx, door.y - 98), Vector2(bx - 17, door.y - 118)])
 			banner.color = dark
 			banner.z_index = int(door.y) + 30
-			add_child(banner)
-			cullables.append([banner, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+			id_root.add_child(banner)
 			var stripe := Polygon2D.new()
 			stripe.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 182), Vector2(bx - 17, door.y - 182)])
 			stripe.color = theme
 			stripe.z_index = int(door.y) + 31
-			add_child(stripe)
-			cullables.append([stripe, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+			id_root.add_child(stripe)
 			var bicon := Sprite2D.new()
 			bicon.texture = icon.texture
 			bicon.scale = Vector2.ONE * 0.20
 			bicon.position = Vector2(bx, door.y - 148)
 			bicon.z_index = int(door.y) + 32
-			add_child(bicon)
-			cullables.append([bicon, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+			bicon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			id_root.add_child(bicon)
 		# roof crest: identity icon high on the facade, softly glowing
 		var crest := Sprite2D.new()
 		crest.texture = icon.texture
@@ -496,8 +503,8 @@ func _build_identity() -> void:
 		crest.position = door + Vector2(0, -252)
 		crest.z_index = int(door.y) + 35
 		crest.modulate = Color(1, 1, 1, 0.96)
-		add_child(crest)
-		cullables.append([crest, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
+		crest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		id_root.add_child(crest)
 		var crest_glow := Sprite2D.new()
 		crest_glow.texture = GLOW
 		crest_glow.position = crest.position
@@ -592,7 +599,7 @@ func _build_living_extras() -> void:
 		var kind := placed1598 % 10
 		var tex: Texture2D = GRASS1597 if kind < 7 else FLOWER1597
 		var sc := rng.randf_range(0.34, 0.58) if kind < 7 else rng.randf_range(0.36, 0.55)
-		var g := _ambient_sprite(tex, p, sc, int(p.y) + 1200, Color(1, 1, 1, 0.92))
+		var g := _ambient_sprite(tex, p, sc, 1200 + int(p.y / 128.0) * 128, Color(1, 1, 1, 0.92)) # v1610 depth bands: same tufts/gust, same-texture batching
 		g.offset = Vector2(0, -tex.get_height() / 2.0)
 		g.visible = true
 		living_sway.append([g, rng.randf() * TAU, rng.randf_range(0.7, 1.3)])
@@ -719,7 +726,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1609"
+	fps_label.text = "فریم -- - نسخه 1610"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -966,13 +973,6 @@ func _process(delta: float) -> void:
 		if pj != null:
 			var joy_age := Time.get_ticks_msec() - int(pj.t)
 			dom_joy = Vector2(float(pj.x), float(pj.y)) if joy_age < 300 else Vector2.ZERO
-		# v1596 exactly like before: previous game's HUD shows, duplicate
-		# city joystick/minimap/FPS/interact hide.
-		if joy_base: joy_base.visible = false
-		if joy_knob: joy_knob.visible = false
-		if mini: mini.visible = false
-		if fps_bg: fps_bg.visible = false
-		if interact_btn: interact_btn.visible = false
 	if attack_timer > 0.0:
 		attack_timer -= delta
 		if hero_sprite:
@@ -1082,7 +1082,11 @@ func _process(delta: float) -> void:
 		var sh := 1.0 - absf(bob) * 0.012
 		hero_shadow.scale = Vector2(sh, sh)
 	# NPC idle breathing and a short patrol beside each door.
-	for item in npcs:
+	npc_acc1610 += delta
+	var npc_tick1610 := npc_acc1610 >= 0.05
+	if npc_tick1610:
+		npc_acc1610 = 0.0
+	for item in (npcs if npc_tick1610 else []):
 		var npc: Node2D = item[0]
 		var home: Vector2 = item[1]
 		var phase: float = item[2]
@@ -1099,18 +1103,18 @@ func _process(delta: float) -> void:
 		cull_timer = 0.0
 		_update_culling()
 	# door labels only when near the door — never covering the city
-	for item in door_labels:
+	for item in (door_labels if npc_tick1610 else []):
 		var dl: Label = item[0]
 		var door: Vector2 = item[1]
 		var near := hero.position.distance_to(door) < 340.0
-		dl.modulate.a = lerpf(dl.modulate.a, 1.0 if near else 0.0, delta * 6.0)
+		dl.modulate.a = lerpf(dl.modulate.a, 1.0 if near else 0.0, 0.30)
 		dl.visible = dl.modulate.a > 0.02
-	for item in door_glows:
+	for item in (door_glows if npc_tick1610 else []):
 		var dg: Sprite2D = item[0]
 		var door: Vector2 = item[1]
 		var near_amount := clampf(1.0 - hero.position.distance_to(door) / 360.0, 0.0, 1.0)
 		dg.visible = near_amount > 0.0 and glow_boost > 0.02
-		dg.modulate.a = lerpf(dg.modulate.a, clampf(near_amount * (0.42 + 0.12 * sin(time * 4.0)) * glow_boost, 0.0, 0.95), delta * 7.0)
+		dg.modulate.a = lerpf(dg.modulate.a, clampf(near_amount * (0.42 + 0.12 * sin(time * 4.0)) * glow_boost, 0.0, 0.95), 0.35)
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
@@ -1277,7 +1281,7 @@ func _process(delta: float) -> void:
 			ready_timer = 0.0
 			ready_sent += 1
 			_send_ready()
-	if interact_btn:
+	if interact_btn and npc_tick1610 and not OS.has_feature("web"):
 		var near_gate := false
 		for g in GATE_POINTS:
 			if hero.position.distance_to(g[1]) < 320.0:
@@ -1300,8 +1304,9 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1609" % Engine.get_frames_per_second()
-		if mini:
+		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
+			fps_label.text = "فریم %d - نسخه 1610" % Engine.get_frames_per_second()
+		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
 			mini.queue_redraw()

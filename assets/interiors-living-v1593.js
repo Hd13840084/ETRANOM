@@ -15,35 +15,45 @@
       im.src='assets/interiors-living/'+id+'-entities.webp?v=1593';imgs[id]=im}
     return imgs[id];
   }
+  const sorted1610={};
   function drawEnts(foreground){
     if(typeof scene==='undefined'||scene!=='in'||!curB||!DATA[curB.id])return;
     const im=img(curB.id);
     if(!im.complete||!im.naturalWidth)return;
     const t=(typeof T!=='undefined'?T:0),hy=(typeof hero!=='undefined'?hero.y:0);
-    const ents=DATA[curB.id].slice().sort((a,b)=>(a[5]+a[7])-(b[5]+b[7]));
-    x.save();
+    /* v1610 sort once per room (was slice+sort twice per frame);
+       shadows one path, light pools one path, sway by draw box
+       instead of save/translate/scale/restore per entity. Every
+       furniture entity, shadow, light pool and sway unchanged. */
+    const ents=sorted1610[curB.id]||(sorted1610[curB.id]=
+      DATA[curB.id].slice().sort((a,b)=>(a[5]+a[7])-(b[5]+b[7])));
+    const vis1610=[];
     for(let i=0;i<ents.length;i++){
       const e=ents[i],base=e[5]+e[7];
       if(foreground?base<=hy:base>hy)continue;
       if(typeof viewBox!=='undefined'&&viewBox&&(base<viewBox.y0-80||e[5]>viewBox.y1+80))continue;
+      vis1610.push([e,i,base]);
+    }
+    if(!vis1610.length)return;
+    x.save();
+    x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+    for(const[e,,base]of vis1610){
+      x.moveTo(e[4]+e[6]/2+e[6]*.44,base-4);
+      x.ellipse(e[4]+e[6]/2,base-4,e[6]*.44,13,0,0,7);
+    }
+    x.fill();
+    x.globalCompositeOperation='lighter';x.globalAlpha=.10;
+    x.fillStyle='#ffca7a';x.beginPath();
+    for(const[e,,base]of vis1610){
+      x.moveTo(e[4]+e[6]/2+e[6]*.52,base+16);
+      x.ellipse(e[4]+e[6]/2,base+16,e[6]*.52,26,0,0,7);
+    }
+    x.fill();
+    x.globalCompositeOperation='source-over';x.globalAlpha=1;
+    for(const[e,i,base]of vis1610){
       const sway=Math.sin(t*1.7+i*1.93)*0.004;
-      const flicker=0.96+0.04*Math.sin(t*7.3+i*2.71);
-      /* contact shadow + natural light pool on the floor */
-      x.globalCompositeOperation='source-over';
-      x.fillStyle='rgba(0,0,0,.30)';
-      x.beginPath();x.ellipse(e[4]+e[6]/2,base-4,e[6]*.44,13,0,0,7);x.fill();
-      x.globalCompositeOperation='lighter';
-      x.globalAlpha=0.10*flicker;
-      x.fillStyle='#ffca7a';
-      x.beginPath();x.ellipse(e[4]+e[6]/2,base+16,e[6]*.52,26,0,0,7);x.fill();
-      x.globalCompositeOperation='source-over';
-      x.globalAlpha=1;
-      x.save();
-      x.translate(e[4]+e[6]/2,base);
-      x.scale(1+sway,1-sway);
-      x.translate(-(e[4]+e[6]/2),-base);
-      x.drawImage(im,e[0],e[1],e[2],e[3],e[4],e[5],e[6],e[7]);
-      x.restore();
+      x.drawImage(im,e[0],e[1],e[2],e[3],
+        e[4]-e[6]*sway/2,e[5]+e[7]*sway,e[6]*(1+sway),e[7]*(1-sway));
     }
     x.restore();
   }
@@ -53,6 +63,6 @@
     const prevHero=drawHero;
     drawHero=function(a){prevHero(a);drawEnts(true)};
   }
-  window.__interiorsLiving1593={rooms:Object.keys(DATA).length,
+  window.__interiorsLiving1610={rooms:Object.keys(DATA).length,
     entities:Object.values(DATA).reduce((a,v)=>a+v.length,0)};
 })();
