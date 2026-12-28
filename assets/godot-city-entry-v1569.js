@@ -7,8 +7,7 @@
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
   var frameState1608=''; /* v1609 measured: v1608 shrunk city box still live FPS8-10, so final composite pixels were NOT root; city stays fullscreen always. Root is parent page work under city: non-HUD layers only visibility:hidden still styled/animated + two parent rAF loops. Fix below: display:none non-HUD + parent loops sleep in city. */
   var loadStart=Date.now(), retries=0, paintedMean=-1, paintedAt=0, blackRetries=0, readyAt=0, citySince=0, highPctSince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
-  var engine1615=null, engineStarted1615=false, engineDone1615=false;
-  var presented1614={contextLost:false,backing:'',css:'',dpr:1,recomposites:0,at:0}, shownCity1614=false, lastInspect1614=0; /* v1614 live v1612/v1613: internal texture bright, presented iframe black; inspect real canvas + force recomposite on shown transition */
+    var presented1614={contextLost:false,backing:'',css:'',dpr:1,recomposites:0,at:0}, shownCity1614=false, lastInspect1614=0; /* v1614 live v1612/v1613: internal texture bright, presented iframe black; inspect real canvas + force recomposite on shown transition */
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
@@ -33,29 +32,22 @@
   }
   function ensure(){
     if(frame) return frame;
-    /* v1615 live v1612-v1614: city scene presented BLACK in the live
-       browser while Godot internal texture/FPS/interact were alive.
-       The iframe presentation path is removed entirely: the Godot
-       engine now runs in THIS page on its own fullscreen canvas under
-       the previous game's HUD, so there is no iframe surface to
-       present black and no extra composite. Same city, detail,
-       entities, living environment, 8 buttons and interact. */
-    frame=document.createElement('canvas');
+    /* v1617 measured live: same-page Godot canvas (v1615/v1616) presented
+       BLACK at FPS2-6 in the live browser, while the iframe city was
+       bright every live check v1605-v1611. The black v1612-v1614 was the
+       painted-brightness gate falling back to the deleted old city, not
+       the iframe. Restore the proven iframe presentation; the gate is
+       gone (city shows on Godot ready), small clock and every detail,
+       entity and living piece stay. */
+    frame=document.createElement('iframe');
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
-    soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:transparent;display:block';
+    soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605;
+    var _lc1605=_gl1605&&_gl1605.getExtension('WEBGL_lose_context');if(_lc1605)_lc1605.loseContext();}catch(e){}
+    frame.src='/godot-city/?v=1617'+(soft1605?'&soft=1':'');
+    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
+    frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
-    var scr=document.createElement('script');
-    scr.src='/godot-city/index.js?v=1616';
-    scr.onload=function(){
-      try{
-        engine1615=new Engine({args:[],canvasResizePolicy:2,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:false,executable:'/godot-city/index',mainPack:'/godot-city/index.pck',experimentalVK:false,fileSizes:{'index.pck':11245504,'index.wasm':23627889},focusCanvas:false,gdextensionLibs:[],godotPoolSize:4,canvas:frame});
-        engineStarted1615=true;
-        engine1615.startGame({onProgress:function(cur,total){if(cur>0&&total>0){progressPct=Math.min(100,Math.round(cur/total*100));lastProgressAt=Date.now();}}}).then(function(){engineDone1615=true;progressPct=100;if(!readyAt)readyAt=Date.now();tick();},function(err){window.__godotCityError1574=String(err&&err.message||err);});
-      }catch(e){window.__godotCityError1574=String(e&&e.message||e);}
-    };
-    document.body.appendChild(scr);
     return frame;
   }
   window.addEventListener('message',function(ev){
@@ -65,17 +57,16 @@
      the loading overlay: a visibility:hidden iframe is throttled by the
      browser and its wasm may never finish (stuck-cover root). */
   function readProgress(){
-    /* v1615 same-page engine: progress comes from startGame onProgress;
-       canvas present + progress complete means the city is running. */
-    if(frame&&engineDone1615){progressPct=100;if(!readyAt)readyAt=Date.now();}
-    else if(frame&&progressPct>=98){if(!highPctSince)highPctSince=Date.now();if(Date.now()-highPctSince>5000&&!readyAt)readyAt=Date.now();}
+    /* v1617: Godot ready message is the only gate; no painted-brightness
+       gate, no deleted-city fallback, never a black trap. */
+    if(readyAt)progressPct=100;
   }
   function inspectCanvas1614(){
     try{ var c=frame; if(!c||c.tagName!=='CANVAS')return presented1614;
       c.style.width='100%';c.style.height='100%';c.style.imageRendering='auto';
       if(!c.__wired1614){c.__wired1614=true;
         c.addEventListener('webglcontextlost',function(e){try{e.preventDefault()}catch(_){} presented1614.contextLost=true;presented1614.at=Date.now();window.__godotPresented1614=presented1614;
-          try{if(!sessionStorage.getItem('etranom-city-ctx1616')){sessionStorage.setItem('etranom-city-ctx1616','1');location.reload();}}catch(_){}}); /* v1616 context lost: one guarded reload; the deleted previous city is black, never a fallback */
+          try{if(!sessionStorage.getItem('etranom-city-ctx1617')){sessionStorage.setItem('etranom-city-ctx1617','1');location.reload();}}catch(_){}}); /* v1616 context lost: one guarded reload; the deleted previous city is black, never a fallback */
         c.addEventListener('webglcontextrestored',function(){presented1614.contextLost=false;presented1614.at=Date.now();window.__godotPresented1614=presented1614;});}
       var r=c.getBoundingClientRect();
       presented1614.backing=c.width+'x'+c.height;presented1614.css=Math.round(r.width)+'x'+Math.round(r.height);
@@ -122,7 +113,7 @@
            engine reports ready/done; painted brightness is diagnostic
            only and never hides the city or revives the black fallback.
            Body class then sleeps the parent loop, restoring FPS. */
-        if(readyAt||engineDone1615)ready=true;
+        if(readyAt)ready=true;
         if(ready){
           setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           if(Date.now()-lastInspect1614>1000){lastInspect1614=Date.now();inspectCanvas1614();}
@@ -293,7 +284,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1616';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1617';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
