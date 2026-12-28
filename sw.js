@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1640';
+const CACHE='etranom-assets-v1641';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -30,7 +30,7 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)));return}
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
-  if(u.pathname.includes('/godot-city/'))return; /* v1634 isolation: versioned city bundle always network/HTTP-cache, stored-content map can never serve an old black city under a new badge */
+  /* v1641: city subresources (index.js/pck/wasm) serve from the one-time stored content map by exact content hash; no-store re-download of 34MB every entry made entry >1min. City HTML navigation stays fresh above. */
   if((u.pathname.includes('/assets/')||u.pathname.includes('/godot-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
     /* v1588 serve the one-time stored game from the phone; exact versioned
        key first, plain stored copy only for unversioned requests so a

@@ -11,7 +11,7 @@
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
      Godot now repeats ready until acknowledged by visibility. */
-  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); if(!godotFirstMsgAt)godotFirstMsgAt=Date.now(); godotMsgAt=Date.now(); heartbeatAt=Date.now(); /* v1640 FIRST actual Godot ready time latched once: _send_ready repeats every 2s until ack, so a gate keyed on the LATEST ready time (v1639) could never reach 3s and trapped the city black */ };
+  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); if(!godotFirstMsgAt)godotFirstMsgAt=Date.now(); godotMsgAt=Date.now(); heartbeatAt=Date.now(); /* v1641 FIRST actual Godot ready time latched once: _send_ready repeats every 2s until ack, so a gate keyed on the LATEST ready time (v1639) could never reach 3s and trapped the city black */ };
   var ASH=['smith','ench','alch','inn','guild','market','temple','clinic','stable','pvp','guard'];
   function migrateEntry(){
     if(!window.__entered1272||interiorIntent) return;
@@ -37,9 +37,9 @@
        before the city canvas can starve/blacken its presentation while
        HUD/FPS stay alive. Godot detects a software renderer itself in
        godot/scripts/ash_city.gd::_ready() via the video adapter name. */
-    frame.src='godot-city/?v=1640'; /* relative: absolute /godot-city 404s under project path /ETRANOM/ */
+    frame.src='godot-city/?v=1641'; /* relative: absolute /godot-city 404s under project path /ETRANOM/ */
     frame.addEventListener('load',function(){window.__cityFrameLoad1636={at:Date.now(),src:frame.src};try{var d=frame.contentDocument,c=d&&d.querySelector('canvas');if(c&&!c.__diag1636){c.__diag1636=true;c.addEventListener('webglcontextlost',function(ev){window.__cityContextLost1636={at:Date.now(),file:'godot-city/index.html',section:'canvas#canvas',code:'webglcontextlost'};ev.preventDefault()})}}catch(e){}});
-    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1640'"}});
+    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1641'"}});
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -100,45 +100,22 @@
         if(readyAt&&paintedMean>=0&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='godot-city/?v=1640&cb='+Date.now(); /* relative path only */
+          if(frame)frame.src='godot-city/?v=1641&cb='+Date.now(); /* relative path only */
         }
         if(paintedMean>=0.03)ready=true;
-        /* v1640 CITY-NO-PAINTED-REPORT root: v1639 gate required the LATEST ready message to be >3s old, but ash_city.gd::_send_ready() repeats ready every 2s until acked and each repeat refreshed godotMsgAt, so the gate NEVER opened and the running city stayed black behind the cover. Gate now keys on the FIRST ready time (latched once) + fresh fps/state heartbeat, or on a painted report with mean<0 (frame drawn, GPU readback unavailable) + fresh heartbeat. A real black frame (0<=mean<0.03) still blocks/reloads and the exact red diagnostic still fires when truly not shown. */
+        /* v1641 CITY-NO-PAINTED-REPORT root: v1639 gate required the LATEST ready message to be >3s old, but ash_city.gd::_send_ready() repeats ready every 2s until acked and each repeat refreshed godotMsgAt, so the gate NEVER opened and the running city stayed black behind the cover. Gate now keys on the FIRST ready time (latched once) + fresh fps/state heartbeat, or on a painted report with mean<0 (frame drawn, GPU readback unavailable) + fresh heartbeat. A real black frame (0<=mean<0.03) still blocks/reloads and the exact red diagnostic still fires when truly not shown. */
         if(!ready&&heartbeatAt&&Date.now()-heartbeatAt<3000&&!(paintedMean>=0&&paintedMean<0.03)&&((godotFirstMsgAt&&Date.now()-godotFirstMsgAt>3000)||(paintedAt&&paintedMean<0))){ready=true;try{if(frame&&frame.contentWindow)frame.contentWindow.__godotReadyAck1605=true}catch(e){}}
-        if(ready){
-          setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
-          document.body.classList.add('godotCity1569');
-          window.__godotCityShown1569=true;
-        }else{
-          readProgress();cover(false);
-          if(!citySince)citySince=Date.now();
-          var waited=Math.round((Date.now()-citySince)/1000);
-          if(waited>=15){
-            /* v1577 ENTRY FIX (Eron: entry/loading broken): never trap
-               the player behind the city loading cover. After 15s the
-               previous game city is playable again (main frame paints,
-               overlay gone) while Godot keeps loading behind it; the
-               moment it is ready the redesigned city takes over. */
-            setFrame1608('behind','visible','0','none');
-            ensureOverlay().style.display='none';document.body.classList.remove('godotCityLoading1574');
-            document.body.classList.remove('godotCity1569');
-            window.__godotCityShown1569=false;
-          }else{
-            setFrame1608('loading','visible','59','none');ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');
-            window.__godotCityShown1569=true;
-            overlay.textContent='شهر خاکستر · در حال بارگذاری… '+(progressPct?progressPct+'٪ · ':'')+waited+' ثانیه';
-          }
-          /* v1575 ROOT of the 316s hang: this used to reset frame.src
-             every 35s, restarting the ~31MB wasm+pck download before it
-             could ever finish on a slow link. Never restart while the
-             download progresses; one retry only after 90s with zero
-             progress, and the preload below starts at page load so most
-             of the download overlaps unified loading and login. */
-          /* v1577: download is NEVER restarted and the counter NEVER
-             resets while in the city — the 86%/98% reset cycle is gone.
-             The 15s playable fallback above keeps entry working while
-             the city finishes behind it. */
-        }
+        /* v1641 ENTRY/CITY root: every painted/ready gate trapped the
+           running city behind an opaque overlay or the deleted old
+           city (black) whenever Godot messages were late/lost, and
+           entry took >1min. Old-game rule restored: in Ash City the
+           city frame itself is shown fullscreen immediately; its own
+           splash/progress/city paints, HUD stays above, and the exact
+           red diagnostic still fires if no heartbeat/painted report. */
+        readProgress();
+        setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
+        document.body.classList.add('godotCity1569');
+        window.__godotCityShown1569=true;
         shown=true;
       }else{
         if(window.__authReady1098||window.__entered1272)ensure();
@@ -283,11 +260,11 @@
           +'برای بستن بزن.';
         bE.style.display='block';diagShown1634=true;diagChecking1634=false;return;
       }
-      if(paintedMean>=0.03||ready){diagHide1634();return} /* v1639 city shown (bright or ready+heartbeat): no false red banner; banner only when city truly not shown */
+      if(paintedMean>=0.03||(heartbeatAt&&Date.now()-heartbeatAt<3000)){diagHide1634();return} /* v1641 city frame always shown in-city; banner only when engine heartbeat/painted report truly absent */
       if(!diagSince1634)diagSince1634=Date.now();
       if(Date.now()-diagSince1634<12000||diagShown1634||diagChecking1634)return;
       diagChecking1634=true;
-      var urls1636=['assets/preload-manifest-v1640.json?v=1640','assets/godot-city-entry-v1569.js?v=1640','godot-city/?v=1640','godot-city/index.html','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
+      var urls1636=['assets/preload-manifest-v1641.json?v=1641','assets/godot-city-entry-v1569.js?v=1641','godot-city/?v=1641','godot-city/index.html','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
       Promise.all(urls1636.map(diagFile1636)).then(function(files1636){
         var bad1636=files1636.filter(function(f){
           return !f.status||f.status>=400||((/index\.(js|pck|wasm)$/.test(f.url)||/manifest/.test(f.url)||/godot-city-entry/.test(f.url))&&/^\s*<!doctype/i.test(f.head));
@@ -322,7 +299,7 @@
           var b0=bad1636[0];
           code1636='CITY-FILE-'+(b0.status||'NETWORK');file1636=b0.url;thing1636='فایل لازم برای بارگذاری شهر';
           section1636=/manifest/.test(b0.url)?'index.html :: unified preload :: fetch(preload-manifest)':(/entry/.test(b0.url)?'index.html :: script assets/godot-city-entry-v1569.js':(/index\.js/.test(b0.url)?'godot-city/index.html :: <script src="index.js">':(/index\.pck/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.pck + engine.startGame()':(/index\.wasm/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.wasm + engine.startGame()':'assets/godot-city-entry-v1569.js :: ensure() :: frame.src'))));
-          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1640'":b0.url;
+          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1641'":b0.url;
           cause1636='فایل روی سرور نیست، ناقص است یا به‌جای خودش صفحهٔ HTML برگشته؛ انتشار مخلوط/ناقص است.';
           expected1636='HTTP 200 و محتوای واقعی همان فایل';actual1636='HTTP '+b0.status+' | '+b0.resolved+' | '+(b0.type||b0.error||'بدون نوع')+' | آغاز محتوا: '+JSON.stringify(b0.head.slice(0,32));
         }else if(state1636.contextLost){
@@ -332,7 +309,7 @@
           code1636='CITY-ENGINE-ERROR';file1636='godot-city/index.html';section1636='engine.startGame().then(..., displayFailureNotice) / #status-notice';thing1636='موتور شهر';codeText1636='engine.startGame({onProgress})';
           cause1636='موتور شهر خطا داده است: '+engineError1636;expected1636='شروع موتور بدون خطا';actual1636=engineError1636;
         }else if(!frame){
-          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1640'";
+          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1641'";
           cause1636='قاب شهر اصلاً ساخته نشده است.';expected1636='iframe#godotCity1569 ساخته و به صفحه وصل شود';actual1636='frame=null بعد از '+waited1636+' ثانیه در شهر';
         }else if(!readyAt&&progressPct<98){
           code1636='CITY-LOAD-STUCK';file1636='godot-city/index.html';section1636='engine.startGame({onProgress}) + #status-progress';thing1636='بارگذاری موتور و بستهٔ شهر';codeText1636='onProgress(current,total){statusProgress.value=current;statusProgress.max=total}';
@@ -384,6 +361,7 @@
       }).catch(function(e){diagChecking1634=false;console.error('[ETRANOM CITY DIAGNOSTIC v1636] diagnostic failed',e)});
     }catch(e){diagChecking1634=false}
   }
+  ensure(); /* v1641 preload city engine from first paint behind boot/auth so entry is fast; visible z0, never occluded-hidden */
   tick();
   setInterval(function(){tick();wire1594();diag1634();
     if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1611 HUD/minimap 0.25Hz, button layout audit 0.05Hz: forced layout reads no longer fight city FPS; buttons self-heal on resize */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
@@ -428,7 +406,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1640';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1641';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
