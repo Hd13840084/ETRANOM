@@ -115,7 +115,7 @@ body {
 		</div>
 
 		<script>
-/* v1659 CITY-LOAD-STUCK 62% root: whole content was downloaded+stored
+/* v1660 CITY-LOAD-STUCK 62% root: whole content was downloaded+stored
    FIRST, but the engine bundle still depended on which Service Worker
    (نگهبان ذخیرهٔ مرورگر) version controlled this frame; an older SW
    bypassed godot-city and the fresh 23.6MB wasm network download
@@ -133,13 +133,13 @@ body {
     var name=url.split('/').pop();
     if(!sizes[name]||!('caches' in window))return nativeFetch(input,init);
     return caches.open('etranom-game-content-v1').then(function(c){
-      return c.match('etranom-content-map-v1').then(function(mr){return mr?mr.json().catch(function(){return null}):null}).then(function(map){
+      return c.match(new URL('../etranom-content-map-v1',location.href).href) /* v1660 CITY-LOAD-STUCK 24% root: cache keys resolve against THIS document (/godot-city/), so plain 'etranom-content-map-v1' and 'godot-city/index.wasm?h=' resolved under /godot-city/godot-city/ and never hit the stored whole content; engine fell back to fresh 34MB network download and stalled. Keys now resolve from game root (../) in root and /ETRANOM/ subpath alike. */.then(function(mr){return mr?mr.json().catch(function(){return null}):null}).then(function(map){
         var key=map&&(map['/godot-city/'+name]||map[url]);
         if(!key)return nativeFetch(input,init);
-        return c.match(key).then(function(hit){
+        return c.match(new URL('../'+key.replace(/^\//,''),location.href).href).then(function(hit){
           if(!hit)return nativeFetch(input,init);
           return hit.blob().then(function(blob){
-            if(blob.size!==sizes[name]){try{c.delete(key)}catch(e){}return nativeFetch(input,init)}
+            if(blob.size!==sizes[name]){try{c.delete(new URL('../'+key.replace(/^\//,''),location.href).href)}catch(e){}return nativeFetch(input,init)}
             return new Response(blob,{status:200,headers:{'content-type':name.endsWith('.wasm')?'application/wasm':'application/octet-stream','content-length':String(blob.size),'cache-control':'no-store'}});
           });
         });
@@ -190,7 +190,7 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
-		try{window.parent.postMessage({type:'etranom-godot-error',message:String((err&&err.message)||err)},location.origin)}catch(e){} /* v1659 CITY-WEBGL-UNAVAILABLE reaches parent at once -> bright previous city, never black trap */
+		try{window.parent.postMessage({type:'etranom-godot-error',message:String((err&&err.message)||err)},location.origin)}catch(e){} /* v1660 CITY-WEBGL-UNAVAILABLE reaches parent at once -> bright previous city, never black trap */
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
