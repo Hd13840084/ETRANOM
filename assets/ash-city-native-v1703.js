@@ -1,4 +1,4 @@
-/* v1702 Ash City night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
+/* v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -128,8 +128,9 @@ solidAt=function(x0,y0){
   if(dx*dx+dy*dy<64)return true}
  return false};
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
-function hour1702(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
-window.__gameHour1681=hour1702;
+const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day')}}catch(e){return{}}})();
+function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
+window.__gameHour1681=hour1703;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
 /* audio kept from healthy city stage */
 const AU={};let auStarted=false;
@@ -162,7 +163,7 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
 drawCity=function(cam){
- const h=hour1702(),night=nightAmt(h),dn=night>.5?'night':'day';
+ const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
  const plate=img('photo-city-'+dn+'.webp');
  const dt=Math.min(.05,Math.max(0,T-lastT));lastT=T;
@@ -176,37 +177,81 @@ drawCity=function(cam){
  const parY=((cam.y-WORLD.h/2)/WORLD.h)*30;
  const vx0=cam.x-cam.viewW/2,vx1=cam.x+cam.viewW/2;
  const vy0=cam.y-cam.viewH/2,vy1=cam.y+cam.viewH/2;
- /* v1702 FPS root: plate+5 depth layers were 6 full-viewport
-    blits every frame (live FPS 1). Static scene cached offscreen,
-    rebuilt only when quantized camera/night changes; per frame
-    one blit. Parallax kept via quantized rebuild offsets. */
+ /* v1703 FPS root (profiled, profile1703.mjs): v1702 cache canvas
+    was sized in WORLD units (viewW x viewH) and rebuilt FULLY
+    (plate+5 depth layers = 6 full-cache blits) every 24 world
+    units walked = 12.2 rebuilds/s at walk speed 292u/s =
+    38-63Mpx/s extra raster; idle it was resampled smoothing-on
+    every frame at 1.38-1.81x backing px on landscape (phone
+    0.53x upscaled). Interior runs 83-86fps on drawPlateView's
+    backing-size overscan cache. City now uses the same method:
+    cache = backing viewport + 192px overscan, per-frame 1:1
+    source-rect blit smoothing-off, drift past 176 backing px
+    shifts cached pixels and repaints only exposed strips
+    (clipped plate+layers). Walking extra raster 8.5-54x less,
+    pixels/detail identical, parallax baked per rebuild. */
  if(plate.complete&&plate.naturalWidth){
-  const qx=Math.round(vx0/24)*24,qy=Math.round(vy0/24)*24;
-  const key=dn+'|'+qx+'|'+qy+'|'+Math.round(cam.viewW)+'x'+Math.round(cam.viewH);
-  if(!drawCity._cache||drawCity._key!==key){
+  const sc1703=cam.z*DPR,PAD1703=192;
+  let ready1703=1;for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
+   if(li.complete&&li.naturalWidth)ready1703++}
+  const key=dn+'|'+cv.width+'x'+cv.height+'|'+Math.round(cam.viewW)+'x'+
+   Math.round(cam.viewH)+'|'+Math.round(sc1703*1000)+'|'+ready1703;
+  const dx1703=drawCity._cam1703?(cam.x-drawCity._cam1703.x)*sc1703:0;
+  const dy1703=drawCity._cam1703?(cam.y-drawCity._cam1703.y)*sc1703:0;
+  if(!drawCity._cache||drawCity._key!==key||
+     Math.abs(dx1703)>176||Math.abs(dy1703)>176){
+   const same1703=key===drawCity._key&&drawCity._cache&&drawCity._cam1703;
+   drawCity._key=key;drawCity._cam1703={x:cam.x,y:cam.y};
+   drawCity._builds1703=(drawCity._builds1703||0)+1;
    if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
-   const cv=drawCity._cache;
-   cv.width=Math.max(2,Math.round(cam.viewW));cv.height=Math.max(2,Math.round(cam.viewH));
-   const g=cv.getContext('2d');g.imageSmoothingEnabled=true;
+   const cv1703=drawCity._cache;
+   if(cv1703.width!==cv.width+PAD1703*2)cv1703.width=cv.width+PAD1703*2;
+   if(cv1703.height!==cv.height+PAD1703*2)cv1703.height=cv.height+PAD1703*2;
+   const g=cv1703.getContext('2d');
+   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+   g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;
+   let clip1703=null;
+   if(same1703&&(dx1703||dy1703)){
+    const sx1703=Math.round(dx1703),sy1703=Math.round(dy1703);
+    g.globalCompositeOperation='copy';
+    g.drawImage(cv1703,-sx1703,-sy1703);
+    g.globalCompositeOperation='source-over';
+    clip1703=[];
+    if(sx1703>0)clip1703.push([cv1703.width-sx1703,0,sx1703,cv1703.height]);
+    else if(sx1703<0)clip1703.push([0,0,-sx1703,cv1703.height]);
+    if(sy1703>0)clip1703.push([0,cv1703.height-sy1703,cv1703.width,sy1703]);
+    else if(sy1703<0)clip1703.push([0,0,cv1703.width,-sy1703]);
+    drawCity._strips1703=(drawCity._strips1703||0)+1}
+   const padU=PAD1703/sc1703;
+   const ex0=vx0-padU,ey0=vy0-padU,ex1=vx1+padU,ey1=vy1+padU;
+   g.save();
+   if(clip1703){g.beginPath();
+    for(const r of clip1703)g.rect(r[0],r[1],r[2],r[3]);g.clip()}
+   g.translate(PAD1703+cv.width/2,PAD1703+cv.height/2);g.scale(sc1703,sc1703); /* cam centre -> cache centre; viewport top-left -> PAD,PAD */
+   g.translate(-cam.x,-cam.y);
+   g.fillStyle='#22331f';g.fillRect(ex0,ey0,ex1-ex0,ey1-ey0);
    const pkx=plate.naturalWidth/WORLD.w,pky=plate.naturalHeight/WORLD.h;
-   const psx=Math.max(0,qx),psy=Math.max(0,qy);
-   const pex=Math.min(WORLD.w,qx+cam.viewW),pey=Math.min(WORLD.h,qy+cam.viewH);
-   g.fillStyle='#22331f';g.fillRect(0,0,cv.width,cv.height);
-   if(pex>psx&&pey>psy)g.drawImage(plate,psx*pkx,psy*pky,(pex-psx)*pkx,(pey-psy)*pky,
-    psx-qx,psy-qy,pex-psx,pey-psy);
+   const psx=Math.max(0,ex0),psy=Math.max(0,ey0);
+   const pex=Math.min(WORLD.w,ex1),pey=Math.min(WORLD.h,ey1);
+   if(pex>psx&&pey>psy)g.drawImage(plate,psx*pkx,psy*pky,
+    (pex-psx)*pkx,(pey-psy)*pky,psx,psy,pex-psx,pey-psy);
    for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
     if(!li.complete||!li.naturalWidth)continue;
     const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
-    const sx=Math.max(0,qx-ox),sy=Math.max(0,qy-oy);
-    const ex=Math.min(WORLD.w,qx+cam.viewW-ox),ey=Math.min(WORLD.h,qy+cam.viewH-oy);
+    const sx=Math.max(0,ex0-ox),sy=Math.max(0,ey0-oy);
+    const ex=Math.min(WORLD.w,ex1-ox),ey=Math.min(WORLD.h,ey1-oy);
     if(ex<=sx||ey<=sy)continue;
     const kx=li.naturalWidth/WORLD.w,ky=li.naturalHeight/WORLD.h;
-    g.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox-qx,sy+oy-qy,ex-sx,ey-sy)}
-   drawCity._key=key;drawCity._qx=qx;drawCity._qy=qy}
-  x.drawImage(drawCity._cache,drawCity._qx,drawCity._qy,cam.viewW,cam.viewH)}
+    g.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox,sy+oy,ex-sx,ey-sy)}
+   g.restore()}
+  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
+  x.drawImage(drawCity._cache,
+   PAD1703+(cam.x-drawCity._cam1703.x)*sc1703,
+   PAD1703+(cam.y-drawCity._cam1703.y)*sc1703,
+   cv.width,cv.height,0,0,cv.width,cv.height);x.restore()}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[];
- const dyn0=[hero,...placeNpcs()];
+ const npcList=placeNpcs(),dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
     walking behind it -> real 2.5D depth sorting */
@@ -244,7 +289,7 @@ drawCity=function(cam){
    x.drawImage(im,X(960+Math.cos(a)*118)-19,X(600+Math.sin(a)*26)+bob-19,38,38)}});
  const top=cam.y-cam.viewH/2;
  const _inView=(px,py)=>px>vx0-40&&px<vx1+40&&py>vy0-40&&py<vy1+160;
- for(const n of placeNpcs())if(n.y>top+56&&_inView(n.x,n.y))
+ for(const n of npcList)if(n.y>top+56&&_inView(n.x,n.y))
   dyn.push({depth:n.y,kind:2,n});
  for(const c of CATS)if(c.scene==='city'&&c.y>top+36&&_inView(c.x,c.y))
   dyn.push({depth:c.y,kind:3,c});
@@ -398,7 +443,7 @@ drawMini=function(){
  const now=Date.now();
  if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
  const m=el.getContext('2d');
- const _dn=nightAmt(hour1702())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
+ const _dn=nightAmt(hour1703())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
  if(!_miniBg||!_miniBg._ready||_miniBg._dn!==_dn){if(_miniBg)_miniBg._ready=false;
   if(!_miniBg){_miniBg=document.createElement('canvas');
@@ -425,7 +470,13 @@ drawMini=function(){
   g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
   g.fillText('شهر خاکستر ↑',150,23);
   if(plate.complete&&plate.naturalWidth){_miniBg._ready=true;_miniBg._dn=_dn}}
- m.drawImage(_miniBg,0,0,el.width,el.height);
+ if(!_big&&_miniBg._ready){if(!drawMini._small1703||drawMini._smallDn1703!==_dn){
+   if(!drawMini._small1703){drawMini._small1703=document.createElement('canvas');
+    drawMini._small1703.width=300;drawMini._small1703.height=232}
+   drawMini._small1703.getContext('2d').drawImage(_miniBg,0,0,300,232);
+   drawMini._smallDn1703=_dn}
+  m.drawImage(drawMini._small1703,0,0)} /* v1703 small minimap 1:1, no 1200x928 resample per call */
+ else m.drawImage(_miniBg,0,0,el.width,el.height);
  const _ms=el.width/300;m.save();m.scale(_ms,_ms);
  const pulse=.55+.45*Math.sin(T*2.6);
  m.fillStyle='rgba(216,130,255,'+(.35+.4*pulse)+')';
@@ -441,12 +492,13 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1702={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1703={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
- gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1702,nightAmt:()=>nightAmt(hour1702())};
-window.__ashCityNative1700=window.__ashCityNative1702;
-window.__ashCityNative1697=window.__ashCityNative1702;
-window.__ashCityNative1695=window.__ashCityNative1702;
-window.__ashCityNative1694=window.__ashCityNative1702;
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1702=window.__ashCityNative1703;
+window.__ashCityNative1700=window.__ashCityNative1703;
+window.__ashCityNative1697=window.__ashCityNative1703;
+window.__ashCityNative1695=window.__ashCityNative1703;
+window.__ashCityNative1694=window.__ashCityNative1703;
 })();
