@@ -1,4 +1,4 @@
-/* v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
+/* v1704 Ash City FPS remaining root: adapt limit-cycle fix in main perfAdapt1121 (learned ceiling, hysteresis) + overlay state batching here, pixels identical. v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -318,16 +318,16 @@ drawCity=function(cam){
  if(smoke.complete&&smoke.naturalWidth)
   for(const ch of[[255,745],[690,640],[470,270],[1310,905]])
    if(X(ch[0])>vx0-120&&X(ch[0])<vx1+120&&X(ch[1])>vy0-200&&X(ch[1])<vy1+80)
-   for(let i=0;i<4;i++){const q=(T*.11+i/4)%1;
-    x.save();x.globalAlpha=.42*(1-q);
+   {x.save();for(let i=0;i<4;i++){const q=(T*.11+i/4)%1;
+    x.globalAlpha=.42*(1-q); /* v1704 one save/restore per chimney, same pixels */
     x.drawImage(smoke,X(ch[0])+q*46+windAt(T+q*8)*22-12,
-     X(ch[1])-q*104-12,22+q*40,22+q*40);x.restore()}
+     X(ch[1])-q*104-12,22+q*40,22+q*40)}x.restore()}
  const spark=img('sprite-spark.png');
  if(spark.complete&&spark.naturalWidth&&X(330)>vx0-120&&X(330)<vx1+120&&
   X(925)>vy0-160&&X(925)<vy1+80)
-  for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
-   x.save();x.globalAlpha=1-q;
-   x.drawImage(spark,X(330)+Math.sin(i*7+T)*30*q,X(925)-q*66,8,8);x.restore()}
+  {x.save();for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
+   x.globalAlpha=1-q;
+   x.drawImage(spark,X(330)+Math.sin(i*7+T)*30*q,X(925)-q*66,8,8)}x.restore()}
  /* fountain spray + crystal pulse glow */
  if(X(960)>vx0-220&&X(960)<vx1+220&&X(640)>vy0-260&&X(640)<vy1+220){
   x.save();x.fillStyle='rgba(205,240,255,.92)';x.beginPath();
@@ -364,10 +364,11 @@ drawCity=function(cam){
    x.globalAlpha=.85*(1-q);x.beginPath();x.moveTo(wx,wy);x.lineTo(wx,wy+13);x.stroke()}
  x.restore();
  /* drifting clouds, birds, butterflies, petals/leaves on the wind */
- if(smoke.complete&&smoke.naturalWidth)for(let i=0;i<3;i++){
+ if(smoke.complete&&smoke.naturalWidth){x.save();x.globalAlpha=.10;
+  for(let i=0;i<3;i++){
   const q=(T*.006+i/3)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+420)-210,
    ey=cam.y-cam.viewH/2+34+i*40;
-  x.save();x.globalAlpha=.10;x.drawImage(smoke,ex,ey,170,58);x.restore()}
+  x.drawImage(smoke,ex,ey,170,58)}x.restore()}
  const bird=img('sprite-bird.png'),bfly=img('sheet-butterfly-8f.png'),
   leaf=img('sprite-leaf.png');
  if(bird.complete&&bird.naturalWidth)for(let i=0;i<4;i++){
@@ -492,13 +493,14 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1703={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1704={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
-window.__ashCityNative1702=window.__ashCityNative1703;
-window.__ashCityNative1700=window.__ashCityNative1703;
-window.__ashCityNative1697=window.__ashCityNative1703;
-window.__ashCityNative1695=window.__ashCityNative1703;
-window.__ashCityNative1694=window.__ashCityNative1703;
+window.__ashCityNative1703=window.__ashCityNative1704;
+window.__ashCityNative1702=window.__ashCityNative1704;
+window.__ashCityNative1700=window.__ashCityNative1704;
+window.__ashCityNative1697=window.__ashCityNative1704;
+window.__ashCityNative1695=window.__ashCityNative1704;
+window.__ashCityNative1694=window.__ashCityNative1704;
 })();

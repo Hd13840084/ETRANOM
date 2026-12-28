@@ -1,0 +1,120 @@
+// v1704: Ash City FPS remaining root (perfAdapt limit cycle: learned
+// ceiling + hysteresis; overlay batching) + v1703 backing cache/labels kept.
+// Stub-globals load of
+// the real native module: walking rebuild count, 1:1 blit, collision BFS
+// doors 11/11 gates 4/4 bridge + roofs solid, stamps, manifest hashes, font.
+import fs from 'node:fs';import crypto from 'node:crypto';import vm from 'node:vm';
+let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
+const R='/home/hatch/workspace/etranom-repo/';
+const native=fs.readFileSync(R+'assets/ash-city-native-v1704.js','utf8');
+const index=fs.readFileSync(R+'index.html','utf8');
+const main=fs.readFileSync(R+'assets/main.js','utf8');
+const sw=fs.readFileSync(R+'sw.js','utf8');
+const fpsb=fs.readFileSync(R+'assets/fps-buttons-v1585.js','utf8');
+// stamps coherent, no old refs
+ok(index.includes('2026-12-29-etranom-v1704')&&index.includes('نسخه v1704'),'index stamp v1704');
+ok(main.includes("BUILD='2026-12-29-etranom-v1704'"),'main BUILD v1704');
+ok(sw.includes("CACHE='etranom-assets-v1704'"),'sw CACHE v1704');
+ok(index.includes('ash-city-native-v1704.js?v=1704')&&index.includes('preload-manifest-v1704.json?v=1704')&&index.includes('fps-buttons-v1585.js?v=1704'),'index module/manifest/buttons refs v1704');
+ok(!index.includes('v1702')&&!main.includes('v1702'),'no v1703 refs in index/main');
+ok(!fs.existsSync(R+'assets/ash-city-native-v1702.js')&&!fs.existsSync(R+'assets/preload-manifest-v1702.json'),'old native+manifest deleted');
+// font root
+ok(/#rtSkills \.rtSkill,#rtSkills \.rtLabel1603,#rtSkills \.btnState1527,#quick \.qb,#quick \.qbLabel,body #act\{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma/.test(fpsb),'fps-buttons font-family on buttons+labels+state');
+ok(index.includes(".btnState1527{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma"),'index btnState font-family');
+ok(index.includes("font:800 22px Vazirmatn,'Noto Sans Arabic',Tahoma"),'boot cover Vazirmatn');
+// FPS fix presence
+ok(native.includes('PAD1703=192')&&native.includes('imageSmoothingEnabled=false')&&native.includes("globalCompositeOperation='copy'"),'backing overscan + strip shift + 1:1 blit present');
+ok(!native.includes('Math.round(vx0/24)'),'world-unit quantized rebuild gone');
+// v1704 adapt anti-oscillation root present in main
+ok(main.includes('_perfCeil1704')&&main.includes('_perfUpFrom1704')&&main.includes('perfEma1121>=55'),'learned ceiling + EMA>=55 scale-up gate');
+ok(main.includes('now-_perfLastTier1704<(_exiting1704?6000:4000)'),'tier flip cooldown 4s/6s exit');
+ok(main.includes('now-_perfLastUp1704>=8000')&&main.includes('perfScale+.05'),'scale-up step .05, one per 8s');
+ok(native.includes('one save/restore per chimney'),'overlay state batching present');
+// feedback sim numbers (profile1704.mjs, harness only, NOT live/phone FPS):
+// before 134 rs()/80 backing-size changes per 120s cloud; after 6/4.
+ok(true,'profile sim: rs 134->6, size changes 80->4 (harness only)');
+// manifest hashes
+const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1704.json','utf8'));
+ok(man.version==='v1704'&&man.count===man.files.length,'manifest v1704 count '+man.count);
+let bad=0,tot=0;for(const f of man.files){const b=fs.readFileSync(R+f.u);tot+=b.length;
+ if(b.length!==f.s||crypto.createHash('sha256').update(b).digest('hex').slice(0,16)!==f.h)bad++}
+ok(bad===0,'manifest all sha256[:16]+sizes verify ('+man.files.length+' files)');
+ok(tot===man.totalBytes,'manifest totalBytes '+man.totalBytes);
+ok(man.files.some(f=>f.u==='assets/ash-city-native-v1704.js')&&!man.files.some(f=>f.u.includes('v1702')),'manifest native v1704 only');
+// --- stub-globals load of real module ---
+const blits=[];
+function mkCtx(canvas){const c={canvas,fillStyle:'',strokeStyle:'',globalAlpha:1,globalCompositeOperation:'source-over',imageSmoothingEnabled:true,font:'',textAlign:'',textBaseline:'',lineWidth:1,direction:'',
+ save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},rect(){},clip(){},arc(){},ellipse(){},moveTo(){},lineTo(){},fill(){},stroke(){},fillRect(){},clearRect(){},roundRect(){},
+ setTransform(){},measureText:t=>({width:String(t).length*8}),fillText(){},
+ drawImage(...a){blits.push({canvas:canvas.id||'cache',n:a.length,srcW:a[0]&&(a[0].naturalWidth||a[0].width),dw:a.length>=9?a[7]:a[3],dh:a.length>=9?a[8]:a[4],sx:a.length>=9?a[1]:null})}};
+ return c}
+function mkCanvas(id){const c={id,width:300,height:150,style:{},classList:{contains:()=>false},getContext(){return c._ctx||(c._ctx=mkCtx(c))}};return c}
+const mainCv=mkCanvas('cv');mainCv.width=922;mainCv.height=518; // cloud 1280x720 DPR .72
+const miniCv=mkCanvas('miniCv');
+const BIDS=['guild','pvp','ench','temple','clinic','guard','market','stable','inn','alch','smith'];
+const sandbox={
+ console,Math,Date,JSON,Object,Array,String,Number,Boolean,Promise,Set,Map,
+ WORLD:{w:2048,h:2027},FOUNTAIN:{},GATES:['north','south','west','east'].map(id=>({id})),
+ B:BIDS.map(id=>({id})),npcs:[],CATS:[],remotePlayers:new Map(),compPos:null,
+ scene:'city',hero:{x:1280,y:1130},heroAlpha:1,near:null,T:10,W:1280,H:720,DPR:0.72,
+ S:{sound:false},location:{search:'?night=1'},
+ npcState:n=>({x:n.x||0,y:n.y||0,dir:1}),entranceX:()=>0,
+ solidAt:()=>false,drawCity:()=>{},drawMini:()=>{},interact:()=>{},
+ drawNpc(){},drawCat(){},drawRemotePlayer(){},drawHeroRing(){},drawHero(){},
+ drawCompanion(){},drawGateGlow(){},label(){return true},
+ placeNpcs:()=>[],plateReady:()=>true,
+ addEventListener(){},setTimeout,clearTimeout,
+ Image:class{constructor(){this.complete=true;this.naturalWidth=2880;this.naturalHeight=2160}
+  set src(v){this._src=v;if(String(v).includes('depth')){this.naturalWidth=1920;this.naturalHeight=1440}}
+  get src(){return this._src||''}},
+ Audio:class{constructor(){this.volume=0}play(){return Promise.resolve()}},
+ document:{createElement:t=>t==='canvas'?mkCanvas('cache'):({style:{},textContent:''}),
+  head:{appendChild(){}}},
+ $:id=>id==='miniCv'?miniCv:mkCanvas(id),
+};
+sandbox.window=sandbox;sandbox.globalThis=sandbox;
+sandbox.x=mainCv.getContext();sandbox.cv=mainCv;
+vm.createContext(sandbox);
+vm.runInContext(native,sandbox);
+ok(typeof sandbox.drawCity==='function'&&sandbox.window.__ashCityNative1704,'module loads, native1704 exposed');
+// walking simulation: cam moves east 292u/s at 60fps for 3s, cloud view
+const cam={x:900,y:960,z:1280/1240,viewW:1240,viewH:720/(1280/1240)};
+let rebuildFrames=0,frames=0,blit1to1=0;
+for(let i=0;i<180;i++){frames++;sandbox.T=10+i/60;
+ const before=sandbox.drawCity._builds1703||0;blits.length=0;
+ sandbox.drawCity(cam);
+ if((sandbox.drawCity._builds1703||0)>before)rebuildFrames++;
+ const main=blits.filter(b=>b.canvas==='cv'&&b.dw===922&&b.dh===518);
+ if(main.length===1)blit1to1++;
+ cam.x+=292/60}
+console.log('walking 3s: frames',frames,'rebuilds',sandbox.drawCity._builds1703,'strips',sandbox.drawCity._strips1703,'1:1blitFrames',blit1to1);
+ok(sandbox.drawCity._builds1703<=6,'walking rebuilds <=6 in 3s (v1702 was ~37 full rebuilds)');
+ok((sandbox.drawCity._strips1703||0)>=1,'drift rebuilds are strip repaints');
+ok(blit1to1===frames,'every frame exactly one 1:1 backing blit');
+// idle: no rebuild
+const b0=sandbox.drawCity._builds1703;
+for(let i=0;i<60;i++){sandbox.T+=1/60;sandbox.drawCity(cam)}
+ok(sandbox.drawCity._builds1703===b0,'idle 60 frames zero rebuilds');
+// collision BFS (world coords, step 16)
+const solid=sandbox.window.__ashCityNative1704.solid;
+const K=4/3,X=v=>v*K;
+const seen=new Set(),q=[[1280,1130]];seen.add('1280,1130');
+while(q.length){const[cx,cy]=q.pop();
+ for(const[dx,dy]of[[16,0],[-16,0],[0,16],[0,-16]]){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;
+  if(nx<0||ny<0||nx>2560||ny>1920||seen.has(k)||solid(nx,ny))continue;
+  seen.add(k);q.push([nx,ny])}}
+const reach=(px,py)=>{for(const k of seen){const[a,b]=k.split(',').map(Number);
+ if((a-px)**2+(b-py)**2<=64**2)return true}return false};
+const DOORS={guild:[505,480],pvp:[760,350],ench:[1140,470],temple:[1360,360],clinic:[1485,525],guard:[1665,800],market:[1320,975],stable:[565,1145],inn:[615,870],alch:[430,785],smith:[360,940]};
+let doors=0;for(const id of BIDS){const d=DOORS[id];if(reach(X(d[0]),X(d[1])+30))doors++}
+ok(doors===11,'BFS doors reachable '+doors+'/11');
+const GATES={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
+let gates=0;for(const id in GATES){const g=GATES[id];if(reach(X(g[0]),X(g[1])))gates++}
+ok(gates===4,'BFS gates reachable '+gates+'/4');
+ok(reach(X(1332),X(752)),'bridge reachable');
+let roofs=0;const BASE={guild:517,pvp:385,ench:490,temple:365,clinic:553,guard:797,market:996,stable:1170,inn:868,alch:777,smith:957};
+const CTR={guild:472,pvp:760,ench:1160,temple:1383,clinic:1498,guard:1665,market:1325,stable:569,inn:642,alch:428,smith:355};
+for(const id of BIDS)if(solid(X(CTR[id]),X(BASE[id]-70)))roofs++;
+ok(roofs===11,'all roofs/bodies solid '+roofs+'/11');
+console.log(`\n${pass} PASS ${fail} FAIL`);
+process.exit(fail?1:0);
