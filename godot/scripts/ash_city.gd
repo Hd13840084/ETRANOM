@@ -128,6 +128,7 @@ var joy_origin := Vector2(82, 494)
 var JOY_HOME := Vector2(82, 494)
 var joy_center := Vector2(82, 494)
 var ambient_acc := 0.0
+var ambient_slow1606 := 0 # v1606 glow/crystal/night arrays stay 2Hz, living motion 10Hz
 var cull_timer := 0.0
 var rng := RandomNumberGenerator.new()
 var fps_acc := 0.0
@@ -531,11 +532,11 @@ func _build_living_extras() -> void:
 		birds.append([g, home, rng.randf() * TAU, rng.randf_range(55, 95)])
 	# Butterflies around flower gardens.
 	for anchor in [Vector2(1660, 760), Vector2(2300, 760), Vector2(1120, 1240), Vector2(1720, 1540), Vector2(2580, 1540), Vector2(820, 1760), Vector2(3000, 1240), Vector2(1320, 940)]:
-		for i in range(1):
+		for i in range(2):
 			var g := _ambient_sprite(BUTTERFLY, anchor, 0.27, 3350, Color(1, 0.82, 1, 0.95))
 			butterflies.append([g, anchor + Vector2(rng.randf_range(-90, 90), rng.randf_range(-55, 55)), rng.randf() * TAU])
 	# Leaves drifting from trees and gardens.
-	for i in range(12):
+	for i in range(20):
 		var g := _ambient_sprite(LEAF, Vector2(rng.randf_range(260, W - 260), rng.randf_range(220, H - 220)), rng.randf_range(0.24, 0.40), 3320, Color(0.9, 1, 0.92, 0.88))
 		leaves.append([g, rng.randf_range(0.7, 1.35), rng.randf() * TAU])
 	# Fountain and river ripples.
@@ -718,7 +719,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1605"
+	fps_label.text = "فریم -- - نسخه 1606"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1113,7 +1114,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 0.5: # v1602 ambient 2Hz, FPS headroom, living motion retained
+	if ambient_acc >= 0.1: # v1606 living motion 10Hz (2Hz made wing-flap/grass steppy), heavy glow arrays 2Hz below
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -1121,8 +1122,10 @@ func _process(delta: float) -> void:
 		# v1605 FPS: in full day the glow/crystal/night arrays (~600
 		# items) were re-hidden every ambient tick; touch them only on
 		# the day<->night transition. Living motion unchanged.
-		var day_glow := _night_factor() > 0.03
-		if day_glow or ambient_day_glow_on:
+		ambient_slow1606 = (ambient_slow1606 + 1) % 5
+		var slow1606 := ambient_slow1606 == 0
+		var day_glow := _night_factor() > 0.03 and slow1606
+		if day_glow or (slow1606 and ambient_day_glow_on):
 			ambient_day_glow_on = day_glow
 			for i in glows.size():
 				var g: Sprite2D = glows[i]
@@ -1140,7 +1143,7 @@ func _process(delta: float) -> void:
 		for item in petals:
 			var g: Sprite2D = item[0]
 			var sp: float = item[1]
-			g.position += Vector2(sin(time * 1.3 + g.position.y * 0.01) * 26.0, 34.0 * sp) * ambient_delta
+			g.position += Vector2(sin(time * 1.3 + g.position.y * 0.01) * 26.0 + sin(time * 0.5 - g.position.x * 0.0011) * 30.0, 34.0 * sp) * ambient_delta # v1606 petals ride the gust
 			g.rotation += ambient_delta * sp * 0.9
 			if g.position.y > H - 120.0:
 				g.position.y = 140.0
@@ -1201,7 +1204,7 @@ func _process(delta: float) -> void:
 			g.scale = Vector2(lerpf(0.28, 1.05, t), lerpf(0.28, 1.05, t))
 			g.modulate.a = 0.48 * (1.0 - t)
 			g.visible = view.has_point(anchor)
-		if day_glow or ambient_crystal_on:
+		if day_glow or (slow1606 and ambient_crystal_on):
 			ambient_crystal_on = day_glow
 			for i in crystal_glows.size():
 				var g: Sprite2D = crystal_glows[i]
@@ -1214,10 +1217,11 @@ func _process(delta: float) -> void:
 			if idx1598 % 4 != sway_phase: continue
 			var item = living_sway[idx1598]
 			var g: Sprite2D = item[0]
-			g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055
+			var gust1606 := 0.5 + 0.5 * sin(time * 0.5 - g.position.x * 0.0011 + g.position.y * 0.0004)
+			g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055 + (gust1606 - 0.5) * 0.10 # v1606 one wind gust wave across the city
 			g.visible = view.grow(90).has_point(g.position)
 		var nf := _night_factor()
-		if nf > 0.02 or ambient_night_on:
+		if slow1606 and (nf > 0.02 or ambient_night_on):
 			ambient_night_on = nf > 0.02
 			for item in night_lights:
 				var g: Node2D = item[0]
@@ -1272,7 +1276,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1605" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1606" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

@@ -1,52 +1,137 @@
-/* v1597 living environment for settlements + interiors: drifting
-   leaves/pollen by day, fireflies by night, dust motes and plant sway
-   inside, water sparkle at settlement centres. Separate entities,
-   view-culled, no extra button. */
+/* v1606 living environment, deepened (Eron: city + 3 settlements +
+   interiors alive, grass/trees/everything, exact and detailed).
+   Settlements: seeded grass tufts ONLY on open ground (never on a
+   building footprint or the centre well/fire), one shared wind gust
+   wave bends every tuft/leaf together, butterflies with real
+   two-wing flap by day, birds crossing, fireflies with halo by
+   night, centre well ripple rings / ironhollow fire flicker.
+   Interiors: dust motes in light, rising steam wisps, warm candle
+   flicker pools, plant leaves swaying. Separate entities, view
+   culled, no extra button, no pasted picture. */
 (function(){
-  const N=90,parts=[];
+  const N=110,parts=[];
   for(let i=0;i<N;i++)parts.push({x:Math.random(),y:Math.random(),
     p:Math.random()*6.28,s:.5+Math.random(),k:i%5});
+  const tufts={};
+  function seedTufts(sid,st){
+    if(tufts[sid])return tufts[sid];
+    let seed=1606;for(const c of sid)seed=(seed*31+c.charCodeAt(0))>>>0;
+    const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return seed/4294967296};
+    const out=[];let guard=0;
+    while(out.length<150&&guard++<6000){
+      const px=120+rnd()*1808,py=300+rnd()*1620;
+      if(Math.hypot(px-st.center[0],py-st.center[1])<st.center[2]+70)continue;
+      let bad=false;
+      for(const b of st.buildings){
+        if(px>b.fp[0]-30&&px<b.fp[1]+30&&py>b.fp[2]-360&&py<b.fp[2]+46){bad=true;break}
+      }
+      if(bad)continue;
+      out.push({x:px,y:py,p:rnd()*6.28,s:.7+rnd()*.6,f:rnd()<.28});
+    }
+    tufts[sid]=out;return out;
+  }
   function hour(){return window.__gameHour1580!==undefined?window.__gameHour1580:((Date.now()/1000)%1800)/1800*24}
+  function gust(t,px,py){return .5+.5*Math.sin(t*.5-px*.0011+py*.0004)}
   function layer(cam,interior){
     const t=(typeof T!=='undefined'?T:performance.now()/1000);
     const vw=(cam&&cam.viewW)||1408,vh=(cam&&cam.viewH)||1760;
     const cx=cam&&cam.x!=null?cam.x:hero.x,cy=cam&&cam.y!=null?cam.y:hero.y;
     const night=hour()>=19.5||hour()<5;
     x.save();
+    if(!interior&&SETTLEMENTS[scene]){
+      const st=SETTLEMENTS[scene];
+      for(const q of seedTufts(scene,st)){
+        if(q.x<cx-vw/2-60||q.x>cx+vw/2+60||q.y<cy-vh/2-60||q.y>cy+vh/2+60)continue;
+        const g=gust(t,q.x,q.y),bend=Math.sin(t*1.7*q.s+q.p)*4+(g-.5)*13;
+        x.globalAlpha=.92;x.strokeStyle=night?'#2e6b4a':'#4e9a52';x.lineWidth=2.6;
+        for(let bl=-1;bl<=1;bl++){
+          x.beginPath();x.moveTo(q.x+bl*5,q.y);
+          x.quadraticCurveTo(q.x+bl*5+bend*.5,q.y-15*q.s,q.x+bl*7+bend,q.y-27*q.s);x.stroke();
+        }
+        if(q.f){x.globalAlpha=.95;x.fillStyle=night?'#b48ae0':'#e08ac2';
+          x.beginPath();x.arc(q.x+bend,q.y-29*q.s,3.4,0,7);x.fill();
+          x.fillStyle='#ffe9a8';x.beginPath();x.arc(q.x+bend,q.y-29*q.s,1.5,0,7);x.fill();}
+      }
+      const ccx=st.center[0],ccy=st.center[1];
+      if(Math.abs(ccx-cx)<vw/2+160&&Math.abs(ccy-cy)<vh/2+160){
+        if(scene==='ironhollow'){
+          for(let i=0;i<3;i++){
+            const ph=(t*.9+i/3)%1;
+            x.globalAlpha=.30*(1-ph);x.fillStyle='#ff9a4a';
+            x.beginPath();x.ellipse(ccx,ccy-14-ph*46,20+ph*16,13+ph*22,0,0,7);x.fill();
+          }
+          x.globalAlpha=.16+.05*Math.sin(t*7.3);x.fillStyle='#ffb04a';
+          x.beginPath();x.arc(ccx,ccy-16,86,0,7);x.fill();
+        }else{
+          for(let i=0;i<3;i++){
+            const ph=(t*.32+i/3)%1;
+            x.globalAlpha=.5*(1-ph);x.strokeStyle='#bfe8ff';x.lineWidth=2.4;
+            x.beginPath();x.ellipse(ccx,ccy-8,12+ph*44,(12+ph*44)*.42,0,0,7);x.stroke();
+          }
+        }
+      }
+      if(!night){
+        for(let i=0;i<7;i++){
+          const ax=cx+Math.sin(i*2.39)*vw*.34,ay=cy+Math.cos(i*1.71)*vh*.30;
+          const px=ax+Math.sin(t*.83+i*1.7)*72,py=ay+Math.sin(t*1.37+i)*38-28;
+          const flap=.35+.65*Math.abs(Math.sin(t*10+i*1.3));
+          x.globalAlpha=.95;x.fillStyle=['#e08ac2','#9ac9ff','#ffd75e'][i%3];
+          for(const sd of[-1,1]){
+            x.save();x.translate(px,py);x.rotate(sd*.5);
+            x.beginPath();x.ellipse(sd*7*flap,0,8*flap,5,sd*.6,0,7);x.fill();x.restore();
+          }
+          x.fillStyle='#3a2a4a';x.beginPath();x.ellipse(px,py,2,6,0,0,7);x.fill();
+        }
+        for(let i=0;i<3;i++){
+          const ph=((t*.018*(1+i*.23)+i*.37)%1.3)-.15;
+          const px=cx-vw/2+ph*vw,py=cy-vh*.34+Math.sin(t*.9+i*2)*26+i*54;
+          const flap=Math.sin(t*9+i*2.1)*7;
+          x.globalAlpha=.9;x.strokeStyle='#2c2440';x.lineWidth=3.4;x.lineCap='round';
+          x.beginPath();x.moveTo(px-15,py-flap);x.quadraticCurveTo(px-5,py+3,px,py);
+          x.quadraticCurveTo(px+5,py+3,px+15,py-flap);x.stroke();
+        }
+      }
+    }
     for(const q of parts){
       const px=cx-vw/2+((q.x+Math.sin(t*.05*q.s+q.p)*.02)%1)*vw;
       const py=cy-vh/2+((q.y+t*.008*q.s)%1)*vh;
       const sway=Math.sin(t*1.8*q.s+q.p);
       if(interior){
-        if(q.k===0){ /* dust mote in light */
+        if(q.k===0){
           x.globalAlpha=.25+.2*Math.sin(t*2+q.p);x.fillStyle='#ffe9b8';
           x.beginPath();x.arc(px,py,2.2,0,7);x.fill();
-        }else if(q.k===1){ /* plant leaf sway */
+        }else if(q.k===1){
           x.globalAlpha=.8;x.fillStyle='#5da86a';
           x.save();x.translate(px,py);x.rotate(sway*.35);
           x.beginPath();x.ellipse(0,-9,4,11,0,0,7);x.fill();x.restore();
+        }else if(q.k===2){
+          const ph=(t*.14*q.s+q.p)%1;
+          x.globalAlpha=.16*(1-ph);x.fillStyle='#ffffff';
+          x.beginPath();x.ellipse(px+Math.sin(t+q.p)*9,py-ph*70,7+ph*13,11+ph*17,0,0,7);x.fill();
+        }else if(q.k===3){
+          x.globalAlpha=.10+.035*Math.sin(t*7.1+q.p*3);x.fillStyle='#ffb04a';
+          x.beginPath();x.arc(px,py,44,0,7);x.fill();
         }
       }else if(night){
-        if(q.k<2){ /* firefly */
-          x.globalAlpha=.35+.55*Math.abs(Math.sin(t*2.4*q.s+q.p));
-          x.fillStyle='#d8ff9a';x.beginPath();
-          x.arc(px+sway*14,py+Math.cos(t*1.3+q.p)*10,2.6,0,7);x.fill();
+        if(q.k<2){
+          const fx=px+sway*14,fy=py+Math.cos(t*1.3+q.p)*10;
+          const a=.35+.55*Math.abs(Math.sin(t*2.4*q.s+q.p));
+          x.globalAlpha=a*.28;x.fillStyle='#d8ff9a';
+          x.beginPath();x.arc(fx,fy,8,0,7);x.fill();
+          x.globalAlpha=a;x.beginPath();x.arc(fx,fy,2.6,0,7);x.fill();
         }
-      }else if(q.k===0){ /* drifting leaf */
+      }else if(q.k===0){
         x.globalAlpha=.85;x.fillStyle='#7ac74f';
-        x.save();x.translate(px,py);x.rotate(t*q.s+q.p);
+        x.save();x.translate(px+(gust(t,px,py)-.5)*46,py);x.rotate(t*q.s+q.p);
         x.beginPath();x.ellipse(0,0,7,3.4,0,0,7);x.fill();x.restore();
-      }else if(q.k===1){ /* pollen */
+      }else if(q.k===1){
         x.globalAlpha=.5;x.fillStyle='#fff3b0';
         x.beginPath();x.arc(px,py,1.9,0,7);x.fill();
-      }else if(q.k===2){ /* grass blade sway at ground line */
-        x.globalAlpha=.9;x.strokeStyle='#4e9a52';x.lineWidth=2.4;
-        x.beginPath();x.moveTo(px,py);
-        x.quadraticCurveTo(px+sway*4,py-14,px+sway*9,py-26);x.stroke();
       }
     }
     x.restore();
-    window.__livingEnv1597={scene,parts:N,night,interior:!!interior};
+    window.__livingEnv1606={scene,parts:N,night,interior:!!interior,
+      tufts:(!interior&&SETTLEMENTS[scene])?seedTufts(scene,SETTLEMENTS[scene]).length:0};
   }
   if(typeof drawSettlement==='function'){
     const prevS=drawSettlement;
