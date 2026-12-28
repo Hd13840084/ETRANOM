@@ -309,7 +309,7 @@ func _ready() -> void:
 		game_hour = fmod(float(OS.get_environment("ETRANOM_HOUR")), 24.0)
 	canvas_mod = CanvasModulate.new()
 	add_child(canvas_mod)
-	RenderingServer.set_default_clear_color(Color(0.16, 0.10, 0.30)) # v1668 CITY-ENV-BLACK: clear colour is bright purple, never black
+	RenderingServer.set_default_clear_color(Color(0.16, 0.10, 0.30)) # v1669 CITY-ENV-BLACK: clear colour is bright purple, never black
 	# No WorldEnvironment post-process: web black-canvas hardening (above).
 	world_env = null
 	_apply_day_cycle()
@@ -1004,7 +1004,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1668"
+	fps_label.text = "فریم -- - نسخه 1669"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1124,7 +1124,7 @@ func _send_ready() -> void:
 		# readback runs afterwards in its own function and can never
 		# destroy the report. Readback stops once bright is proven, so
 		# repeated GPU readback cannot stall/blacken presentation.
-		# v1668 sixteen city errors: ready carries exact scene proof
+		# v1669 sixteen city errors: ready carries exact scene proof
 		# (hero/buildings/lights/camera/environment/node counts) so the
 		# parent never promotes an empty/black frame and the red panel
 		# names the exact missing node instead of guessing.
@@ -1134,12 +1134,11 @@ func _send_ready() -> void:
 			hero.visible = true # CITY-HERO-MISSING
 		if canvas_mod and canvas_mod.color.get_luminance() < 0.30:
 			canvas_mod.color = Color(0.42, 0.44, 0.80) # CITY-ENV-BLACK/MEAN-DARK floor
-		var proof1668 := {"type": "etranom-godot-painted", "mean": -1.0, "hour": game_hour, "version": "v1668", "hero": 1 if hero and hero.visible else 0, "buildings": BUILDINGS.size(), "entities": ENTITIES.size(), "lights": night_lights.size() + glows.size(), "camera": 1 if camera and camera.is_current() else 0, "env": canvas_mod.color.get_luminance() if canvas_mod else 0.0, "nodes": get_child_count()}
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + JSON.stringify(proof1668) + ",location.origin)}catch(e){}")
+		var proof1669 := {"type": "etranom-godot-painted", "mean": -1.0, "hour": game_hour, "version": "v1669", "hero": 1 if hero and hero.visible else 0, "buildings": BUILDINGS.size(), "entities": ENTITIES.size(), "lights": night_lights.size() + glows.size(), "camera": 1 if camera and camera.is_current() else 0, "env": canvas_mod.color.get_luminance() if canvas_mod else 0.0, "nodes": get_child_count()}
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + JSON.stringify(proof1669) + ",location.origin)}catch(e){}")
 		painted_sent1647 += 1
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1668'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		if painted_reports == 0:
-			_send_painted_mean1648()
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1669'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		_send_painted_mean1648() # v1669 mean repeats until ack; one dark first readback never traps city
 
 func _send_painted_mean1648() -> void:
 	# v1654 BOOT-CITY-READY root: readback ran in _process before the frame was drawn, so viewport image was black/empty and bright proof never arrived; wait for frame_post_draw first. Failure here must never affect entry.
@@ -1170,7 +1169,7 @@ func _send_painted_mean1648() -> void:
 	if mean >= 0.03:
 		painted_reports += 1
 	if mean >= 0.0:
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + ",version:'v1668',hero:" + str(1 if hero and hero.visible else 0) + ",buildings:" + str(BUILDINGS.size()) + ",entities:" + str(ENTITIES.size()) + ",lights:" + str(night_lights.size() + glows.size()) + ",camera:" + str(1 if camera and camera.is_current() else 0) + ",env:" + str(canvas_mod.color.get_luminance() if canvas_mod else 0.0) + ",nodes:" + str(get_child_count()) + "},location.origin)}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + ",version:'v1669',hero:" + str(1 if hero and hero.visible else 0) + ",buildings:" + str(BUILDINGS.size()) + ",entities:" + str(ENTITIES.size()) + ",lights:" + str(night_lights.size() + glows.size()) + ",camera:" + str(1 if camera and camera.is_current() else 0) + ",env:" + str(canvas_mod.color.get_luminance() if canvas_mod else 0.0) + ",nodes:" + str(get_child_count()) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
