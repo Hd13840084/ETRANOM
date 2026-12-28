@@ -1028,7 +1028,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1615"
+	fps_label.text = "فریم -- - نسخه 1616"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1164,7 +1164,7 @@ func _layout_hud() -> void:
 
 func _send_ready(force_painted1614: bool = false) -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{{window.postMessage({type:'etranom-godot-ready',version:'v1615'},location.origin);if(window.__godotReady1569)window.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{{window.postMessage({type:'etranom-godot-ready',version:'v1616'},location.origin);if(window.__godotReady1569)window.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or force_painted1614: # v1614 parent recomposite probe re-samples after shown transition; v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
@@ -1637,7 +1637,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{window.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1615" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1616" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

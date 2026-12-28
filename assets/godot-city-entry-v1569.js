@@ -44,10 +44,10 @@
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
     soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;display:block';
+    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:transparent;display:block';
     document.body.appendChild(frame);
     var scr=document.createElement('script');
-    scr.src='/godot-city/index.js?v=1615';
+    scr.src='/godot-city/index.js?v=1616';
     scr.onload=function(){
       try{
         engine1615=new Engine({args:[],canvasResizePolicy:2,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:false,executable:'/godot-city/index',mainPack:'/godot-city/index.pck',experimentalVK:false,fileSizes:{'index.pck':11245504,'index.wasm':23627889},focusCanvas:false,gdextensionLibs:[],godotPoolSize:4,canvas:frame});
@@ -75,7 +75,7 @@
       c.style.width='100%';c.style.height='100%';c.style.imageRendering='auto';
       if(!c.__wired1614){c.__wired1614=true;
         c.addEventListener('webglcontextlost',function(e){try{e.preventDefault()}catch(_){} presented1614.contextLost=true;presented1614.at=Date.now();window.__godotPresented1614=presented1614;
-          if(blackRetries<2){blackRetries++;ready=false;shownCity1614=false;paintedMean=-1;readyAt=Date.now();ready=false;shownCity1614=false;document.body.classList.remove('godotCity1569');}}); /* v1615 context lost: previous-game city stays playable, never black trap */
+          try{if(!sessionStorage.getItem('etranom-city-ctx1616')){sessionStorage.setItem('etranom-city-ctx1616','1');location.reload();}}catch(_){}}); /* v1616 context lost: one guarded reload; the deleted previous city is black, never a fallback */
         c.addEventListener('webglcontextrestored',function(){presented1614.contextLost=false;presented1614.at=Date.now();window.__godotPresented1614=presented1614;});}
       var r=c.getBoundingClientRect();
       presented1614.backing=c.width+'x'+c.height;presented1614.css=Math.round(r.width)+'x'+Math.round(r.height);
@@ -86,8 +86,8 @@
   }
   function forceRecomposite1614(){
     if(!frame)return; presented1614.recomposites++;window.__godotPresented1614=presented1614;
-    try{frame.style.transform='translateZ(0) scale(1.0001)';
-      requestAnimationFrame(function(){try{frame.style.transform='translateZ(0)';
+    try{frame.style.transform='none';
+      requestAnimationFrame(function(){try{frame.style.transform='none';
         window.__etranomPaintedProbe1614=true;
         inspectCanvas1614();}catch(e){}});}catch(e){}
   }
@@ -113,14 +113,16 @@
            painted frame with real brightness. Ready-but-black for 8s ->
            one automatic reload retry; still black -> previous game city
            stays playable, never a black trap. */
-        if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<2){
-          blackRetries++;readyAt=0;paintedMean=-1;
-          window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          /* v1615 same-page engine cannot restart; painted-black
-             falls back to the previous-game city, never a black trap */
-          ready=false;shownCity1614=false;document.body.classList.remove('godotCity1569');setFrame1608('behind','visible','0','none');ensureOverlay().style.display='none';
-        }
-        if(paintedMean>=0.03)ready=true;
+        /* v1616 measured root of live black city v1612-v1615: the
+           painted-brightness gate never latched in the live browser,
+           so tick() fell back to the previous-game city whose ground
+           was deleted in v1563 -- a black scene with HUD, parent loop
+           awake (FPS 5-6), Godot alive behind it (interact changed).
+           The gate is removed: the city canvas shows as soon as the
+           engine reports ready/done; painted brightness is diagnostic
+           only and never hides the city or revives the black fallback.
+           Body class then sleeps the parent loop, restoring FPS. */
+        if(readyAt||engineDone1615)ready=true;
         if(ready){
           setFrame1608('city','visible','60','auto');document.body.classList.remove('godotCityLoading1574'); ensureOverlay().style.display='none'; cover(false);
           if(Date.now()-lastInspect1614>1000){lastInspect1614=Date.now();inspectCanvas1614();}
@@ -138,10 +140,12 @@
                previous game city is playable again (main frame paints,
                overlay gone) while Godot keeps loading behind it; the
                moment it is ready the redesigned city takes over. */
-            setFrame1608('behind','visible','0','none');
+            /* v1616 never fall back to the deleted black old city:
+               keep the Godot canvas fullscreen under HUD, overlay off */
+            setFrame1608('city','visible','60','auto');
             ensureOverlay().style.display='none';document.body.classList.remove('godotCityLoading1574');
-            document.body.classList.remove('godotCity1569');
-            window.__godotCityShown1569=false;
+            document.body.classList.add('godotCity1569');
+            window.__godotCityShown1569=true;
           }else{
             setFrame1608('loading','visible','59','none');ensureOverlay().style.display='flex';document.body.classList.add('godotCityLoading1574');
             window.__godotCityShown1569=true;
@@ -289,7 +293,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1615';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1616';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
@@ -307,7 +311,7 @@
       }catch(e){}
       return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
-      if(paintedMean<0.03&&ready){ready=false;cityLatched=false;citySince=0;if(!readyAt)readyAt=Date.now();} /* v1613 painted black after ready un-readies city; watchdog reloads, never black trap */
+      /* v1616 painted brightness diagnostic only; never un-ready/hide the city */
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
       if(paintedMean>=0.03){ready=true;retries=0;blackRetries=0} tick(); return; }
     if(d.type!=='etranom-godot-travel') return;
