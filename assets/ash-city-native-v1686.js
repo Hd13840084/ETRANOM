@@ -1,5 +1,23 @@
-/* v1685 Ash City ground plate repaired at root: live v1684 faults (green rectangles, cream/dark blobs) were baked into ground.webp itself (kaleidoscope building-hole smears + lime rect stamps), not sway/cache. Ground rebuilt by texture-clone fill of detected holes/rects; draw path unchanged.
-   v1685 Ash City (شهر خاکستر) — the same Ash City, separated from the
+/* v1686 Ash City three live v1685 faults fixed at root, isolated by
+   composite + time-series simulation before patching:
+   (1) small light-green rectangles on paving were pale-green paving
+   stones baked into ground.webp (context filter: pale green whose
+   71px neighbourhood is stone, not grass; recolored to warm stone at
+   same luminance, grass fields untouched; sway tufts were not it).
+   (2) dark clipped mass + faint ring at top edge = an NPC (Sena, feet
+   just below view top) drawn with no viewport culling: only robe
+   sliver + ground ring visible, label offscreen. Dynamic bodies now
+   skip drawing while less than half the body is below the view top.
+   (3) Amon label-present/body-gone flicker class: city NPC homes for
+   stable/pvp/smith sit NORTH of their building depth, so the building
+   piece drawn after them covered 62-100% of the body over a simulated
+   90s (guard/clinic intermittent on north waypoint); Amon's rest point
+   sat over the dark tower base. npcState now clamps city NPC feet
+   south of their building depth (body always in front of its own
+   building, label and body together), and Amon's home moves east of
+   the tower onto the bright path. Entry/buttons/FPS/single-loop and
+   every other system untouched.
+   v1686 Ash City (شهر خاکستر) — the same Ash City, separated from the
    separate engine/frame and fully combined into the main game. No iframe,
    no engine bundle, no ready/painted gate: the city pieces live in
    assets/ash-city/ and are drawn by the main game's own canvas, depth
@@ -51,6 +69,25 @@ const GATE1681={north:[2048,380],south:[2048,2020],west:[400,1040],east:[3800,10
 for(const g of GATES){const p=GATE1681[g.id];if(p){g.x=px(p[0]);g.y=py(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&DOOR[n.b.id]){
  n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=42}
+/* v1686 Amon clear of the dark ench tower base: home east of the tower
+   (x 695-815) on the bright path, whole wander route in the open */
+for(const n of npcs)if(n.scene==='city'&&n.b&&n.b.id==='ench'){
+ n.home=868;n.homeY=738;n.x=n.home;n.y=n.homeY}
+/* v1686 NPC depth root: stable/pvp/smith homes are north of their
+   building depth (Mira/Kai/Bram bodies 62-100% covered by the building
+   piece drawn after them, label flickering alone; guard/clinic on the
+   north waypoint). Clamp city NPC feet south of their own building
+   depth whenever the body overlaps that building's x-span, so body
+   and label always paint in front of the building base. */
+const _npcDepth1686={};
+for(const b of B){const e=entById[b.id];if(e)_npcDepth1686[b.id]=
+ {depth:py(e[3])+14,x0:px(e[1])-40,x1:px(e[1])+({ench:240,alch:480,temple:460,guard:540,market:420,guild:570,inn:420,clinic:480,pvp:640,stable:740,smith:400}[b.id]||480)*SX+40}}
+const _npcState1686=npcState;
+npcState=function(n){const st=_npcState1686(n);
+ if(n&&n.scene==='city'&&n.b&&_npcDepth1686[n.b.id]){
+  const d=_npcDepth1686[n.b.id];
+  if(st.x>d.x0&&st.x<d.x1&&st.y<d.depth)st.y=d.depth}
+ return st};
 for(const c of CATS)if(c.scene==='city'){c.home=[FOUNTAIN.x,FOUNTAIN.y+150];
  c.box=[FOUNTAIN.x-260,FOUNTAIN.x+260,FOUNTAIN.y+90,FOUNTAIN.y+260];
  c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];c.tx=c.x;c.ty=c.y}
@@ -78,7 +115,7 @@ if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=FOUNTAIN.x;hero.y=FOUNTAIN.y+1
 function hour1681(){return ((Date.now()/1000)%1800)/1800*24}
 window.__gameHour1681=hour1681;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18? (h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
-/* v1685 root of live v1683 green rectangles + translucent blobs:
+/* v1686 root of live v1683 green rectangles + translucent blobs:
    sway points were seeded random over the whole map (54 of 78 landed
    on stone paths/plaza/water, only 24 on grass) and every third was
    a flat alpha-150 blob disc with no trunk. Sway now only
@@ -111,9 +148,16 @@ drawCity=function(cam){
  ents1682.length=0;dyn1682.length=0;
  for(const r of STATIC1682)
   if(r.depth>vy0&&r.depth<vy1&&r.x>vx0-(r.kind===0?600:60)&&r.x<vx1)ents1682.push(r);
- for(const n of placeNpcs())dyn1682.push({kind:2,x:n.x,depth:n.y,n});
- for(const c of CATS)if(c.scene==='city')dyn1682.push({kind:3,x:c.x,depth:c.y,c});
- for(const rp of remotePlayers.values())if(rp.scene==='city')
+ /* v1686 top-edge sliver root: a dynamic body whose feet are less
+    than half a body below the view top reads as a dark clipped mass
+    with a ground ring and no label; skip it until half the body is
+    in view (body, ring and label appear together) */
+ const _top1686=cam.y-cam.viewH/2;
+ for(const n of placeNpcs())if(n.y>_top1686+56)
+  dyn1682.push({kind:2,x:n.x,depth:n.y,n});
+ for(const c of CATS)if(c.scene==='city'&&c.y>_top1686+36)
+  dyn1682.push({kind:3,x:c.x,depth:c.y,c});
+ for(const rp of remotePlayers.values())if(rp.scene==='city'&&rp.y>_top1686+56)
   dyn1682.push({kind:4,x:rp.x,depth:rp.y,rp});
  dyn1682.push({kind:5,x:hero.x,depth:hero.y});
  dyn1682.push({kind:6,x:hero.x,depth:(compPos?compPos.y:hero.y+16)});
@@ -189,7 +233,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1685={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1686={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
