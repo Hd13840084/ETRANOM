@@ -20,6 +20,8 @@ body {
 
 #canvas {
 	display: block;
+	width: 100vw;
+	height: 100vh; /* v1655 CITY-CANVAS-ZERO-SIZE: canvas never zero-size before engine resize */
 }
 
 #canvas:focus {
@@ -198,10 +200,11 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			// Display the message as usual
 			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
+			displayFailureNotice('CITY-WEBGL-UNAVAILABLE\n' + missingMsg + missing.join('\n')); /* v1655 exact WebGL-unavailable notice for parent fallback + red diagnostic */
 		}
 	} else {
 		setStatusMode('progress');
+		setTimeout(function(){ if(initializing) displayFailureNotice('CITY-ENGINE-TIMEOUT: engine did not start in 45s'); },45000); /* v1655 engine timeout exact, never endless black */
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
