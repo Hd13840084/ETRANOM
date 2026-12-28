@@ -1002,7 +1002,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1639"
+	fps_label.text = "فریم -- - نسخه 1643"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1110,18 +1110,15 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1639'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		# v1639 CITY-NO-PAINTED-REPORT root: the painted report was only
-		# sent when viewport get_image() returned a wide image; live web
-		# readback can return null/empty, so the report NEVER reached the
-		# parent, its painted-bright gate never opened and the city stayed
-		# black behind the cover. Now: wait for the actually drawn frame,
-		# then ALWAYS send the report (mean -1 = readback unavailable,
-		# engine alive; parent shows the city on ready+heartbeat and the
-		# exact red diagnostic still names a truly black frame).
-		if painted_reports < 3 and not painted_pending:
-			painted_pending = true
-			await RenderingServer.frame_post_draw
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1643'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1643 bright v1611 method: synchronous painted-frame proof in
+		# the same call, parent acks immediately and readback never
+		# repeats. v1639 awaited RenderingServer.frame_post_draw; when
+		# the frame started occluded that await could leave
+		# painted_pending stuck and no painted report ever reached the
+		# parent while FPS stayed alive and the presented city was black.
+		# Always report: bright mean, black mean, or -1 readback unavailable.
+		if painted_reports < 3:
 			var mean := -1.0
 			var img := get_viewport().get_texture().get_image()
 			if img and img.get_width() > 8 and img.get_height() > 8:
@@ -1142,7 +1139,6 @@ func _send_ready() -> void:
 					mean = total / float(n)
 			if mean >= 0.03:
 				painted_reports += 1
-			painted_pending = false
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
@@ -1607,7 +1603,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1639" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1643" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
