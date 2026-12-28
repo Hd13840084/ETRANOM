@@ -5,7 +5,7 @@
    Gate/door travel continues in the same game, account, hero and save. */
 (function(){
   var frame=null, shown=false, ready=false, overlay=null, enteredOnce=false, interiorIntent=false;
-  var frameState1608='', cityScale1608=1, lowFps1608=0, scaleCooldown1608=0; /* v1608 measured diff: native Godot 1920 window 36FPS (internal cap 747x373), live iframe+parent HUD 7-9FPS: final browser composite at full 1920x959 CSS is the extra cost, not city detail/entities */
+  var frameState1608=''; /* v1609 measured: v1608 shrunk city box still live FPS8-10, so final composite pixels were NOT root; city stays fullscreen always. Root is parent page work under city: non-HUD layers only visibility:hidden still styled/animated + two parent rAF loops. Fix below: display:none non-HUD + parent loops sleep in city. */
   var loadStart=Date.now(), retries=0, paintedMean=-1, paintedAt=0, blackRetries=0, readyAt=0, citySince=0, highPctSince=0, cityLatched=false, latchGraceUntil=0, lastProgress=-1, lastProgressAt=Date.now(), progressPct=0, fullAt=0;
   /* v1569 root of the >5min stuck loading: the ready listener was added
      AFTER the iframe was created, so a fast/cached Godot ready message
@@ -35,8 +35,8 @@
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
     soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.src='/godot-city/?v=1608'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
-    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';applyCityScale1608(); /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
+    frame.src='/godot-city/?v=1609'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
+    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
@@ -71,13 +71,6 @@
       if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
     }catch(e){}
   }
-  function applyCityScale1608(){
-    if(!frame)return;
-    var pct=Math.round(cityScale1608*1000)/10, off=(100-pct)/2;
-    frame.style.width=pct+'%';frame.style.height=pct+'%';
-    frame.style.left=off+'%';frame.style.top=off+'%';frame.style.right='auto';frame.style.bottom='auto';
-    window.__cityScale1608=cityScale1608;
-  }
   function setFrame1608(key,vis,z,pe){
     if(frameState1608===key)return;frameState1608=key;
     frame.style.visibility=vis;frame.style.zIndex=z;frame.style.pointerEvents=pe;
@@ -103,7 +96,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1608'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1609'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -163,7 +156,7 @@
    'body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569)'
    +':not(#status):not(#quick):not(#placePill):not(#questTrack):not(#pot)'
    +':not(#rt1255):not(#rtSkills):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act):not(#joy):not(#mini):not(#fps)'
-   +'{visibility:hidden!important;content-visibility:hidden;pointer-events:none}'
+   +'{display:none!important;pointer-events:none} /* v1609 display:none: hidden layers cost no style/layout/composite under city; HUD/panels/toast excluded above stay */'
    +'body.godotCity1569 #status,body.godotCity1569 #quick,body.godotCity1569 #pot,'
    +'body.godotCity1569 #questTrack,body.godotCity1569 #act,body.godotCity1569 #joy,'
    +'body.godotCity1569 #mini,body.godotCity1569 #fps'
@@ -228,7 +221,7 @@
   }
   tick();
   setInterval(function(){tick();wire1594();
-    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%8===0){ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
+    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1609 HUD/minimap refresh 0.25Hz in city */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
       try{if(typeof hud==='function')hud()}catch(e){}
       try{if(typeof updateBar1255==='function')updateBar1255();var _sk=[...document.querySelectorAll('#rtSkills button')].filter(function(b){var r=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});window.__cityButtons1603=_sk.length;window.__cityButtonSlots1603=_sk.map(function(b){return b.dataset.slot})}catch(e){}
       /* v1598: the previous game's frame loop sleeps under the city,
@@ -268,17 +261,9 @@
               worst=Math.max(0,Math.round(+d.worst||fps)),ms=(+d.ms||0).toFixed(1),
               hz=window.__dispHz1478||'—';
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1608';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
-          window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:cityScale1608,render:d.render||'',win:d.win||'',soft:!!d.soft};
-          /* v1608: weak live browsers shrink only the city display box
-             (final composite pixels), HUD/buttons stay full-size and
-             every city detail/entity/living motion stays. Fast
-             devices grow back to full screen. */
-          if(Date.now()>scaleCooldown1608){
-            if(avg<20&&cityScale1608>0.30){if(++lowFps1608>=2){cityScale1608=Math.max(0.30,cityScale1608*0.62);lowFps1608=0;scaleCooldown1608=Date.now()+4000;applyCityScale1608();}}
-            else if(avg>50&&cityScale1608<1){cityScale1608=Math.min(1,cityScale1608*1.30);lowFps1608=0;scaleCooldown1608=Date.now()+6000;applyCityScale1608();}
-            else lowFps1608=0;
-          }
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1609';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
+          /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
       return; }
     if(d.type==='etranom-godot-state'){

@@ -268,8 +268,8 @@ func _ready() -> void:
 		var search := str(web_window.location.search)
 		if search.contains("soft=1"):
 			software_renderer = true
-			render_cap_px = 448.0 * 252.0 # v1608 software start lower; adaptive parent box handles final composite
-			render_cap_floor_px = 288.0 * 162.0
+			render_cap_px = 384.0 * 216.0 # v1609 software start lower, city fullscreen, detail/entities unchanged
+			render_cap_floor_px = 256.0 * 144.0
 	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
 	# buildings, roads, river, wall, hero, NPCs — without washing colours
@@ -719,7 +719,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1608"
+	fps_label.text = "فریم -- - نسخه 1609"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1300,7 +1300,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1608" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1609" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

@@ -16516,6 +16516,7 @@ function gateCanvases1424(){ /* v1478 fps1478 leak/decay hunt: gate ran querySel
  window.__canvasGate1424={zone:_zone,node:_node,wantBattle:_wantBattle,canvases:document.querySelectorAll('canvas').length};
  _gateWant1478=_wantBattle;return _wantBattle}
 function tick1255(){
+  if(window.__godotCityShown1569){setTimeout(function(){requestAnimationFrame(tick1255)},250);return} /* v1609 battle rAF loop sleeps under Godot city */
   const t=nowS();let dt=Math.max(0,Math.min(.12,t-RT.lastTick));RT.lastTick=t;
   if(RT.hitstop>0){RT.hitstop-=dt;dt*=.15}
   try{
