@@ -238,7 +238,7 @@ func _apply_render_cap() -> void:
 	var win := DisplayServer.window_get_size()
 	if win.x <= 0 or win.y <= 0:
 		return
-	var cap_px := 854.0 * 480.0 # v1601 live FPS10 desktop: lighter fill, same view/detail/entities
+	var cap_px := 704.0 * 396.0 # v1602 live FPS6-8 desktop: lighter fill, same view/detail/entities/living motion
 	var px := float(win.x * win.y)
 	var target := win
 	if px > cap_px:
@@ -707,7 +707,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1601"
+	fps_label.text = "فریم -- - نسخه 1602"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -815,7 +815,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1601'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1602'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -1086,7 +1086,7 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 3.0: # v1601 ambient 3Hz, FPS headroom, living motion retained
+	if ambient_acc >= 0.5: # v1602 ambient 2Hz, FPS headroom, living motion retained
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
@@ -1235,7 +1235,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1601" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1602" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

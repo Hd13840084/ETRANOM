@@ -7,7 +7,7 @@
  const css=document.createElement('style');
  css.textContent=`
  #fps,#quick,#joy,#rtBottom{contain:layout paint style} /* v1601 paint containment clipped big minimap/buttons */
- #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent}
+ #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent} body.godotCity1569 #rtSkills .atlasIcon,body.godotCity1569 #rtSkills .skillPaint,body.godotCity1569 #quick .atlasIcon{filter:none!important} body.godotCity1569 #fps{box-shadow:none!important;text-shadow:none!important}
  #joyKnob{will-change:transform}
  body[data-hudmode="portrait"]{--hudU:clamp(40px,11.2svw,48px);--hudMini:clamp(80px,22svw,92px);--qb:clamp(38px,10.5svw,44px);--joyS:clamp(88px,25svw,104px)}
  body[data-hudmode="landbar"]{--hudU:clamp(40px,12.5svh,48px);--hudMini:clamp(74px,22svh,88px);--qb:clamp(36px,11svh,44px);--joyS:clamp(84px,26svh,100px)}
@@ -40,7 +40,7 @@
      r.top<innerHeight*.42&&r.bottom>innerHeight*.58)};
  }
  window.__fpsButtons1585={modes:['portrait','landbar','landfull'],
-  separateCircular:true,extraButton:false,visibleButtons:8,audit};
+  separateCircular:true,extraButton:false,visibleButtons:8,audit,place:place1602};
  /* v1601 exactly 8 visible: long-press food=potion, manual=auto toggle */
  let lpTimer=0,lpFired=false;
  document.addEventListener('pointerdown',e=>{
@@ -57,7 +57,40 @@
   if(lpFired&&e.target.closest&&e.target.closest('#rtSkills [data-slot="food"],#rtSkills [data-slot="manual"]')){
    e.preventDefault();e.stopPropagation();lpFired=false;}
  },true);
- addEventListener('resize',()=>{window.__fpsButtons1585.last=audit()},{passive:true});
- addEventListener('orientationchange',()=>{window.__fpsButtons1585.last=audit()},{passive:true});
- document.addEventListener('fullscreenchange',()=>{window.__fpsButtons1585.last=audit()});
+ /* v1602 live v1601: 8 buttons almost wholly off right/bottom edge.
+    CSS layers disagreed on container size/transform, so placement is
+    now computed from the real visual viewport and self-heals: exactly
+    8 separate circles, wholly inside, in portrait/landbar/landfull. */
+ const SLOTS1602={Q:[.95,3.62,.98],W:[1.55,2.55,.98],food:[1.95,.15,.88],E:[2.55,1.55,.98],R:[3.62,.95,.98],roll:[.15,2.55,.88],manual:[3.25,3.25,1.34],mount:[.65,.65,.88]};
+ function place1602(){
+  const sk=document.getElementById('rtSkills');if(!sk)return false;
+  const vv=window.visualViewport,vw=Math.round(vv?vv.width:innerWidth),vh=Math.round(vv?vv.height:innerHeight);
+  const mode=document.body.dataset.hudmode||(vh>=vw?'portrait':'landfull');
+  let u=mode==='portrait'?Math.min(48,Math.max(40,vw*.112)):mode==='landbar'?Math.min(48,Math.max(40,vh*.125)):Math.min(54,Math.max(44,Math.min(vh*.135,vw*.072)));
+  u=Math.min(u,(vw-24)/4.7,(vh-24)/4.7);
+  const W=Math.round(4.7*u),imp=(el,k,v)=>el.style.setProperty(k,v,'important');
+  imp(sk,'position','fixed');imp(sk,'right','12px');imp(sk,'bottom','12px');
+  imp(sk,'left','auto');imp(sk,'top','auto');imp(sk,'width',W+'px');imp(sk,'height',W+'px');
+  imp(sk,'transform','none');imp(sk,'margin','0');imp(sk,'contain','none');imp(sk,'z-index','96');
+  let n=0;
+  for(const b of sk.querySelectorAll('.rtSkill')){
+   const slot=b.dataset.slot;
+   if(slot==='potion'||slot==='auto'){imp(b,'display','none');continue}
+   const g=SLOTS1602[slot];if(!g)continue;n++;
+   imp(b,'display','block');imp(b,'position','absolute');
+   imp(b,'left',Math.round(g[0]*u)+'px');imp(b,'top',Math.round(g[1]*u)+'px');
+   imp(b,'right','auto');imp(b,'bottom','auto');
+   imp(b,'width',Math.round(g[2]*u)+'px');imp(b,'height',Math.round(g[2]*u)+'px');
+   imp(b,'min-width','0');imp(b,'min-height','0');imp(b,'transform','none');
+   imp(b,'filter','none');imp(b,'box-shadow','0 3px 8px rgba(0,0,0,.55)');
+  }
+  window.__buttons1602={count:n,u:Math.round(u*10)/10,w:vw,h:vh,mode};
+  return n===8;
+ }
+ window.__placeButtons1602=place1602;
+ place1602();requestAnimationFrame(place1602);
+ setInterval(()=>{const a=audit();if(a.clipped.length||window.__buttons1602?.count!==8)place1602()},1000);
+ addEventListener('resize',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
+ addEventListener('orientationchange',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
+ document.addEventListener('fullscreenchange',()=>{place1602();window.__fpsButtons1585.last=audit()});if(window.visualViewport)visualViewport.addEventListener('resize',place1602);
 })();
