@@ -129,7 +129,8 @@ var joy_touch_index := -1
 var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
-var interact_target := "" # v1623 hysteresis: label never flickers between entrances
+var painted_reports := 0
+var interact_target := "" # v1627 hysteresis: label never flickers between entrances
 var attack_timer := 0.0
 var flag_timer := 0.0
 var travel_cooldown := 2.0
@@ -261,11 +262,8 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	return root
 
 func _apply_render_cap() -> void:
-	# v1623 black-page root: _layout_hud re-applied content_scale on every
-	# resize/settle step; repeated viewport resizes clear/blacken the
-	# presented WebGL canvas and collapse FPS. Lock once, never resize.
-	if render_cap_target != Vector2i.ZERO:
-		return
+	# v1627 exact bright v1611 render path: adaptive cap may correct the
+	# first target; locking the preload target presented black content.
 	# v1589 FPS root: canvas_items rendered at full window/backing size;
 	# fill rate collapsed FPS on big/high-DPR screens (1920x1080 local
 	# 8.3 FPS vs 22 at 1024x576, same 177 draws). Cap rendered pixels to
@@ -293,7 +291,8 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		web_window = JavaScriptBridge.get_interface("window")
 		var search := str(web_window.location.search)
-		if search.contains("soft=1"):
+		var adapter := RenderingServer.get_video_adapter_name().to_lower()
+		if search.contains("soft=1") or adapter.contains("swiftshader") or adapter.contains("llvmpipe") or adapter.contains("software"):
 			software_renderer = true
 			render_cap_px = 384.0 * 216.0 # v1609 software start lower, city fullscreen, detail/entities unchanged
 			render_cap_floor_px = 256.0 * 144.0
@@ -1000,7 +999,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1623"
+	fps_label.text = "فریم -- - نسخه 1627"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1108,8 +1107,29 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1623'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		# v1621 measured root: viewport get_image readback outside frame_post_draw returned black/stall in live software WebGL and the parent gate then hid the city behind the deleted old city (black, FPS4). No readback ever; ready is the proof.
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1627'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1627 painted-content proof (bright v1611 path): sample the real
+		# painted frame; parent reloads presentation fresh if it is black.
+		if painted_reports < 3:
+			var img := get_viewport().get_texture().get_image()
+			if img and img.get_width() > 8:
+				var total := 0.0
+				var n := 0
+				var step_x := maxi(1, img.get_width() / 24)
+				var step_y := maxi(1, img.get_height() / 16)
+				var yy := step_y / 2
+				while yy < img.get_height():
+					var xx := step_x / 2
+					while xx < img.get_width():
+						var c := img.get_pixel(xx, yy)
+						total += (c.r + c.g + c.b) / 3.0
+						n += 1
+						xx += step_x
+					yy += step_y
+				var mean := total / maxf(float(n), 1.0)
+				if mean >= 0.03:
+					painted_reports += 1
+				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1122,7 +1142,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 
 const GATE_NAMES := {"outside": "دروازهٔ بیرون شهر", "grainfield": "دروازهٔ گرین‌فیلد", "rootwood": "دروازهٔ روت‌وود", "ironhollow": "دروازهٔ آیرون‌هالو"}
 func _entrance_target() -> Array:
-	# v1623 Eron: interact button shows ONLY the exact door/gate name when
+	# v1627 Eron: interact button shows ONLY the exact door/gate name when
 	# truly near it, never flickers, tap enters that exact place. No fountain.
 	var cands: Array = []
 	for i in BUILDINGS.size():
@@ -1277,7 +1297,14 @@ func _process(delta: float) -> void:
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		# v1621 render target locked once at start: repeated content_scale resizes cleared/blackened the presented canvas in live software WebGL and collapsed FPS. Same detail/entities/living, fullscreen.
+		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
+			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1558,7 +1585,7 @@ func _process(delta: float) -> void:
 			if hero.position.distance_to(g[1]) < 320.0:
 				near_gate = true
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
-	if fps_timer > 0.25: # v1623 interact label 4Hz exact door/gate only
+	if fps_timer > 0.25: # v1627 interact label 4Hz exact door/gate only
 		fps_timer = 0.0
 		if OS.has_feature("web"):
 			var _tgt := _entrance_target()
@@ -1566,7 +1593,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1623" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1627" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

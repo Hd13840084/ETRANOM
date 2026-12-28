@@ -33,9 +33,9 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    /* v1624 black-page root: parent created an extra WebGL probe context before Godot; on limited-context browsers/phones that starved the city canvas (black scene, FPS collapse). No probe context ever; Godot owns the only city WebGL context. */
-    frame.src='/godot-city/?v=1626';
-    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:transparent;transform:translateZ(0)';/* v1624 fullscreen always, own composite layer, no pixelated iframe */
+    /* v1627 black-content root: v1626 preloaded the city then set the ready iframe visibility:hidden before entry, and presented it through a transparent translateZ layer; HUD/FPS stayed alive at 44 while the WebGL content presented black. Keep the exact bright presentation and never hide the preloaded city before first entry. */
+    frame.src='/godot-city/?v=1627';
+    frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1627 exact bright v1611 iframe presentation: transparent+translateZ layer presented black live; fullscreen always */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
@@ -87,6 +87,7 @@
       var gateOpen=!window.__entered1272&&!!((_ag1605&&!_ag1605.classList.contains('hidden'))||(_cg1605&&_cg1605.classList.contains('show')));
       if(inCity){
         ensure();
+        if(window.__cityWasHidden1627&&ready){window.__cityWasHidden1627=false;ready=false;readyAt=0;paintedMean=-1;progressPct=0;citySince=0;frameState1608='';frame.src='/godot-city/?v=1627&cb='+Date.now();} /* v1627 a once-hidden WebGL iframe can present black; return to city reloads fresh from stored content, visible under loading overlay */
         /* v1621 measured root: painted gate never latched live (readback black/stall), 15s fallback put Godot behind the deleted old city = black scene + parent loop awake FPS4. City shows fullscreen on engine ready/progress, never behind, parent loop sleeps via body class. */
         readProgress();
         if(readyAt)ready=true;
@@ -104,8 +105,8 @@
         }
         shown=true;
       }else{
-        /* v1626 no early Godot start before whole download/store/map; preload1626 starts it from stored content */
-        if(frame){setFrame1608(ready?'hidden':'preload',ready?'hidden':'visible','0','none');}document.body.classList.remove('godotCityLoading1574');
+        /* v1626 no early Godot start before whole download/store/map; preload1627 starts it from stored content */
+        if(frame){if(window.__entered1272&&ready){setFrame1608('hidden','hidden','0','none');window.__cityWasHidden1627=true}else setFrame1608('preload','visible','0','none');} /* v1627 preloaded city stays visible behind boot/auth cover, never visibility-hidden before entry */document.body.classList.remove('godotCityLoading1574');
         ensureOverlay().style.display='none';
         document.body.classList.remove('godotCity1569');
         window.__godotCityShown1569=false;
@@ -236,7 +237,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1624';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1627';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
@@ -245,7 +246,7 @@
       /* v1601: city hero position + nearest interact from Godot itself.
          No label -> interact button hidden, never a stale fountain. */
       try{var actEl=document.getElementById('act');
-        if(actEl){if(d.label){if(actEl.textContent!==d.label)actEl.textContent=d.label;actEl.style.display=''} /* v1624 exact entrance name, no flicker */
+        if(actEl){if(d.label){if(actEl.textContent!==d.label)actEl.textContent=d.label;actEl.style.display=''} /* v1627 exact entrance name, no flicker */
           else actEl.style.display='none';}
         if(typeof hero!=='undefined'&&typeof scene!=='undefined'&&scene==='city'){
           hero.x=Math.max(0,Math.min(1,+d.fx||0))*2048;
@@ -255,7 +256,7 @@
       return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
-      if(paintedMean>=0.03){ready=true;retries=0} tick(); return; }
+      if(paintedMean>=0.03){ready=true;retries=0}else if(frame&&blackRetries<2){blackRetries++;ready=false;readyAt=0;paintedMean=-1;progressPct=0;citySince=0;frameState1608='';window.__godotCityBlack1627={retry:blackRetries,at:Date.now()};frame.src='/godot-city/?v=1627&cb='+Date.now();} tick(); return; } /* v1627 painted-black proof reloads the city presentation fresh, never traps black */
     if(d.type!=='etranom-godot-travel') return;
     try{
       if(d.scene==='in'){ interiorIntent=true;
@@ -269,6 +270,6 @@
       tick();
     }catch(e){}
   });
-  window.__godotCityPreload1626=function(){ensure();readProgress();return new Promise(function(res){var t=Date.now();(function chk(){readProgress();if(readyAt||Date.now()-t>120000){ready=!!readyAt;res(ready)}else setTimeout(chk,100)})()})}; /* v1626 preload city from stored content before entry */
+  window.__godotCityPreload1627=function(){ensure();readProgress();return new Promise(function(res){var t=Date.now();(function chk(){readProgress();if(readyAt||Date.now()-t>120000){ready=!!readyAt;res(ready)}else setTimeout(chk,100)})()})}; /* v1627 preload city from stored content before entry */
   window.__godotCity1569={tick:tick,isReady:function(){return ready},isEngineReady:function(){return !!readyAt},paintedMean:function(){return paintedMean}};
 })();
