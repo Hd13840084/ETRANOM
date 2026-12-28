@@ -4,7 +4,7 @@ import assert from 'node:assert';import fs from 'node:fs';import crypto from 'no
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),
 entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),
 gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8'),sw=fs.readFileSync('sw.js','utf8');
-assert(main.includes("BUILD='2026-12-28-etranom-v1597'"));
+assert(main.includes("BUILD='2026-12-28-etranom-v1598'"));
 // Ash City: exactly 11 buildings, 4 gates to outside + 3 settlements
 const ids=gd.match(/BUILDING_IDS := \[([^\]]+)\]/)[1].match(/"[^"]+"/g);
 assert.equal(ids.length,11,'11 city buildings');
@@ -34,8 +34,8 @@ assert(idx.includes('etranom-content-map-v1'),'single-copy stored game');
 assert(idx.includes('دانلود کامل شد: ۱۰۰٪'),'100 percent shown');
 assert(main.includes('__entryUnifiedTimeout1590'),'entry never waits forever');
 assert(sw.includes('k!==CONTENT1588'),'stored game never purged');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1597.json','utf8'));
-assert.equal(man.version,'v1597');assert.equal(man.count,man.files.length);
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1598.json','utf8'));
+assert.equal(man.version,'v1598');assert.equal(man.count,man.files.length);
 for(const f of man.files){
   const data=fs.readFileSync(f.u);
   assert.equal(f.h,crypto.createHash('sha256').update(data).digest('hex').slice(0,16),'hash '+f.u);
@@ -54,4 +54,18 @@ assert(entry.includes('__etranomJoy1596'),'previous joystick drives city hero');
 assert(gd.includes('travel_cooldown'),'walk-in door/gate entry like before');
 assert(gd.includes('living_sway'),'city grass flower canopy sway');
 assert(fs.existsSync('assets/living-environment-v1597.js'),'settlements interiors living layer');
-console.log('city-settlements-complete-v1597 PASS city11 gates4 settlements16 interiors27 files',man.count);
+console.log('city-settlements-complete-v1598 PASS city11 gates4 settlements16 interiors27 files',man.count);
+
+// v1598 live-fault roots
+const chars=fs.readFileSync('assets/characters-ui-v1583.js','utf8');
+assert(!chars.includes("addEventListener('click'"),'no second minimap click handler');
+assert(main.includes("classList.toggle('miniBig1583')"),'minimap click enlarges in the single handler');
+assert(main.includes('joyPulse:'),'short-drag pulse forwarded in movement report');
+assert(entry.includes('},50);'),'joystick forwarded every 50ms');
+assert(entry.includes('etranom-godot-fps'),'real city FPS badge');
+assert(entry.includes('drawMini'),'minimap refreshed in city');
+assert(entry.includes('rtManual1268'),'manual attack labelled cluster in city');
+assert(gd.includes('entity_rects'),'grass excluded from building rects');
+assert(!gd.includes('CANOPY1597 if'),'no canopy blobs in scatter');
+assert(gd.includes('etranom-godot-fps'),'godot reports measured FPS');
+console.log('v1598 fault roots PASS');

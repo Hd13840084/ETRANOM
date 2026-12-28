@@ -24,6 +24,10 @@ var GRASS1597 := preload("res://assets/living1597/grass.png")
 var FLOWER1597 := preload("res://assets/living1597/flower.png")
 var CANOPY1597 := preload("res://assets/living1597/canopy.png")
 var living_sway: Array = []
+var entity_rects: Array = [] # v1598 exact building/gate/wall rects, grass never on them
+var sway_phase := 0
+var fps_report_acc := 0.0
+var fps_worst_delta := 0.0
 var PHOTO_ATLAS := preload("res://assets/photo_lights_city.webp")
 const PLD := preload("res://scripts/photo_lights_data.gd")
 
@@ -286,6 +290,7 @@ func _ready() -> void:
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(sp)
 		cullables.append([sp, Rect2(sp.position, sp.texture.get_size())])
+		entity_rects.append(Rect2(sp.position, sp.texture.get_size()))
 	# keeper NPCs on open ground beside each door + proximity door labels
 	for bi in BUILDINGS.size():
 		var b = BUILDINGS[bi]
@@ -541,24 +546,45 @@ func _build_living_extras() -> void:
 		var g := _ambient_sprite(GLOW, Vector2(anchor[0], anchor[1]), 0.58, 3245, Color(0.72, 0.45, 1, 0.20))
 		crystal_glows.append(g)
 
-	# v1597 living environment: grass tufts, flower beds and tree
-	# canopies as separate swaying entities over gardens and verges,
-	# never on roads/fountain/river, depth by ground line.
-	var placed1597 := 0
-	var guard1597 := 0
-	while placed1597 < 340 and guard1597 < 4000:
-		guard1597 += 1
+	# v1598 grass/flowers ONLY on true ground: v1597 scattered them
+	# anywhere except fountain+cross roads, so tufts grew on roofs,
+	# walls and cobble (live v1597). Now every building/gate/bridge/
+	# wall entity rect (grown), the avenue, east-west road, fountain
+	# plaza, river and wall ring are excluded, canopy blobs are gone,
+	# tufts are smaller and fewer. Depth by ground line.
+	var placed1598 := 0
+	var guard1598 := 0
+	while placed1598 < 240 and guard1598 < 9000:
+		guard1598 += 1
 		var p := Vector2(rng.randf_range(240, W - 240), rng.randf_range(220, H - 220))
-		if p.distance_to(Vector2(2048, 980)) < 300.0: continue
-		if absf(p.x - 2048.0) < 190.0 or absf(p.y - 1040.0) < 160.0: continue
-		var kind := placed1597 % 10
-		var tex: Texture2D = GRASS1597 if kind < 6 else (FLOWER1597 if kind < 9 else CANOPY1597)
-		var sc := rng.randf_range(0.55, 0.95) if kind < 9 else rng.randf_range(0.8, 1.25)
-		var g := _ambient_sprite(tex, p, sc, int(p.y) + 1200, Color(1, 1, 1, 0.96))
+		if p.distance_to(Vector2(2048, 980)) < 400.0: continue
+		if absf(p.x - 2048.0) < 290.0 or absf(p.y - 1040.0) < 230.0: continue
+		var wall_d := Vector2((p.x - W / 2.0) / 1880.0, (p.y - 1140.0) / 1040.0).length()
+		if wall_d > 0.90: continue
+		var blocked := false
+		for r in entity_rects:
+			if (r as Rect2).grow_individual(46.0, 84.0, 46.0, 30.0).has_point(p):
+				blocked = true
+				break
+		if blocked: continue
+		for i in RIVER.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, RIVER[i], RIVER[i + 1]).distance_to(p) < 190.0:
+				blocked = true
+				break
+		if blocked: continue
+		for b in BUILDINGS:
+			if p.distance_to(b[4]) < 150.0:
+				blocked = true
+				break
+		if blocked: continue
+		var kind := placed1598 % 10
+		var tex: Texture2D = GRASS1597 if kind < 7 else FLOWER1597
+		var sc := rng.randf_range(0.34, 0.58) if kind < 7 else rng.randf_range(0.36, 0.55)
+		var g := _ambient_sprite(tex, p, sc, int(p.y) + 1200, Color(1, 1, 1, 0.92))
 		g.offset = Vector2(0, -tex.get_height() / 2.0)
 		g.visible = true
 		living_sway.append([g, rng.randf() * TAU, rng.randf_range(0.7, 1.3)])
-		placed1597 += 1
+		placed1598 += 1
 
 func _night_factor() -> float:
 	return clampf(glow_boost / 6.20, 0.0, 1.0)
@@ -681,7 +707,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1597"
+	fps_label.text = "فریم -- - نسخه 1598"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -789,7 +815,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1597'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1598'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -909,17 +935,20 @@ func _process(delta: float) -> void:
 	# v1594 DOM interact/attack buttons drive the city hero directly.
 	flag_timer += delta
 	travel_cooldown = maxf(0.0, travel_cooldown - delta)
-	if flag_timer >= 0.2 and OS.has_feature("web"):
+	if flag_timer >= 0.05 and OS.has_feature("web"):
+		# v1598: one combined eval at 20Hz (was three at 5Hz); a short
+		# joystick drag now reaches the hero while it is still held.
 		flag_timer = 0.0
-		if str(JavaScriptBridge.eval("window.__etranomInteract1594?(window.__etranomInteract1594=false,'1'):'0'")) == "1":
-			_try_interact()
-		if str(JavaScriptBridge.eval("window.__etranomAttack1594?(window.__etranomAttack1594=false,'1'):'0'")) == "1":
-			attack_timer = 0.45
-		var joy_json := str(JavaScriptBridge.eval("window.__etranomJoy1596?JSON.stringify(window.__etranomJoy1596):''"))
-		if joy_json != "":
-			var parsed = JSON.parse_string(joy_json)
-			if parsed is Dictionary:
-				dom_joy = Vector2(float(parsed.get("x", 0.0)), float(parsed.get("y", 0.0)))
+		var poll_json := str(JavaScriptBridge.eval("JSON.stringify({i:window.__etranomInteract1594?(window.__etranomInteract1594=false,1):0,a:window.__etranomAttack1594?(window.__etranomAttack1594=false,1):0,j:window.__etranomJoy1596||null})"))
+		var poll = JSON.parse_string(poll_json)
+		if poll is Dictionary:
+			if int(poll.get("i", 0)) == 1:
+				_try_interact()
+			if int(poll.get("a", 0)) == 1:
+				attack_timer = 0.45
+			var pj = poll.get("j")
+			if pj is Dictionary:
+				dom_joy = Vector2(float(pj.get("x", 0.0)), float(pj.get("y", 0.0)))
 		# v1596 exactly like before: previous game's HUD shows, duplicate
 		# city joystick/minimap/FPS/interact hide.
 		if joy_base: joy_base.visible = false
@@ -943,6 +972,19 @@ func _process(delta: float) -> void:
 			_apply_day_cycle()
 	fps_acc += delta
 	fps_frames += 1
+	fps_worst_delta = maxf(fps_worst_delta, delta)
+	fps_report_acc += delta
+	if fps_report_acc >= 1.0 and OS.has_feature("web"):
+		# v1598 real measured city FPS for the parent badge (it froze
+		# at the pre-city value while the old frame loop slept).
+		var avg_fps := float(fps_frames) / maxf(fps_acc, 0.001)
+		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
+		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0)})
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
+		fps_report_acc = 0.0
+		fps_acc = 0.0
+		fps_frames = 0
+		fps_worst_delta = 0.0
 	fps_timer += delta
 	if joy_vector != Vector2.ZERO and not joy_touch_active and not joy_mouse_active:
 		joy_vector = Vector2.ZERO
@@ -1132,10 +1174,13 @@ func _process(delta: float) -> void:
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
 			g.visible = glow_boost > 0.02 and view.has_point(g.position)
-		for item in living_sway:
+		sway_phase = 1 - sway_phase # v1598 stagger: half the tufts per 5Hz tick
+		for idx1598 in living_sway.size():
+			if idx1598 % 2 != sway_phase: continue
+			var item = living_sway[idx1598]
 			var g: Sprite2D = item[0]
 			g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055
-			g.visible = view.grow(160).has_point(g.position)
+			g.visible = view.grow(90).has_point(g.position)
 		var nf := _night_factor()
 		for item in night_lights:
 			var g: Node2D = item[0]
@@ -1175,7 +1220,7 @@ func _process(delta: float) -> void:
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
 	if fps_timer > 0.5:
 		fps_timer = 0.0
-		fps_label.text = "فریم %d - نسخه 1597" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1598" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

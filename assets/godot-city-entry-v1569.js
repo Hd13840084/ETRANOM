@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1597';
+    frame.src='/godot-city/?v=1598';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1597&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1598&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -163,7 +163,16 @@
    +'{visibility:visible!important;content-visibility:visible;z-index:70}'
    +'body.godotCity1569 #panelWrap{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:80}'
    +'body.godotCity1569 #toast{visibility:visible!important;content-visibility:visible;z-index:90}'
-   +'body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}';
+   +'body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}'
+   /* v1598 live v1597: attack/skill cluster was one wide row running
+      off the phone edge with no readable labels. In the city it wraps
+      into a compact bottom-right cluster, manual attack biggest and
+      golden, every button carries its Persian name chip. */
+   +'body.godotCity1569 #rtSkills{flex-wrap:wrap;justify-content:flex-end;max-width:min(62vw,340px);row-gap:16px}'
+   +'body.godotCity1569 #rtSkills .rtSkill{overflow:visible}'
+   +'body.godotCity1569 #rtSkills .rtSkill::after{content:attr(title);position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:10.5px;font-weight:900;color:#ffe9a8;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap;pointer-events:none}'
+   +'body.godotCity1569 #rtSkills .rtManual1268{width:68px;height:68px}'
+   +'body.godotCity1569 #quick .qbLabel{font-size:12.5px;font-weight:900}';
   document.head.appendChild(style);
   function cover(show){
     var c=document.getElementById('bootCover1569');
@@ -205,21 +214,50 @@
   }
   tick();
   setInterval(function(){tick();wire1594();
-    if(document.body.classList.contains('godotCity1569')){
-      /* v1596 exactly like before: the previous game's own joystick
-         drives the hero in the new city, its minimap/FPS/buttons show. */
-      try{var jr=window.__movementReport&&window.__movementReport();
-        if(frame&&frame.contentWindow&&jr&&jr.joy)
-          frame.contentWindow.__etranomJoy1596=jr.joy;}catch(e){}
-    }
     if(document.body.classList.contains('godotCity1569')&&++hudTick1594%4===0){
       try{if(typeof hud==='function')hud()}catch(e){}
       try{if(typeof updateBar1255==='function')updateBar1255()}catch(e){}
+      /* v1598: the previous game's frame loop sleeps under the city,
+         so its minimap and interact label froze at entry values.
+         Refresh both here at 1Hz, cheap and exact. */
+      try{if(typeof drawMini==='function'&&!(typeof S!=='undefined'&&S.miniClosed1247))drawMini()}catch(e){}
+      try{var actEl=document.getElementById('act');
+        if(actEl&&typeof near!=='undefined'&&near&&near.label&&actEl.textContent!==near.label)actEl.textContent=near.label;}catch(e){}
     }},250);
+  /* v1598 ROOT of live joystick fault: the stick was sampled every
+     250ms here and polled every 200ms in Godot, and a short drag's
+     pulse was never forwarded at all, so a short drag moved nothing.
+     Forward every 50ms including the pulse, capped to 500ms of pulse
+     travel (the city frame loop does not consume pulse steps). */
+  var pulseSince1598=0;
+  setInterval(function(){
+    if(!document.body.classList.contains('godotCity1569')||!frame||!frame.contentWindow)return;
+    try{var jr=window.__movementReport&&window.__movementReport();
+      if(!jr||!jr.joy)return;
+      var j=jr.joy;
+      if(jr.joyPulse){if(!pulseSince1598)pulseSince1598=Date.now();
+        if(Date.now()-pulseSince1598>500)j={x:0,y:0};}
+      else pulseSince1598=0;
+      frame.contentWindow.__etranomJoy1596=j;}catch(e){}
+  },50);
   window.addEventListener('message',function(ev){
     if(ev.origin!==location.origin) return;
     var d=ev.data||{};
     if(d.type==='etranom-godot-ready'){ if(!readyAt)readyAt=Date.now(); tick(); return; }
+    if(d.type==='etranom-godot-fps'){
+      /* v1598: badge froze at the pre-city value because the previous
+         game's frame loop sleeps under the city. Godot now reports
+         its real measured city FPS; badge shows exactly that. */
+      try{var badge=document.getElementById('fps');
+        if(badge&&document.body.classList.contains('godotCity1569')){
+          var fps=Math.max(0,Math.round(+d.fps||0)),avg=Math.max(0,Math.round(+d.avg||fps)),
+              worst=Math.max(0,Math.round(+d.worst||fps)),ms=(+d.ms||0).toFixed(1),
+              hz=window.__dispHz1478||'—';
+          badge.style.visibility='visible';
+          badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 v1598';
+          window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now()};
+        }}catch(e){}
+      return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
       if(paintedMean>=0.03){ready=true;retries=0} tick(); return; }

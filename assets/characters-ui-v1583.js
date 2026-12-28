@@ -80,8 +80,12 @@
  #joyKnob{border-radius:50%!important;
   background:radial-gradient(circle at 35% 30%,#fff0bd,#d9a84e 70%)!important;
   box-shadow:0 3px 10px rgba(0,0,0,.6)!important}
- #mini.miniBig1583 canvas{width:min(72vw,430px)!important;
-  height:auto!important;aspect-ratio:4/3!important}
+ #mini.miniBig1583{border-radius:18px!important;overflow:visible!important;z-index:85!important}
+ #mini.miniBig1583 canvas{width:min(78vw,460px)!important;
+  height:auto!important;aspect-ratio:300/232!important;border-radius:14px!important}
+ #quick .qb{overflow:visible!important;clip-path:none!important}
+ #quick .qbLabel{font-size:12.5px!important;font-weight:900!important;
+  color:#ffe9a8!important;text-shadow:0 1px 3px #000,0 0 6px #000!important}
  #fps{max-width:calc(100vw - 16px)!important;white-space:pre-line!important}`;
  document.head.appendChild(css);
  /* Joystick knob always returns to centre on release. */
@@ -92,11 +96,7 @@
  addEventListener('pointerup',resetKnob,true);
  addEventListener('pointercancel',resetKnob,true);
  addEventListener('touchend',resetKnob,true);
- /* Minimap click enlarges (and shrinks again), labels stay inside. */
- document.addEventListener('click',e=>{
-   const mini=document.getElementById('mini');
-   if(mini&&e.target.closest&&e.target.closest('#mini')){
-     mini.classList.toggle('miniBig1583');
-     window.__characters1583.minimapBig=mini.classList.contains('miniBig1583');
-   }},true);
+ /* v1598: minimap click is handled once in main.js (small->big->small);
+    the old capture handler here plus the close handler there made one
+    click close the map instead of enlarging it. */
 })();
