@@ -151,9 +151,10 @@
         ix0,iy0,ix1-ix0,iy1-iy0);
     /* mirrored real pixels beyond every room edge, never flat strip */
     if(vb.y1>1760){const sh=Math.min(560,vb.y1-1760);
-      x.save();x.translate(0,3520);x.scale(1,-1);
-      x.drawImage(im,ix0*kx,(1760-sh)*ky,(ix1-ix0)*kx,sh*ky,
-        ix0,1760-sh,ix1-ix0,sh);x.restore()}
+      /* v1689: mirroring the bottom plate doubled the exit door into a
+         giant 8-shape; stretch the last floor rows instead */
+      x.drawImage(im,ix0*kx,(1760-26)*ky,(ix1-ix0)*kx,26*ky,
+        ix0,1760,ix1-ix0,sh)}
     if(vb.y0<0){const sh=Math.min(560,-vb.y0);
       x.save();x.scale(1,-1);
       x.drawImage(im,ix0*kx,0,(ix1-ix0)*kx,sh*ky,ix0,-sh,ix1-ix0,sh);
