@@ -301,7 +301,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		web_window = JavaScriptBridge.get_interface("window")
 		var search := str(web_window.location.search)
-		if search.contains("soft=1"):
+		if search.contains("soft=1") or bool(web_window.__softwareRenderer1605): # v1615 same-page engine: parent sets the software flag on this window, no iframe query
 			software_renderer = true
 			# v1614: software cap returns to the measured-visible
 			# 512x288 fill (live v1605 FPS42-43, city bright); the
@@ -1028,7 +1028,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1614"
+	fps_label.text = "فریم -- - نسخه 1615"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1164,7 +1164,7 @@ func _layout_hud() -> void:
 
 func _send_ready(force_painted1614: bool = false) -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1614'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{{window.postMessage({type:'etranom-godot-ready',version:'v1615'},location.origin);if(window.__godotReady1569)window.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or force_painted1614: # v1614 parent recomposite probe re-samples after shown transition; v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
@@ -1186,7 +1186,7 @@ func _send_ready(force_painted1614: bool = false) -> void:
 				var mean := total / maxf(float(n), 1.0)
 				if mean >= 0.03:
 					painted_reports += 1
-				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
+				JavaScriptBridge.eval("try{window.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1194,7 +1194,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 	transitioning = true
 	if OS.has_feature("web"):
 		var payload := JSON.stringify({"type": "etranom-godot-travel", "scene": scene_id, "px": px, "py": py, "building": building_id})
-		JavaScriptBridge.eval("if(window.parent&&window.parent!==window){window.parent.postMessage(" + payload + ",location.origin)}")
+		JavaScriptBridge.eval("{window.postMessage(" + payload + ",location.origin)}")
 	transitioning = false
 
 func _nearest_door() -> int:
@@ -1334,7 +1334,7 @@ func _process(delta: float) -> void:
 		var avg_fps := float(fps_frames) / maxf(fps_acc, 0.001)
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
 		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0), "render": str(render_cap_target.x) + "x" + str(render_cap_target.y), "win": str(DisplayServer.window_get_size().x) + "x" + str(DisplayServer.window_get_size().y), "soft": software_renderer})
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
+		JavaScriptBridge.eval("try{window.postMessage(" + payload + ",location.origin)}catch(e){}")
 		# v1614: no adaptive render resize at all. A resize can blacken
 		# the presented WebGL canvas while Godot keeps running; the
 		# locked 512x288 software / 704x396 GPU fill keeps every
@@ -1635,9 +1635,9 @@ func _process(delta: float) -> void:
 					if hero.position.distance_to(gt[1]) < 320.0:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
-			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
+			JavaScriptBridge.eval("try{window.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1614" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1615" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
