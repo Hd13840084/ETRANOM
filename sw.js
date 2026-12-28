@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1661';
+const CACHE='etranom-assets-v1662';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -32,7 +32,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('preload-manifest'))return; /* v1657 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
   if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
-  if(u.pathname.endsWith('/assets/godot-city-entry-v1569.js')||u.pathname.endsWith('/godot-city/index.html'))return; /* v1660 CITY-LOAD-STUCK 92%: whole content is downloaded+stored FIRST, so city subresources (index.js/wasm/pck/png/worklets) must be served from that stored copy below; bypassing godot-city forced a fresh 34MB network download every entry that stalled black at 92%. Only the city document + entry script stay direct. */
+  if(u.pathname.endsWith('/assets/godot-city-entry-v1569.js')||u.pathname.endsWith('/godot-city/index.html')||u.pathname.endsWith('/godot-city/index.wasm')||u.pathname.endsWith('/godot-city/index.pck'))return; /* v1662 wasm/pck bypass SW stored copy: blob/SW serving killed wasm code cache and engine recompiled 23.6MB every entry, never ready */ /* v1660 CITY-LOAD-STUCK 92%: whole content is downloaded+stored FIRST, so city subresources (index.js/wasm/pck/png/worklets) must be served from that stored copy below; bypassing godot-city forced a fresh 34MB network download every entry that stalled black at 92%. Only the city document + entry script stay direct. */
   if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
   if((u.pathname.includes('/assets/')||u.pathname.includes('/godot-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
     /* v1588 serve the one-time stored game from the phone; exact versioned

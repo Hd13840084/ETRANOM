@@ -115,38 +115,13 @@ body {
 		</div>
 
 		<script>
-/* v1660 CITY-LOAD-STUCK 62% root: whole content was downloaded+stored
-   FIRST, but the engine bundle still depended on which Service Worker
-   (نگهبان ذخیرهٔ مرورگر) version controlled this frame; an older SW
-   bypassed godot-city and the fresh 23.6MB wasm network download
-   stalled at 62%, so no painted/ready/FPS report ever arrived
-   (WORLD_BLACK/HERO_INVISIBLE/BUILDINGS_MISSING/FPS_STALE/
-   CITY-ENTRY-NOT-PAINTED/BOOT-CITY-READY). The city document now
-   serves index.wasm/index.pck directly from the stored whole content
-   with exact size/type and no stale encoding headers; a size-mismatched
-   stored copy is evicted and refetched once from network. */
-(function(){
-  var nativeFetch=window.fetch.bind(window);
-  var sizes={'index.wasm':23627889,'index.pck':11245072};
-  window.fetch=function(input,init){
-    var url='';try{url=new URL(typeof input==='string'?input:input.url,location.href).pathname}catch(e){}
-    var name=url.split('/').pop();
-    if(!sizes[name]||!('caches' in window))return nativeFetch(input,init);
-    return caches.open('etranom-game-content-v1').then(function(c){
-      return c.match(new URL('../etranom-content-map-v1',location.href).href) /* v1660 CITY-LOAD-STUCK 24% root: cache keys resolve against THIS document (/godot-city/), so plain 'etranom-content-map-v1' and 'godot-city/index.wasm?h=' resolved under /godot-city/godot-city/ and never hit the stored whole content; engine fell back to fresh 34MB network download and stalled. Keys now resolve from game root (../) in root and /ETRANOM/ subpath alike. */.then(function(mr){return mr?mr.json().catch(function(){return null}):null}).then(function(map){
-        var key=map&&(map['/godot-city/'+name]||map[url]);
-        if(!key)return nativeFetch(input,init);
-        return c.match(new URL('../'+key.replace(/^\//,''),location.href).href).then(function(hit){
-          if(!hit)return nativeFetch(input,init);
-          return hit.blob().then(function(blob){
-            if(blob.size!==sizes[name]){try{c.delete(new URL('../'+key.replace(/^\//,''),location.href).href)}catch(e){}return nativeFetch(input,init)}
-            return new Response(blob,{status:200,headers:{'content-type':name.endsWith('.wasm')?'application/wasm':'application/octet-stream','content-length':String(blob.size),'cache-control':'no-store'}});
-          });
-        });
-      });
-    }).catch(function(){return nativeFetch(input,init)});
-  };
-})();
+/* v1662 ten city errors root: serving index.wasm/index.pck as a Blob
+   from Cache Storage bypassed the browser wasm code cache, so the
+   23.6MB engine recompiled from zero on every entry and never became
+   ready (LOAD-STUCK/PROGRESS-STALE/ENGINE-NOT-READY/FRAME-BLACK...).
+   Whole content still downloads/loads/stores FIRST before entry; the
+   engine bundle then loads through the browser HTTP cache (ETag
+   revalidate) so compiled wasm is reused and the city starts fast. */
 </script>
 <script src="index.js"></script>
 		<script>
