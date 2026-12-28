@@ -1,4 +1,4 @@
-/* v1698 Ash City: Eron approved the living 2.5D photo city
+/* v1699 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -61,8 +61,8 @@ FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
 for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
  n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=36}
-const _npcState1698=npcState;
-npcState=function(n){const st=_npcState1698(n);
+const _npcState1699=npcState;
+npcState=function(n){const st=_npcState1699(n);
  if(n&&n.scene==='city'&&n.b&&BLD[n.b.id]){const d=BLD[n.b.id];
   if(st.x>X(d.c-d.hw)-24&&st.x<X(d.c+d.hw)+24&&st.y<X(d.base+14))st.y=X(d.base+14)}
  return st};
@@ -107,8 +107,8 @@ solidAt=function(x0,y0){
   if(dx*dx+dy*dy<256)return true}
  return false};
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
-function hour1698(){return ((Date.now()/1000)%1800)/1800*24}
-window.__gameHour1681=hour1698;
+function hour1699(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
+window.__gameHour1681=hour1699;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
 /* audio kept from healthy city stage */
 const AU={};let auStarted=false;
@@ -141,14 +141,13 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
 drawCity=function(cam){
- const h=hour1698(),night=nightAmt(h),dn=night>.5?'night':'day';
+ const h=hour1699(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
  const plate=img('photo-city-'+dn+'.webp');
  const dt=Math.min(.05,Math.max(0,T-lastT));lastT=T;
- if(plate.complete&&plate.naturalWidth)
-  drawPlateView(plate,cam,WORLD.w,WORLD.h,'#2a3a2a');
- else{x.fillStyle='#3a5a34';
-  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH)}
+ const _vx0=cam.x-cam.viewW/2,_vy0=cam.y-cam.viewH/2;
+ if(!(plate.complete&&plate.naturalWidth)){x.fillStyle='#3a5a34';
+  x.fillRect(_vx0,_vy0,cam.viewW,cam.viewH)}
  /* depth parallax: 5 feathered depth layers, near shifts more.
     Offset grows with camera travel across the city + a gentle
     breathing sway, so depth reads while walking and standing. */
@@ -156,27 +155,49 @@ drawCity=function(cam){
  const parY=((cam.y-WORLD.h/2)/WORLD.h)*30;
  const vx0=cam.x-cam.viewW/2,vx1=cam.x+cam.viewW/2;
  const vy0=cam.y-cam.viewH/2,vy1=cam.y+cam.viewH/2;
- for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
-  if(!li.complete||!li.naturalWidth)continue;
-  const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
-  /* view-clipped blit of the layer (world 2560x1920) */
-  const sx=Math.max(0,vx0-ox),sy=Math.max(0,vy0-oy);
-  const ex=Math.min(WORLD.w,vx1-ox),ey=Math.min(WORLD.h,vy1-oy);
-  if(ex<=sx||ey<=sy)continue;
-  const kx=li.naturalWidth/WORLD.w,ky=li.naturalHeight/WORLD.h;
-  x.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox,sy+oy,ex-sx,ey-sy)}
+ /* v1699 FPS root: plate+5 depth layers were 6 full-viewport
+    blits every frame (live FPS 1). Static scene cached offscreen,
+    rebuilt only when quantized camera/night changes; per frame
+    one blit. Parallax kept via quantized rebuild offsets. */
+ if(plate.complete&&plate.naturalWidth){
+  const qx=Math.round(vx0/24)*24,qy=Math.round(vy0/24)*24;
+  const key=dn+'|'+qx+'|'+qy+'|'+Math.round(cam.viewW)+'x'+Math.round(cam.viewH);
+  if(!drawCity._cache||drawCity._key!==key){
+   if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
+   const cv=drawCity._cache;
+   cv.width=Math.max(2,Math.round(cam.viewW));cv.height=Math.max(2,Math.round(cam.viewH));
+   const g=cv.getContext('2d');g.imageSmoothingEnabled=true;
+   const pkx=plate.naturalWidth/WORLD.w,pky=plate.naturalHeight/WORLD.h;
+   const psx=Math.max(0,qx),psy=Math.max(0,qy);
+   const pex=Math.min(WORLD.w,qx+cam.viewW),pey=Math.min(WORLD.h,qy+cam.viewH);
+   g.fillStyle='#22331f';g.fillRect(0,0,cv.width,cv.height);
+   if(pex>psx&&pey>psy)g.drawImage(plate,psx*pkx,psy*pky,(pex-psx)*pkx,(pey-psy)*pky,
+    psx-qx,psy-qy,pex-psx,pey-psy);
+   for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
+    if(!li.complete||!li.naturalWidth)continue;
+    const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
+    const sx=Math.max(0,qx-ox),sy=Math.max(0,qy-oy);
+    const ex=Math.min(WORLD.w,qx+cam.viewW-ox),ey=Math.min(WORLD.h,qy+cam.viewH-oy);
+    if(ex<=sx||ey<=sy)continue;
+    const kx=li.naturalWidth/WORLD.w,ky=li.naturalHeight/WORLD.h;
+    g.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox-qx,sy+oy-qy,ex-sx,ey-sy)}
+   drawCity._key=key;drawCity._qx=qx;drawCity._qy=qy}
+  x.drawImage(drawCity._cache,drawCity._qx,drawCity._qy,cam.viewW,cam.viewH)}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[];
+ const dyn0=[hero,...placeNpcs()];
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
     walking behind it -> real 2.5D depth sorting */
+ const _behind=(cx,hw,base,h)=>dyn0.some(e=>e.y<X(base)&&e.y>X(base-h)&&Math.abs(e.x-X(cx))<X(hw)+30);
  for(const id of BIDS){const d=BLD[id];
   if(X(d.c)<vx0-260||X(d.c)>vx1+260||X(d.base)<vy0-80||X(d.base-d.h)>vy1+80)continue;
+  if(!_behind(d.c,d.hw,d.base,d.h))continue;
   push(X(d.base),()=>{
    plateCrop(plate,d.c-d.hw,d.base-d.h,d.hw*2,d.h+12,
     X(d.c-d.hw),X(d.base-d.h),X(d.hw*2),X(d.h+12))})}
  /* south wall occluder band */
- if(vy1>X(1120))push(X(1345),()=>{
+ if(vy1>X(1120)&&dyn0.some(e=>e.y<X(1345)&&e.y>X(1120)))push(X(1345),()=>{
   plateCrop(plate,0,1120,1920,320,0,X(1120),WORLD.w,X(320))});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{
@@ -223,13 +244,13 @@ drawCity=function(cam){
   if(target===0&&doorSnd[id]&&doorT[id]<.05){doorSnd[id]=0;doorSound(id,false)}
   const t=easeIO(Math.max(0,Math.min(1,doorT[id])));
   if(t<.02)continue;
-  const dw=X(46),dh=X(74),hx=dxw-dw/2,hy=dyw-dh+X(30);
+  const _ds={guard:.6,clinic:.78,alch:.72,smith:.8,stable:1.12,ench:.85}[id]||1;const dw=X(46*_ds),dh=X(74*_ds),hx=dxw-dw/2,hy=dyw-dh+X(30*_ds);
   /* lit doorway behind the leaf */
   x.save();
   const grd=x.createLinearGradient(hx,hy,hx,hy+dh);
-  grd.addColorStop(0,'rgba(46,26,10,.96)');
-  grd.addColorStop(.55,'rgba(120,66,22,.96)');
-  grd.addColorStop(1,'rgba(255,176,84,.96)');
+  grd.addColorStop(0,'rgba(24,14,8,.97)');
+  grd.addColorStop(.55,'rgba(74,42,18,.97)');
+  grd.addColorStop(1,'rgba(214,138,62,.97)');
   x.fillStyle=grd;
   x.beginPath();
   x.moveTo(hx,hy+dh);x.lineTo(hx,hy+dh*.22);
@@ -237,7 +258,7 @@ drawCity=function(cam){
   x.lineTo(hx+dw,hy+dh);x.closePath();x.fill();
   /* warm light spilling out, grows with opening */
   x.globalCompositeOperation='lighter';
-  x.globalAlpha=.30*t;
+  x.globalAlpha=.16*t;
   const spill=x.createRadialGradient(dxw,hy+dh,4,dxw,hy+dh,dw*1.7);
   spill.addColorStop(0,'rgba(255,190,100,.9)');
   spill.addColorStop(1,'rgba(255,150,50,0)');
@@ -251,7 +272,7 @@ drawCity=function(cam){
    x.save();x.translate(hx,hy);
    x.transform(Math.max(.06,sx),-Math.sin(ang)*.10,0,1,0,0);
    const kx=plate.naturalWidth/1920,ky=plate.naturalHeight/1440;
-   x.drawImage(plate,(d.door[0]-23)*kx,(d.door[1]-44)*ky,46*kx,74*ky,
+   x.drawImage(plate,(d.door[0]-23*_ds)*kx,(d.door[1]-44*_ds)*ky,46*_ds*kx,74*_ds*ky,
     0,-lift,dw,dh);
    x.restore();
    /* hinge shadow line */
@@ -330,6 +351,14 @@ drawCity=function(cam){
    ey=cam.y-cam.viewH/2+((i*173)%Math.max(200,cam.viewH-120))+Math.sin(T+i)*16;
   x.save();x.globalAlpha=.85;x.translate(ex,ey);x.rotate(T*1.4+i);
   x.drawImage(leaf,-7,-7,14,14);x.restore()}
+ if(night>.25){x.save();x.globalCompositeOperation='lighter';
+  for(let i=0;i<26;i++){const ex=X(960)+Math.sin(T*.23+i*2.39)*620+Math.sin(T*1.3+i)*24,
+    ey=X(700)+Math.cos(T*.19+i*1.71)*360+Math.sin(T*2.1+i*3)*14;
+   if(ex<vx0-20||ex>vx1+20||ey<vy0-20||ey>vy1+20)continue;
+   const tw=.35+.65*Math.abs(Math.sin(T*1.8+i*2.7));
+   x.globalAlpha=night*tw*.8;x.fillStyle='#ffe9a0';
+   x.beginPath();x.arc(ex,ey,2.2,0,7);x.fill()}
+  x.restore()}
  if(night>0&&night<1){x.save();
   x.fillStyle='rgba(14,12,52,'+(night*.30)+')';
   x.fillRect(vx0,vy0,cam.viewW,cam.viewH);x.restore()}
@@ -361,21 +390,30 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt,W/2,20);x.restore();
 };
-/* big map = the exact photo city itself, alive */
+/* big map = the exact photo city itself, alive, FULLSCREEN */
+try{const _st=document.createElement('style');_st.textContent=
+ 'body #mini.miniBig1583{width:100vw!important;height:100dvh!important;max-width:none!important;'+
+ 'inset:0!important;right:0!important;top:0!important;border-radius:0!important;'+
+ 'aspect-ratio:auto!important;padding:0!important;border:none!important;background:#0b1220!important}'+
+ 'body #mini.miniBig1583 canvas{width:100vw!important;height:100dvh!important;'+
+ 'border-radius:0!important;object-fit:cover}';
+ document.head.appendChild(_st)}catch(e){}
 const _prevDrawMini=drawMini;let _miniBg=null,_miniAt=0;
 drawMini=function(){
  if(scene!=='city')return _prevDrawMini();
  if(window.__paintMini1247)window.__paintMini1247();
- const el=$('miniCv');if(el.width!==300){el.width=300;el.height=232}
+ const el=$('miniCv');const _big=$('mini').classList.contains('miniBig1583');
+ const _tw=_big?1200:300,_th=_big?928:232;
+ if(el.width!==_tw){el.width=_tw;el.height=_th;_miniAt=0}
  const now=Date.now();
  if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
  const m=el.getContext('2d');
- const plate=img('photo-city-day.webp');
+ const _dn=nightAmt(hour1699())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
- if(!_miniBg||!_miniBg._ready){
+ if(!_miniBg||!_miniBg._ready||_miniBg._dn!==_dn){if(_miniBg)_miniBg._ready=false;
   if(!_miniBg){_miniBg=document.createElement('canvas');
-   _miniBg.width=300;_miniBg.height=232}
-  const g=_miniBg.getContext('2d');
+   _miniBg.width=1200;_miniBg.height=928}
+  const g=_miniBg.getContext('2d');g.setTransform(4,0,0,4,0,0);
   g.fillStyle='#16241c';g.fillRect(0,0,300,232);
   if(plate.complete&&plate.naturalWidth)g.drawImage(plate,8,34,284,190);
   g.strokeStyle='rgba(255,233,168,.8)';g.lineWidth=2;g.strokeRect(8,34,284,190);
@@ -396,8 +434,9 @@ drawMini=function(){
   g.fillStyle='rgba(58,74,52,.94)';g.fillRect(4,1,292,30);
   g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
   g.fillText('شهر خاکستر ↑',150,23);
-  if(plate.complete&&plate.naturalWidth)_miniBg._ready=true}
- m.drawImage(_miniBg,0,0);
+  if(plate.complete&&plate.naturalWidth){_miniBg._ready=true;_miniBg._dn=_dn}}
+ m.drawImage(_miniBg,0,0,el.width,el.height);
+ const _ms=el.width/300;m.save();m.scale(_ms,_ms);
  const pulse=.55+.45*Math.sin(T*2.6);
  m.fillStyle='rgba(216,130,255,'+(.35+.4*pulse)+')';
  m.beginPath();m.arc(MX(960),MY(590),5+3*pulse,0,7);m.fill();
@@ -410,13 +449,13 @@ drawMini=function(){
  const hx=MX(hero.x/K),hy=MY(hero.y/K);
  m.fillStyle='#ff5a5a';m.beginPath();m.arc(hx,hy,7,0,7);m.fill();
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
- m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();
+ m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1698={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1699={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:true,living:true,buildings:11,world:[2560,1920],
- gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true};
-window.__ashCityNative1697=window.__ashCityNative1698;
-window.__ashCityNative1695=window.__ashCityNative1698;
-window.__ashCityNative1694=window.__ashCityNative1698;
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,solid:(px,py)=>solidAt(px,py),hour:hour1699,nightAmt:()=>nightAmt(hour1699())};
+window.__ashCityNative1697=window.__ashCityNative1699;
+window.__ashCityNative1695=window.__ashCityNative1699;
+window.__ashCityNative1694=window.__ashCityNative1699;
 })();
