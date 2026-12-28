@@ -115,7 +115,7 @@ body {
 		</div>
 
 		<script>
-/* v1663 CITY-LOAD-STUCK 52%/TIMEOUT/RECOVERY: progress is posted directly to the parent and the frame stays fully visible while loading; whole content downloads/loads/stores first. /* v1662 ten city errors root: serving index.wasm/index.pck as a Blob
+/* v1664 CITY-LOAD-STUCK 52%/TIMEOUT/RECOVERY: progress is posted directly to the parent and the frame stays fully visible while loading; whole content downloads/loads/stores first. /* v1662 ten city errors root: serving index.wasm/index.pck as a Blob
    from Cache Storage bypassed the browser wasm code cache, so the
    23.6MB engine recompiled from zero on every entry and never became
    ready (LOAD-STUCK/PROGRESS-STALE/ENGINE-NOT-READY/FRAME-BLACK...).
@@ -214,19 +214,20 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		setTimeout(function(){ if(initializing) displayFailureNotice('CITY-ENGINE-TIMEOUT: engine did not start in 45s'); },45000); /* v1655 engine timeout exact, never endless black */
+		setTimeout(function(){ if(initializing) displayFailureNotice('CITY-ENGINE-TIMEOUT: engine did not start in 30s'); },30000); /* v1664 black-at-100%: engine-start hang errors at 30s, parent falls back bright, never endless black */ /* v1655 engine timeout exact, never endless black */
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
-					try{window.parent.postMessage({type:'etranom-godot-progress',current:current,total:total},location.origin)}catch(e){} /* v1663 parent progress never depends on throttled rAF/DOM polling */
+					try{window.parent.postMessage({type:'etranom-godot-progress',current:current,total:total},location.origin)}catch(e){} /* v1664 parent progress never depends on throttled rAF/DOM polling */
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
 				}
 			},
 		}).then(() => {
+			try{window.parent.postMessage({type:'etranom-godot-started'},location.origin)}catch(e){} /* v1664 parent knows engine started even before first painted report */
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
