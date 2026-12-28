@@ -292,7 +292,12 @@ func _ready() -> void:
 		var search := str(web_window.location.search)
 		if search.contains("soft=1"):
 			software_renderer = true
-			render_cap_px = 384.0 * 216.0 # v1609 software start lower, city fullscreen, detail/entities unchanged
+			# v1613 live v1612 black city: adaptive content_scale resizes
+			# blackened the presented WebGL canvas on software rendering
+			# while Godot kept running (FPS/interact alive, scene black).
+			# Software starts AT the floor cap and never resizes again;
+			# same fullscreen view/detail/entities, HUD scales with it.
+			render_cap_px = 256.0 * 144.0
 			render_cap_floor_px = 256.0 * 144.0
 	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
@@ -1011,7 +1016,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1612"
+	fps_label.text = "فریم -- - نسخه 1613"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1318,11 +1323,11 @@ func _process(delta: float) -> void:
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
+		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px and painted_reports == 0: # v1613 no resize after first bright proof: resize can blacken presented canvas
 			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
 			render_cap_target = Vector2i.ZERO
 			_apply_render_cap()
-		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0 and painted_reports == 0: # v1613 cap locked once city proven painted
 			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
 			render_cap_target = Vector2i.ZERO
 			_apply_render_cap()
@@ -1594,7 +1599,7 @@ func _process(delta: float) -> void:
 		_sync_batches1611() # v1611 instances follow the 10Hz living tick
 	# Ready repeats until the parent acknowledges it, then stops forever;
 	# a late parent listener still cannot miss it permanently.
-	if not ready_acked:
+	if not ready_acked or painted_reports < 3: # v1613 ack must not stop painted proof: first frame can be black, proof continues until 3 bright frames
 		ready_timer += delta
 		if ready_timer >= 2.0:
 			ready_timer = 0.0
@@ -1624,7 +1629,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1612" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1613" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
