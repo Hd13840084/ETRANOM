@@ -995,7 +995,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1619"
+	fps_label.text = "فریم -- - نسخه 1620"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1032,9 +1032,9 @@ func _build_hud() -> void:
 	sb.bg_color = Color(0.08, 0.05, 0.18, 0.72)
 	sb.border_color = Color(0.95, 0.78, 0.42, 0.9)
 	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 7
-	sb.content_margin_right = 7
+	sb.set_corner_radius_all(16)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
 	sb.content_margin_top = 3
 	sb.content_margin_bottom = 3
 	clock_bg.add_theme_stylebox_override("panel", sb)
@@ -1042,7 +1042,7 @@ func _build_hud() -> void:
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
-	clock_label.add_theme_font_size_override("font_size", 16) # v1619 small clock kept, bright v1611 city restored # v1605 live: giant clock covered fountain
+	clock_label.add_theme_font_size_override("font_size", 16) # v1620 small clock font only, exact bright v1611 city otherwise # v1605 live: giant clock covered fountain
 	clock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.82))
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_bg.add_child(clock_label)
@@ -1093,9 +1093,7 @@ func _layout_hud() -> void:
 		if joy_knob:
 			joy_knob.position = JOY_HOME
 	if clock_bg:
-		var hud_scale1612 := clampf(vp.x / 1024.0, 0.3, 1.0) # v1619 small clock only: scale clock with capped viewport, bright v1611 city otherwise exact
-		clock_bg.scale = Vector2.ONE * hud_scale1612
-		clock_bg.position = Vector2(vp.x / 2.0 - clock_bg.get_combined_minimum_size().x * hud_scale1612 / 2.0, 8.0 * hud_scale1612)
+		clock_bg.position = Vector2(vp.x / 2.0 - 105, 10)
 	if interact_btn:
 		interact_btn.position = Vector2(vp.x - 150, vp.y - 150)
 	if mini and not bool(mini.get("expanded")):
@@ -1273,7 +1271,14 @@ func _process(delta: float) -> void:
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		# v1619 live black root: adaptive content-scale resizes blackened the presented canvas in software WebGL (bright v1605-v1611, black v1612-v1618); render cap is fixed once at start, never resized in play. Detail/entities/living unchanged.
+		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
+			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1572,7 +1577,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1619" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1620" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
