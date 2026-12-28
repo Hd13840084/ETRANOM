@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1598';
+    frame.src='/godot-city/?v=1599';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1598&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1599&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -148,7 +148,7 @@
   style.textContent=
    'body.godotCity1569>*:not(#godotCity1569):not(#godotCityLoading1569)'
    +':not(#status):not(#quick):not(#placePill):not(#questTrack):not(#pot)'
-   +':not(#rt1255):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act):not(#joy):not(#mini):not(#fps)'
+   +':not(#rt1255):not(#rtSkills):not(#toast):not(#panelWrap):not(#onlineBadge):not(#act):not(#joy):not(#mini):not(#fps)'
    +'{visibility:hidden!important;content-visibility:hidden;pointer-events:none}'
    +'body.godotCity1569 #status,body.godotCity1569 #quick,body.godotCity1569 #pot,'
    +'body.godotCity1569 #questTrack,body.godotCity1569 #act,body.godotCity1569 #joy,'
@@ -158,7 +158,11 @@
       it swallowed every touch, so the joystick could not be used at
       all. Layer stays transparent to touch; only its buttons take it. */
    +'body.godotCity1569 #rt1255{visibility:visible!important;content-visibility:visible;pointer-events:none!important;z-index:70}'
-   +'body.godotCity1569 #rtSkills,body.godotCity1569 #rtSkills button{pointer-events:auto!important}'
+   +'body.godotCity1569 #rtSkills{visibility:visible!important;content-visibility:visible;pointer-events:auto!important;z-index:70!important}'
+   +'body.godotCity1569 #rtSkills{display:flex!important;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:flex-end;width:230px!important;height:auto!important;right:8px;bottom:8px;left:auto;top:auto}'
+   +'body.godotCity1569 #rtSkills button{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}'
+   /* v1599 live v1598: floating duplicate HP/MP bars + faded loot feed over the city removed (status orbs already show them) */
+   +'body.godotCity1569 #rtBottom .rtBars,body.godotCity1569 #rtFeed{display:none!important}'
    +'body.godotCity1569 #placePill,body.godotCity1569 #onlineBadge'
    +'{visibility:visible!important;content-visibility:visible;z-index:70}'
    +'body.godotCity1569 #panelWrap{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:80}'
@@ -221,8 +225,8 @@
          so its minimap and interact label froze at entry values.
          Refresh both here at 1Hz, cheap and exact. */
       try{if(typeof drawMini==='function'&&!(typeof S!=='undefined'&&S.miniClosed1247))drawMini()}catch(e){}
-      try{var actEl=document.getElementById('act');
-        if(actEl&&typeof near!=='undefined'&&near&&near.label&&actEl.textContent!==near.label)actEl.textContent=near.label;}catch(e){}
+      /* v1599: act label comes from Godot state below; the frozen
+         previous-game near.label kept fountain interact after leaving */
     }},250);
   /* v1598 ROOT of live joystick fault: the stick was sampled every
      250ms here and polled every 200ms in Godot, and a short drag's
@@ -254,9 +258,21 @@
               worst=Math.max(0,Math.round(+d.worst||fps)),ms=(+d.ms||0).toFixed(1),
               hz=window.__dispHz1478||'—';
           badge.style.visibility='visible';
-          badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 v1598';
+          badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 v1599';
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now()};
         }}catch(e){}
+      return; }
+    if(d.type==='etranom-godot-state'){
+      /* v1599: city hero position + nearest interact from Godot itself.
+         No label -> interact button hidden, never a stale fountain. */
+      try{var actEl=document.getElementById('act');
+        if(actEl){if(d.label){actEl.textContent=d.label;actEl.style.display=''}
+          else actEl.style.display='none';}
+        if(typeof hero!=='undefined'&&typeof scene!=='undefined'&&scene==='city'){
+          hero.x=Math.max(0,Math.min(1,+d.fx||0))*2048;
+          hero.y=Math.max(0,Math.min(1,+d.fy||0))*2000;}
+        window.__cityState1599={label:d.label||'',fx:+d.fx||0,fy:+d.fy||0,at:Date.now()};
+      }catch(e){}
       return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};

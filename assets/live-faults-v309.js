@@ -233,20 +233,24 @@ drawMini=function(){
       m.save();m.font='900 13px '+_miniFont1395; /* v554 minimap names fit edges */m.textAlign='center';
       m.direction='rtl';m.lineWidth=4;
       for(const lb of labels){
-        const tw=m.measureText(lb.text).width+6;
-        let chosen=null;
-        for(const [ox,oy] of [[0,22],[0,-15],[-44,22],[44,22],
-            [-44,-15],[44,-15],[0,38],[0,-31],[-64,4],[64,4],[-64,24],[64,24],[-64,-18],[64,-18]]){
-          const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x+ox));
-          const cy=Math.max(47,Math.min(224,lb.y+oy));
-          const rect={x0:cx-tw/2,y0:cy-14,x1:cx+tw/2,y1:cy+4};
-          if(!placed.some(r=>rect.x0<r.x1&&rect.x1>r.x0&&
-              rect.y0<r.y1&&rect.y1>r.y0)){chosen={cx,cy,rect};break}}
-        if(!chosen){let best=null,bestOv=1e18;for(const [ox,oy] of [[0,22],[0,-15],[-44,22],[44,22],[-64,4],[64,4],[0,38],[0,-31]]){const cx=Math.max(tw/2+3,Math.min(297-tw/2,lb.x+ox)),cy=Math.max(47,Math.min(224,lb.y+oy)),rect={x0:cx-tw/2,y0:cy-14,x1:cx+tw/2,y1:cy+4};let ov=0;for(const r of placed)ov+=Math.max(0,Math.min(rect.x1,r.x1)-Math.max(rect.x0,r.x0))*Math.max(0,Math.min(rect.y1,r.y1)-Math.max(rect.y0,r.y0));if(ov<bestOv){bestOv=ov;best={cx,cy,rect}}}chosen=best} /* v466 least-overlap fallback, never blind overlap */
+        const tw=m.measureText(lb.text).width+10;
+        /* v1599 live v1598: candidate offsets ran out and the
+           least-overlap fallback overlapped labels. Scan a fine grid
+           over the whole map, nearest to the building first, and take
+           the first rect that overlaps nothing already placed. */
+        let chosen=null,bestD=1e18;
+        for(let gy=52;gy<=220;gy+=9)for(let gx=tw/2+3;gx<=297-tw/2;gx+=7){
+          const rect={x0:gx-tw/2,y0:gy-14,x1:gx+tw/2,y1:gy+4};
+          if(placed.some(r=>rect.x0<r.x1&&rect.x1>r.x0&&rect.y0<r.y1&&rect.y1>r.y0))continue;
+          const d=(gx-lb.x)*(gx-lb.x)+(gy-(lb.y+18))*(gy-(lb.y+18));
+          if(d<bestD){bestD=d;chosen={cx:gx,cy:gy,rect}}}
+        if(!chosen)continue; /* never draw an overlapping label */
         placed.push(chosen.rect);
+        m.fillStyle='rgba(16,12,30,.88)';
+        m.fillRect(chosen.rect.x0,chosen.rect.y0,tw,18);
         m.strokeStyle='rgba(10,8,20,.92)';
         m.strokeText(lb.text,chosen.cx,chosen.cy);
-        m.fillStyle='#e8dcc4';m.fillText(lb.text,chosen.cx,chosen.cy)}
+        m.fillStyle='#ffe9a8';m.fillText(lb.text,chosen.cx,chosen.cy)}
       m.restore()}
     /* v389 title shrinks to fit instead of clipping at the frame */
     m.save();let tfs=19;m.direction='rtl';m.textAlign='center';
