@@ -138,8 +138,6 @@ var render_cap_target := Vector2i.ZERO
 var render_cap_px := 704.0 * 396.0 # v1605 measured root: trilinear mipmap sampling + parent compositing collapsed software WebGL to 3-8 FPS; bilinear sampling keeps every pixel/entity, adaptive fill only steps down while FPS stays low
 var render_cap_floor_px := 320.0 * 180.0 # v1608 live v1606 FPS7-11: weak software browsers step deeper, same view/detail/entities, sharp cap returns when fast
 var software_renderer := false
-var render_cap_locked1614 := false # v1614 live v1612/v1613 black presented canvas: render target is computed once and locked; window/compositor changes never resize it again (portrait<->landscape aspect flip excepted)
-var render_cap_aspect1614 := 0.0
 var ready_acked := false
 var web_window: JavaScriptObject
 var ambient_night_on := true
@@ -265,10 +263,6 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	return root
 
 func _apply_render_cap() -> void:
-	# v1614 measured live: internal viewport texture reported bright and
-	# FPS/interact stayed alive, but the presented iframe canvas stayed
-	# black in v1612/v1613. The 256x144 floor and repeated target
-	# recomputation on every size_changed are removed below.
 	# v1589 FPS root: canvas_items rendered at full window/backing size;
 	# fill rate collapsed FPS on big/high-DPR screens (1920x1080 local
 	# 8.3 FPS vs 22 at 1024x576, same 177 draws). Cap rendered pixels to
@@ -277,9 +271,6 @@ func _apply_render_cap() -> void:
 	var win := DisplayServer.window_get_size()
 	if win.x <= 0 or win.y <= 0:
 		return
-	var aspect1614 := float(win.x) / float(win.y)
-	if render_cap_locked1614 and absf(aspect1614 - render_cap_aspect1614) < 0.35:
-		return # locked: browser chrome/screenshot height changes never resize the presented canvas
 	var cap_px := render_cap_px
 	var px := float(win.x * win.y)
 	var target := win
@@ -289,8 +280,6 @@ func _apply_render_cap() -> void:
 	if target == render_cap_target:
 		return
 	render_cap_target = target
-	render_cap_aspect1614 = aspect1614
-	render_cap_locked1614 = true
 	var root := get_tree().root
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_VIEWPORT
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP
@@ -301,20 +290,10 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		web_window = JavaScriptBridge.get_interface("window")
 		var search := str(web_window.location.search)
-		# v1617 bridge root: joystick/interact/attack/ack flags live on the
-		# PARENT window; reading the iframe window never saw them.
-		if web_window.parent != null:
-			web_window = web_window.parent
-		if search.contains("soft=1") or bool(web_window.__softwareRenderer1605): # v1615 same-page engine: parent sets the software flag on this window, no iframe query
+		if search.contains("soft=1"):
 			software_renderer = true
-			# v1614: software cap returns to the measured-visible
-			# 512x288 fill (live v1605 FPS42-43, city bright); the
-			# 256x144 floor in v1612/v1613 presented black at FPS19-27
-			# while the internal texture stayed bright. Target locks
-			# once in _apply_render_cap; same fullscreen view/detail/
-			# entities/living, HUD scales with the locked viewport.
-			render_cap_px = 512.0 * 288.0
-			render_cap_floor_px = 512.0 * 288.0
+			render_cap_px = 384.0 * 216.0 # v1609 software start lower, city fullscreen, detail/entities unchanged
+			render_cap_floor_px = 256.0 * 144.0
 	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
 	# buildings, roads, river, wall, hero, NPCs — without washing colours
@@ -1032,7 +1011,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1617"
+	fps_label.text = "فریم -- - نسخه 1618"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1125,7 +1104,7 @@ func _build_hud() -> void:
 	layer.add_child(knob)
 
 func _layout_hud() -> void:
-	# v1614: layout only; size_changed must never recompute/resize the locked render target
+	_apply_render_cap()
 	var vp := get_viewport_rect().size
 	# v1612: HUD designed at 1024x576; scale it with the capped viewport
 	# so the clock/badge/map/joystick keep the same small screen share
@@ -1166,12 +1145,31 @@ func _layout_hud() -> void:
 	if camera and not OS.has_environment("ETRANOM_SHOT_WIDE"):
 		camera.zoom = Vector2.ONE * clampf(vp.y / 1160.0, 0.42, 1.35)
 
-func _send_ready(force_painted1614: bool = false) -> void:
+func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1617'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
-		# v1617: painted-frame GPU readback removed entirely. It stalled
-		# software rendering every 2s while black and its gate hid the
-		# bright city behind the deleted old city. Ready is enough.
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1605'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		# v1579 black-canvas proof: sample the actually painted frame and
+		# report its mean brightness; parent never shows a black canvas.
+		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
+			var img := get_viewport().get_texture().get_image()
+			if img and img.get_width() > 8:
+				var total := 0.0
+				var n := 0
+				var step_x := maxi(1, img.get_width() / 24)
+				var step_y := maxi(1, img.get_height() / 16)
+				var yy := step_y / 2
+				while yy < img.get_height():
+					var xx := step_x / 2
+					while xx < img.get_width():
+						var c := img.get_pixel(xx, yy)
+						total += (c.r + c.g + c.b) / 3.0
+						n += 1
+						xx += step_x
+					yy += step_y
+				var mean := total / maxf(float(n), 1.0)
+				if mean >= 0.03:
+					painted_reports += 1
+				JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1280,8 +1278,6 @@ func _process(delta: float) -> void:
 		# v1605: direct window-object reads, no eval + JSON parse at 20Hz.
 		if web_window == null:
 			web_window = JavaScriptBridge.get_interface("window")
-			if web_window.parent != null:
-				web_window = web_window.parent
 		if bool(web_window.__etranomInteract1594):
 			web_window.__etranomInteract1594 = false
 			_try_interact()
@@ -1290,9 +1286,6 @@ func _process(delta: float) -> void:
 			attack_timer = 0.45
 		if bool(web_window.__godotReadyAck1605):
 			ready_acked = true
-		if bool(web_window.__etranomPaintedProbe1614):
-			web_window.__etranomPaintedProbe1614 = false
-			_send_ready() # v1617 probe flag kept harmless, no readback
 		var pj = web_window.__etranomJoy1596
 		if pj != null:
 			var joy_age := Time.get_ticks_msec() - int(pj.t)
@@ -1322,10 +1315,17 @@ func _process(delta: float) -> void:
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
 		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0), "render": str(render_cap_target.x) + "x" + str(render_cap_target.y), "win": str(DisplayServer.window_get_size().x) + "x" + str(DisplayServer.window_get_size().y), "soft": software_renderer})
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
-		# v1614: no adaptive render resize at all. A resize can blacken
-		# the presented WebGL canvas while Godot keeps running; the
-		# locked 512x288 software / 704x396 GPU fill keeps every
-		# detail/entity/living piece and the small scaled clock.
+		# v1605 adaptive fill cap: sustained low FPS steps rendered
+		# pixels down (same view/detail/entities), fast devices step
+		# back up to the sharp cap. Never deletes or blurs content.
+		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
+			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1594,7 +1594,7 @@ func _process(delta: float) -> void:
 		_sync_batches1611() # v1611 instances follow the 10Hz living tick
 	# Ready repeats until the parent acknowledges it, then stops forever;
 	# a late parent listener still cannot miss it permanently.
-	if not ready_acked: # v1617 ready repeats until parent ack, then stops; no painted gate
+	if not ready_acked:
 		ready_timer += delta
 		if ready_timer >= 2.0:
 			ready_timer = 0.0
@@ -1624,7 +1624,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1617" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1618" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
