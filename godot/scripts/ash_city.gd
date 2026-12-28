@@ -130,6 +130,7 @@ var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
 var painted_reports := 0
+var painted_sent1647 := 0 # v1647 ack-before-first-report root: parent inferred ready from progress/status and acked before the first _send_ready, so ready_acked stopped it forever and no painted report ever reached the parent (CITY-NO-PAINTED-REPORT, city black)
 var painted_pending := false # v1639 one readback at a time
 var interact_target := "" # v1627 hysteresis: label never flickers between entrances
 var attack_timer := 0.0
@@ -1002,7 +1003,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1644"
+	fps_label.text = "فریم -- - نسخه 1647"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1140,7 +1141,8 @@ func _send_ready() -> void:
 		if mean >= 0.03:
 			painted_reports += 1
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'etranom-godot-painted',mean:" + str(mean) + ",hour:" + str(game_hour) + "},location.origin)}catch(e){}")
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1644'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		painted_sent1647 += 1
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1647'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
 	if transitioning:
@@ -1274,7 +1276,7 @@ func _process(delta: float) -> void:
 		if bool(web_window.__etranomAttack1594):
 			web_window.__etranomAttack1594 = false
 			attack_timer = 0.45
-		if bool(web_window.__godotReadyAck1605):
+		if bool(web_window.__godotReadyAck1605) and painted_sent1647 > 0: # v1647 an ack arriving before the first painted report must never stop _send_ready
 			ready_acked = true
 		var pj = web_window.__etranomJoy1596
 		if pj != null:
@@ -1604,7 +1606,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1644" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1647" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
