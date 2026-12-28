@@ -1,4 +1,4 @@
-/* v1701 Ash City night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
+/* v1702 Ash City night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -65,8 +65,8 @@ FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
 for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
  n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=36}
-const _npcState1701=npcState;
-npcState=function(n){const st=_npcState1701(n);
+const _npcState1702=npcState;
+npcState=function(n){const st=_npcState1702(n);
  if(n&&n.scene==='city'&&n.b&&BLD[n.b.id]){const d=BLD[n.b.id];
   if(st.x>X(d.c-d.hw)-24&&st.x<X(d.c+d.hw)+24&&st.y<X(d.base+14))st.y=X(d.base+14)}
  return st};
@@ -79,7 +79,7 @@ entranceX=function(b){return b&&b.door1694?b.door1694[0]:prevEntranceX(b)};
 window.entranceY=function(b){return b&&b.door1694?b.door1694[1]+14:
  (prevEntranceY?prevEntranceY(b):b.y+34)};
 window.__cityBody993=function(){return null};
-/* v1701 hero wedging root: main footprint probes +-24px sealed
+/* v1702 hero wedging root: main footprint probes +-24px sealed
    streets/doors; in city probe feet only (+-9/+-5) so hero slides
    along visible bodies and never sticks on invisible corners */
 const _solidFootOrig=window.__solidFoot1396;
@@ -102,13 +102,19 @@ solidAt=function(x0,y0){
  if(!inGate&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
  if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
-  /* v1701 precise: collision = sprited body footprint spans
+  /* v1702 precise: collision = sprited body footprint spans
      extracted from the real sprite alpha (GrabCut), front band
      only; door corridor + roads fully open, no invisible wall */
-  if(py>d.base-44&&py<d.base+3){
-   if(Math.abs(px-d.door[0])<36)return false;
+  /* v1702 live root: front band only (base-44) let hero walk in
+     from the side/north onto the roof (live v1702 market roof).
+     Solid = whole visible ground footprint: front FOOT spans,
+     narrowing toward the back wall; door corridor front only and
+     skips just this building, never frees wall/river. */
+  if(py>d.base-112&&py<d.base+3){
+   if(py>d.base-50&&Math.abs(px-d.door[0])<36)continue;
    const row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-   if(row&&px>row[0]+6&&px<row[1]-6)return true}}
+   const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
+   if(row&&px>row[0]+6+shrink&&px<row[1]-6-shrink)return true}}
  const fx=(px-960)/118,fy=(py-655)/78;
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/82)**2+((py-752)/46)**2<1||
@@ -122,8 +128,8 @@ solidAt=function(x0,y0){
   if(dx*dx+dy*dy<64)return true}
  return false};
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
-function hour1701(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
-window.__gameHour1681=hour1701;
+function hour1702(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
+window.__gameHour1681=hour1702;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
 /* audio kept from healthy city stage */
 const AU={};let auStarted=false;
@@ -156,7 +162,7 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
 drawCity=function(cam){
- const h=hour1701(),night=nightAmt(h),dn=night>.5?'night':'day';
+ const h=hour1702(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
  const plate=img('photo-city-'+dn+'.webp');
  const dt=Math.min(.05,Math.max(0,T-lastT));lastT=T;
@@ -170,7 +176,7 @@ drawCity=function(cam){
  const parY=((cam.y-WORLD.h/2)/WORLD.h)*30;
  const vx0=cam.x-cam.viewW/2,vx1=cam.x+cam.viewW/2;
  const vy0=cam.y-cam.viewH/2,vy1=cam.y+cam.viewH/2;
- /* v1701 FPS root: plate+5 depth layers were 6 full-viewport
+ /* v1702 FPS root: plate+5 depth layers were 6 full-viewport
     blits every frame (live FPS 1). Static scene cached offscreen,
     rebuilt only when quantized camera/night changes; per frame
     one blit. Parallax kept via quantized rebuild offsets. */
@@ -204,13 +210,13 @@ drawCity=function(cam){
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
     walking behind it -> real 2.5D depth sorting */
- /* v1701 exact sprites: every building + fountain is its own
+ /* v1702 exact sprites: every building + fountain is its own
     alpha-masked sprite (silhouette of the real building, day and
     night), depth-sorted against hero/NPC. Collision = the same
     sprite body footprint only. */
  for(const id of BIDS){const d=BLD[id],bx=SPRITE_BOX[id];
   if(X(bx[2])<vx0||X(bx[0])>vx1||X(bx[3])<vy0||X(bx[1])>vy1)continue;
-  /* v1701 depth root: sprite was redrawn ALWAYS over the plate, so
+  /* v1702 depth root: sprite was redrawn ALWAYS over the plate, so
      it fell on the hero as a rectangle. Plate already shows the
      building; sprite occluder only when someone is BEHIND it, and
      faded over the hero so he stays visible (real 2.5D sorting) */
@@ -220,7 +226,7 @@ drawCity=function(cam){
   const heroBehind=behind.includes(hero);
   push(X(d.base),()=>{const im=img('sprite-'+id+'-'+dn+'.webp');
    if(!(im.complete&&im.naturalWidth))return;
-   x.save();x.globalAlpha=heroBehind?0.42:0.92;
+   x.save();x.globalAlpha=heroBehind?0.85:0.92;
    x.drawImage(im,X(bx[0]),X(bx[1]),X(bx[2]-bx[0]),X(bx[3]-bx[1]));
    x.restore()})}
  /* south wall occluder band */
@@ -261,7 +267,7 @@ drawCity=function(cam){
  while(si<ents.length||di<dyn.length){
   if(di>=dyn.length||(si<ents.length&&ents[si].depth<=dyn[di].depth))
    ents[si++].fn();else drawDyn(dyn[di++])}
- /* v1701 Eron: door opening removed - doors stay as in photo */
+ /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=img('sprite-smoke.png');
  if(smoke.complete&&smoke.naturalWidth)
@@ -392,7 +398,7 @@ drawMini=function(){
  const now=Date.now();
  if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
  const m=el.getContext('2d');
- const _dn=nightAmt(hour1701())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
+ const _dn=nightAmt(hour1702())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
  if(!_miniBg||!_miniBg._ready||_miniBg._dn!==_dn){if(_miniBg)_miniBg._ready=false;
   if(!_miniBg){_miniBg=document.createElement('canvas');
@@ -435,12 +441,12 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1701={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1702={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
- gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1701,nightAmt:()=>nightAmt(hour1701())};
-window.__ashCityNative1700=window.__ashCityNative1701;
-window.__ashCityNative1697=window.__ashCityNative1701;
-window.__ashCityNative1695=window.__ashCityNative1701;
-window.__ashCityNative1694=window.__ashCityNative1701;
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1702,nightAmt:()=>nightAmt(hour1702())};
+window.__ashCityNative1700=window.__ashCityNative1702;
+window.__ashCityNative1697=window.__ashCityNative1702;
+window.__ashCityNative1695=window.__ashCityNative1702;
+window.__ashCityNative1694=window.__ashCityNative1702;
 })();
