@@ -1,4 +1,4 @@
-/* v1699 Ash City: Eron approved the living 2.5D photo city
+/* v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -33,6 +33,7 @@ const BLD={
  inn:{c:642,base:868,door:[615,870],hw:120,h:290},
  alch:{c:428,base:777,door:[430,785],hw:95,h:240},
  smith:{c:355,base:957,door:[360,940],hw:95,h:240}};
+const SPRITE_BOX={"guild": [330, 235, 625, 517], "pvp": [640, 110, 885, 385], "ench": [1065, 45, 1255, 490], "temple": [1275, 120, 1490, 365], "clinic": [1400, 320, 1600, 553], "guard": [1595, 620, 1735, 797], "market": [1200, 780, 1455, 996], "stable": [410, 930, 730, 1170], "inn": [530, 590, 760, 868], "alch": [340, 545, 520, 777], "smith": [265, 730, 450, 957], "fountain": [850, 455, 1070, 745]};
 const GATEP={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
 const RIVER=[[1560,300],[1490,345],[1445,395],[1395,455],[1335,525],[1315,590],[1355,655],[1385,705],[1320,765],[1235,825],[1160,875],[1125,905]];
 const LAMPS=[[660,575],[760,540],[1240,555],[1300,655],[1030,815],[900,835],[700,655],[560,635],[1480,775],[1560,875],[1230,995],[1050,655],[820,655],[1450,445],[760,445],[860,470],[1080,470],[700,760],[1220,760]];
@@ -48,11 +49,13 @@ const BIDS=Object.keys(BLD);
  'pxd-crystal-floating-1.webp','pxd-crystal-floating-2.webp',
  'pxd-crystal-floating-3.webp','pxd-crystal-floating-4.webp'].forEach(img);
 for(let i=0;i<5;i++)img('photo-depth-day-'+i+'.webp');
+for(const _sn in SPRITE_BOX)img('sprite-'+_sn+'-day.webp');
 /* night plate+layers lazy: decode on first night frame, not at entry */
 let nightLoaded=false;
 function loadNight(){if(nightLoaded)return;nightLoaded=true;
  img('photo-city-night.webp');
- for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp')}
+ for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp');
+ for(const _sn in SPRITE_BOX)img('sprite-'+_sn+'-night.webp')}
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
@@ -61,8 +64,8 @@ FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
 for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
  n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=36}
-const _npcState1699=npcState;
-npcState=function(n){const st=_npcState1699(n);
+const _npcState1700=npcState;
+npcState=function(n){const st=_npcState1700(n);
  if(n&&n.scene==='city'&&n.b&&BLD[n.b.id]){const d=BLD[n.b.id];
   if(st.x>X(d.c-d.hw)-24&&st.x<X(d.c+d.hw)+24&&st.y<X(d.base+14))st.y=X(d.base+14)}
  return st};
@@ -87,28 +90,28 @@ solidAt=function(x0,y0){
  const ellI=((px-960)/858)**2+((py-720)/574)**2;
  const inGate=(Math.abs(px-960)<62&&(py<235||py>1185))||
   (Math.abs(py-600)<58&&(px<245||px>1675));
- if(!inGate&&ellO<1.04&&ellI>0.97)return true; /* wall stone band */
- if(ellO>1.42)return true; /* visible cliff/map edge only */
+ if(!inGate&&ellO<1.015&&ellI>0.985)return true; /* wall stone band only */
+ if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
   /* building base footprint only; door corridor fully open */
-  if(Math.abs(px-d.c)<d.hw*0.82&&py>d.base-52&&py<d.base+8){
-   if(Math.abs(px-d.door[0])<46&&py>d.base-64)return false;
+  if(Math.abs(px-d.c)<d.hw*0.68&&py>d.base-38&&py<d.base+4){
+   if(Math.abs(px-d.door[0])<34&&py>d.base-50)return false;
    return true}}
- const fx=(px-960)/132,fy=(py-655)/90;
+ const fx=(px-960)/118,fy=(py-655)/78;
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/82)**2+((py-752)/46)**2<1||
   (px>1240&&px<1450&&Math.abs(py-600)<36);
  if(!onBridge)for(let i=0;i<RIVER.length-1;i++)
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<28)return true; /* river water */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<20)return true; /* river water only */
  const _now=Date.now();
  if(!solidAt._npc||_now-solidAt._npcAt>120){
   solidAt._npc=placeNpcs();solidAt._npcAt=_now}
  for(const n of solidAt._npc){const dx=x0-n.x,dy=y0-n.y;
-  if(dx*dx+dy*dy<256)return true}
+  if(dx*dx+dy*dy<144)return true}
  return false};
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
-function hour1699(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
-window.__gameHour1681=hour1699;
+function hour1700(){try{const q=new URLSearchParams(location.search);if(q.has('night'))return 22;if(q.has('day'))return 11}catch(e){}return ((Date.now()/1000)%1800)/1800*24}
+window.__gameHour1681=hour1700;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
 /* audio kept from healthy city stage */
 const AU={};let auStarted=false;
@@ -141,7 +144,7 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
 drawCity=function(cam){
- const h=hour1699(),night=nightAmt(h),dn=night>.5?'night':'day';
+ const h=hour1700(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
  const plate=img('photo-city-'+dn+'.webp');
  const dt=Math.min(.05,Math.max(0,T-lastT));lastT=T;
@@ -155,7 +158,7 @@ drawCity=function(cam){
  const parY=((cam.y-WORLD.h/2)/WORLD.h)*30;
  const vx0=cam.x-cam.viewW/2,vx1=cam.x+cam.viewW/2;
  const vy0=cam.y-cam.viewH/2,vy1=cam.y+cam.viewH/2;
- /* v1699 FPS root: plate+5 depth layers were 6 full-viewport
+ /* v1700 FPS root: plate+5 depth layers were 6 full-viewport
     blits every frame (live FPS 1). Static scene cached offscreen,
     rebuilt only when quantized camera/night changes; per frame
     one blit. Parallax kept via quantized rebuild offsets. */
@@ -189,19 +192,22 @@ drawCity=function(cam){
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
     walking behind it -> real 2.5D depth sorting */
- const _behind=(cx,hw,base,h)=>dyn0.some(e=>e.y<X(base)&&e.y>X(base-h)&&Math.abs(e.x-X(cx))<X(hw)+30);
- for(const id of BIDS){const d=BLD[id];
-  if(X(d.c)<vx0-260||X(d.c)>vx1+260||X(d.base)<vy0-80||X(d.base-d.h)>vy1+80)continue;
-  if(!_behind(d.c,d.hw,d.base,d.h))continue;
-  push(X(d.base),()=>{
-   plateCrop(plate,d.c-d.hw,d.base-d.h,d.hw*2,d.h+12,
-    X(d.c-d.hw),X(d.base-d.h),X(d.hw*2),X(d.h+12))})}
+ /* v1700 exact sprites: every building + fountain is its own
+    alpha-masked sprite (silhouette of the real building, day and
+    night), depth-sorted against hero/NPC. Collision = the same
+    sprite body footprint only. */
+ for(const id of BIDS){const d=BLD[id],bx=SPRITE_BOX[id];
+  if(X(bx[2])<vx0||X(bx[0])>vx1||X(bx[3])<vy0||X(bx[1])>vy1)continue;
+  push(X(d.base),()=>{const im=img('sprite-'+id+'-'+dn+'.webp');
+   if(im.complete&&im.naturalWidth)
+    x.drawImage(im,X(bx[0]),X(bx[1]),X(bx[2]-bx[0]),X(bx[3]-bx[1]))})}
  /* south wall occluder band */
  if(vy1>X(1120)&&dyn0.some(e=>e.y<X(1345)&&e.y>X(1120)))push(X(1345),()=>{
   plateCrop(plate,0,1120,1920,320,0,X(1120),WORLD.w,X(320))});
  /* fountain crystal occluder + bobbing floating crystals */
- push(X(745),()=>{
-  plateCrop(plate,850,470,220,275,X(850),X(470),X(220),X(275));
+ push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
+  if(_fi.complete&&_fi.naturalWidth)
+   x.drawImage(_fi,X(_fb[0]),X(_fb[1]),X(_fb[2]-_fb[0]),X(_fb[3]-_fb[1]));
   for(let i=0;i<4;i++){const im=img('pxd-crystal-floating-'+(i+1)+'.webp');
    if(!im.complete||!im.naturalWidth)continue;
    const a=T*.7+i*1.57,bob=Math.sin(T*2.1+i*1.4)*9;
@@ -227,57 +233,7 @@ drawCity=function(cam){
  while(si<ents.length||di<dyn.length){
   if(di>=dyn.length||(si<ents.length&&ents[si].depth<=dyn[di].depth))
    ents[si++].fn();else drawDyn(dyn[di++])}
- /* doors: swing open very naturally as you approach.
-    The photo's own door leaf rotates on its hinge (perspective
-    foreshorten + slight lift) over a warm lit doorway. */
- for(const id of BIDS){const d=BLD[id];
-  const dxw=X(d.door[0]),dyw=X(d.door[1]);
-  if(dxw<vx0-160||dxw>vx1+160||dyw<vy0-160||dyw>vy1+160){
-   doorT[id]=Math.max(0,(doorT[id]||0)-dt*1.4);continue}
-  const dist=Math.hypot(hero.x-dxw,hero.y-(dyw+40));
-  const entering=entranceAnim&&entranceAnim.b&&entranceAnim.b.id===id;
-  const target=entering?1:dist<210?1:dist<430?.45:0;
-  const cur=doorT[id]||0;
-  const step=dt*(target>cur?.85:.6); /* slow, weighty wooden door */
-  doorT[id]=cur+Math.max(-step,Math.min(step,target-cur));
-  if(target>0&&!doorSnd[id]){doorSnd[id]=1;doorSound(id,true)}
-  if(target===0&&doorSnd[id]&&doorT[id]<.05){doorSnd[id]=0;doorSound(id,false)}
-  const t=easeIO(Math.max(0,Math.min(1,doorT[id])));
-  if(t<.02)continue;
-  const _ds={guard:.6,clinic:.78,alch:.72,smith:.8,stable:1.12,ench:.85}[id]||1;const dw=X(46*_ds),dh=X(74*_ds),hx=dxw-dw/2,hy=dyw-dh+X(30*_ds);
-  /* lit doorway behind the leaf */
-  x.save();
-  const grd=x.createLinearGradient(hx,hy,hx,hy+dh);
-  grd.addColorStop(0,'rgba(24,14,8,.97)');
-  grd.addColorStop(.55,'rgba(74,42,18,.97)');
-  grd.addColorStop(1,'rgba(214,138,62,.97)');
-  x.fillStyle=grd;
-  x.beginPath();
-  x.moveTo(hx,hy+dh);x.lineTo(hx,hy+dh*.22);
-  x.quadraticCurveTo(hx+dw/2,hy-dh*.10,hx+dw,hy+dh*.22);
-  x.lineTo(hx+dw,hy+dh);x.closePath();x.fill();
-  /* warm light spilling out, grows with opening */
-  x.globalCompositeOperation='lighter';
-  x.globalAlpha=.16*t;
-  const spill=x.createRadialGradient(dxw,hy+dh,4,dxw,hy+dh,dw*1.7);
-  spill.addColorStop(0,'rgba(255,190,100,.9)');
-  spill.addColorStop(1,'rgba(255,150,50,0)');
-  x.fillStyle=spill;x.beginPath();
-  x.ellipse(dxw,hy+dh+8,dw*1.15*t+6,20,0,0,7);x.fill();
-  x.restore();
-  /* the leaf itself: photo crop, hinged left, foreshortened */
-  if(plate.complete&&plate.naturalWidth){
-   const ang=t*1.85; /* ~106 degrees */
-   const sx=Math.cos(ang),lift=Math.sin(ang)*7;
-   x.save();x.translate(hx,hy);
-   x.transform(Math.max(.06,sx),-Math.sin(ang)*.10,0,1,0,0);
-   const kx=plate.naturalWidth/1920,ky=plate.naturalHeight/1440;
-   x.drawImage(plate,(d.door[0]-23*_ds)*kx,(d.door[1]-44*_ds)*ky,46*_ds*kx,74*_ds*ky,
-    0,-lift,dw,dh);
-   x.restore();
-   /* hinge shadow line */
-   x.save();x.fillStyle='rgba(0,0,0,'+(.35*t)+')';
-   x.fillRect(hx-2,hy,4,dh);x.restore()}}
+ /* v1700 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=img('sprite-smoke.png');
  if(smoke.complete&&smoke.naturalWidth)
@@ -408,7 +364,7 @@ drawMini=function(){
  const now=Date.now();
  if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
  const m=el.getContext('2d');
- const _dn=nightAmt(hour1699())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
+ const _dn=nightAmt(hour1700())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
  if(!_miniBg||!_miniBg._ready||_miniBg._dn!==_dn){if(_miniBg)_miniBg._ready=false;
   if(!_miniBg){_miniBg=document.createElement('canvas');
@@ -451,11 +407,11 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1699={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1700={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
- naturalDoors:true,living:true,buildings:11,world:[2560,1920],
- gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,solid:(px,py)=>solidAt(px,py),hour:hour1699,nightAmt:()=>nightAmt(hour1699())};
-window.__ashCityNative1697=window.__ashCityNative1699;
-window.__ashCityNative1695=window.__ashCityNative1699;
-window.__ashCityNative1694=window.__ashCityNative1699;
+ naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,solid:(px,py)=>solidAt(px,py),hour:hour1700,nightAmt:()=>nightAmt(hour1700())};
+window.__ashCityNative1697=window.__ashCityNative1700;
+window.__ashCityNative1695=window.__ashCityNative1700;
+window.__ashCityNative1694=window.__ashCityNative1700;
 })();
