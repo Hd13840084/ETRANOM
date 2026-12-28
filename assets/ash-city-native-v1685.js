@@ -1,4 +1,5 @@
-/* v1684 Ash City (شهر خاکستر) — the same Ash City, separated from the
+/* v1685 Ash City ground plate repaired at root: live v1684 faults (green rectangles, cream/dark blobs) were baked into ground.webp itself (kaleidoscope building-hole smears + lime rect stamps), not sway/cache. Ground rebuilt by texture-clone fill of detected holes/rects; draw path unchanged.
+   v1685 Ash City (شهر خاکستر) — the same Ash City, separated from the
    separate engine/frame and fully combined into the main game. No iframe,
    no engine bundle, no ready/painted gate: the city pieces live in
    assets/ash-city/ and are drawn by the main game's own canvas, depth
@@ -77,7 +78,7 @@ if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=FOUNTAIN.x;hero.y=FOUNTAIN.y+1
 function hour1681(){return ((Date.now()/1000)%1800)/1800*24}
 window.__gameHour1681=hour1681;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18? (h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
-/* v1684 root of live v1683 green rectangles + translucent blobs:
+/* v1685 root of live v1683 green rectangles + translucent blobs:
    sway points were seeded random over the whole map (54 of 78 landed
    on stone paths/plaza/water, only 24 on grass) and every third was
    a flat alpha-150 blob disc with no trunk. Sway now only
@@ -188,7 +189,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1684={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1685={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
