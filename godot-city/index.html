@@ -13,7 +13,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: black;
+	background-color: #1d1433;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -38,12 +38,12 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	background: radial-gradient(circle at 50% 42%, #3a2560 0%, #1d1433 55%, #100a20 100%);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	visibility: hidden;
+	visibility: visible; /* v1649 status visible from first paint: live v1648 black 0% hid loading shell until engine JS ran */
 }
 
 #status-splash {
@@ -66,8 +66,11 @@ body {
 	image-rendering: pixelated;
 }
 
-#status-progress, #status-notice {
+#status-notice {
 	display: none;
+}
+#status-progress {
+	display: block;
 }
 
 #status-progress {
@@ -105,7 +108,7 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
+			<progress id="status-progress" value="0" max="100"></progress>
 			<div id="status-notice"></div>
 		</div>
 
