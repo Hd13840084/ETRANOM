@@ -11,7 +11,7 @@
      AFTER the iframe was created, so a fast/cached Godot ready message
      was lost forever and the overlay never lifted. Register first, and
      Godot now repeats ready until acknowledged by visibility. */
-  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); try{if(frame&&frame.contentWindow)frame.contentWindow.__godotReadyAck1605=true}catch(e){} };
+  window.__godotReady1569=function(){ if(!readyAt)readyAt=Date.now(); /* v1638 old healthy: ack only after painted-bright, Godot repeats ready/painted until then */ };
   var ASH=['smith','ench','alch','inn','guild','market','temple','clinic','stable','pvp','guard'];
   function migrateEntry(){
     if(!window.__entered1272||interiorIntent) return;
@@ -37,16 +37,16 @@
        before the city canvas can starve/blacken its presentation while
        HUD/FPS stay alive. Godot detects a software renderer itself in
        godot/scripts/ash_city.gd::_ready() via the video adapter name. */
-    frame.src='godot-city/?v=1637'; /* relative: absolute /godot-city 404s under project path /ETRANOM/ */
+    frame.src='godot-city/?v=1638'; /* relative: absolute /godot-city 404s under project path /ETRANOM/ */
     frame.addEventListener('load',function(){window.__cityFrameLoad1636={at:Date.now(),src:frame.src};try{var d=frame.contentDocument,c=d&&d.querySelector('canvas');if(c&&!c.__diag1636){c.__diag1636=true;c.addEventListener('webglcontextlost',function(ev){window.__cityContextLost1636={at:Date.now(),file:'godot-city/index.html',section:'canvas#canvas',code:'webglcontextlost'};ev.preventDefault()})}}catch(e){}});
-    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1637'"}});
+    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1638'"}});
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
     return frame;
   }
   window.addEventListener('message',function(ev){
-    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready'){if(!readyAt)readyAt=Date.now();try{if(frame&&frame.contentWindow)frame.contentWindow.__godotReadyAck1605=true}catch(e){}}
+    if(ev.origin===location.origin&&ev.data&&ev.data.type==='etranom-godot-ready'){if(!readyAt)readyAt=Date.now();}
   });
   /* iframe is created only on first city entry and stays visible under
      the loading overlay: a visibility:hidden iframe is throttled by the
@@ -100,7 +100,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='godot-city/?v=1637&cb='+Date.now(); /* relative path only */
+          if(frame)frame.src='godot-city/?v=1638&cb='+Date.now(); /* relative path only */
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -254,30 +254,30 @@
   function diag1634(){
     try{
       var inCity=!!window.__entered1272&&typeof scene!=='undefined'&&scene==='city';
-      var pre1637=window.__preload1578||{};
-      var entryTrap1637=!window.__entered1272&&pre1637.complete&&pre1637.completeAt&&Date.now()-pre1637.completeAt>12000;
-      if(!inCity&&!entryTrap1637){diagSince1634=0;diagHide1634();return}
-      if(entryTrap1637&&!inCity&&!diagShown1634&&!diagChecking1634){
+      var pre1638=window.__preload1578||{};
+      var entryTrap1638=false; /* v1638 old entry: download never gates login/entry, so no entry-after-download trap */
+      if(!inCity&&!entryTrap1638){diagSince1634=0;diagHide1634();return}
+      if(entryTrap1638&&!inCity&&!diagShown1634&&!diagChecking1634){
         diagChecking1634=true;
-        var waitedE1637=Math.round((Date.now()-pre1637.completeAt)/1000);
-        var unified1637=!!window.__unifiedLoad1530;
-        var stateE1637={build:(document.querySelector('meta[name="etranom-build"]')||{}).content||'',page:location.href,entered:false,unifiedLoad:unified1637,preload:pre1637,waitedAfterDownloadSeconds:waitedE1637,errors:diagErrors1636};
-        window.__cityDiag1636=stateE1637;window.__entryDiag1637=stateE1637;
-        console.error('[ETRANOM ENTRY DIAGNOSTIC v1637] ENTRY-AFTER-DOWNLOAD-STUCK index.html :: unified preload/entry gate :: download complete but entry trapped',stateE1637);
+        var waitedE1638=Math.round((Date.now()-pre1638.completeAt)/1000);
+        var unified1638=!!window.__unifiedLoad1530;
+        var stateE1638={build:(document.querySelector('meta[name="etranom-build"]')||{}).content||'',page:location.href,entered:false,unifiedLoad:unified1638,preload:pre1638,waitedAfterDownloadSeconds:waitedE1638,errors:diagErrors1636};
+        window.__cityDiag1636=stateE1638;window.__entryDiag1638=stateE1638;
+        console.error('[ETRANOM ENTRY DIAGNOSTIC v1638] ENTRY-AFTER-DOWNLOAD-STUCK index.html :: unified preload/entry gate :: download complete but entry trapped',stateE1638);
         var bE=document.getElementById('cityDiag1634');
         if(!bE){bE=document.createElement('div');bE.id='cityDiag1634';
           bE.style.cssText='position:fixed;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:300;max-height:72vh;overflow:auto;background:#3b0714f5;color:#fff;border:2px solid #ff5a5a;border-radius:14px;padding:12px 14px;font:700 13px/1.75 system-ui,sans-serif;text-align:right;white-space:pre-wrap;word-break:break-word;box-shadow:0 8px 30px #000c';
           bE.addEventListener('click',function(){bE.style.display='none'});document.body.appendChild(bE)}
         bE.textContent='⚠️ خطای دقیق ورود پس از دانلود\n'
           +'کد خطا: ENTRY-AFTER-DOWNLOAD-STUCK\n'
-          +'فایل مشکل: '+(unified1637?'assets/main.js':'index.html')+'\n'
-          +'بخش/تابع: '+(unified1637?'enterGame() :: unified-load wait':'unified preload :: workers/cache.put -> __unifiedLoad1530')+'\n'
+          +'فایل مشکل: '+(unified1638?'assets/main.js':'index.html')+'\n'
+          +'بخش/تابع: '+(unified1638?'enterGame() :: unified-load wait':'unified preload :: workers/cache.put -> __unifiedLoad1530')+'\n'
           +'چیز مشکل‌دار: دروازهٔ ورود بعد از دانلود کامل\n'
-          +'کد مربوط: '+(unified1637?'while(!window.__unifiedLoad1530) await sleep(200)':'await Promise.all(workers); window.__unifiedLoad1530=true')+'\n'
+          +'کد مربوط: '+(unified1638?'while(!window.__unifiedLoad1530) await sleep(200)':'await Promise.all(workers); window.__unifiedLoad1530=true')+'\n'
           +'علت: دانلود کامل شده ولی ورود باز نشده است.\n'
           +'باید باشد: ورود حداکثر ۱۵ ثانیه بعد از دانلود کامل\n'
-          +'الان هست: '+waitedE1637+' ثانیه بعد از دانلود کامل | unifiedLoad='+unified1637+' | phase='+(pre1637.phase||'-')+' | فایل آخر='+(pre1637.lastFile||'-')+' | ذخیرهٔ معطل='+(pre1637.storageDelayedFiles||0)+' | فایل ذخیرهٔ آخر='+(pre1637.storageLastFile||'-')+'\n'
-          +'نسخه: '+stateE1637.build+' | صفحه: '+stateE1637.page+'\n'
+          +'الان هست: '+waitedE1638+' ثانیه بعد از دانلود کامل | unifiedLoad='+unified1638+' | phase='+(pre1638.phase||'-')+' | فایل آخر='+(pre1638.lastFile||'-')+' | ذخیرهٔ معطل='+(pre1638.storageDelayedFiles||0)+' | فایل ذخیرهٔ آخر='+(pre1638.storageLastFile||'-')+'\n'
+          +'نسخه: '+stateE1638.build+' | صفحه: '+stateE1638.page+'\n'
           +'برای بستن بزن.';
         bE.style.display='block';diagShown1634=true;diagChecking1634=false;return;
       }
@@ -285,7 +285,7 @@
       if(!diagSince1634)diagSince1634=Date.now();
       if(Date.now()-diagSince1634<12000||diagShown1634||diagChecking1634)return;
       diagChecking1634=true;
-      var urls1636=['assets/preload-manifest-v1637.json?v=1637','assets/godot-city-entry-v1569.js?v=1637','godot-city/?v=1637','godot-city/index.html','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
+      var urls1636=['assets/preload-manifest-v1638.json?v=1638','assets/godot-city-entry-v1569.js?v=1638','godot-city/?v=1638','godot-city/index.html','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
       Promise.all(urls1636.map(diagFile1636)).then(function(files1636){
         var bad1636=files1636.filter(function(f){
           return !f.status||f.status>=400||((/index\.(js|pck|wasm)$/.test(f.url)||/manifest/.test(f.url)||/godot-city-entry/.test(f.url))&&/^\s*<!doctype/i.test(f.head));
@@ -320,7 +320,7 @@
           var b0=bad1636[0];
           code1636='CITY-FILE-'+(b0.status||'NETWORK');file1636=b0.url;thing1636='فایل لازم برای بارگذاری شهر';
           section1636=/manifest/.test(b0.url)?'index.html :: unified preload :: fetch(preload-manifest)':(/entry/.test(b0.url)?'index.html :: script assets/godot-city-entry-v1569.js':(/index\.js/.test(b0.url)?'godot-city/index.html :: <script src="index.js">':(/index\.pck/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.pck + engine.startGame()':(/index\.wasm/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.wasm + engine.startGame()':'assets/godot-city-entry-v1569.js :: ensure() :: frame.src'))));
-          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1637'":b0.url;
+          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1638'":b0.url;
           cause1636='فایل روی سرور نیست، ناقص است یا به‌جای خودش صفحهٔ HTML برگشته؛ انتشار مخلوط/ناقص است.';
           expected1636='HTTP 200 و محتوای واقعی همان فایل';actual1636='HTTP '+b0.status+' | '+b0.resolved+' | '+(b0.type||b0.error||'بدون نوع')+' | آغاز محتوا: '+JSON.stringify(b0.head.slice(0,32));
         }else if(state1636.contextLost){
@@ -330,7 +330,7 @@
           code1636='CITY-ENGINE-ERROR';file1636='godot-city/index.html';section1636='engine.startGame().then(..., displayFailureNotice) / #status-notice';thing1636='موتور شهر';codeText1636='engine.startGame({onProgress})';
           cause1636='موتور شهر خطا داده است: '+engineError1636;expected1636='شروع موتور بدون خطا';actual1636=engineError1636;
         }else if(!frame){
-          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1637'";
+          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1638'";
           cause1636='قاب شهر اصلاً ساخته نشده است.';expected1636='iframe#godotCity1569 ساخته و به صفحه وصل شود';actual1636='frame=null بعد از '+waited1636+' ثانیه در شهر';
         }else if(!readyAt&&progressPct<98){
           code1636='CITY-LOAD-STUCK';file1636='godot-city/index.html';section1636='engine.startGame({onProgress}) + #status-progress';thing1636='بارگذاری موتور و بستهٔ شهر';codeText1636='onProgress(current,total){statusProgress.value=current;statusProgress.max=total}';
@@ -442,7 +442,7 @@
       return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
-      if(paintedMean>=0.03){ready=true;retries=0} tick(); return; }
+      if(paintedMean>=0.03){ready=true;retries=0;try{if(frame&&frame.contentWindow)frame.contentWindow.__godotReadyAck1605=true}catch(e){}} tick(); return; }
     if(d.type!=='etranom-godot-travel') return;
     try{
       if(d.scene==='in'){ interiorIntent=true;
