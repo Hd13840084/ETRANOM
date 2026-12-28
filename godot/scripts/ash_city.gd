@@ -129,7 +129,7 @@ var joy_touch_index := -1
 var joy_knob: Polygon2D
 var pending_impulse := Vector2.ZERO # v1589 short drag at low FPS still moves
 var moved_since_press := 0.0
-var interact_target := "" # v1622 hysteresis: label never flickers between entrances
+var interact_target := "" # v1623 hysteresis: label never flickers between entrances
 var attack_timer := 0.0
 var flag_timer := 0.0
 var travel_cooldown := 2.0
@@ -261,6 +261,11 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	return root
 
 func _apply_render_cap() -> void:
+	# v1623 black-page root: _layout_hud re-applied content_scale on every
+	# resize/settle step; repeated viewport resizes clear/blacken the
+	# presented WebGL canvas and collapse FPS. Lock once, never resize.
+	if render_cap_target != Vector2i.ZERO:
+		return
 	# v1589 FPS root: canvas_items rendered at full window/backing size;
 	# fill rate collapsed FPS on big/high-DPR screens (1920x1080 local
 	# 8.3 FPS vs 22 at 1024x576, same 177 draws). Cap rendered pixels to
@@ -995,7 +1000,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1622"
+	fps_label.text = "فریم -- - نسخه 1623"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1103,7 +1108,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1622'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1623'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1621 measured root: viewport get_image readback outside frame_post_draw returned black/stall in live software WebGL and the parent gate then hid the city behind the deleted old city (black, FPS4). No readback ever; ready is the proof.
 
 func _transition(scene_id: String, px: float, py: float, building_id: String) -> void:
@@ -1117,7 +1122,7 @@ func _transition(scene_id: String, px: float, py: float, building_id: String) ->
 
 const GATE_NAMES := {"outside": "دروازهٔ بیرون شهر", "grainfield": "دروازهٔ گرین‌فیلد", "rootwood": "دروازهٔ روت‌وود", "ironhollow": "دروازهٔ آیرون‌هالو"}
 func _entrance_target() -> Array:
-	# v1622 Eron: interact button shows ONLY the exact door/gate name when
+	# v1623 Eron: interact button shows ONLY the exact door/gate name when
 	# truly near it, never flickers, tap enters that exact place. No fountain.
 	var cands: Array = []
 	for i in BUILDINGS.size():
@@ -1553,7 +1558,7 @@ func _process(delta: float) -> void:
 			if hero.position.distance_to(g[1]) < 320.0:
 				near_gate = true
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
-	if fps_timer > 0.25: # v1622 interact label 4Hz exact door/gate only
+	if fps_timer > 0.25: # v1623 interact label 4Hz exact door/gate only
 		fps_timer = 0.0
 		if OS.has_feature("web"):
 			var _tgt := _entrance_target()
@@ -1561,7 +1566,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1622" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1623" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
