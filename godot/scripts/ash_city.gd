@@ -116,7 +116,7 @@ var travel_cooldown := 2.0
 var dom_joy := Vector2.ZERO
 var render_cap_target := Vector2i.ZERO
 var render_cap_px := 704.0 * 396.0 # v1605 measured root: trilinear mipmap sampling + parent compositing collapsed software WebGL to 3-8 FPS; bilinear sampling keeps every pixel/entity, adaptive fill only steps down while FPS stays low
-var render_cap_floor_px := 320.0 * 180.0 # v1607 live v1606 FPS7-11: weak software browsers step deeper, same view/detail/entities, sharp cap returns when fast
+var render_cap_floor_px := 320.0 * 180.0 # v1608 live v1606 FPS7-11: weak software browsers step deeper, same view/detail/entities, sharp cap returns when fast
 var software_renderer := false
 var ready_acked := false
 var web_window: JavaScriptObject
@@ -252,7 +252,7 @@ func _apply_render_cap() -> void:
 	var target := win
 	if px > cap_px:
 		var s := sqrt(cap_px / px)
-		target = Vector2i(maxi(320, int(win.x * s)), maxi(240, int(win.y * s)))
+		target = Vector2i(maxi(160, int(win.x * s)), maxi(90, int(win.y * s))) # v1608 proportional floor: 320x240 min distorted 1920x959 cap and kept extra fill
 	if target == render_cap_target:
 		return
 	render_cap_target = target
@@ -268,7 +268,7 @@ func _ready() -> void:
 		var search := str(web_window.location.search)
 		if search.contains("soft=1"):
 			software_renderer = true
-			render_cap_px = 512.0 * 288.0
+			render_cap_px = 448.0 * 252.0 # v1608 software start lower; adaptive parent box handles final composite
 			render_cap_floor_px = 288.0 * 162.0
 	_apply_render_cap()
 	# Bright design (Eron order): lift the whole city — grass, flowers,
@@ -719,7 +719,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1607"
+	fps_label.text = "فریم -- - نسخه 1608"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -991,12 +991,12 @@ func _process(delta: float) -> void:
 	fps_frames += 1
 	fps_worst_delta = maxf(fps_worst_delta, delta)
 	fps_report_acc += delta
-	if fps_report_acc >= 0.5 and OS.has_feature("web"): # v1607 react in half a second, not a full second of lag
+	if fps_report_acc >= 0.5 and OS.has_feature("web"): # v1608 react in half a second, not a full second of lag
 		# v1598 real measured city FPS for the parent badge (it froze
 		# at the pre-city value while the old frame loop slept).
 		var avg_fps := float(fps_frames) / maxf(fps_acc, 0.001)
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
-		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0)})
+		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0), "render": str(render_cap_target.x) + "x" + str(render_cap_target.y), "win": str(DisplayServer.window_get_size().x) + "x" + str(DisplayServer.window_get_size().y), "soft": software_renderer})
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
@@ -1137,13 +1137,13 @@ func _process(delta: float) -> void:
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
 			var seg := t * float(RIVER.size() - 1)
 			var idx := int(seg)
-			var spos1607: Vector2 = RIVER[idx].lerp(RIVER[idx + 1], seg - float(idx))
-			var svis1607 := glow_view.has_point(spos1607)
-			if svis1607:
-				g.position = spos1607
+			var spos1608: Vector2 = RIVER[idx].lerp(RIVER[idx + 1], seg - float(idx))
+			var svis1608 := glow_view.has_point(spos1608)
+			if svis1608:
+				g.position = spos1608
 				g.modulate.a = 0.35 + 0.30 * sin(time * 3.0 + t * 40.0)
-			if g.visible != svis1607:
-				g.visible = svis1607
+			if g.visible != svis1608:
+				g.visible = svis1608
 		for item in petals:
 			var g: Sprite2D = item[0]
 			var sp: float = item[1]
@@ -1156,54 +1156,54 @@ func _process(delta: float) -> void:
 		for item in spray:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.55, 1.0)
-			var ppos1607 := Vector2(2048.0 + float(item[2]) * t, 880.0 - sin(t * PI) * 210.0)
-			var pvis1607 := glow_view.has_point(ppos1607)
-			if pvis1607:
-				g.position = ppos1607
+			var ppos1608 := Vector2(2048.0 + float(item[2]) * t, 880.0 - sin(t * PI) * 210.0)
+			var pvis1608 := glow_view.has_point(ppos1608)
+			if pvis1608:
+				g.position = ppos1608
 				g.modulate.a = 0.85 * (1.0 - t)
-			if g.visible != pvis1607:
-				g.visible = pvis1607
+			if g.visible != pvis1608:
+				g.visible = pvis1608
 		# Deeper living city: smoke, birds, butterflies, leaves, ripples, crystals.
 		var view := _view_rect()
 		for item in smokes:
 			var g: Sprite2D = item[0]
 			var anchor: Vector2 = item[1]
-			var mvis1607 := view.grow(220).has_point(anchor)
-			if mvis1607: # v1607 cull first, smoke unchanged on screen
+			var mvis1608 := view.grow(220).has_point(anchor)
+			if mvis1608: # v1608 cull first, smoke unchanged on screen
 				var t := fmod(float(item[2]) + time * 0.10 * float(item[3]), 1.0)
 				g.position = anchor + Vector2(sin(time * 0.9 + t * 5.0) * 22.0 * t, -190.0 * t)
 				g.scale = Vector2.ONE * lerpf(0.28, 0.72, t)
 				g.rotation = t * 0.7
 				g.modulate.a = 0.36 * sin(t * PI)
-			if g.visible != mvis1607:
-				g.visible = mvis1607
+			if g.visible != mvis1608:
+				g.visible = mvis1608
 		for item in birds:
 			var g: Sprite2D = item[0]
 			var home: Vector2 = item[1]
 			var phase: float = item[2]
 			var radius: float = item[3]
-			var dpos1607 := home + Vector2(sin(time * 0.23 + phase) * radius * 4.2, sin(time * 0.71 + phase) * 34.0)
-			var dvis1607 := view.grow(80).has_point(dpos1607) and _night_factor() < 0.5
-			if dvis1607:
-				g.position = dpos1607
+			var dpos1608 := home + Vector2(sin(time * 0.23 + phase) * radius * 4.2, sin(time * 0.71 + phase) * 34.0)
+			var dvis1608 := view.grow(80).has_point(dpos1608) and _night_factor() < 0.5
+			if dvis1608:
+				g.position = dpos1608
 				g.rotation = cos(time * 0.23 + phase) * 0.16
 				g.scale.y = absf(g.scale.x) * (0.82 + 0.18 * sin(time * 9.0 + phase))
 				g.flip_h = cos(time * 0.23 + phase) < 0.0
-			if g.visible != dvis1607:
-				g.visible = dvis1607
+			if g.visible != dvis1608:
+				g.visible = dvis1608
 		for item in butterflies:
 			var g: Sprite2D = item[0]
 			var anchor: Vector2 = item[1]
 			var phase: float = item[2]
-			var bpos1607 := anchor + Vector2(sin(time * 0.83 + phase) * 72.0, sin(time * 1.37 + phase) * 38.0 - 28.0)
-			var bvis1607 := view.grow(60).has_point(bpos1607)
-			if bvis1607: # v1607 wing flap stays 10Hz on screen
-				g.position = bpos1607
+			var bpos1608 := anchor + Vector2(sin(time * 0.83 + phase) * 72.0, sin(time * 1.37 + phase) * 38.0 - 28.0)
+			var bvis1608 := view.grow(60).has_point(bpos1608)
+			if bvis1608: # v1608 wing flap stays 10Hz on screen
+				g.position = bpos1608
 				var flap := 0.45 + 0.55 * absf(sin(time * 10.0 + phase))
 				g.scale = Vector2(0.27 * flap, 0.27)
 				g.rotation = sin(time * 1.1 + phase) * 0.28
-			if g.visible != bvis1607:
-				g.visible = bvis1607
+			if g.visible != bvis1608:
+				g.visible = bvis1608
 		for item in leaves:
 			var g: Sprite2D = item[0]
 			var sp: float = item[1]
@@ -1217,14 +1217,14 @@ func _process(delta: float) -> void:
 		for item in ripples:
 			var g: Sprite2D = item[0]
 			var anchor: Vector2 = item[1]
-			var rvis1607 := view.grow(120).has_point(anchor)
-			if rvis1607:
+			var rvis1608 := view.grow(120).has_point(anchor)
+			if rvis1608:
 				var t := fmod(float(item[2]) + time * 0.28, 1.0)
 				g.position = anchor
 				g.scale = Vector2(lerpf(0.28, 1.05, t), lerpf(0.28, 1.05, t))
 				g.modulate.a = 0.48 * (1.0 - t)
-			if g.visible != rvis1607:
-				g.visible = rvis1607
+			if g.visible != rvis1608:
+				g.visible = rvis1608
 		if day_glow or (slow1606 and ambient_crystal_on):
 			ambient_crystal_on = day_glow
 			for i in crystal_glows.size():
@@ -1238,12 +1238,12 @@ func _process(delta: float) -> void:
 			if idx1598 % 4 != sway_phase: continue
 			var item = living_sway[idx1598]
 			var g: Sprite2D = item[0]
-			var vis1607 := view.grow(90).has_point(g.position)
-			if vis1607: # v1607 cull first: off-view tufts cost no transform invalidation, visible grass keeps full gust sway
+			var vis1608 := view.grow(90).has_point(g.position)
+			if vis1608: # v1608 cull first: off-view tufts cost no transform invalidation, visible grass keeps full gust sway
 				var gust1606 := 0.5 + 0.5 * sin(time * 0.5 - g.position.x * 0.0011 + g.position.y * 0.0004)
 				g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055 + (gust1606 - 0.5) * 0.10
-			if g.visible != vis1607:
-				g.visible = vis1607
+			if g.visible != vis1608:
+				g.visible = vis1608
 		var nf := _night_factor()
 		if slow1606 and (nf > 0.02 or ambient_night_on):
 			ambient_night_on = nf > 0.02
@@ -1300,7 +1300,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1607" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1608" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

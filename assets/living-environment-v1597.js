@@ -40,15 +40,15 @@
     x.save();
     if(!interior&&SETTLEMENTS[scene]){
       const st=SETTLEMENTS[scene];
-      /* v1607 same 150 tufts/flowers/gust, batched: one stroke path
+      /* v1608 same 150 tufts/flowers/gust, batched: one stroke path
          + two fill paths instead of ~500 canvas state changes/frame */
-      const bends1607=[];
+      const bends1608=[];
       x.globalAlpha=.92;x.strokeStyle=night?'#2e6b4a':'#4e9a52';x.lineWidth=2.6;
       x.beginPath();
       for(const q of seedTufts(scene,st)){
         if(q.x<cx-vw/2-60||q.x>cx+vw/2+60||q.y<cy-vh/2-60||q.y>cy+vh/2+60)continue;
         const bend=Math.sin(t*1.7*q.s+q.p)*4+(gust(t,q.x,q.y)-.5)*13;
-        if(q.f)bends1607.push([q,bend]);
+        if(q.f)bends1608.push([q,bend]);
         for(let bl=-1;bl<=1;bl++){
           x.moveTo(q.x+bl*5,q.y);
           x.quadraticCurveTo(q.x+bl*5+bend*.5,q.y-15*q.s,q.x+bl*7+bend,q.y-27*q.s);
@@ -56,9 +56,9 @@
       }
       x.stroke();
       x.globalAlpha=.95;x.fillStyle=night?'#b48ae0':'#e08ac2';x.beginPath();
-      for(const[q,bend]of bends1607){x.moveTo(q.x+bend+3.4,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,3.4,0,7);}
+      for(const[q,bend]of bends1608){x.moveTo(q.x+bend+3.4,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,3.4,0,7);}
       x.fill();x.fillStyle='#ffe9a8';x.beginPath();
-      for(const[q,bend]of bends1607){x.moveTo(q.x+bend+1.5,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,1.5,0,7);}
+      for(const[q,bend]of bends1608){x.moveTo(q.x+bend+1.5,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,1.5,0,7);}
       x.fill();
       const ccx=st.center[0],ccy=st.center[1];
       if(Math.abs(ccx-cx)<vw/2+160&&Math.abs(ccy-cy)<vh/2+160){
@@ -138,7 +138,7 @@
       }
     }
     x.restore();
-    window.__livingEnv1607={scene,parts:N,night,interior:!!interior,
+    window.__livingEnv1608={scene,parts:N,night,interior:!!interior,
       tufts:(!interior&&SETTLEMENTS[scene])?seedTufts(scene,SETTLEMENTS[scene]).length:0};
   }
   if(typeof drawSettlement==='function'){
