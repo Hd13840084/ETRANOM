@@ -39,9 +39,9 @@
        before the city canvas can starve/blacken its presentation while
        HUD/FPS stay alive. Godot detects a software renderer itself in
        godot/scripts/ash_city.gd::_ready() via the video adapter name. */
-    frameBorn1651=Date.now();frame.src='godot-city/?v=1655'; /* v1651 direct document (directory URL + SW navigate intercept left canvas missing at 0% live v1650); relative: absolute /godot-city 404s under project path /ETRANOM/ */
+    frameBorn1651=Date.now();frame.src='godot-city/?v=1656'; /* v1651 direct document (directory URL + SW navigate intercept left canvas missing at 0% live v1650); relative: absolute /godot-city 404s under project path /ETRANOM/ */
     frame.addEventListener('load',function(){window.__cityFrameLoad1636={at:Date.now(),src:frame.src};try{var d=frame.contentDocument,c=d&&d.querySelector('canvas');if(c&&!c.__diag1636){c.__diag1636=true;c.addEventListener('webglcontextlost',function(ev){window.__cityContextLost1636={at:Date.now(),file:'godot-city/index.html',section:'canvas#canvas',code:'webglcontextlost'};ev.preventDefault()})}}catch(e){}});
-    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1655'"}});
+    frame.addEventListener('error',function(){window.__cityFrameError1636={at:Date.now(),src:frame.src,file:'assets/godot-city-entry-v1569.js',section:'ensure()',code:"frame.src='godot-city/?v=1656'"}});
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:59;visibility:visible;opacity:1;pointer-events:none;background:#14101f;image-rendering:pixelated'; /* v1654 WORLD_BLACK/HERO_INVISIBLE/BUILDINGS_MISSING root: unproven Godot frame promoted opaque over previous bright city; frame now presents at 1% above parent city until painted-bright proof, parent hero/buildings stay visible *//* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -73,7 +73,7 @@
          means the city is running. Ready is latched, never un-readied. */
       if(canvas&&progressPct>=90){ if(!highPctSince)highPctSince=Date.now(); }else highPctSince=0;
       if(canvas&&((st&&(st.style.display==='none'||st.offsetParent===null))||progressPct>=98||(highPctSince&&Date.now()-highPctSince>5000))){if(!readyAt)readyAt=Date.now();}
-      if(canvas&&(!canvas.clientWidth||!canvas.clientHeight)){canvas.style.width='100vw';canvas.style.height='100vh'} /* v1655 CITY-CANVAS-ZERO-SIZE */ var notice=d.getElementById('status-notice');
+      if(canvas&&(!canvas.clientWidth||!canvas.clientHeight)){canvas.style.width='100vw';canvas.style.height='100vh'} /* v1656 CITY-CANVAS-ZERO-SIZE */ var notice=d.getElementById('status-notice');
       if(notice&&notice.textContent&&notice.offsetParent!==null)window.__godotCityError1574=notice.textContent;
     }catch(e){}
   }
@@ -113,7 +113,7 @@
           if((_age1651>12000&&!_cv1651)||(_age1651>20000&&_stale1651>15000)){
             frameRetries1651++;frameBorn1651=Date.now();progressPct=0;lastProgressAt=Date.now();highPctSince=0;
             window.__cityLoadStart1649=Date.now();
-            try{frame.src='godot-city/?v=1655&cb='+Date.now()}catch(e){}
+            try{frame.src='godot-city/?v=1656&cb='+Date.now()}catch(e){}
           }
         }
         if(!cityEnterAt1644)cityEnterAt1644=Date.now();
@@ -122,7 +122,7 @@
            the previous-game city (parent canvas/HUD) and hide the dead
            frame; red all-errors diagnostic still reports exact cause.
            Leaving/re-entering city resets fallback for one fresh try. */
-        if(!ready&&paintedMean<0.03&&(window.__godotCityError1574||Date.now()-cityEnterAt1644>20000)){ /* v1655 CITY-WEBGL-UNAVAILABLE/CITY-ENGINE-TIMEOUT: exact engine notice or 20s cap -> bright previous city, never black trap */ /* v1654 black/unproven frame never covers world; previous city already visible underneath */
+        if(!ready&&paintedMean<0.03&&(window.__godotCityError1574||Date.now()-cityEnterAt1644>20000)){ /* v1656 CITY-WEBGL-UNAVAILABLE/CITY-ENGINE-TIMEOUT: exact engine notice or 20s cap -> bright previous city, never black trap */ /* v1654 black/unproven frame never covers world; previous city already visible underneath */
           fallback1654=true;fallbackAt1654=Date.now();window.__cityFallback1654=fallbackAt1654;
           if(frame){setFrame1608('fallback','hidden','0','none');frame.style.opacity='0'}
           ensureOverlay().style.display='none';document.body.classList.remove('godotCityLoading1574','godotCity1569');
@@ -131,7 +131,7 @@
           return;
         }
         if(paintedMean>=0.03)ready=true;
-        if(!ready&&readyAt&&heartbeatAt&&Date.now()-heartbeatAt<3000&&Date.now()-readyAt>2000&&!(paintedMean>=0&&paintedMean<0.03)){ready=true;window.__cityPainted1644=Date.now();window.__bootCityReady1654=Date.now();/* v1655 CITY-NO-PAINTED-REPORT root: ack here stopped _send_ready before bright mean arrived, then a black mean demoted forever with no repeat; ack ONLY in painted listener on mean>=0.03 */} /* v1654 BOOT-CITY-READY: opaque visible frame + engine ready + fresh FPS/state heartbeat is city-ready; GPU readback mean=-1 must not trap real city behind previous view */
+        if(!ready&&readyAt&&heartbeatAt&&Date.now()-heartbeatAt<3000&&Date.now()-readyAt>2000&&!(paintedMean>=0&&paintedMean<0.03)){ready=true;window.__cityPainted1644=Date.now();window.__bootCityReady1654=Date.now();/* v1656 CITY-NO-PAINTED-REPORT root: ack here stopped _send_ready before bright mean arrived, then a black mean demoted forever with no repeat; ack ONLY in painted listener on mean>=0.03 */} /* v1654 BOOT-CITY-READY: opaque visible frame + engine ready + fresh FPS/state heartbeat is city-ready; GPU readback mean=-1 must not trap real city behind previous view */
         /* v1644: painted mean=-1 = frame drawn, GPU readback unavailable.
            With ready + fresh FPS/state heartbeat for 6s the city is
            running; show it instead of trapping loading forever. Real
@@ -314,7 +314,7 @@
       if(!diagSince1634)diagSince1634=cityEnterAt1644||Date.now();
       if(window.__cityDiagClosed1645&&Date.now()-window.__cityDiagClosed1645<30000)return;if(diagShown1634||diagChecking1634)return;
       diagChecking1634=true;
-      var urls1636=['assets/preload-manifest-v1655.json?v=1655','assets/godot-city-entry-v1569.js?v=1655','godot-city/?v=1655','godot-city/index.png','godot-city/index.icon.png','godot-city/index.apple-touch-icon.png','godot-city/index.audio.worklet.js','godot-city/index.audio.position.worklet.js','godot-city/index.html'];if(readyAt||progressPct>=98)urls1636.push('godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'); /* v1647 diagnostic must not range-fetch the 34MB city bundle while the engine is still downloading it (live v1645 stuck 87%): small files prove deploy, engine error notice proves bundle faults */
+      var urls1636=['assets/preload-manifest-v1656.json?v=1656','assets/godot-city-entry-v1569.js?v=1656','godot-city/?v=1656','godot-city/index.png','godot-city/index.icon.png','godot-city/index.apple-touch-icon.png','godot-city/index.audio.worklet.js','godot-city/index.audio.position.worklet.js','godot-city/index.html'];if(readyAt||progressPct>=98)urls1636.push('godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'); /* v1647 diagnostic must not range-fetch the 34MB city bundle while the engine is still downloading it (live v1645 stuck 87%): small files prove deploy, engine error notice proves bundle faults */
       Promise.race([Promise.all(urls1636.map(diagFile1636)),new Promise(function(r){setTimeout(function(){r([])},6000)})]).then(function(files1636){ /* v1644 diagnostic check bounded, banner can never stick in checking */
         var bad1636=files1636.filter(function(f){
           return !f.status||f.status>=400||((/index\.(js|pck|wasm)$/.test(f.url)||/manifest/.test(f.url)||/godot-city-entry/.test(f.url))&&/^\s*<!doctype/i.test(f.head));
@@ -349,7 +349,7 @@
           var b0=bad1636[0];
           code1636='CITY-FILE-'+(b0.status||'NETWORK');file1636=b0.url;thing1636='فایل لازم برای بارگذاری شهر';
           section1636=/manifest/.test(b0.url)?'index.html :: unified preload :: fetch(preload-manifest)':(/entry/.test(b0.url)?'index.html :: script assets/godot-city-entry-v1569.js':(/index\.js/.test(b0.url)?'godot-city/index.html :: <script src="index.js">':(/index\.pck/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.pck + engine.startGame()':(/index\.wasm/.test(b0.url)?'godot-city/index.html :: GODOT_CONFIG.fileSizes/index.wasm + engine.startGame()':'assets/godot-city-entry-v1569.js :: ensure() :: frame.src'))));
-          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1655'":b0.url;
+          codeText1636=/godot-city/.test(b0.url)?"frame.src='godot-city/?v=1656'":b0.url;
           cause1636='فایل روی سرور نیست، ناقص است یا به‌جای خودش صفحهٔ HTML برگشته؛ انتشار مخلوط/ناقص است.';
           expected1636='HTTP 200 و محتوای واقعی همان فایل';actual1636='HTTP '+b0.status+' | '+b0.resolved+' | '+(b0.type||b0.error||'بدون نوع')+' | آغاز محتوا: '+JSON.stringify(b0.head.slice(0,32));
         }else if(state1636.contextLost){
@@ -359,7 +359,7 @@
           code1636='CITY-ENGINE-ERROR';file1636='godot-city/index.html';section1636='engine.startGame().then(..., displayFailureNotice) / #status-notice';thing1636='موتور شهر';codeText1636='engine.startGame({onProgress})';
           cause1636='موتور شهر خطا داده است: '+engineError1636;expected1636='شروع موتور بدون خطا';actual1636=engineError1636;
         }else if(!frame){
-          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1655'";
+          code1636='CITY-NO-FRAME';file1636='assets/godot-city-entry-v1569.js';section1636='tick() -> ensure()';thing1636='قاب شهر';codeText1636="frame=document.createElement('iframe'); frame.src='godot-city/?v=1656'";
           cause1636='قاب شهر اصلاً ساخته نشده است.';expected1636='iframe#godotCity1569 ساخته و به صفحه وصل شود';actual1636='frame=null بعد از '+waited1636+' ثانیه در شهر';
         }else if(!readyAt&&progressPct<98){
           code1636='CITY-LOAD-STUCK';file1636='godot-city/index.html';section1636='engine.startGame({onProgress}) + #status-progress';thing1636='بارگذاری موتور و بستهٔ شهر';codeText1636='onProgress(current,total){statusProgress.value=current;statusProgress.max=total}';
@@ -399,7 +399,9 @@
           if(code==='CITY-ENGINE-ERROR')return['متن خطای موتور را در #status-notice بخوان، فایل ناقص/مخلوط بستهٔ شهر را با نام ثابت دوباره منتشر کن.','godot-city/index.html :: engine.startGame()/displayFailureNotice + godot-city/index.js|index.pck|index.wasm'];
           if(code==='CITY-NO-FRAME'||code==='CITY-FRAME-HIDDEN'||code==='CITY-CANVAS-MISSING'||code==='CITY-CANVAS-SIZE')return['قاب شهر را بعد از آماده‌شدن ورود بساز، تمام‌صفحه و دیده‌شدنی با لایهٔ درست نشان بده و اندازهٔ بوم را با صفحه یکی کن.','assets/godot-city-entry-v1569.js :: tick() -> ensure() :: frame/canvas style'];
           if(code==='CITY-PROGRESS-STALE')return['منبع گیر پیشرفت را آزاد کن: دانلود رقیب را عقب بینداز و onProgress موتور را دوباره به حرکت درآور.','godot-city/index.html :: onProgress + index.html :: module/preload loader'];
-          if(/^PRELOAD-/.test(code))return['دانلود کل محتوا را بعد از روشن‌شدن شهر ادامه بده، فایل ناموفق را دوباره بگیر و ذخیرهٔ گوشی را کامل کن؛ ورود هرگز پشت دانلود گیر نکند.','index.html :: unified preload/workers/cache.put'];
+          if(code==='MANIFEST-HTML')return['فهرست دانلود را مستقیم از شبکه و بدون حافظه بگیر، متن پاسخ را قبل از JSON بررسی کن و اگر صفحهٔ HTML برگشت با نشانی تازه دوباره تلاش کن؛ HTML هرگز JSON خوانده نشود.','sw.js :: preload-manifest bypass + index.html :: manifest fetch/validate/retry'];
+          if(code==='CORE-IMAGE-MISSING')return['تصویر اصلی ناموفق را با نشانی تازه سه‌بار دوباره بگیر و نام دقیق فایل را در هشدار نشان بده؛ تصویرهای اصلی باید ۱۱ از ۱۱ شوند.','index.html :: core images retry + همان فایل تصویر'];
+          if(/^PRELOAD-/.test(code))return['اول کل محتوا را دانلود، بارگذاری و در گوشی ذخیره کن، فایل ناموفق را دوباره بگیر و فقط بعد از کامل‌شدن وارد بازی شو.','index.html :: unified preload/workers/cache.put'];
           if(code==='SW-INACTIVE')return['Service Worker (نگهبان ذخیرهٔ مرورگر) را ثبت و فعال کن، ولی شهر را از شبکه با بازبینی حافظه بگیر تا نسخهٔ قدیمی سیاه سرو نشود.','sw.js + index.html :: serviceWorker.register'];
           if(code==='CITY-ASSET-UNREACHABLE')return['همهٔ فایل‌های شهر ازجمله index.png و آیکن‌ها و workletها را در فهرست دانلود کل محتوا بگذار، اول دانلود و ذخیره کن و بعد وارد شو.','assets/preload-manifest + index.html :: unified preload + godot-city/'];
           if(code==='CITY-CANVAS-ZERO-SIZE')return['اندازهٔ بوم شهر را از اول تمام‌صفحه کن تا صفر نماند.','godot-city/index.html :: #canvas + assets/godot-city-entry-v1569.js :: readProgress()'];
@@ -425,7 +427,7 @@
         bad1636.forEach(function(f){issue1650('CITY-FILE-'+(f.status||'NETWORK'),f.url,'بررسی فایل شهر :: diagFile1636()','فایل لازم شهر',f.url,'فایل روی سرور نیست، ناقص است یا به‌جای خودش صفحهٔ HTML برگشته است.','HTTP 200 و محتوای واقعی همان فایل','HTTP '+f.status+' | '+(f.type||f.error||'بدون نوع')+' | '+f.resolved)});
         if(state1636.contextLost)issue1650('CITY-CONTEXT-LOST','godot-city/index.html','canvas#canvas :: webglcontextlost','بوم رندر شهر',"canvas.addEventListener('webglcontextlost', ...)",'زمینهٔ گرافیکی بوم شهر قطع شده است.','زمینهٔ WebGL (رندر مرورگر) زنده','webglcontextlost ثبت شده است');
         if(engineError1636)issue1650('CITY-ENGINE-ERROR','godot-city/index.html','engine.startGame() / #status-notice','موتور شهر','engine.startGame({onProgress})','موتور شهر خطا داده است: '+engineError1636,'شروع موتور بدون خطا',engineError1636);
-        if(!frame)issue1650('CITY-NO-FRAME','assets/godot-city-entry-v1569.js','tick() -> ensure()','قاب شهر',"frame=document.createElement('iframe'); frame.src='godot-city/?v=1655'",'قاب شهر اصلاً ساخته نشده است.','iframe#godotCity1569 ساخته شود','frame=null');
+        if(!frame)issue1650('CITY-NO-FRAME','assets/godot-city-entry-v1569.js','tick() -> ensure()','قاب شهر',"frame=document.createElement('iframe'); frame.src='godot-city/?v=1656'",'قاب شهر اصلاً ساخته نشده است.','iframe#godotCity1569 ساخته شود','frame=null');
         if(frame&&(frame.style.visibility==='hidden'||(+frame.style.zIndex||0)<59))issue1650('CITY-FRAME-HIDDEN','assets/godot-city-entry-v1569.js','tick() :: frame visibility/zIndex','نمایش قاب شهر','frame.style.visibility/zIndex','قاب شهر پنهان است یا زیر پوشش دیگری مانده است.','دیده‌شدنی و لایهٔ ۵۹ یا ۶۰','دیده‌شدن='+frame.style.visibility+' | لایه='+frame.style.zIndex);
         if(frame&&!canvas1636)issue1650('CITY-CANVAS-MISSING','godot-city/index.html','canvas#canvas','بوم شهر','<canvas id="canvas">','سند شهر بوم رندر ندارد یا خوانده نمی‌شود.','بوم شهر ساخته و تمام‌صفحه باشد','canvas=null | سند='+(docTitle1636||'نامشخص'));
         if(canvas1636&&(!canvas1636.width||!canvas1636.height||!canvas1636.clientWidth||!canvas1636.clientHeight))issue1650('CITY-CANVAS-SIZE','godot-city/index.html','canvas#canvas :: width/height/clientWidth','اندازهٔ بوم شهر','canvas.width/height + clientWidth/clientHeight','اندازهٔ بوم یا نمایش آن صفر است.','بوم و نمایش هر دو بزرگ‌تر از صفر',canvas1636.width+'×'+canvas1636.height+' نمایش '+canvas1636.clientWidth+'×'+canvas1636.clientHeight);
@@ -444,6 +446,8 @@
         if(!state1636.fps||(window.__cityFps1598&&Date.now()-window.__cityFps1598.at>3000))issue1650('FPS_STALE','godot/scripts/ash_city.gd','_process() -> postMessage(etranom-godot-fps)','FPS موتور شهر','etranom-godot-fps تازه','FPS موتور تازه گزارش نشده است.','FPS عددی تازه','FPS='+(state1636.fps||'گزارش نشده'));
         if(state1636.preload.failed>0||state1636.preload.error)issue1650('PRELOAD-FAILED','index.html','unified preload :: workers/cache.put','دانلود کل محتوا','fetch/cache.put هر فایل','بخشی از دانلود کل محتوا ناموفق است.','دانلود کامل بدون فایل ناموفق','ناموفق='+state1636.preload.failed+' | خطا='+(state1636.preload.error||'ندارد'));
         if(!state1636.preload.complete)issue1650('PRELOAD-INCOMPLETE','index.html','unified preload :: __preload1578','دانلود کل محتوا','window.__preload1578.complete','دانلود کل محتوا هنوز کامل نشده است.','کامل و ذخیره‌شده در گوشی','فایل='+state1636.preload.doneFiles+'/'+state1636.preload.files+' | ذخیرهٔ قبلی='+state1636.preload.savedFiles+' | تازه='+state1636.preload.freshFiles);
+        var core1656=window.__coreLoad1530||{};(core1656.failedFiles||[]).forEach(function(u){issue1650('CORE-IMAGE-MISSING',u,'index.html :: core images','تصویر اصلی بازی',u,'تصویر اصلی بعد از سه تلاش بارگذاری نشد و شمارش تصویرها کامل نشد.','تصویرهای اصلی ۱۱ از ۱۱','انجام‌شده='+(core1656.done||0)+'/'+(core1656.files||11)+' | ناموفق: '+u)});
+        if(/manifest|Unexpected token|not valid JSON/i.test(state1636.preload.error||''))issue1650('MANIFEST-HTML','assets/preload-manifest-v1656.json','index.html :: manifest fetch/validate/retry','فهرست دانلود کل محتوا',"fetch('assets/preload-manifest-v1656.json') + text validate + JSON.parse",'به‌جای فهرست JSON صفحهٔ HTML برگشته و دانلود کل محتوا شروع نشده است.','فهرست JSON واقعی نسخهٔ همین صفحه','خطا='+(state1636.preload.error||''));
         if(!state1636.serviceWorkerController)issue1650('SW-INACTIVE','sw.js','serviceWorker controller','ذخیرهٔ آمادهٔ گوشی','navigator.serviceWorker.controller','نگهبان ذخیرهٔ مرورگر فعال نیست؛ دانلود ذخیره‌شده ممکن است خوانده نشود.','Service Worker فعال','غیرفعال');
         if(state1636.bootCover&&state1636.bootCover!=='none')issue1650('BOOT-COVER-VISIBLE','index.html','#bootCover1569','پوشش ورود','bootCover.style.display','پوشش ورود هنوز روی شهر است.','پنهان بعد از ورود','display='+state1636.bootCover);
         var buildVer1650=(state1636.build.match(/v\d+$/)||[])[0]||'',frameVer1650=frame?((frame.src.match(/[?&]v=(\d+)/)||[])[1]||''):'';
@@ -538,7 +542,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1655';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1656';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
@@ -555,7 +559,7 @@
         window.__cityState1601={label:d.label||'',fx:+d.fx||0,fy:+d.fy||0,at:Date.now()};
       }catch(e){}
       return; }
-    if(d.type==='etranom-godot-painted'){ var _pm1655=(d.mean===undefined?-1:+d.mean); if(_pm1655<0&&paintedMean>=0.03){tick();return} paintedMean=_pm1655; paintedAt=Date.now(); /* v1655 mean=-1 never overwrites bright proof */ window.__cityAlive1644=Date.now();
+    if(d.type==='etranom-godot-painted'){ var _pm1656=(d.mean===undefined?-1:+d.mean); if(_pm1656<0&&paintedMean>=0.03){tick();return} paintedMean=_pm1656; paintedAt=Date.now(); /* v1656 mean=-1 never overwrites bright proof */ window.__cityAlive1644=Date.now();
       window.__godotPainted1579={mean:paintedMean,hour:+d.hour||0,at:paintedAt};
       if(paintedMean>=0.03){ready=true;retries=0;window.__cityPainted1644=Date.now()}else if(paintedMean>=0){ready=false;cityKick1647=false}if(paintedMean>=0.03){try{if(frame&&frame.contentWindow)frame.contentWindow.__godotReadyAck1605=true}catch(e){}} /* v1654 ack only bright; mean=-1 ack stopped _send_ready forever */ /* v1647 ack only after a painted report actually arrived */ tick(); return; }
     if(d.type!=='etranom-godot-travel') return;
@@ -590,7 +594,7 @@
     var worst=Math.min(avg,Math.round(1000/worstGap)),ms=(1000/Math.max(1,avg)).toFixed(1);
     var badge=document.getElementById('fps');
     if(badge){badge.style.visibility='visible';
-      var _m=document.querySelector('meta[name="etranom-build"]'),_v=(_m&&(_m.content.match(/v\d+$/)||[])[0])||'v1655';
+      var _m=document.querySelector('meta[name="etranom-build"]'),_v=(_m&&(_m.content.match(/v\d+$/)||[])[0])||'v1656';
       badge.textContent='FPS '+avg+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+avg+' \u2022 \u0633\u0642\u0641 '+capHz1654(avg)+' \u2022 '+ms+'ms \u2022 '+_v;}
   })(performance.now());
   window.__godotCity1569={tick:tick,isReady:function(){return ready},paintedMean:function(){return paintedMean}};

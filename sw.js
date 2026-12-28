@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1655';
+const CACHE='etranom-assets-v1656';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -30,6 +30,7 @@ self.addEventListener('fetch',e=>{
     if(e.request.destination!=='document')return; /* v1651 live v1650 CITY-CANVAS-MISSING/LOAD-STUCK 0%: SW intercepted the city iframe navigation too and re-fetched it no-store behind 267 module + preload traffic; the iframe document/canvas never arrived in 143s. Only the top document is SW-fresh; the city frame loads direct from the browser at full priority. */
     e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)));return}
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  if(u.pathname.includes('preload-manifest'))return; /* v1656 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
   if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
   if(u.pathname.includes('/godot-city/')||u.pathname.endsWith('/assets/godot-city-entry-v1569.js'))return; /* v1651 city entry script direct, never queued behind Cache Storage map/match */
   if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
