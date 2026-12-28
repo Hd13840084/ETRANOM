@@ -40,18 +40,26 @@
     x.save();
     if(!interior&&SETTLEMENTS[scene]){
       const st=SETTLEMENTS[scene];
+      /* v1607 same 150 tufts/flowers/gust, batched: one stroke path
+         + two fill paths instead of ~500 canvas state changes/frame */
+      const bends1607=[];
+      x.globalAlpha=.92;x.strokeStyle=night?'#2e6b4a':'#4e9a52';x.lineWidth=2.6;
+      x.beginPath();
       for(const q of seedTufts(scene,st)){
         if(q.x<cx-vw/2-60||q.x>cx+vw/2+60||q.y<cy-vh/2-60||q.y>cy+vh/2+60)continue;
-        const g=gust(t,q.x,q.y),bend=Math.sin(t*1.7*q.s+q.p)*4+(g-.5)*13;
-        x.globalAlpha=.92;x.strokeStyle=night?'#2e6b4a':'#4e9a52';x.lineWidth=2.6;
+        const bend=Math.sin(t*1.7*q.s+q.p)*4+(gust(t,q.x,q.y)-.5)*13;
+        if(q.f)bends1607.push([q,bend]);
         for(let bl=-1;bl<=1;bl++){
-          x.beginPath();x.moveTo(q.x+bl*5,q.y);
-          x.quadraticCurveTo(q.x+bl*5+bend*.5,q.y-15*q.s,q.x+bl*7+bend,q.y-27*q.s);x.stroke();
+          x.moveTo(q.x+bl*5,q.y);
+          x.quadraticCurveTo(q.x+bl*5+bend*.5,q.y-15*q.s,q.x+bl*7+bend,q.y-27*q.s);
         }
-        if(q.f){x.globalAlpha=.95;x.fillStyle=night?'#b48ae0':'#e08ac2';
-          x.beginPath();x.arc(q.x+bend,q.y-29*q.s,3.4,0,7);x.fill();
-          x.fillStyle='#ffe9a8';x.beginPath();x.arc(q.x+bend,q.y-29*q.s,1.5,0,7);x.fill();}
       }
+      x.stroke();
+      x.globalAlpha=.95;x.fillStyle=night?'#b48ae0':'#e08ac2';x.beginPath();
+      for(const[q,bend]of bends1607){x.moveTo(q.x+bend+3.4,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,3.4,0,7);}
+      x.fill();x.fillStyle='#ffe9a8';x.beginPath();
+      for(const[q,bend]of bends1607){x.moveTo(q.x+bend+1.5,q.y-29*q.s);x.arc(q.x+bend,q.y-29*q.s,1.5,0,7);}
+      x.fill();
       const ccx=st.center[0],ccy=st.center[1];
       if(Math.abs(ccx-cx)<vw/2+160&&Math.abs(ccy-cy)<vh/2+160){
         if(scene==='ironhollow'){
@@ -130,7 +138,7 @@
       }
     }
     x.restore();
-    window.__livingEnv1606={scene,parts:N,night,interior:!!interior,
+    window.__livingEnv1607={scene,parts:N,night,interior:!!interior,
       tufts:(!interior&&SETTLEMENTS[scene])?seedTufts(scene,SETTLEMENTS[scene]).length:0};
   }
   if(typeof drawSettlement==='function'){
