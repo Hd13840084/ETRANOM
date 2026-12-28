@@ -115,6 +115,10 @@ var flag_timer := 0.0
 var travel_cooldown := 2.0
 var dom_joy := Vector2.ZERO
 var render_cap_target := Vector2i.ZERO
+var render_cap_px := 704.0 * 396.0 # v1604 adaptive fill: steps down only while FPS stays low, back up when fast; detail/entities/living unchanged
+var ambient_night_on := true
+var ambient_day_glow_on := true
+var ambient_crystal_on := true
 var joy_base: Polygon2D
 var joy_origin := Vector2(82, 494)
 var JOY_HOME := Vector2(82, 494)
@@ -238,7 +242,7 @@ func _apply_render_cap() -> void:
 	var win := DisplayServer.window_get_size()
 	if win.x <= 0 or win.y <= 0:
 		return
-	var cap_px := 704.0 * 396.0 # v1602 live FPS6-8 desktop: lighter fill, same view/detail/entities/living motion
+	var cap_px := render_cap_px
 	var px := float(win.x * win.y)
 	var target := win
 	if px > cap_px:
@@ -707,7 +711,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1603"
+	fps_label.text = "فریم -- - نسخه 1604"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -745,16 +749,16 @@ func _build_hud() -> void:
 	sb.border_color = Color(0.95, 0.78, 0.42, 0.9)
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(16)
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
 	clock_bg.add_theme_stylebox_override("panel", sb)
 	clock_bg.position = Vector2(1024 / 2.0 - 105, 10)
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
-	clock_label.add_theme_font_size_override("font_size", 26)
+	clock_label.add_theme_font_size_override("font_size", 19) # v1604 live: giant clock covered fountain
 	clock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.82))
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_bg.add_child(clock_label)
@@ -815,7 +819,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1603'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1604'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3: # v1603 live FPS6-7 root: full viewport GPU readback every 6s for 2min stalled software rendering; 3 bright proofs latch the parent, then never again
@@ -948,7 +952,10 @@ func _process(delta: float) -> void:
 				attack_timer = 0.45
 			var pj = poll.get("j")
 			if pj is Dictionary:
-				dom_joy = Vector2(float(pj.get("x", 0.0)), float(pj.get("y", 0.0)))
+				# v1604 overshoot root: a held vector forwarded before a
+				# lag spike kept walking into the temple door. Drop stale.
+				var joy_age := Time.get_ticks_msec() - int(pj.get("t", 0))
+				dom_joy = Vector2(float(pj.get("x", 0.0)), float(pj.get("y", 0.0))) if joy_age < 300 else Vector2.ZERO
 		# v1596 exactly like before: previous game's HUD shows, duplicate
 		# city joystick/minimap/FPS/interact hide.
 		if joy_base: joy_base.visible = false
@@ -981,6 +988,17 @@ func _process(delta: float) -> void:
 		var worst_fps := 1.0 / maxf(fps_worst_delta, 0.001)
 		var payload := JSON.stringify({"type": "etranom-godot-fps", "fps": Engine.get_frames_per_second(), "avg": avg_fps, "worst": worst_fps, "ms": 1000.0 / maxf(avg_fps, 1.0)})
 		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + payload + ",location.origin)}catch(e){}")
+		# v1604 adaptive fill cap: sustained low FPS steps rendered
+		# pixels down (same view/detail/entities), fast devices step
+		# back up to the sharp cap. Never deletes or blurs content.
+		if avg_fps < 20.0 and render_cap_px > 480.0 * 270.0:
+			render_cap_px = maxf(480.0 * 270.0, render_cap_px * 0.72)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
+		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
+			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
+			render_cap_target = Vector2i.ZERO
+			_apply_render_cap()
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1011,7 +1029,7 @@ func _process(delta: float) -> void:
 		# v1589 axis-separated slide: a drag into the fountain/wall slides
 		# along it instead of looking completely ineffective (live v1587).
 		var speed_factor := maxf(move_dir.length(), 0.45)
-		var remaining := 430.0 * speed_factor * minf(delta, 0.5)
+		var remaining := 430.0 * speed_factor * minf(delta, 0.1) # v1604: 0.5 cap moved 215u in one low-FPS frame, through doors
 		var before := hero.position
 		while remaining > 0.0:
 			var step_len := minf(remaining, 20.0)
@@ -1023,7 +1041,7 @@ func _process(delta: float) -> void:
 	elif pending_impulse.length() > 1.0:
 		# v1589 press+drag+release can land between two low-FPS frames;
 		# the latched impulse still moves the hero visibly next frames.
-		var step_len := minf(pending_impulse.length(), 430.0 * minf(delta, 0.5))
+		var step_len := minf(pending_impulse.length(), 430.0 * minf(delta, 0.1))
 		var step := pending_impulse.normalized() * step_len
 		hero.position = _collide(hero.position + Vector2(step.x, 0.0))
 		hero.position = _collide(hero.position + Vector2(0.0, step.y))
@@ -1091,11 +1109,17 @@ func _process(delta: float) -> void:
 		ambient_acc = 0.0
 		# living light, staggered phases
 		var glow_view := _view_rect()
-		for i in glows.size():
-			var g: Sprite2D = glows[i]
-			g.visible = _night_factor() > 0.03 and glow_view.has_point(g.position) # v1601 day transparent glow overdraw removed, night lights unchanged
-			if g.visible:
-				g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
+		# v1604 FPS: in full day the glow/crystal/night arrays (~600
+		# items) were re-hidden every ambient tick; touch them only on
+		# the day<->night transition. Living motion unchanged.
+		var day_glow := _night_factor() > 0.03
+		if day_glow or ambient_day_glow_on:
+			ambient_day_glow_on = day_glow
+			for i in glows.size():
+				var g: Sprite2D = glows[i]
+				g.visible = _night_factor() > 0.03 and glow_view.has_point(g.position) # v1601 day transparent glow overdraw removed, night lights unchanged
+				if g.visible:
+					g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
 		for item in sparkles:
 			var g: Sprite2D = item[0]
 			var t := fmod(float(item[1]) + time * 0.016, 1.0)
@@ -1168,12 +1192,14 @@ func _process(delta: float) -> void:
 			g.scale = Vector2(lerpf(0.28, 1.05, t), lerpf(0.28, 1.05, t))
 			g.modulate.a = 0.48 * (1.0 - t)
 			g.visible = view.has_point(anchor)
-		for i in crystal_glows.size():
-			var g: Sprite2D = crystal_glows[i]
-			g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.98) * (1.0 - _night_factor() * 0.9)
-			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
-			g.scale = Vector2.ONE * cs
-			g.visible = _night_factor() > 0.03 and view.has_point(g.position) # v1601 crystal glow dusk/night only
+		if day_glow or ambient_crystal_on:
+			ambient_crystal_on = day_glow
+			for i in crystal_glows.size():
+				var g: Sprite2D = crystal_glows[i]
+				g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.98) * (1.0 - _night_factor() * 0.9)
+				var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
+				g.scale = Vector2.ONE * cs
+				g.visible = _night_factor() > 0.03 and view.has_point(g.position) # v1601 crystal glow dusk/night only
 		sway_phase = (sway_phase + 1) % 4 # v1601 stagger quarter tufts per tick
 		for idx1598 in living_sway.size():
 			if idx1598 % 4 != sway_phase: continue
@@ -1182,28 +1208,30 @@ func _process(delta: float) -> void:
 			g.rotation = sin(time * 1.6 * float(item[2]) + float(item[1])) * 0.055
 			g.visible = view.grow(90).has_point(g.position)
 		var nf := _night_factor()
-		for item in night_lights:
-			var g: Node2D = item[0]
-			g.modulate.a = clampf(float(item[1]) * nf * (1.0 - float(item[3]) + float(item[3]) * sin(time * float(item[4]) + float(item[2]))), 0.0, 1.0)
-			g.visible = nf > 0.02 and view.grow(260).has_point(g.position)
-		for item in stars:
-			var g: Sprite2D = item[0]
-			g.modulate.a = nf * (0.45 + 0.40 * sin(time * 2.4 + float(item[1])))
-			g.visible = nf > 0.02
-		for item in hud_stars:
-			var g: Sprite2D = item[0]
-			g.modulate.a = 0.0
-			g.visible = false
-		if hud_moon:
-			hud_moon.modulate.a = 0.0
-			hud_moon_core.modulate.a = 0.0
-			hud_moon.visible = nf > 0.02
-			hud_moon_core.visible = nf > 0.02
-		if moon_glow:
-			moon_glow.modulate.a = nf * 0.55
-			moon_core.modulate.a = nf * 0.95
-			moon_glow.visible = nf > 0.02
-			moon_core.visible = nf > 0.02
+		if nf > 0.02 or ambient_night_on:
+			ambient_night_on = nf > 0.02
+			for item in night_lights:
+				var g: Node2D = item[0]
+				g.modulate.a = clampf(float(item[1]) * nf * (1.0 - float(item[3]) + float(item[3]) * sin(time * float(item[4]) + float(item[2]))), 0.0, 1.0)
+				g.visible = nf > 0.02 and view.grow(260).has_point(g.position)
+			for item in stars:
+				var g: Sprite2D = item[0]
+				g.modulate.a = nf * (0.45 + 0.40 * sin(time * 2.4 + float(item[1])))
+				g.visible = nf > 0.02
+			for item in hud_stars:
+				var g: Sprite2D = item[0]
+				g.modulate.a = 0.0
+				g.visible = false
+			if hud_moon:
+				hud_moon.modulate.a = 0.0
+				hud_moon_core.modulate.a = 0.0
+				hud_moon.visible = nf > 0.02
+				hud_moon_core.visible = nf > 0.02
+			if moon_glow:
+				moon_glow.modulate.a = nf * 0.55
+				moon_core.modulate.a = nf * 0.95
+				moon_glow.visible = nf > 0.02
+				moon_core.visible = nf > 0.02
 	# Ready repeats forever (cheap, 2s): a parent that starts listening
 	# late or reloads its listener can never miss it permanently.
 	if true:
@@ -1235,7 +1263,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1603" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1604" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

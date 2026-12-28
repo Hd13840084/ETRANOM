@@ -7,7 +7,7 @@
  const css=document.createElement('style');
  css.textContent=`
  #fps,#quick,#joy,#rtBottom{contain:layout paint style} /* v1601 paint containment clipped big minimap/buttons */
- #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent} body.godotCity1569 #rtSkills .atlasIcon,body.godotCity1569 #rtSkills .skillPaint,body.godotCity1569 #quick .atlasIcon{filter:none!important} body.godotCity1569 #fps{box-shadow:none!important;text-shadow:none!important} body.godotCity1569 #rtSkills *,body.godotCity1569 #quick *,body.godotCity1569 #status *,body.godotCity1569 #mini *,body.godotCity1569 #joy *{filter:none!important;animation:none!important;transition:none!important;backdrop-filter:none!important} body.godotCity1569 .rtSkill,body.godotCity1569 .qb{box-shadow:none!important} #rtSkills .rtLabel1603{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);z-index:7;background:rgba(13,10,6,.92);border:1px solid #c9a86a;border-radius:99px;color:#ffe9c4;font-size:10.5px;font-weight:900;line-height:14px;padding:0 6px;white-space:nowrap;pointer-events:none;max-width:118%} #rtSkills .rtSkill[data-slot=manual] .rtLabel1603{bottom:3px;font-size:11px}
+ #rtSkills .rtSkill,#quick .qb,#joy{touch-action:none;-webkit-tap-highlight-color:transparent} body.godotCity1569 #rtSkills .atlasIcon,body.godotCity1569 #rtSkills .skillPaint,body.godotCity1569 #quick .atlasIcon{filter:none!important} body.godotCity1569 #fps{box-shadow:none!important;text-shadow:none!important} body.godotCity1569 #rtSkills *,body.godotCity1569 #quick *,body.godotCity1569 #status *,body.godotCity1569 #mini *,body.godotCity1569 #joy *{filter:none!important;animation:none!important;transition:none!important;backdrop-filter:none!important} body.godotCity1569 .rtSkill,body.godotCity1569 .qb{box-shadow:none!important} #rtSkills .rtLabel1603{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);z-index:7;background:rgba(13,10,6,.92);border:1px solid #c9a86a;border-radius:99px;color:#ffe9c4;font-size:10px;font-weight:900;line-height:13px;padding:0 5px;white-space:nowrap;pointer-events:none;max-width:96% /* v1604 root clipped labels: circle clip-path cut chip at bottom edge */} #rtSkills .rtSkill[data-slot=manual] .rtLabel1603{bottom:3px;font-size:11px}
  #joyKnob{will-change:transform}
  body[data-hudmode="portrait"]{--hudU:clamp(40px,11.2svw,48px);--hudMini:clamp(80px,22svw,92px);--qb:clamp(38px,10.5svw,44px);--joyS:clamp(88px,25svw,104px)}
  body[data-hudmode="landbar"]{--hudU:clamp(40px,12.5svh,48px);--hudMini:clamp(74px,22svh,88px);--qb:clamp(36px,11svh,44px);--joyS:clamp(84px,26svh,100px)}
@@ -94,7 +94,7 @@
  }
  window.__placeButtons1603=place1602;
  place1602();requestAnimationFrame(place1602);
- setInterval(()=>{const a=audit();const labs=document.querySelectorAll('#rtSkills .rtLabel1603').length;if(a.clipped.length||window.__buttons1603?.count!==8||labs<8)place1602()},1000);
+ setInterval(()=>{const a=audit(); /* v1604 audit 0.5Hz: layout reads never fight city FPS */const labs=document.querySelectorAll('#rtSkills .rtLabel1603').length;if(a.clipped.length||window.__buttons1603?.count!==8||labs<8)place1602()},2000);
  addEventListener('resize',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  addEventListener('orientationchange',()=>{place1602();window.__fpsButtons1585.last=audit()},{passive:true});
  document.addEventListener('fullscreenchange',()=>{place1602();window.__fpsButtons1585.last=audit()});if(window.visualViewport)visualViewport.addEventListener('resize',place1602);

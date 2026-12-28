@@ -1,0 +1,147 @@
+import assert from 'node:assert';import fs from 'node:fs';import crypto from 'node:crypto';
+// Final city + 3 settlements + whole-game integration audit (Eron order:
+// finish these, integrate everything, then STOP before the 10 regions).
+const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),
+entry=fs.readFileSync('assets/godot-city-entry-v1569.js','utf8'),
+gd=fs.readFileSync('godot/scripts/ash_city.gd','utf8'),sw=fs.readFileSync('sw.js','utf8');
+assert(main.includes("BUILD='2026-12-28-etranom-v1604'"));
+// Ash City: exactly 11 buildings, 4 gates to outside + 3 settlements
+const ids=gd.match(/BUILDING_IDS := \[([^\]]+)\]/)[1].match(/"[^"]+"/g);
+assert.equal(ids.length,11,'11 city buildings');
+for(const g of ['"outside"','"grainfield"','"rootwood"','"ironhollow"'])
+  assert(gd.includes('['+g+','),'gate to '+g);
+assert(gd.includes('_apply_render_cap'),'FPS render cap');
+assert(gd.includes('pending_impulse'),'joystick short drag');
+// 3 settlements: 16 buildings total, day+night plates, every interior exists
+let settleBuildings=0;
+for(const sid of ['grainfield','rootwood','ironhollow']){
+  assert(main.includes(sid+':{name:'),'settlement '+sid);
+  assert(fs.existsSync('assets/settlements/'+sid+'.webp'),'day plate '+sid);
+  assert(fs.existsSync('assets/settlements/'+sid+'-night.webp'),'night plate '+sid);
+}
+const settleIds=[...main.matchAll(/id:'((?:grain|root|iron)-[a-z]+)'/g)].map(m=>m[1]);
+const uniq=[...new Set(settleIds)];
+assert.equal(uniq.length,16,'16 settlement buildings: '+uniq.join(','));
+for(const id of [...ids.map(s=>s.replaceAll('"','')),...uniq])
+  assert(fs.existsSync('assets/interiors/'+id+'.webp'),'interior exists '+id);
+// whole game integrated: HUD/buttons/panels above city, login/save intact
+for(const id of ['#status','#quick','#pot','#rt1255','#panelWrap','#placePill','#questTrack','#onlineBadge'])
+  assert(entry.includes(':not('+id+')'),'HUD over city '+id);
+assert(entry.includes('z-index:70')&&entry.includes('z-index:80'),'buttons+panels above city');
+assert(idx.includes('id="authGate"')&&idx.includes('id="createGate"'),'login/signup as before');
+// one-time download, entry never hangs, 100% shown
+assert(idx.includes('etranom-content-map-v1'),'single-copy stored game');
+assert(idx.includes('دانلود کامل شد: ۱۰۰٪'),'100 percent shown');
+assert(main.includes('__entryUnifiedTimeout1590'),'entry never waits forever');
+assert(sw.includes('k!==CONTENT1588'),'stored game never purged');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1604.json','utf8'));
+assert.equal(man.version,'v1604');assert.equal(man.count,man.files.length);
+for(const f of man.files){
+  const data=fs.readFileSync(f.u);
+  assert.equal(f.h,crypto.createHash('sha256').update(data).digest('hex').slice(0,16),'hash '+f.u);
+}
+const living=fs.readFileSync('assets/interiors-living-v1593.js','utf8');
+assert(living.includes('__interiorsLiving1593'),'living interiors module');
+assert(fs.readdirSync('assets/interiors-living').length===27,'27 entity atlases');
+assert(entry.includes('#rt1255{visibility:visible!important;content-visibility:visible;pointer-events:none!important'),'skill layer never blocks joystick');
+assert(!entry.includes('#rtSkills button{position:relative'),'arc positions preserved');
+assert(entry.includes('__etranomInteract1594'),'interact wired to city');
+assert(entry.includes('__etranomAttack1594'),'attack wired to city hero');
+assert(entry.includes('updateBar1255'),'skill HUD refreshed in city');
+for(const id of ['#joy','#mini','#fps','#act'])
+  assert(entry.includes(':not('+id+')'),'previous-game HUD like before '+id);
+assert(entry.includes('__etranomJoy1596'),'previous joystick drives city hero');
+assert(gd.includes('travel_cooldown'),'walk-in door/gate entry like before');
+assert(gd.includes('living_sway'),'city grass flower canopy sway');
+assert(fs.existsSync('assets/living-environment-v1597.js'),'settlements interiors living layer');
+console.log('city-settlements-complete-v1604 PASS city11 gates4 settlements16 interiors27 files',man.count);
+
+// v1604 live-fault roots
+const chars=fs.readFileSync('assets/characters-ui-v1583.js','utf8');
+assert(!chars.includes("addEventListener('click'"),'no second minimap click handler');
+assert(main.includes("classList.toggle('miniBig1583')"),'minimap click enlarges in the single handler');
+assert(main.includes('joyPulse:'),'short-drag pulse forwarded in movement report');
+assert(entry.includes('},50);'),'joystick forwarded every 50ms');
+assert(entry.includes('etranom-godot-fps'),'real city FPS badge');
+assert(entry.includes('drawMini'),'minimap refreshed in city');
+assert(entry.includes('rtManual1268'),'manual attack labelled cluster in city');
+assert(gd.includes('entity_rects'),'grass excluded from building rects');
+assert(!gd.includes('CANOPY1597 if'),'no canopy blobs in scatter');
+assert(gd.includes('etranom-godot-fps'),'godot reports measured FPS');
+console.log('v1604 fault roots PASS');
+// v1604 live v1598 faults
+assert(entry.includes(':not(#rtSkills)'),'attack/skill cluster allowed over city');
+assert(!entry.includes('body.godotCity1569 #rtSkills{display:flex'),'city flex override removed');assert(idx.includes('data-slot="potion"')&&idx.includes('exactly 8 visible'),'exactly 8 visible buttons');
+assert(entry.includes('etranom-godot-state'),'interact label from city state');
+assert(!entry.includes('actEl.textContent=near.label'),'no frozen fountain interact label');
+assert(entry.includes('#rtBottom .rtBars'),'floating duplicate bars removed in city');
+assert(idx.includes("فایل '+_man.count+' از '+_man.count"),'489/489 download shown');
+assert(gd.includes('etranom-godot-state')&&gd.includes('نوشیدن از فواره'),'godot reports interact incl fountain');
+const lf=fs.readFileSync('assets/live-faults-v309.js','utf8');
+assert(lf.includes('never draw an overlapping label'),'minimap labels never overlap');
+console.log('v1604 fault roots PASS');
+
+assert(sw.includes('etranom-assets-v1604'),'SW cache bump');
+assert(idx.includes('deploy heal')||idx.includes('v1604 root stale'),'deploy heal not exhausted');
+assert(entry.includes('__cityButtons1603')&&entry.includes('__cityButtonSlots1603'),'8 visible buttons audited');
+assert(main.includes('requestAnimationFrame(drawMini)'),'minimap redraw after click');
+console.log('v1604 cache/buttons/map PASS');
+
+// v1604 live v1600 roots + exact 8 geometry in 3 modes
+const fpsb=fs.readFileSync('assets/fps-buttons-v1585.js','utf8');
+assert(!fpsb.includes('#fps,#mini,#quick,#rtSkills'),'paint containment no longer clips map/buttons');
+assert(fpsb.includes('visibleButtons:8')&&fpsb.includes('rtPotion1255')&&fpsb.includes('rtAuto1255'),'potion/auto long-press retained');
+assert(idx.includes('#mini.miniBig1583{width:min(78vw,460px)'),'big map parent sized');
+assert(main.includes('_labRects1602'),'map labels de-overlapped');
+assert(sw.includes("u.search.includes('v=')?self.__map1590[u.pathname+u.search]"),'versioned module never stale plain copy');
+assert(entry.includes("meta[name=\"etranom-build\"]"),'badge version from served meta');
+assert(gd.includes('704.0 * 396.0'),'lighter city fill');
+const slots={Q:[.95,3.62,.98],W:[1.55,2.55,.98],food:[1.95,.15,.88],E:[2.55,1.55,.98],R:[3.62,.95,.98],roll:[.15,2.55,.88],manual:[3.25,3.25,1.34],mount:[.65,.65,.88]};
+assert.equal(Object.keys(slots).length,8);
+for(const [w,h,u] of [[412,915,46],[915,342,43],[915,412,50],[360,740,42],[844,390,50]]){
+ const W=4.7*u,right=10,bottom=10,rects=Object.entries(slots).map(([id,[x,y,s]])=>({id,l:w-right-W+x*u,t:h-bottom-W+y*u,r:w-right-W+(x+s)*u,b:h-bottom-W+(y+s)*u}));
+ for(const r of rects)assert(r.l>=0&&r.t>=0&&r.r<=w&&r.b<=h,`${w}x${h} ${r.id} inside`);
+ for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
+  const a=rects[i],b=rects[j],ox=Math.min(a.r,b.r)-Math.max(a.l,b.l),oy=Math.min(a.b,b.b)-Math.max(a.t,b.t);
+  assert(!(ox>2&&oy>2),`${w}x${h} ${a.id}/${b.id} overlap ${ox}x${oy}`);}
+}
+console.log('v1604 exact8/map/badge/FPS roots PASS');
+// v1604 live v1601 roots: buttons off edge, stale badge, FPS6-8
+const fpsb2=fs.readFileSync('assets/fps-buttons-v1585.js','utf8');
+assert(fpsb2.includes('place1602')&&fpsb2.includes('visualViewport'),'buttons placed from real viewport');
+assert(fpsb2.includes("imp(sk,'right','12px')")&&fpsb2.includes("imp(sk,'bottom','12px')"),'cluster inside right/bottom');
+assert(sw.includes("e.request.mode==='navigate'"),'navigation fresh index');
+assert(idx.includes('guard return after clearInterval killed heal'),'deploy heal guard fixed');
+for(const [w,h] of [[412,915],[915,342],[915,412],[1920,959],[360,740]]){
+ const mode=h>=w?'portrait':h<400?'landbar':'landfull';
+ let u=mode==='portrait'?Math.min(48,Math.max(40,w*.112)):mode==='landbar'?Math.min(48,Math.max(40,h*.125)):Math.min(54,Math.max(44,Math.min(h*.135,w*.072)));
+ u=Math.min(u,(w-24)/4.7,(h-24)/4.7);const W=4.7*u;
+ for(const [id,[x,y,s]] of Object.entries(slots)){
+  const l=w-12-W+x*u,t=h-12-W+y*u;
+  assert(l>=0&&t>=0&&l+s*u<=w&&t+s*u<=h,`${w}x${h} ${id} wholly inside`);}}
+console.log('v1604 buttons-inside/badge/FPS roots PASS');
+// v1604 live v1602 roots: FPS6-7, 6/8 labels unreadable
+assert(entry.includes("frame.src='/godot-city/?v=1604'"),'city frame loads current version, not v1601');
+assert(!entry.includes('godot-city/?v=1601'),'no stale city frame');
+assert(gd.includes('painted_reports < 3:'),'painted readback stops after 3 proofs');
+assert(!gd.includes('painted_reports < 20'),'no periodic full-viewport readback');
+const fpsb3=fs.readFileSync('assets/fps-buttons-v1585.js','utf8');
+assert(fpsb3.includes('rtLabel1603')&&fpsb3.includes("b.title||slot"),'visible label chip from title on every button');
+assert(fpsb3.includes('labs<8'),'labels self-heal after HUD rebuild');
+assert(fpsb3.includes('backdrop-filter:none')&&fpsb3.includes('animation:none'),'city HUD compositing lightened, detail retained');
+console.log('v1604 FPS/labels roots PASS');
+
+// v1604 live v1603 roots: FPS4-8, overshoot into temple, badge v1602, 488/489 at 100%
+assert(idx.includes('نسخه v1604'),'loading badge current, not hardcoded v1602');
+assert(!idx.includes('نسخه v1602'),'no stale loading badge');
+assert(idx.includes('if(_files<_count)pct=Math.min(pct,99)'),'100% only when every file counted, never 488/489');
+assert(gd.includes('minf(delta, 0.1)'),'movement step capped at low FPS, no 215u frame');
+assert(!gd.includes('minf(delta, 0.5)'),'no overshoot delta cap');
+assert(entry.includes('t:Date.now()'),'joystick timestamped');
+assert(gd.includes('joy_age < 300'),'stale joystick dropped in city');
+assert(gd.includes('render_cap_px'),'adaptive fill cap');
+assert(gd.includes('ambient_night_on')&&gd.includes('ambient_day_glow_on'),'day ambient arrays not re-hidden every tick');
+assert(gd.includes('font_size", 19'),'clock no longer giant over fountain');
+const fpsb4=fs.readFileSync('assets/fps-buttons-v1585.js','utf8');
+assert(fpsb4.includes('bottom:15%'),'button label chip inside circle clip');
+console.log('v1604 FPS/move/badge/download roots PASS');
