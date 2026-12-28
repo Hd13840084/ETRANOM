@@ -1,4 +1,4 @@
-/* v1695 Ash City (non-design fault roots: FPS cache/overdraw, opaque-rect pieces, particle scale, button text; wall/gates/minimap artwork = v1694 exactly, Eron designing those separately)
+/* v1696 Ash City: Eron-approved wall+gates sprite pieces (wall-gates-pro, 10Mpx source) integrated as 8 separate wall sectors + 4 gates x closed/half/open in the wall with own roads, depth/collision, outside-wall details; minimap plate regenerated with the same wall. v1695 fault roots kept.
    v1694 Ash City pixel-modern living city: all 11 buildings are
    separate modern-pixel sprites (base+door states+glow/crystal/
    flag/fire/horse pieces) with depth/collision/living animation,
@@ -27,9 +27,10 @@ const BLD={
  inn:{c:642,base:868,door:[615,870],hw:92},
  alch:{c:428,base:777,door:[430,785],hw:74},
  smith:{c:355,base:957,door:[360,940],hw:74}};
-const GATEP={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
+const GATEP={north:[960,150],south:[960,1210],west:[110,600],east:[1810,600]};
 const RIVER=[[1560,300],[1490,345],[1445,395],[1395,455],[1335,525],[1315,590],[1355,655],[1385,705],[1320,765],[1235,825],[1160,875],[1125,905]]; /* v1694 complete river: source+falls+pool+culvert+falls+bridge+stream+pond, same spline as ground */
-const WALLSECTORS=[["wall1694-00.webp", 1801.3, 677.9, 72.5, 223.9, 853.7], ["wall1694-01.webp", 1736.0, 797.1, 107.0, 219.2, 972.1], ["wall1694-02.webp", 1638.4, 909.7, 138.4, 209.8, 1081.6], ["wall1694-03.webp", 1512.7, 1011.3, 165.6, 196.0, 1177.6], ["wall1694-04.webp", 1363.8, 1097.5, 187.3, 178.3, 1256.1], ["wall1694-05.webp", 1197.8, 1165.1, 202.7, 157.6, 1314.1], ["wall1694-06.webp", 1021.6, 1211.1, 211.1, 134.6, 1349.2], ["wall1694-07.webp", 687.3, 1211.1, 211.1, 134.6, 1349.2], ["wall1694-08.webp", 519.5, 1165.1, 202.7, 157.6, 1314.1], ["wall1694-09.webp", 368.9, 1097.5, 187.3, 178.3, 1256.1], ["wall1694-10.webp", 241.8, 1011.3, 165.6, 196.0, 1177.6], ["wall1694-11.webp", 143.1, 909.7, 138.4, 209.8, 1081.6], ["wall1694-12.webp", 77.0, 797.1, 107.0, 219.2, 972.1], ["wall1694-13.webp", 46.2, 677.9, 72.5, 223.9, 853.7], ["wall1694-14.webp", 46.2, 474.9, 72.5, 221.2, 646.3], ["wall1694-15.webp", 77.0, 361.7, 107.0, 215.2, 527.9], ["wall1694-16.webp", 143.1, 258.5, 138.4, 205.8, 418.4], ["wall1694-17.webp", 241.8, 170.8, 165.6, 192.0, 322.4], ["wall1694-18.webp", 368.9, 102.1, 187.3, 174.3, 243.9], ["wall1694-19.webp", 519.5, 55.3, 202.7, 153.6, 185.9], ["wall1694-20.webp", 687.3, 32.3, 211.1, 130.6, 150.8], ["wall1694-21.webp", 1021.6, 32.3, 211.1, 130.6, 150.8], ["wall1694-22.webp", 1197.8, 55.3, 202.7, 153.6, 185.9], ["wall1694-23.webp", 1363.8, 102.1, 187.3, 174.3, 243.9], ["wall1694-24.webp", 1512.7, 170.8, 165.6, 192.0, 322.4], ["wall1694-25.webp", 1638.4, 258.5, 138.4, 205.8, 418.4], ["wall1694-26.webp", 1736.0, 361.7, 107.0, 215.2, 527.9], ["wall1694-27.webp", 1801.3, 474.9, 72.5, 221.2, 646.3]];
+const WALLSECTORS=[["wall1696-00.webp", 1377.4, 153.8, 458.1, 343.3, 497.1], ["wall1696-01.webp", 961.0, 3.1, 514.4, 249.1, 252.2], ["wall1696-02.webp", 448.7, 3.1, 512.3, 249.1, 252.2], ["wall1696-03.webp", 85.6, 155.9, 458.1, 341.2, 497.1], ["wall1696-04.webp", 52.2, 706.4, 486.3, 491.9, 1198.3], ["wall1696-05.webp", 433.0, 1089.4, 396.5, 215.6, 1305.0], ["wall1696-06.webp", 1090.4, 1052.8, 396.5, 252.2, 1305.0], ["wall1696-07.webp", 1398.3, 706.4, 480.0, 492.9, 1199.3]];
+const GATE1696={"north": ["gate1696-north-open.webp", 855.7, 41.9, 208.7, 214.5, 256.4], "south": ["gate1696-south-open.webp", 829.6, 1041.3, 260.9, 398.7, 1440.0], "west": ["gate1696-west-open.webp", 31.3, 497.1, 198.3, 209.3, 706.4], "east": ["gate1696-east-open.webp", 1690.4, 497.1, 198.3, 209.3, 706.4]};
 const imgs={};
 function img(name){if(!imgs[name]){const im=new Image();
  im.decoding='async';im.src='assets/ash-city/'+name;if(typeof plateReady==='function')plateReady(im);
@@ -41,8 +42,9 @@ for(const id of BIDS){img(PX[id].base); /* night base lazy: decode on first nigh
  for(const st in PX[id].door)img(PX[id].door[st][0]);
  for(const g of PX[id].glow)img(g[0])}
 for(const ws of WALLSECTORS)img(ws[0]);
+for(const gid in GATE1696)for(const st of['closed','half','open'])img('gate1696-'+gid+'-'+st+'.webp');
 for(const p of['fence-hay'])img('pxd-'+p+'.webp');
-for(const p of['gate-open','gate-half','gate-closed','turret-purple-roof',
+for(const p of[
  'bridge-arched','fountain-basin','fountain-crystal-main','crystal-floating-1',
  'crystal-floating-2','crystal-floating-3','crystal-floating-4','waterfall',
  'tree-purple','tree-green','bush-flowers','rock-crystal','lamp','bench',
@@ -51,7 +53,7 @@ for(const p of['gate-open','gate-half','gate-closed','turret-purple-roof',
  img('pxd-'+p+'.webp');
 ['ground-day.webp','ground-night.webp','light_sharp.png',
  'sprite-smoke.png','sprite-spark.png','sheet-butterfly-8f.png',
- 'sprite-bird.png','sprite-leaf.png','sheet-water-8f.webp','minimap-city1694.webp'].forEach(img);
+ 'sprite-bird.png','sprite-leaf.png','sheet-water-8f.webp','minimap-city1696.webp'].forEach(img);
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
@@ -83,10 +85,10 @@ solidAt=function(x0,y0){
  const px=x0/K,py=y0/K;
  /* v1694 stage 9: no invisible walls. Wall solid = visible stone
     band only; gate corridors and outside-wall ground are open. */
- const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/858)**2+((py-720)/574)**2;
- const inGate=(Math.abs(px-960)<62&&(py<235||py>1185))||
-  (Math.abs(py-600)<58&&(px<245||px>1675));
+ const ellO=((px-960)/910)**2+((py-688)/618)**2;
+ const ellI=((px-960)/862)**2+((py-688)/572)**2;
+ const inGate=(Math.abs(px-960)<62&&(py<260||py>1120))||
+  (Math.abs(py-600)<58&&(px<260||px>1660));
  if(!inGate&&ellO<1.04&&ellI>0.97)return true;
  if(ellO>1.42)return true; /* cliff/map edge only */
  for(const id of BIDS){const d=BLD[id];
@@ -210,7 +212,7 @@ interact=function(){const n=(typeof findNear==='function')?findNear():near;
  else if(S.sound){const a=au('15_ui_click.ogg',false,.5);a.currentTime=0;
   a.play().catch(()=>{})}
  return prevInteract()};
-let openDoorId=null,clockMin=-1,clockTxt='',clockW=0,_auFrame1694=0;
+let openDoorId=null,_gateSt1696={},clockMin=-1,clockTxt='',clockW=0,_auFrame1694=0;
 const ents=[],dyn=[];let staticEnts1694=null;
 function buildStatic1694(){staticEnts1694=[];
  const push=(depth,fn,bx,by,bw,bh)=>staticEnts1694.push({depth,fn,bx,by,bw,bh});
@@ -218,8 +220,6 @@ function buildStatic1694(){staticEnts1694=[];
    if(im.complete&&im.naturalWidth)
     blit1690(ws[0],im,X(ws[1]),X(ws[2]),X(ws[3]),X(ws[4]),X(ws[5]))},
   X(ws[1]),X(ws[2]),X(ws[3]),X(ws[4]));
- for(const tx of[500,1420])
-  push(X(330),()=>drawPiece('pxd-turret-purple-roof.webp',tx,208,84),X(tx-60),X(40),X(120),X(180));
  push(X(770),()=>drawPiece('pxd-bridge-arched.webp',1332,772,150),X(1240),X(640),X(190),X(140));
  for(const wf of[[1445,412],[1352,662],[1240,842]])
   push(X(wf[1]),()=>drawPiece('pxd-waterfall.webp',wf[0],wf[1],58),X(wf[0]-40),X(wf[1]-80),X(80),X(90));
@@ -258,10 +258,15 @@ drawCity=function(cam){
   if(e.bx+e.bw>vx0&&e.bx<vx1&&e.by+e.bh>vy0&&e.by<vy1)ents.push(e);
  /* v1694 stage 2: four gates in the wall, aligned own roads,
     closed far -> half near -> open at the gate */
- for(const gt of[[960,208,'north'],[960,1312,'south'],[122,678,'west'],[1798,652,'east']]){
-  const gd=Math.hypot(hero.x-X(gt[0]),hero.y-X(gt[1]-58));
-  const gst=gd<260?'open':gd<620?'half':'closed';
-  push(X(gt[1]),()=>drawPiece('pxd-gate-'+gst+'.webp',gt[0],gt[1],154,gt[2]==='east'))}
+ for(const gid in GATE1696){const gp=GATE1696[gid],gc=GATEP[gid];
+  const gd=Math.hypot(hero.x-X(gc[0]),hero.y-X(gc[1]));
+  const gst=gd<300?'open':gd<700?'half':'closed';
+  if(_gateSt1696[gid]&&_gateSt1696[gid]!==gst&&gd<760)doorSound('guard',gst!=='closed');
+  _gateSt1696[gid]=gst;
+  const gname='gate1696-'+gid+'-'+gst+'.webp';
+  push(X(gp[5]),()=>{const im=img(gname);
+   if(im.complete&&im.naturalWidth)
+    blit1690(gname,im,X(gp[1]),X(gp[2]),X(gp[3]),X(gp[4]),X(gp[5]))})}
  push(X(745),()=>{drawPiece('pxd-fountain-basin.webp',960,738,272);
   const bob=Math.sin(T*1.7)*7;
   drawPiece('pxd-fountain-crystal-main.webp',960,668+bob/K,106);
@@ -412,7 +417,7 @@ drawMini=function(){
  const now=Date.now();
  if(now-_miniAt1694<120&&_miniBg1694)return;_miniAt1694=now;
  const m=el.getContext('2d');
- const plate=img('minimap-city1694.webp');
+ const plate=img('minimap-city1696.webp');
  /* v1695 same minimap design; static plate+labels cached once
     (was full redraw + 15 measureText every call), pulse/hero live */
  if(_miniBg1694&&_miniBg1694._ready1695){
@@ -474,8 +479,9 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();
 };
-window.__ashCityNative1695={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1696={name:'Ash City',fa:'شهر خاکستر',native:true,
  pixelModern:true,living:true,buildings:11,world:[2560,1920],gatesInWall:true,
- gateRoads:true,smallBridge:true,pieces:Object.keys(imgs).length,wallSectors:WALLSECTORS.length,orderedStages:10,night:true,faultFix1695:true};
-window.__ashCityNative1694=window.__ashCityNative1695;
+ gateRoads:true,smallBridge:true,pieces:Object.keys(imgs).length,wallSectors:WALLSECTORS.length,orderedStages:10,night:true,faultFix1695:true,wallGates1696:true};
+window.__ashCityNative1695=window.__ashCityNative1696;
+window.__ashCityNative1694=window.__ashCityNative1696;
 })();
