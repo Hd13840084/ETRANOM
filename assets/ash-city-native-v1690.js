@@ -1,4 +1,6 @@
-/* v1689 Ash City built from scratch exactly like Eron's reference
+/* v1690 Ash City live-fault root fix (v1689 live check: badge
+   v1688, FPS 5, opaque rectangle pieces, hero walked on river).
+   v1689 Ash City built from scratch exactly like Eron's reference
    photo: every building/door/roof, round stone wall with purple
    turrets, four open gates in the wall with own cobbled roads,
    central crystal fountain, river+waterfalls+small bridge, grass,
@@ -36,7 +38,7 @@ const BIDS=Object.keys(BLD);
 for(const id of BIDS)img('exact-'+id+'.webp');
 for(let i=0;i<8;i++)img('exact-wall'+i+'.webp');
 for(const p of['fountain','gate_n','gate_s','gate_w','gate_e','bridge','turret',
- 'tree_purple','tree_green','bush','lamp','bench','barrel','cart','rock'])
+ 'tree_purple','tree_green','bush','lamp','rock'])
  img('exact-'+p+'.webp');
 ['ground-day.webp','ground-night.webp','light_sharp.png','door_glow.png',
  'sprite-smoke.png','sprite-spark.png','sheet-butterfly-8f.png',
@@ -82,7 +84,10 @@ solidAt=function(x0,y0){
    return true}}
  const fx=(px-960)/150,fy=(py-655)/105;
  if(fx*fx+fy*fy<1)return true;
- const onBridge=Math.hypot(px-1330,py-720)<105||Math.abs(py-590)<52;
+ const onBridge=((px-1330)/88)**2+((py-718)/46)**2<1||
+  (px>1248&&px<1442&&Math.abs(py-590)<40); /* v1690 bridge deck +
+  east culvert road only; blanket |py-590| band let hero walk the
+  whole river row */
  if(!onBridge)for(let i=0;i<RIVER.length-1;i++)
   if(segDist(px,py,RIVER[i],RIVER[i+1])<44)return true;
  for(const n of placeNpcs()){const dx=x0-n.x,dy=y0-n.y;
@@ -113,18 +118,38 @@ for(let i=0;i<1200&&NATURE.length<170;i++){
 const LAMPS=[[660,575],[760,540],[1240,555],[1300,655],[1030,815],[900,835],
  [700,655],[560,635],[1480,775],[1560,875],[1230,995],[1050,655],[820,655],
  [1450,445],[760,445],[860,470],[1080,470],[700,760],[1220,760]];
-const PROPS_AT=[];
-for(const id of BIDS){const d=BLD[id];
- PROPS_AT.push({kind:'bench',x:d.door[0]-105,y:d.base+42,w:62});
- PROPS_AT.push({kind:'barrel',x:d.c+d.hw+18,y:d.base+22,w:34})}
-PROPS_AT.push({kind:'cart',x:1230,y:945,w:95},{kind:'cart',x:820,y:1120,w:95});
+const PROPS_AT=[]; /* v1690 bench/barrel/cart crops were wrong pieces
+ (lamp base / market-stall corner, opaque rectangles at every door);
+ removed until real separate props are extracted */
+/* v1690 FPS root: every wall sector/gate/building/tree was resampled
+ from its full webp every frame, unculled. Pieces are prescaled once
+ per size bucket and blitted; off-view pieces are skipped; a piece
+ hiding the hero fades so body+label never split. */
+const _scaled1690=new Map();let _view1690=null;
+function scaled1690(name,im,dw,dh){
+ const bw=Math.max(8,Math.round(dw/16)*16),bh=Math.max(8,Math.round(dh/16)*16);
+ const key=name+'|'+bw+'x'+bh;let c=_scaled1690.get(key);
+ if(!c){c=document.createElement('canvas');c.width=bw;c.height=bh;
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  g.imageSmoothingQuality='high';g.drawImage(im,0,0,bw,bh);
+  if(_scaled1690.size>220)_scaled1690.clear();
+  _scaled1690.set(key,c)}
+ return c}
+function blit1690(name,im,dx,dy,dw,dh,depthY){
+ if(_view1690&&(dx+dw<_view1690[0]||dx>_view1690[1]||
+  dy+dh<_view1690[2]||dy>_view1690[3]))return;
+ const fade=hero&&depthY>hero.y+12&&hero.x>dx&&hero.x<dx+dw&&
+  hero.y>dy&&hero.y<dy+dh; /* only when piece base is in front */
+ if(fade){x.save();x.globalAlpha=0.45}
+ x.drawImage(scaled1690(name,im,dw,dh),dx,dy,dw,dh);
+ if(fade)x.restore()}
 function drawBox(name,box){
  const im=img(name);if(!im.complete||!im.naturalWidth)return;
- x.drawImage(im,X(box[0]),X(box[1]),X(box[2]-box[0]),X(box[3]-box[1]))}
+ blit1690(name,im,X(box[0]),X(box[1]),X(box[2]-box[0]),X(box[3]-box[1]),X(box[3]))}
 function drawPiece(name,cx,baseY,w){
  const im=img(name);if(!im.complete||!im.naturalWidth)return;
  const h=w*im.naturalHeight/im.naturalWidth;
- x.drawImage(im,X(cx-w/2),X(baseY)-h,X(w),h)}
+ blit1690(name,im,X(cx-w/2),X(baseY)-h,X(w),h,X(baseY))}
 /* audio kept from healthy city stage */
 const AU={};let auStarted=false;
 function au(name,loop,vol){if(!AU[name]){const a=new Audio('assets/ash-city/audio/'+name);
@@ -156,6 +181,8 @@ drawCity=function(cam){
  else{x.fillStyle='#3a5a34';
   x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH)}
  const vy0=cam.y-cam.viewH/2-380,vy1=cam.y+cam.viewH/2+260;
+ _view1690=[cam.x-cam.viewW/2-60,cam.x+cam.viewW/2+60,
+  cam.y-cam.viewH/2-60,cam.y+cam.viewH/2+60];
  const vx0=cam.x-cam.viewW/2-380,vx1=cam.x+cam.viewW/2+380;
  ents.length=0;dyn.length=0;
  const push=(depth,fn)=>ents.push({depth,fn});
@@ -293,7 +320,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt,W/2,20);x.restore();
 };
-window.__ashCityNative1689={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1690={name:'Ash City',fa:'شهر خاکستر',native:true,
  exactReference:true,buildings:11,world:[2560,1920],gatesInWall:true,
  gateRoads:true,smallBridge:true,pieces:Object.keys(imgs).length};
 })();
