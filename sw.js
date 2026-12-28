@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1680';
+const CACHE='etranom-assets-v1681';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -32,9 +32,8 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('preload-manifest'))return; /* v1657 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
   if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
-  if(u.pathname.endsWith('/assets/godot-city-entry-v1569.js')||u.pathname.endsWith('/godot-city/index.html')||u.pathname.endsWith('/godot-city/index.wasm')||u.pathname.endsWith('/godot-city/index.pck'))return; /* v1665 whole content first, bundle body read to done into HTTP cache; wasm/pck bypass SW stored copy: /* v1662 wasm/pck bypass SW stored copy: blob/SW serving killed wasm code cache and engine recompiled 23.6MB every entry, never ready */ /* v1660 CITY-LOAD-STUCK 92%: whole content is downloaded+stored FIRST, so city subresources (index.js/wasm/pck/png/worklets) must be served from that stored copy below; bypassing godot-city forced a fresh 34MB network download every entry that stalled black at 92%. Only the city document + entry script stay direct. */
-  if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
-  if((u.pathname.includes('/assets/')||u.pathname.includes('/godot-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
+    if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
+  if((u.pathname.includes('/assets/')||u.pathname.includes('/assets/ash-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
     /* v1588 serve the one-time stored game from the phone; exact versioned
        key first, plain stored copy only for unversioned requests so a
        changed module is never served stale before the fresh download. */
@@ -47,7 +46,7 @@ self.addEventListener('fetch',e=>{
           const mr=await c.match('etranom-content-map-v1');
           self.__map1590=mr?await mr.json().catch(()=>null):null;
           self.__mapAt1590=now}
-        const rel1660=u.pathname.replace(/^.*?(\/(?:assets|godot-city)\/)/,'$1');const hk=self.__map1590&&((u.search.includes('v=')&&(self.__map1590[u.pathname+u.search]||self.__map1590[rel1660+u.search]))||self.__map1590[rel1660]||self.__map1590[u.pathname]); /* v1660 stored-copy lookup also under project subpath; exact hash key only, never stale */ /* v1654 BOOT-ASSET-CHECK: six hero images requested with old ?v= stamps missed the stored copy (manifest key is plain path) and were reported missing; image content is hash-keyed, plain stored copy is exact. Versioned JS still never falls back. */
+        const rel1660=u.pathname.replace(/^.*?(\/(?:assets)\/)/,'$1');const hk=self.__map1590&&((u.search.includes('v=')&&(self.__map1590[u.pathname+u.search]||self.__map1590[rel1660+u.search]))||self.__map1590[rel1660]||self.__map1590[u.pathname]); /* v1660 stored-copy lookup also under project subpath; exact hash key only, never stale */ /* v1654 BOOT-ASSET-CHECK: six hero images requested with old ?v= stamps missed the stored copy (manifest key is plain path) and were reported missing; image content is hash-keyed, plain stored copy is exact. Versioned JS still never falls back. */
         if(hk)hit=await c.match(hk);
       }catch(_){}
       if(!hit)hit=await c.match(e.request);
