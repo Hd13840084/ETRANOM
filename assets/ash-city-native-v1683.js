@@ -1,4 +1,4 @@
-/* v1682 Ash City (شهر خاکستر) — the same Ash City, separated from the
+/* v1683 Ash City (شهر خاکستر) — the same Ash City, separated from the
    separate engine/frame and fully combined into the main game. No iframe,
    no engine bundle, no ready/painted gate: the city pieces live in
    assets/ash-city/ and are drawn by the main game's own canvas, depth
@@ -186,7 +186,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1682={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1683={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
