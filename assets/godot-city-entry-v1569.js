@@ -35,7 +35,7 @@
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
     soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.src='/godot-city/?v=1610'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
+    frame.src='/godot-city/?v=1611'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -96,7 +96,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1610'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1611'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -225,9 +225,9 @@
   }
   tick();
   setInterval(function(){tick();wire1594();
-    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1609 HUD/minimap refresh 0.25Hz in city */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
+    if(document.body.classList.contains('godotCity1569')&&++hudTick1594%16===0) /* v1611 HUD/minimap 0.25Hz, button layout audit 0.05Hz: forced layout reads no longer fight city FPS; buttons self-heal on resize */{ /* v1605 HUD DOM refresh 0.5Hz in city: hud/updateBar/button layout reads every 1s fought software compositing; values still exact, buttons self-heal */
       try{if(typeof hud==='function')hud()}catch(e){}
-      try{if(typeof updateBar1255==='function')updateBar1255();var _sk=[...document.querySelectorAll('#rtSkills button')].filter(function(b){var r=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});window.__cityButtons1603=_sk.length;window.__cityButtonSlots1603=_sk.map(function(b){return b.dataset.slot})}catch(e){}
+      try{if(typeof updateBar1255==='function')updateBar1255();if(hudTick1594%80!==0)throw 0;var _sk=[...document.querySelectorAll('#rtSkills button')].filter(function(b){var r=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});window.__cityButtons1603=_sk.length;window.__cityButtonSlots1603=_sk.map(function(b){return b.dataset.slot})}catch(e){}
       /* v1598: the previous game's frame loop sleeps under the city,
          so its minimap and interact label froze at entry values.
          Refresh both here at 1Hz, cheap and exact. */
@@ -267,7 +267,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1610';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1611';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}

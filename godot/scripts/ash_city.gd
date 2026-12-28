@@ -1,4 +1,17 @@
 extends Node2D
+
+class Identity1611 extends Node2D:
+	var pieces: Array = [] # v1611 every sign/banner/crest piece separate data, one draw per building
+	func _draw() -> void:
+		for piece in pieces:
+			if piece[1] == "poly":
+				draw_colored_polygon(piece[2], piece[3])
+			elif piece[1] == "line":
+				draw_polyline(piece[2], piece[3], piece[4], true)
+			elif piece[1] == "icon":
+				var tex: Texture2D = piece[2]
+				var size := tex.get_size() * float(piece[4])
+				draw_texture_rect(tex, Rect2(piece[3] - size / 2.0, size), false, piece[5])
 ## ETRANOM Ash City — local Godot build, NOT uploaded until Eron orders it.
 ## The reference city is decomposed into shaped layers: one exact ground
 ## layer (purple meadow, flowers, gardens, fine cobble, curved river,
@@ -26,6 +39,13 @@ var CANOPY1597 := preload("res://assets/living1597/canopy.png")
 var living_sway: Array = []
 var entity_rects: Array = [] # v1598 exact building/gate/wall rects, grass never on them
 var sway_phase := 0
+var batches1611: Array = []
+var person_roots1611: Array = []
+var person_shadow_mm1611: MultiMesh
+var person_ring_mm1611: MultiMesh
+var identity_rects1611: Array = []
+var identity_banners1611: Array = []
+var identity_icons1611: Array = []
 var fps_report_acc := 0.0
 var fps_worst_delta := 0.0
 var PHOTO_ATLAS := preload("res://assets/photo_lights_city.webp")
@@ -203,8 +223,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 		pts.append(Vector2(cos(a) * 44.0, sin(a) * 15.0))
 	shadow.polygon = pts
 	shadow.color = Color(0, 0, 0, 0.52)
-	shadow.position = Vector2(0, 4)
-	root.add_child(shadow)
+	shadow.position = Vector2(0, 4) # v1611 batched ellipse instance, same shadow
 	var ring := Polygon2D.new()
 	var rpts := PackedVector2Array()
 	for i in range(28):
@@ -212,8 +231,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 		rpts.append(Vector2(cos(a2) * 52.0, sin(a2) * 18.0))
 	ring.polygon = rpts
 	ring.color = Color(1, 0.85, 0.45, 0.38)
-	ring.position = Vector2(0, 5)
-	root.add_child(ring)
+	ring.position = Vector2(0, 5) # v1611 batched ellipse instance, same ring
 	var sp := Sprite2D.new()
 	sp.texture = load("res://assets/sprites1583/" + sprite + ".png")
 	var s := height / float(sp.texture.get_height())
@@ -238,6 +256,7 @@ func _person(sprite: String, pos: Vector2, height: float) -> Node2D:
 	root.set_meta("base_height", height)
 	root.set_meta("base_scale", s)
 	person_sprites.append(sp)
+	person_roots1611.append(root)
 	add_child(root)
 	return root
 
@@ -384,6 +403,7 @@ func _ready() -> void:
 	_build_identity()
 	_build_night()
 	_build_hud()
+	_build_batches1611()
 	if OS.has_feature("web"): # v1610 previous-game HUD owns these; hide duplicates once, no per-tick property writes
 		joy_base.visible = false
 		joy_knob.visible = false
@@ -411,6 +431,254 @@ func _ready() -> void:
 		print("SHOT saved ", img.get_size())
 		get_tree().quit()
 
+
+func _batch1611(tex: Texture2D, sprites: Array, z: int, atlas_shader: bool = false, normal_atlas: bool = false) -> void:
+	if sprites.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_colors = true
+	if atlas_shader:
+		mm.use_custom_data = true
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	mm.mesh = quad
+	mm.instance_count = sprites.size()
+	var mmi := MultiMeshInstance2D.new()
+	mmi.multimesh = mm
+	mmi.texture = tex
+	mmi.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if atlas_shader else CanvasItem.TEXTURE_FILTER_NEAREST
+	mmi.z_index = z
+	mmi.z_as_relative = false
+	mm.custom_aabb = AABB(Vector3(-600, -600, 0), Vector3(W + 1200, H + 1200, 1))
+	if atlas_shader:
+		var sh := Shader.new()
+		if normal_atlas:
+			sh.code = "shader_type canvas_item;\nuniform sampler2D tex1611 : source_color;\nvarying vec2 uv1611;\nvoid vertex() { uv1611 = INSTANCE_CUSTOM.xy + UV * INSTANCE_CUSTOM.zw; }\nvoid fragment() { vec4 c1611 = texture(tex1611, uv1611); COLOR = vec4(c1611.rgb * COLOR.rgb / max(COLOR.a, 0.001), c1611.a * COLOR.a); }\n"
+		else:
+			sh.code = "shader_type canvas_item;\nrender_mode blend_add;\nuniform sampler2D tex1611 : source_color;\nvarying vec2 uv1611;\nvoid vertex() { uv1611 = INSTANCE_CUSTOM.xy + UV * INSTANCE_CUSTOM.zw; }\nvoid fragment() { vec4 c1611 = texture(tex1611, uv1611); COLOR = vec4(c1611.rgb * COLOR.rgb * 1.18, c1611.a); }\n" # 1.18 measured instance-alpha compensation, exact photo lights
+		var mat := ShaderMaterial.new()
+		mat.shader = sh
+		mat.set_shader_parameter("tex1611", tex)
+		mmi.material = mat
+	add_child(mmi)
+	for sp in sprites:
+		if sp.get_parent():
+			sp.get_parent().remove_child(sp)
+	var entry := [mm, sprites, atlas_shader]
+	batches1611.append(entry)
+	_sync_batch1611(entry)
+
+func _sync_batch1611(entry: Array) -> void:
+	var mm: MultiMesh = entry[0]
+	var sprites: Array = entry[1]
+	var atlas_shader: bool = entry[2]
+	for i in sprites.size():
+		var sp: Sprite2D = sprites[i]
+		if not sp.visible or sp.modulate.a <= 0.001:
+			mm.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(-9999, -9999)))
+			continue
+		var drawn := sp.texture.get_size()
+		var uv_off := Vector2.ZERO
+		var uv_scale := Vector2.ONE
+		if sp.texture is AtlasTexture:
+			var at := sp.texture as AtlasTexture
+			drawn = at.region.size
+			var atlas_size := at.atlas.get_size()
+			uv_off = at.region.position / atlas_size
+			uv_scale = at.region.size / atlas_size
+		var sc := sp.scale
+		if sp.flip_h:
+			sc.x = -absf(sc.x)
+		if sp.flip_v:
+			sc.y = -absf(sc.y)
+		var rot := Transform2D(sp.rotation, Vector2.ZERO)
+		var basis := Transform2D(rot.x * sc.x * drawn.x, rot.y * sc.y * drawn.y, Vector2.ZERO)
+		var origin := sp.position + rot * (sp.offset * sc)
+		mm.set_instance_transform_2d(i, Transform2D(basis.x, basis.y, origin))
+		mm.set_instance_color(i, sp.modulate)
+		if atlas_shader:
+			mm.set_instance_custom_data(i, Color(uv_off.x, uv_off.y, uv_scale.x, uv_scale.y))
+
+func _sync_batches1611() -> void:
+	for entry in batches1611:
+		_sync_batch1611(entry)
+
+
+func _static_batch1611(mesh: Mesh, instances: Array, z: int) -> void:
+	if instances.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_2D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = instances.size()
+	mm.custom_aabb = AABB(Vector3(-600, -600, 0), Vector3(W + 1200, H + 1200, 1))
+	var mmi := MultiMeshInstance2D.new()
+	mmi.multimesh = mm
+	mmi.z_index = z
+	mmi.z_as_relative = false
+	add_child(mmi)
+	for i in instances.size():
+		mm.set_instance_transform_2d(i, instances[i][0])
+		mm.set_instance_color(i, instances[i][1])
+
+func _build_identity_batches1611() -> void:
+	# v1611 identity pieces were 24 of 118 draws. Same post/arm/board/
+	# rim/banners/stripes/icons/crests, now four shared draws total.
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var rect_instances: Array = []
+	for item in identity_rects1611:
+		var r: Rect2 = item[0]
+		rect_instances.append([Transform2D(Vector2(r.size.x, 0), Vector2(0, r.size.y), r.get_center()), item[1]])
+	_static_batch1611(quad, rect_instances, 1800)
+	var banner_mesh := ArrayMesh.new()
+	var bverts := PackedVector2Array([Vector2.ZERO, Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.296), Vector2(0, 0.5), Vector2(-0.5, 0.296)])
+	var bindices := PackedInt32Array()
+	for i in range(5):
+		bindices.append_array([0, 1 + i, 1 + (i + 1) % 5])
+	var barrays := []
+	barrays.resize(Mesh.ARRAY_MAX)
+	barrays[Mesh.ARRAY_VERTEX] = bverts
+	barrays[Mesh.ARRAY_INDEX] = bindices
+	banner_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, barrays)
+	var banner_instances: Array = []
+	for item in identity_banners1611:
+		banner_instances.append([Transform2D(Vector2(34, 0), Vector2(0, 98), item[0]), item[1]])
+	_static_batch1611(banner_mesh, banner_instances, 1790)
+	# One runtime icon atlas; every building icon stays its own instance.
+	var atlas_w := 0
+	var atlas_h := 0
+	var images: Array = []
+	for item in identity_icons1611:
+		var img: Image = (item[0] as Texture2D).get_image()
+		images.append(img)
+		atlas_w += img.get_width()
+		atlas_h = maxi(atlas_h, img.get_height())
+	var atlas_img := Image.create(atlas_w, atlas_h, false, Image.FORMAT_RGBA8)
+	var icon_sprites: Array = []
+	var ox := 0
+	for i in identity_icons1611.size():
+		var item: Array = identity_icons1611[i]
+		var img: Image = images[i]
+		atlas_img.blit_rect(img, Rect2i(0, 0, img.get_width(), img.get_height()), Vector2i(ox, 0))
+		var at := AtlasTexture.new()
+		at.region = Rect2(ox, 0, img.get_width(), img.get_height())
+		var sp := Sprite2D.new()
+		sp.texture = at
+		sp.position = item[1]
+		sp.scale = Vector2.ONE * float(item[2])
+		sp.modulate = item[3]
+		sp.visible = true
+		icon_sprites.append(sp)
+		ox += img.get_width()
+	var atlas_tex := ImageTexture.create_from_image(atlas_img)
+	for sp in icon_sprites:
+		(sp.texture as AtlasTexture).atlas = atlas_tex
+	_batch1611(atlas_tex, icon_sprites, 1810, true, true)
+
+func _build_batches1611() -> void:
+	# v1611 measured live composite: native city was 128 draws / 3220
+	# primitives and web FPS stayed 8-12 even at the tiny render floor,
+	# so per-sprite draw/state cost, not fill or detail, is the root.
+	# Every living tuft, glow, petal, smoke, bird, butterfly, leaf,
+	# ripple and photo night light stays a separate instance with its
+	# own place, scale, rotation, colour, phase and visibility; only
+	# the draw is shared per texture (night atlas via instance UV).
+	_build_identity_batches1611()
+	var glow_sprites: Array = []
+	glow_sprites.append_array(glows)
+	glow_sprites.append_array(crystal_glows)
+	for item in sparkles:
+		glow_sprites.append(item[0])
+	for item in spray:
+		glow_sprites.append(item[0])
+	_batch1611(GLOW, glow_sprites, 3250)
+	var petal_sprites: Array = []
+	for item in petals:
+		petal_sprites.append(item[0])
+	_batch1611(PETAL, petal_sprites, 3100)
+	var smoke_sprites: Array = []
+	for item in smokes:
+		smoke_sprites.append(item[0])
+	_batch1611(SMOKE, smoke_sprites, 3300)
+	var bird_sprites: Array = []
+	for item in birds:
+		bird_sprites.append(item[0])
+	_batch1611(BIRD, bird_sprites, 3400)
+	var butterfly_sprites: Array = []
+	for item in butterflies:
+		butterfly_sprites.append(item[0])
+	_batch1611(BUTTERFLY, butterfly_sprites, 3350)
+	var leaf_sprites: Array = []
+	for item in leaves:
+		leaf_sprites.append(item[0])
+	_batch1611(LEAF, leaf_sprites, 3320)
+	var ripple_sprites: Array = []
+	for item in ripples:
+		ripple_sprites.append(item[0])
+	_batch1611(RIPPLE, ripple_sprites, 3150)
+	# Grass/flower depth bands: same 240 tufts and gust, 8 draws.
+	for band in range(4):
+		for tex in [GRASS1597, FLOWER1597]:
+			var band_sprites: Array = []
+			for item in living_sway:
+				var g: Sprite2D = item[0]
+				if g.texture == tex and clampi(int(g.position.y / 576.0), 0, 3) == band:
+					band_sprites.append(g)
+			_batch1611(tex, band_sprites, 1200 + band * 512)
+	var night_sprites: Array = []
+	for item in night_lights:
+		night_sprites.append(item[0])
+	_batch1611(PHOTO_ATLAS, night_sprites, 2350, true)
+	# Person contact shadow + gold ring: same ellipses, two draws total.
+	var ellipse := ArrayMesh.new()
+	var verts := PackedVector2Array([Vector2.ZERO])
+	var indices := PackedInt32Array()
+	for i in range(24):
+		var a := i * TAU / 24.0
+		verts.append(Vector2(cos(a), sin(a)))
+	for i in range(24):
+		indices.append_array([0, 1 + i, 1 + (i + 1) % 24])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = indices
+	ellipse.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	for pair in [[1450, Color(0, 0, 0, 0.52)], [1451, Color(1, 0.85, 0.45, 0.38)]]:
+		var pmm := MultiMesh.new()
+		pmm.transform_format = MultiMesh.TRANSFORM_2D
+		pmm.use_colors = true
+		pmm.mesh = ellipse
+		pmm.instance_count = person_roots1611.size()
+		pmm.custom_aabb = AABB(Vector3(-600, -600, 0), Vector3(W + 1200, H + 1200, 1))
+		var pmmi := MultiMeshInstance2D.new()
+		pmmi.multimesh = pmm
+		pmmi.z_index = int(pair[0])
+		pmmi.z_as_relative = false
+		add_child(pmmi)
+		for i in person_roots1611.size():
+			pmm.set_instance_color(i, pair[1])
+		if int(pair[0]) == 1450:
+			person_shadow_mm1611 = pmm
+		else:
+			person_ring_mm1611 = pmm
+	_sync_person1611()
+
+func _sync_person1611() -> void:
+	if person_shadow_mm1611 == null:
+		return
+	for i in person_roots1611.size():
+		var root: Node2D = person_roots1611[i]
+		if not root.visible:
+			person_shadow_mm1611.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(-9999, -9999)))
+			person_ring_mm1611.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(-9999, -9999)))
+			continue
+		var shadow: Polygon2D = root.get_meta("shadow")
+		person_shadow_mm1611.set_instance_transform_2d(i, Transform2D(Vector2(44.0 * shadow.scale.x, 0), Vector2(0, 15.0 * shadow.scale.y), root.position + Vector2(0, 4)))
+		person_ring_mm1611.set_instance_transform_2d(i, Transform2D(Vector2(52, 0), Vector2(0, 18), root.position + Vector2(0, 5)))
+
 func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, tint: Color) -> Sprite2D:
 	var g := Sprite2D.new()
 	g.texture = tex
@@ -420,7 +688,9 @@ func _ambient_sprite(tex: Texture2D, pos: Vector2, scale_value: float, z: int, t
 	g.modulate = tint
 	g.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST # v1610 living sprites nearest: measured cheaper, same entities/detail
 	g.visible = false
-	add_child(g)
+	# v1611 not added as its own draw: _build_batches1611 draws every
+	# ambient entity as one MultiMesh instance with its own transform,
+	# colour, phase and visibility. Same entity, far fewer draw calls.
 	return g
 
 
@@ -442,40 +712,39 @@ func _build_identity() -> void:
 	for i in BUILDINGS.size():
 		var door: Vector2 = BUILDINGS[i][4]
 		var theme: Color = THEME_COLORS[i]
-		var id_root := Node2D.new() # v1610 one cull check per building; every sign/banner/crest piece stays a separate child entity
-		id_root.z_as_relative = false
-		add_child(id_root)
-		cullables.append([id_root, Rect2(door + Vector2(-180, -280), Vector2(360, 300))])
 		var dark := Color(theme.r * 0.45, theme.g * 0.45, theme.b * 0.55, 0.95)
 		# hanging sign post beside the door
 		var post := Polygon2D.new()
 		post.polygon = PackedVector2Array([door + Vector2(96, -150), door + Vector2(104, -150), door + Vector2(104, 4), door + Vector2(96, 4)])
 		post.color = Color(0.24, 0.15, 0.10, 1)
 		post.z_index = int(door.y) + 40
-		id_root.add_child(post)
+		identity_rects1611.append([Rect2(door + Vector2(96, -150), Vector2(8, 154)), post.color])
 		var arm := Polygon2D.new()
 		arm.polygon = PackedVector2Array([door + Vector2(58, -150), door + Vector2(104, -150), door + Vector2(104, -142), door + Vector2(58, -142)])
 		arm.color = Color(0.24, 0.15, 0.10, 1)
 		arm.z_index = int(door.y) + 41
-		id_root.add_child(arm)
+		identity_rects1611.append([Rect2(door + Vector2(58, -150), Vector2(46, 8)), arm.color])
 		var board := Polygon2D.new()
 		board.polygon = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92)])
 		board.color = Color(0.13, 0.09, 0.17, 0.94)
 		board.z_index = int(door.y) + 42
-		id_root.add_child(board)
+		identity_rects1611.append([Rect2(door + Vector2(38, -140), Vector2(54, 48)), board.color])
 		var rim := Line2D.new()
 		rim.points = PackedVector2Array([door + Vector2(38, -140), door + Vector2(92, -140), door + Vector2(92, -92), door + Vector2(38, -92), door + Vector2(38, -140)])
 		rim.width = 3.0
 		rim.default_color = theme
 		rim.z_index = int(door.y) + 43
-		id_root.add_child(rim)
+		identity_rects1611.append([Rect2(door + Vector2(38, -141.5), Vector2(54, 3)), rim.default_color])
+		identity_rects1611.append([Rect2(door + Vector2(38, -93.5), Vector2(54, 3)), rim.default_color])
+		identity_rects1611.append([Rect2(door + Vector2(36.5, -140), Vector2(3, 48)), rim.default_color])
+		identity_rects1611.append([Rect2(door + Vector2(90.5, -140), Vector2(3, 48)), rim.default_color])
 		var icon := Sprite2D.new()
 		icon.texture = load("res://assets/city1596/" + BUILDING_IDS[i] + ".png")
 		icon.scale = Vector2.ONE * 0.34
 		icon.position = door + Vector2(65, -116)
 		icon.z_index = int(door.y) + 44
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		id_root.add_child(icon)
+		identity_icons1611.append([icon.texture, icon.position, 0.34, Color.WHITE])
 		# facade banner pair in the building identity colour
 		for side in [-1.0, 1.0]:
 			var banner := Polygon2D.new()
@@ -483,19 +752,19 @@ func _build_identity() -> void:
 			banner.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 118), Vector2(bx, door.y - 98), Vector2(bx - 17, door.y - 118)])
 			banner.color = dark
 			banner.z_index = int(door.y) + 30
-			id_root.add_child(banner)
+			identity_banners1611.append([Vector2(bx, door.y - 147), banner.color])
 			var stripe := Polygon2D.new()
 			stripe.polygon = PackedVector2Array([Vector2(bx - 17, door.y - 196), Vector2(bx + 17, door.y - 196), Vector2(bx + 17, door.y - 182), Vector2(bx - 17, door.y - 182)])
 			stripe.color = theme
 			stripe.z_index = int(door.y) + 31
-			id_root.add_child(stripe)
+			identity_rects1611.append([Rect2(Vector2(bx - 17, door.y - 196), Vector2(34, 14)), stripe.color])
 			var bicon := Sprite2D.new()
 			bicon.texture = icon.texture
 			bicon.scale = Vector2.ONE * 0.20
 			bicon.position = Vector2(bx, door.y - 148)
 			bicon.z_index = int(door.y) + 32
 			bicon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			id_root.add_child(bicon)
+			identity_icons1611.append([bicon.texture, bicon.position, 0.20, Color.WHITE])
 		# roof crest: identity icon high on the facade, softly glowing
 		var crest := Sprite2D.new()
 		crest.texture = icon.texture
@@ -504,7 +773,7 @@ func _build_identity() -> void:
 		crest.z_index = int(door.y) + 35
 		crest.modulate = Color(1, 1, 1, 0.96)
 		crest.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		id_root.add_child(crest)
+		identity_icons1611.append([crest.texture, crest.position, 0.46, crest.modulate])
 		var crest_glow := Sprite2D.new()
 		crest_glow.texture = GLOW
 		crest_glow.position = crest.position
@@ -726,7 +995,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1610"
+	fps_label.text = "فریم -- - نسخه 1611"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -950,6 +1219,7 @@ func _collide(feet: Vector2) -> Vector2:
 	return feet
 
 func _process(delta: float) -> void:
+	_sync_person1611()
 	time += delta
 	# v1594 DOM interact/attack buttons drive the city hero directly.
 	flag_timer += delta
@@ -1273,6 +1543,8 @@ func _process(delta: float) -> void:
 				moon_core.modulate.a = nf * 0.95
 				moon_glow.visible = nf > 0.02
 				moon_core.visible = nf > 0.02
+	if ambient_acc == 0.0:
+		_sync_batches1611() # v1611 instances follow the 10Hz living tick
 	# Ready repeats until the parent acknowledges it, then stops forever;
 	# a late parent listener still cannot miss it permanently.
 	if not ready_acked:
@@ -1305,7 +1577,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1610" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1611" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)

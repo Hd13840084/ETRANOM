@@ -27,7 +27,7 @@
        furniture entity, shadow, light pool and sway unchanged. */
     const ents=sorted1610[curB.id]||(sorted1610[curB.id]=
       DATA[curB.id].slice().sort((a,b)=>(a[5]+a[7])-(b[5]+b[7])));
-    const vis1610=[];
+    const vis1610=window.__vis1611||(window.__vis1611=[]);vis1610.length=0; /* v1611 reused, no per-frame allocation */
     for(let i=0;i<ents.length;i++){
       const e=ents[i],base=e[5]+e[7];
       if(foreground?base<=hy:base>hy)continue;
@@ -63,6 +63,6 @@
     const prevHero=drawHero;
     drawHero=function(a){prevHero(a);drawEnts(true)};
   }
-  window.__interiorsLiving1610={rooms:Object.keys(DATA).length,
+  window.__interiorsLiving1611={rooms:Object.keys(DATA).length,
     entities:Object.values(DATA).reduce((a,v)=>a+v.length,0)};
 })();

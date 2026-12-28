@@ -1,4 +1,4 @@
-/* v1610 same living entities, batched canvas paths (v1606 living environment, deepened (Eron: city + 3 settlements +
+/* v1611 same living entities, allocation-free paths (v1610 batched canvas paths, batched canvas paths (v1606 living environment, deepened (Eron: city + 3 settlements +
    interiors alive, grass/trees/everything, exact and detailed).
    Settlements: seeded grass tufts ONLY on open ground (never on a
    building footprint or the centre well/fire), one shared wind gust
@@ -42,7 +42,7 @@
       const st=SETTLEMENTS[scene];
       /* v1608 same 150 tufts/flowers/gust, batched: one stroke path
          + two fill paths instead of ~500 canvas state changes/frame */
-      const bends1608=[];
+      const bends1608=window.__bends1611||(window.__bends1611=[]);bends1608.length=0;
       x.globalAlpha=.92;x.strokeStyle=night?'#2e6b4a':'#4e9a52';x.lineWidth=2.6;
       x.beginPath();
       for(const q of seedTufts(scene,st)){
@@ -106,46 +106,45 @@
        kind instead of ~110 arc/fill + save/translate/rotate per frame.
        Alpha is the kind average; every mote/leaf/steam/candle/firefly
        keeps its own place, phase, sway and size. */
-    const pos1610=q=>[cx-vw/2+((q.x+Math.sin(t*.05*q.s+q.p)*.02)%1)*vw,
-      cy-vh/2+((q.y+t*.008*q.s)%1)*vh,Math.sin(t*1.8*q.s+q.p)];
+    let px1611=0,py1611=0,sw1611=0;const pos1610=q=>{px1611=cx-vw/2+((q.x+Math.sin(t*.05*q.s+q.p)*.02)%1)*vw;py1611=cy-vh/2+((q.y+t*.008*q.s)%1)*vh;sw1611=Math.sin(t*1.8*q.s+q.p)}; /* v1611 no per-particle array allocation */
     if(interior){
       x.globalAlpha=.25;x.fillStyle='#ffe9b8';x.beginPath();
-      for(const q of parts)if(q.k===0){const[px,py]=pos1610(q);x.moveTo(px+2.2,py);x.arc(px,py,2.2,0,7)}
+      for(const q of parts)if(q.k===0){pos1610(q);const px=px1611,py=py1611;x.moveTo(px+2.2,py);x.arc(px,py,2.2,0,7)}
       x.fill();
       x.globalAlpha=.8;x.fillStyle='#5da86a';x.beginPath();
-      for(const q of parts)if(q.k===1){const[px,py,sway]=pos1610(q);
+      for(const q of parts)if(q.k===1){pos1610(q);const px=px1611,py=py1611,sway=sw1611;
         x.moveTo(px+4,py-9);x.ellipse(px,py-9,4,11,sway*.35,0,7)}
       x.fill();
       x.globalAlpha=.10;x.fillStyle='#ffffff';x.beginPath();
-      for(const q of parts)if(q.k===2){const[px,py]=pos1610(q);const ph=(t*.14*q.s+q.p)%1;
+      for(const q of parts)if(q.k===2){pos1610(q);const px=px1611,py=py1611;const ph=(t*.14*q.s+q.p)%1;
         x.moveTo(px+7+ph*13,py-ph*70);x.ellipse(px+Math.sin(t+q.p)*9,py-ph*70,7+ph*13,11+ph*17,0,0,7)}
       x.fill();
       x.globalAlpha=.10;x.fillStyle='#ffb04a';x.beginPath();
-      for(const q of parts)if(q.k===3){const[px,py]=pos1610(q);x.moveTo(px+44,py);x.arc(px,py,44,0,7)}
+      for(const q of parts)if(q.k===3){pos1610(q);const px=px1611,py=py1611;x.moveTo(px+44,py);x.arc(px,py,44,0,7)}
       x.fill();
     }else if(night){
       x.globalAlpha=.18;x.fillStyle='#d8ff9a';x.beginPath();
-      for(const q of parts)if(q.k<2){const[px,py,sway]=pos1610(q);
+      for(const q of parts)if(q.k<2){pos1610(q);const px=px1611,py=py1611,sway=sw1611;
         x.moveTo(px+sway*14+8,py+Math.cos(t*1.3+q.p)*10);
         x.arc(px+sway*14,py+Math.cos(t*1.3+q.p)*10,8,0,7)}
       x.fill();
       x.globalAlpha=.62;x.beginPath();
-      for(const q of parts)if(q.k<2){const[px,py,sway]=pos1610(q);
+      for(const q of parts)if(q.k<2){pos1610(q);const px=px1611,py=py1611,sway=sw1611;
         x.moveTo(px+sway*14+2.6,py+Math.cos(t*1.3+q.p)*10);
         x.arc(px+sway*14,py+Math.cos(t*1.3+q.p)*10,2.6,0,7)}
       x.fill();
     }else{
       x.globalAlpha=.85;x.fillStyle='#7ac74f';x.beginPath();
-      for(const q of parts)if(q.k===0){const[px,py]=pos1610(q);
+      for(const q of parts)if(q.k===0){pos1610(q);const px=px1611,py=py1611;
         const lx=px+(gust(t,px,py)-.5)*46;
         x.moveTo(lx+7,py);x.ellipse(lx,py,7,3.4,t*q.s+q.p,0,7)}
       x.fill();
       x.globalAlpha=.5;x.fillStyle='#fff3b0';x.beginPath();
-      for(const q of parts)if(q.k===1){const[px,py]=pos1610(q);x.moveTo(px+1.9,py);x.arc(px,py,1.9,0,7)}
+      for(const q of parts)if(q.k===1){pos1610(q);const px=px1611,py=py1611;x.moveTo(px+1.9,py);x.arc(px,py,1.9,0,7)}
       x.fill();
     }
     x.restore();
-    window.__livingEnv1610={scene,parts:N,night,interior:!!interior,
+    window.__livingEnv1611={scene,parts:N,night,interior:!!interior,
       tufts:(!interior&&SETTLEMENTS[scene])?seedTufts(scene,SETTLEMENTS[scene]).length:0};
   }
   if(typeof drawSettlement==='function'){
