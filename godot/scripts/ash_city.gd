@@ -149,8 +149,6 @@ var JOY_HOME := Vector2(82, 494)
 var joy_center := Vector2(82, 494)
 var ambient_acc := 0.0
 var npc_acc1610 := 0.0 # v1610 NPC/door motion 20Hz, hero every frame
-var hud_scale1612 := 1.0 # v1612 live giant clock root: HUD was designed for 1024x576 but software render cap shrinks the viewport to ~384x216, so fixed-size HUD covered a third of the screen; HUD now scales with the viewport, same screen proportion at every cap
-var person_acc1612 := 0.0 # v1612 shadow/ring buffer sync 20Hz, not every frame
 var ambient_slow1606 := 0 # v1606 glow/crystal/night arrays stay 2Hz, living motion 10Hz
 var cull_timer := 0.0
 var rng := RandomNumberGenerator.new()
@@ -434,7 +432,7 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _batch1611(tex: Texture2D, sprites: Array, z: int, atlas_shader: bool = false, normal_atlas: bool = false, kind1612: String = "") -> void:
+func _batch1611(tex: Texture2D, sprites: Array, z: int, atlas_shader: bool = false, normal_atlas: bool = false) -> void:
 	if sprites.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -467,9 +465,7 @@ func _batch1611(tex: Texture2D, sprites: Array, z: int, atlas_shader: bool = fal
 	for sp in sprites:
 		if sp.get_parent():
 			sp.get_parent().remove_child(sp)
-	var hidden1612 := PackedByteArray()
-	hidden1612.resize(sprites.size())
-	var entry := [mm, sprites, atlas_shader, kind1612, hidden1612, false]
+	var entry := [mm, sprites, atlas_shader]
 	batches1611.append(entry)
 	_sync_batch1611(entry)
 
@@ -477,15 +473,11 @@ func _sync_batch1611(entry: Array) -> void:
 	var mm: MultiMesh = entry[0]
 	var sprites: Array = entry[1]
 	var atlas_shader: bool = entry[2]
-	var hidden1612: PackedByteArray = entry[4]
 	for i in sprites.size():
 		var sp: Sprite2D = sprites[i]
 		if not sp.visible or sp.modulate.a <= 0.001:
-			if hidden1612[i] == 0: # v1612 hidden instances written once, not re-uploaded every living tick
-				hidden1612[i] = 1
-				mm.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(-9999, -9999)))
+			mm.set_instance_transform_2d(i, Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2(-9999, -9999)))
 			continue
-		hidden1612[i] = 0
 		var drawn := sp.texture.get_size()
 		var uv_off := Vector2.ZERO
 		var uv_scale := Vector2.ONE
@@ -510,14 +502,6 @@ func _sync_batch1611(entry: Array) -> void:
 
 func _sync_batches1611() -> void:
 	for entry in batches1611:
-		if entry[3] == "static":
-			continue # v1612 identity icons never move: synced once at build, no buffer re-upload
-		if entry[3] == "night" and _night_factor() <= 0.02:
-			if entry[5]:
-				continue # v1612 380 photo night lights already hidden in day: zero sync cost
-			entry[5] = true
-		elif entry[3] == "night":
-			entry[5] = false
 		_sync_batch1611(entry)
 
 
@@ -592,7 +576,7 @@ func _build_identity_batches1611() -> void:
 	var atlas_tex := ImageTexture.create_from_image(atlas_img)
 	for sp in icon_sprites:
 		(sp.texture as AtlasTexture).atlas = atlas_tex
-	_batch1611(atlas_tex, icon_sprites, 1810, true, true, "static")
+	_batch1611(atlas_tex, icon_sprites, 1810, true, true)
 
 func _build_batches1611() -> void:
 	# v1611 measured live composite: native city was 128 draws / 3220
@@ -647,7 +631,7 @@ func _build_batches1611() -> void:
 	var night_sprites: Array = []
 	for item in night_lights:
 		night_sprites.append(item[0])
-	_batch1611(PHOTO_ATLAS, night_sprites, 2350, true, false, "night")
+	_batch1611(PHOTO_ATLAS, night_sprites, 2350, true)
 	# Person contact shadow + gold ring: same ellipses, two draws total.
 	var ellipse := ArrayMesh.new()
 	var verts := PackedVector2Array([Vector2.ZERO])
@@ -1011,7 +995,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1618"
+	fps_label.text = "فریم -- - نسخه 1619"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -1024,8 +1008,6 @@ func _build_hud() -> void:
 		st.modulate = Color(1.5, 1.55, 1.9, 0.0)
 		st.visible = false
 		st.material = add_mat
-		st.set_meta("base_pos1612", st.position)
-		st.set_meta("base_scale1612", st.scale)
 		layer.add_child(st)
 		hud_stars.append([st, rng.randf() * TAU])
 	hud_moon = Sprite2D.new()
@@ -1035,8 +1017,6 @@ func _build_hud() -> void:
 	hud_moon.modulate = Color(0.8, 0.9, 1.6, 0.0)
 	hud_moon.visible = false
 	hud_moon.material = add_mat
-	hud_moon.set_meta("base_pos1612", hud_moon.position)
-	hud_moon.set_meta("base_scale1612", hud_moon.scale)
 	layer.add_child(hud_moon)
 	hud_moon_core = Sprite2D.new()
 	hud_moon_core.texture = GLOW
@@ -1045,8 +1025,6 @@ func _build_hud() -> void:
 	hud_moon_core.modulate = Color(2.0, 2.05, 2.3, 0.0)
 	hud_moon_core.visible = false
 	hud_moon_core.material = add_mat
-	hud_moon_core.set_meta("base_pos1612", hud_moon_core.position)
-	hud_moon_core.set_meta("base_scale1612", hud_moon_core.scale)
 	layer.add_child(hud_moon_core)
 	# Game clock, top centre: phase + HH:MM, always visible.
 	clock_bg = PanelContainer.new()
@@ -1064,7 +1042,7 @@ func _build_hud() -> void:
 	layer.add_child(clock_bg)
 	clock_label = Label.new()
 	clock_label.add_theme_font_override("font", FONT)
-	clock_label.add_theme_font_size_override("font_size", 16) # v1612 small clock, scaled with viewport in _layout_hud
+	clock_label.add_theme_font_size_override("font_size", 16) # v1619 small clock kept, bright v1611 city restored # v1605 live: giant clock covered fountain
 	clock_label.add_theme_color_override("font_color", Color(1, 0.95, 0.82))
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_bg.add_child(clock_label)
@@ -1106,42 +1084,22 @@ func _build_hud() -> void:
 func _layout_hud() -> void:
 	_apply_render_cap()
 	var vp := get_viewport_rect().size
-	# v1612: HUD designed at 1024x576; scale it with the capped viewport
-	# so the clock/badge/map/joystick keep the same small screen share
-	# fullscreen at every render cap (live v1611 clock covered 1/3 width).
-	hud_scale1612 = clampf(minf(vp.x / 1024.0, vp.y / 576.0), 0.24, 1.0)
-	var hs := hud_scale1612
-	JOY_HOME = Vector2(82, vp.y / hs - 82) * hs
+	JOY_HOME = Vector2(82, vp.y - 82)
 	joy_center = JOY_HOME
 	if not joy_mouse_active and not joy_touch_active:
 		joy_origin = JOY_HOME
 		if joy_base:
 			joy_base.position = JOY_HOME
-			joy_base.scale = Vector2.ONE * hs
 		if joy_knob:
 			joy_knob.position = JOY_HOME
-			joy_knob.scale = Vector2.ONE * hs
-	if fps_bg:
-		fps_bg.scale = Vector2.ONE * hs
-		fps_bg.position = Vector2(12, 10) * hs
 	if clock_bg:
-		clock_bg.scale = Vector2.ONE * hs
-		var cw := clock_bg.get_combined_minimum_size().x
-		clock_bg.position = Vector2(vp.x / 2.0 - cw * hs / 2.0, 8.0 * hs)
+		var hud_scale1612 := clampf(vp.x / 1024.0, 0.3, 1.0) # v1619 small clock only: scale clock with capped viewport, bright v1611 city otherwise exact
+		clock_bg.scale = Vector2.ONE * hud_scale1612
+		clock_bg.position = Vector2(vp.x / 2.0 - clock_bg.get_combined_minimum_size().x * hud_scale1612 / 2.0, 8.0 * hud_scale1612)
 	if interact_btn:
-		interact_btn.scale = Vector2.ONE * hs
-		interact_btn.position = vp - Vector2(150, 150) * hs
+		interact_btn.position = Vector2(vp.x - 150, vp.y - 150)
 	if mini and not bool(mini.get("expanded")):
-		mini.scale = Vector2.ONE * hs
-		mini.position = Vector2(vp.x - 174.0 * hs, 12.0 * hs)
-	for item in hud_stars:
-		var st: Sprite2D = item[0]
-		st.position = (st.get_meta("base_pos1612") as Vector2) * Vector2(vp.x / 1024.0, vp.y / 576.0)
-		st.scale = (st.get_meta("base_scale1612") as Vector2) * hs
-	for moon in [hud_moon, hud_moon_core]:
-		if moon:
-			moon.position = (moon.get_meta("base_pos1612") as Vector2) * Vector2(vp.x / 1024.0, vp.y / 576.0)
-			moon.scale = (moon.get_meta("base_scale1612") as Vector2) * hs
+		mini.position = Vector2(vp.x - 174, 12)
 	if camera and not OS.has_environment("ETRANOM_SHOT_WIDE"):
 		camera.zoom = Vector2.ONE * clampf(vp.y / 1160.0, 0.42, 1.35)
 
@@ -1263,10 +1221,7 @@ func _collide(feet: Vector2) -> Vector2:
 	return feet
 
 func _process(delta: float) -> void:
-	person_acc1612 += delta
-	if person_acc1612 >= 0.05: # v1612 shadow/ring buffers sync 20Hz with NPC tick, not every frame
-		person_acc1612 = 0.0
-		_sync_person1611()
+	_sync_person1611()
 	time += delta
 	# v1594 DOM interact/attack buttons drive the city hero directly.
 	flag_timer += delta
@@ -1318,14 +1273,7 @@ func _process(delta: float) -> void:
 		# v1605 adaptive fill cap: sustained low FPS steps rendered
 		# pixels down (same view/detail/entities), fast devices step
 		# back up to the sharp cap. Never deletes or blurs content.
-		if avg_fps < 26.0 and render_cap_px > render_cap_floor_px:
-			render_cap_px = maxf(render_cap_floor_px, render_cap_px * 0.62)
-			render_cap_target = Vector2i.ZERO
-			_apply_render_cap()
-		elif avg_fps > 55.0 and render_cap_px < 704.0 * 396.0:
-			render_cap_px = minf(704.0 * 396.0, render_cap_px * 1.30)
-			render_cap_target = Vector2i.ZERO
-			_apply_render_cap()
+		# v1619 live black root: adaptive content-scale resizes blackened the presented canvas in software WebGL (bright v1605-v1611, black v1612-v1618); render cap is fixed once at start, never resized in play. Detail/entities/living unchanged.
 		fps_report_acc = 0.0
 		fps_acc = 0.0
 		fps_frames = 0
@@ -1334,7 +1282,7 @@ func _process(delta: float) -> void:
 	if joy_vector != Vector2.ZERO and not joy_touch_active and not joy_mouse_active:
 		joy_vector = Vector2.ZERO
 	if joy_knob:
-		joy_knob.position = joy_knob.position.lerp(joy_origin + joy_vector * 34.0 * hud_scale1612, clampf(delta * 18.0, 0.0, 1.0))
+		joy_knob.position = joy_knob.position.lerp(joy_origin + joy_vector * 34.0, clampf(delta * 18.0, 0.0, 1.0))
 	var dir := joy_vector
 	if dom_joy.length() > 0.03:
 		dir = dom_joy
@@ -1624,7 +1572,7 @@ func _process(delta: float) -> void:
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
 		if not OS.has_feature("web"): # v1610 duplicate FPS/minimap hidden on web, never repainted
-			fps_label.text = "فریم %d - نسخه 1618" % Engine.get_frames_per_second()
+			fps_label.text = "فریم %d - نسخه 1619" % Engine.get_frames_per_second()
 		if mini and not OS.has_feature("web"):
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
@@ -1637,7 +1585,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.pressed and mb.position.distance_to(JOY_HOME) < 170.0 * hud_scale1612:
+			if mb.pressed and mb.position.distance_to(JOY_HOME) < 170.0:
 				joy_mouse_active = true
 				moved_since_press = 0.0
 				joy_origin = mb.position
@@ -1654,7 +1602,7 @@ func _input(event: InputEvent) -> void:
 			_set_joy(mm.position)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
-		if st.pressed and not joy_touch_active and st.position.distance_to(JOY_HOME) < 180.0 * hud_scale1612:
+		if st.pressed and not joy_touch_active and st.position.distance_to(JOY_HOME) < 180.0:
 			joy_touch_active = true
 			moved_since_press = 0.0
 			joy_touch_index = st.index
@@ -1672,10 +1620,10 @@ func _input(event: InputEvent) -> void:
 		if joy_touch_active and sd.index == joy_touch_index:
 			_set_joy(sd.position)
 	if joy_knob:
-		joy_knob.position = joy_origin + joy_vector * 34.0 * hud_scale1612
+		joy_knob.position = joy_origin + joy_vector * 34.0
 
 func _set_joy(pos: Vector2) -> void:
-	joy_vector = (pos - joy_origin) / (58.0 * hud_scale1612)
+	joy_vector = (pos - joy_origin) / 58.0
 	if joy_vector.length() > 1.0:
 		joy_vector = joy_vector.normalized()
 	if joy_vector.length() < 0.08:
