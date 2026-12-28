@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1665';
+const CACHE='etranom-assets-v1666';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -28,7 +28,7 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.mode==='navigate'){
     if(e.request.destination!=='document')return; /* v1651 live v1650 CITY-CANVAS-MISSING/LOAD-STUCK 0%: SW intercepted the city iframe navigation too and re-fetched it no-store behind 267 module + preload traffic; the iframe document/canvas never arrived in 143s. Only the top document is SW-fresh; the city frame loads direct from the browser at full priority. */
-    e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)));return}
+    e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)).catch(()=>new Response('<!doctype html><meta charset=utf-8><title>ETRANOM</title><body style="background:#1d1433;color:#ffe9b8;font:700 20px system-ui;text-align:center;padding:40px">اتصال قطع شد؛ برای تلاش دوباره صفحه را تازه کن.</body>',{status:504,headers:{'content-type':'text/html; charset=utf-8'}})));return} /* v1666 SW never rejects respondWith (ERR_FAILED root) */
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('preload-manifest'))return; /* v1657 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
   if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
@@ -56,7 +56,7 @@ self.addEventListener('fetch',e=>{
       const res=await fetch(e.request);
       if(valid1416(u,res)&&self.__map1590&&self.__map1590[u.pathname]){
         try{await c.put(self.__map1590[u.pathname],res.clone())}catch(_){}}
-      return res}).catch(()=>fetch(e.request)));
+      return res}).catch(()=>fetch(e.request).catch(()=>new Response('',{status:504,headers:{'content-type':'application/octet-stream'}})))); /* v1666 stored-copy branch always answers */
     return;
   }
   if(!u.pathname.includes('/assets/')||!(u.search.includes('v=')||u.pathname.includes('/assets/interiors/')))return;
@@ -74,7 +74,7 @@ self.addEventListener('fetch',e=>{
             caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
         }catch(_){}}
       return res;
-    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
+    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)).catch(()=>new Response('/* etranom offline 504 */',{status:504,headers:{'content-type':'application/javascript'}})))); /* v1666 main branch never undefined */
     return;
   }
   if(u.pathname.endsWith('.js')&&!u.search.includes('v=')){
@@ -82,7 +82,7 @@ self.addEventListener('fetch',e=>{
       if(valid1416(u,res)){const copy=res.clone();
         caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
       return res;
-    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));
+    }).catch(()=>caches.open(CACHE).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)).catch(()=>new Response('/* etranom offline 504 */',{status:504,headers:{'content-type':'application/javascript'}})))); /* v1666 js branch never undefined */
     return;
   }
   /* Versioned JS/images: cache-first, poison-proof. */
@@ -98,4 +98,4 @@ self.addEventListener('fetch',e=>{
         if(valid1416(u,r2))res=r2}catch(_){}
     }
     if(valid1416(u,res))c.put(e.request,res.clone());
-    return res}))});
+    return res}).catch(()=>fetch(e.request).catch(()=>new Response('',{status:504,headers:{'content-type':'application/octet-stream'}}))));}); /* v1666 versioned branch always answers */
