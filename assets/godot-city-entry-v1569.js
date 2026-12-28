@@ -35,7 +35,7 @@
     frame.id='godotCity1569';
     var soft1605=false;try{var _c1605=document.createElement('canvas'),_gl1605=_c1605.getContext('webgl2')||_c1605.getContext('webgl'),_ex1605=_gl1605&&_gl1605.getExtension('WEBGL_debug_renderer_info'),_rn1605=_ex1605?String(_gl1605.getParameter(_ex1605.UNMASKED_RENDERER_WEBGL)):'';
     soft1605=/swiftshader|llvmpipe|software|angle \(google/i.test(_rn1605);window.__softwareRenderer1605=soft1605;window.__renderer1605=_rn1605}catch(e){}
-    frame.src='/godot-city/?v=1634'+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
+    frame.src='godot-city/?v=1635' /* v1635 relative: absolute /godot-city 404s under project path /ETRANOM/ */+(soft1605?'&soft=1':'') /* v1605 measured live FPS3-8: software WebGL gets a lower initial fill cap, real GPUs keep the sharp cap */;
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f;image-rendering:pixelated';/* v1609 fullscreen always */ /* v1605 nearest upscale: bilinear full-screen upscale is costly on software compositors, pixel detail stays sharp */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -96,7 +96,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1634'+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
+          if(frame)frame.src='godot-city/?v=1635' /* v1635 relative: absolute /godot-city 404s under project path /ETRANOM/ */+(window.__softwareRenderer1605?'&soft=1':'')+'&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -237,7 +237,7 @@
       if(!diagSince1634)diagSince1634=Date.now();
       if(Date.now()-diagSince1634<12000||diagShown1634||diagChecking1634)return;
       diagChecking1634=true;
-      var urls1634=['assets/preload-manifest-v1634.json?v=1634','godot-city/?v=1634','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
+      var urls1634=['assets/preload-manifest-v1635.json?v=1635','godot-city/?v=1635','godot-city/index.js','godot-city/index.pck','godot-city/index.wasm'];
       Promise.all(urls1634.map(function(u){
         return fetch(u,{cache:'no-store',headers:{'Range':'bytes=0-63'}}).then(function(r){
           return r.text().then(function(t){return {url:u,status:r.status,type:r.headers.get('content-type')||'',head:t.slice(0,32)}})
@@ -321,7 +321,7 @@
           if(Date.now()-badgePaint1610<1000){window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};return}
           badgePaint1610=Date.now();
           badge.style.visibility='visible';
-          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1634';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1635';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now(),scale:1,render:d.render||'',win:d.win||'',soft:!!d.soft};
           /* v1609 city fullscreen always, never shrunk */
         }}catch(e){}
