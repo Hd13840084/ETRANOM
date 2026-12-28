@@ -34,7 +34,7 @@
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
     /* v1624 black-page root: parent created an extra WebGL probe context before Godot; on limited-context browsers/phones that starved the city canvas (black scene, FPS collapse). No probe context ever; Godot owns the only city WebGL context. */
-    frame.src='/godot-city/?v=1624';
+    frame.src='/godot-city/?v=1626';
     frame.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:transparent;transform:translateZ(0)';/* v1624 fullscreen always, own composite layer, no pixelated iframe */
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -104,7 +104,7 @@
         }
         shown=true;
       }else{
-        if(window.__authReady1098||window.__entered1272)ensure();
+        /* v1626 no early Godot start before whole download/store/map; preload1626 starts it from stored content */
         if(frame){setFrame1608(ready?'hidden':'preload',ready?'hidden':'visible','0','none');}document.body.classList.remove('godotCityLoading1574');
         ensureOverlay().style.display='none';
         document.body.classList.remove('godotCity1569');
@@ -269,5 +269,6 @@
       tick();
     }catch(e){}
   });
-  window.__godotCity1569={tick:tick,isReady:function(){return ready},paintedMean:function(){return paintedMean}};
+  window.__godotCityPreload1626=function(){ensure();readProgress();return new Promise(function(res){var t=Date.now();(function chk(){readProgress();if(readyAt||Date.now()-t>120000){ready=!!readyAt;res(ready)}else setTimeout(chk,100)})()})}; /* v1626 preload city from stored content before entry */
+  window.__godotCity1569={tick:tick,isReady:function(){return ready},isEngineReady:function(){return !!readyAt},paintedMean:function(){return paintedMean}};
 })();
