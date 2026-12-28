@@ -32,6 +32,6 @@
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
 
-/godot-city/*.html
+/godot-city/*
   Cache-Control: no-cache, no-store, must-revalidate
   CDN-Cache-Control: no-store
