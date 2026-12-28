@@ -1,4 +1,4 @@
-/* v1681 Ash City (شهر خاکستر) — the same Ash City, separated from the
+/* v1682 Ash City (شهر خاکستر) — the same Ash City, separated from the
    separate engine/frame and fully combined into the main game. No iframe,
    no engine bundle, no ready/painted gate: the city pieces live in
    assets/ash-city/ and are drawn by the main game's own canvas, depth
@@ -59,18 +59,19 @@ entranceX=function(b){return b&&b.door1681?b.door1681[0]:prevEntranceX(b)};
 window.entranceY=function(b){return b&&b.door1681?b.door1681[1]+14:
  (prevEntranceY?prevEntranceY(b):b.y+34)};
 window.__cityBody993=function(){return null};
+const FOOT=Object.values(DOOR).map(d=>[px(d[2]),px(d[2]+d[4]),py(d[3]),py(d[3]+d[5]),px(d[0])]);
 const prevSolid=solidAt;
 solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  if(x0<64||x0>WORLD.w-64||y0<70||y0>WORLD.h-56)return true;
- for(const b of B){const d=DOOR[b.id];if(!d)continue;
-  const fx0=px(d[2]),fx1=px(d[2]+d[4]),fy0=py(d[3]),fy1=py(d[3]+d[5]);
-  if(x0>fx0&&x0<fx1&&y0>fy0&&y0<fy1){
-   if(Math.abs(x0-px(d[0]))<46&&y0>fy1-58)return false; /* door lane open */
+ for(const f of FOOT){
+  if(x0>f[0]&&x0<f[1]&&y0>f[2]&&y0<f[3]){
+   if(Math.abs(x0-f[4])<46&&y0>f[3]-58)return false; /* door lane open */
    return true}}
- if(((x0-FOUNTAIN.x)/105)**2+((y0-(FOUNTAIN.y+40))/72)**2<1)return true;
- for(const g of GATES)if(dist(x0,y0,g.x,g.y)<40)return true;
- for(const n of placeNpcs())if(dist(x0,y0,n.x,n.y)<24)return true;
+ const fx=(x0-FOUNTAIN.x)/105,fy=(y0-(FOUNTAIN.y+40))/72;
+ if(fx*fx+fy*fy<1)return true;
+ for(const g of GATES){const dx=x0-g.x,dy=y0-g.y;if(dx*dx+dy*dy<1600)return true}
+ for(const n of placeNpcs()){const dx=x0-n.x,dy=y0-n.y;if(dx*dx+dy*dy<576)return true}
  return false};
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=FOUNTAIN.x;hero.y=FOUNTAIN.y+190}
 function hour1681(){return ((Date.now()/1000)%1800)/1800*24}
@@ -81,47 +82,75 @@ const swayPts=[];{let seed=1597;const rnd=()=>{seed=(seed*1103515245+12345)%2147
   let bad=false;for(const id in DOOR){const d=DOOR[id];
    if(gx>d[2]-30&&gx<d[2]+d[4]+30&&gy>d[3]-30&&gy<d[3]+d[5]+30)bad=true}
   if(!bad)swayPts.push([px(gx),py(gy),rnd()*6.28,i%3])}}
+/* v1682 FPS: static city pieces are pre-scaled once to their exact world
+   draw size and culled before any per-frame list is built; no closures
+   for buildings/grass, no detail removed. */
+const ENT1682=ENT.map(e=>({kind:0,name:e[0],x:px(e[1]),y:py(e[2]),depth:py(e[3]),img:img(e[0]),scaled:null,w:0,h:0}));
+const SWAY1682=swayPts.map(p=>({kind:1,x:p[0],y:p[1],depth:p[1],phase:p[2],img:img(p[3]===0?'grass':p[3]===1?'flower':'canopy'),scaled:null,w:0,h:0}));
+const LAMPS1682=LAMPS.map(l=>[px(l[0]),py(l[1])]);
+function scaled1682(r,w,h){
+ if(r.scaled)return r.scaled;
+ const im=r.img;if(!im.complete||!im.naturalWidth)return null;
+ try{const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  r.scaled=c;r.w=c.width;r.h=c.height;return c}catch(e){return im}}
+let clockMin1682=-1,clockTxt1682='',clockW1682=0;
+const STATIC1682=[...ENT1682,...SWAY1682].sort((a,b)=>a.depth-b.depth);
+const ents1682=[],dyn1682=[];
 drawCity=function(cam){
  if(typeof plateReady==='function'&&plateReady(cityPhoto))
   drawPlateView(cityPhoto,cam,WORLD.w,WORLD.h,'#241a38');
  else{x.fillStyle='#3a2a52';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH)}
  const h=hour1681(),night=nightAmt(h);
- const ents=[];
- for(const e of ENT){const im=img(e[0]);
-  ents.push({y:py(e[3]),x:px(e[1]),f:()=>{
-   if(im.complete&&im.naturalWidth>0)
-    x.drawImage(im,px(e[1]),py(e[2]),im.naturalWidth*SX,im.naturalHeight*SY)}})}
- for(const p of swayPts)ents.push({y:p[1],x:p[0],f:()=>{
-  const im=img(p[3]===0?'grass':p[3]===1?'flower':'canopy');
-  if(!im.complete||!im.naturalWidth)return;
-  const sw=Math.sin(T*1.6+p[2])*3,w=im.naturalWidth*.5,hh=im.naturalHeight*.5;
-  x.save();x.translate(p[0],p[1]);x.rotate(sw*.004);
-  x.drawImage(im,-w/2+sw,-hh,w,hh);x.restore()}});
- for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
- for(const c of CATS)if(c.scene==='city')ents.push({y:c.y,x:c.x,f:()=>drawCat(c)});
- for(const rp of remotePlayers.values())if(rp.scene==='city')
-  ents.push({y:rp.y,x:rp.x,f:()=>drawRemotePlayer(rp)});
- ents.push({y:hero.y,x:hero.x,hero:1,f:()=>{drawHeroRing();drawHero(heroAlpha)}});
- ents.push({y:(compPos?compPos.y:hero.y+16),x:hero.x,f:drawCompanion});
- ents.sort((a,b)=>(a.y-b.y)||((a.hero?1:0)-(b.hero?1:0)));
  const vy0=cam.y-cam.viewH/2-340,vy1=cam.y+cam.viewH/2+240;
  const vx0=cam.x-cam.viewW/2-340,vx1=cam.x+cam.viewW/2+340;
- for(const e of ents)if(e.y>vy0&&e.y<vy1&&e.x>vx0&&e.x<vx1)
-  window.__safeEnt1286(e);
+ ents1682.length=0;dyn1682.length=0;
+ for(const r of STATIC1682)
+  if(r.depth>vy0&&r.depth<vy1&&r.x>vx0-(r.kind===0?600:60)&&r.x<vx1)ents1682.push(r);
+ for(const n of placeNpcs())dyn1682.push({kind:2,x:n.x,depth:n.y,n});
+ for(const c of CATS)if(c.scene==='city')dyn1682.push({kind:3,x:c.x,depth:c.y,c});
+ for(const rp of remotePlayers.values())if(rp.scene==='city')
+  dyn1682.push({kind:4,x:rp.x,depth:rp.y,rp});
+ dyn1682.push({kind:5,x:hero.x,depth:hero.y});
+ dyn1682.push({kind:6,x:hero.x,depth:(compPos?compPos.y:hero.y+16)});
+ dyn1682.sort((a,b)=>(a.depth-b.depth)||((a.kind===5?1:0)-(b.kind===5?1:0)));
+ /* merge pre-sorted static city with the few dynamic bodies, no full sort */
+ {let si=0,di=0;const merged=[];
+  while(si<ents1682.length||di<dyn1682.length){
+   if(di>=dyn1682.length||(si<ents1682.length&&ents1682[si].depth<=dyn1682[di].depth))
+    merged.push(ents1682[si++]);else merged.push(dyn1682[di++])}
+  ents1682.length=0;for(const r of merged)ents1682.push(r)}
+ for(const r of ents1682){
+  if(r.kind===0){const im=r.img;
+   if(im.complete&&im.naturalWidth){
+    const w=im.naturalWidth*SX,hh=im.naturalHeight*SY;
+    x.drawImage(scaled1682(r,w,hh)||im,r.x,r.y,w,hh)}}
+  else if(r.kind===1){const im=r.img;
+   if(im.complete&&im.naturalWidth){
+    const sw=Math.sin(T*1.6+r.phase)*3,w=im.naturalWidth*.5,hh=im.naturalHeight*.5;
+    x.drawImage(scaled1682(r,w,hh)||im,r.x-w/2+sw,r.y-hh,w,hh)}}
+  else if(r.kind===2)drawNpc(r.n);
+  else if(r.kind===3)drawCat(r.c);
+  else if(r.kind===4)drawRemotePlayer(r.rp);
+  else if(r.kind===5){drawHeroRing();drawHero(heroAlpha)}
+  else drawCompanion()}
  /* living overlays: lamp light, fountain spray, petals, birds */
  const glow=img('light_sharp');
  if(glow.complete&&glow.naturalWidth){x.save();
   x.globalCompositeOperation='lighter';
-  for(const l of LAMPS){const lx=px(l[0]),ly=py(l[1]);
-   if(lx<vx0||lx>vx1||ly<vy0||ly>vy1)continue;
-   x.globalAlpha=.16+night*.5+Math.sin(T*7+lx)*.03;
-   x.drawImage(glow,lx-70,ly-70,140,140)}
+  const glowS=scaled1682({img:glow,scaled:glow.__s1682||null},140,140);
+  if(glowS)glow.__s1682=glowS;
+  for(const l of LAMPS1682){
+   if(l[0]<vx0||l[0]>vx1||l[1]<vy0||l[1]>vy1)continue;
+   x.globalAlpha=.16+night*.5+Math.sin(T*7+l[0])*.03;
+   x.drawImage(glowS||glow,l[0]-70,l[1]-70,140,140)}
   x.restore()}
- x.save();x.fillStyle='rgba(170,220,255,.8)';
+ x.save();x.fillStyle='rgba(170,220,255,.8)';x.beginPath();
  for(let i=0;i<14;i++){const q=(T*.7+i/14)%1;
-  x.beginPath();x.arc(FOUNTAIN.x+Math.sin(i*2.4)*46*q,
-   FOUNTAIN.y-30-q*54+q*q*70,2.4,0,7);x.fill()}
- x.restore();
+  const ax=FOUNTAIN.x+Math.sin(i*2.4)*46*q,ay=FOUNTAIN.y-30-q*54+q*q*70;
+  x.moveTo(ax+2.4,ay);x.arc(ax,ay,2.4,0,7)}
+ x.fill();x.restore();
  const petal=img('petal'),bird=img('bird'),bfly=img('butterfly');
  if(petal.complete&&petal.naturalWidth)for(let i=0;i<10;i++){
   const q=(T*.03+i/10)%1,ex=cam.x-cam.viewW/2+q*cam.viewW,
@@ -142,19 +171,22 @@ drawCity=function(cam){
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,true);
  if(near&&near.type==='gate')label(near.g.x,near.g.y-120,near.g.label,'#ffd75e',19,true);
- /* small Ash City clock, screen space */
+ /* small Ash City clock, screen space; text measured once per minute */
  x.save();x.setTransform(DPR,0,0,DPR,0,0);
- const hh=Math.floor(h),mm=Math.floor((h-hh)*60);
- const fa2=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
- const txt='🕐 '+fa2(hh)+':'+fa2(mm);
- x.font='800 13px Vazirmatn,Tahoma';const tw=x.measureText(txt).width+22;
+ const hh=Math.floor(h),mm=Math.floor((h-hh)*60),minKey=hh*60+mm;
+ x.font='800 13px Vazirmatn,Tahoma';
+ if(minKey!==clockMin1682){clockMin1682=minKey;
+  const fa2=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  clockTxt1682='🕐 '+fa2(hh)+':'+fa2(mm);
+  clockW1682=x.measureText(clockTxt1682).width+22}
+ const tw=clockW1682;
  x.fillStyle='rgba(20,14,38,.78)';x.beginPath();
  if(x.roundRect)x.roundRect(W/2-tw/2,8,tw,24,12);else x.rect(W/2-tw/2,8,tw,24);
  x.fill();x.strokeStyle='rgba(217,168,78,.8)';x.stroke();
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
- x.fillText(txt,W/2,20);x.restore();
+ x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1681={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1682={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
