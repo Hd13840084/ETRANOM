@@ -1,0 +1,422 @@
+/* v1698 Ash City: Eron approved the living 2.5D photo city
+   («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
+   city, whole and uncut, with 5 feathered depth layers over it for
+   camera parallax (near shifts more than far), depth-shaded hi-res
+   day/night plates (2880px, graphics up), hero/NPC occluded by the
+   photo buildings and south wall they walk behind, doors that open
+   very naturally as you approach (eased hinge swing of the photo's
+   own door leaf over a lit doorway), professional living overlays
+   (bobbing/pulsing crystals, fountain sparkles, waterfall streaks,
+   river shimmer, smithy smoke+sparks, birds, butterflies, petals,
+   leaves, lamp flicker at night, wind from opensimplex table).
+   Collision = visible bodies only: building bases (door corridor
+   open), fountain basin, river water (bridge+culvert open), wall
+   stone band (4 gate corridors open), NPC bodies. No invisible
+   walls. Duplicate drawn pieces removed (photo already contains
+   buildings/wall/gates/nature/props) -> far fewer blits, FPS up.
+   Entry/8 buttons/interact/audio kept. */
+(function(){
+'use strict';
+const K=4/3; /* photo 1920x1440 -> world 2560x1920 */
+WORLD.w=2560;WORLD.h=1920;WORLD.wall=90;
+const X=v=>v*K;
+/* photo-coord building data: center, base, door, half-width, height */
+const BLD={
+ guild:{c:472,base:517,door:[505,480],hw:150,h:300},
+ pvp:{c:760,base:385,door:[760,350],hw:125,h:290},
+ ench:{c:1160,base:490,door:[1140,470],hw:105,h:430},
+ temple:{c:1383,base:365,door:[1360,360],hw:115,h:250},
+ clinic:{c:1498,base:553,door:[1485,525],hw:105,h:240},
+ guard:{c:1665,base:797,door:[1665,800],hw:75,h:190},
+ market:{c:1325,base:996,door:[1320,975],hw:130,h:240},
+ stable:{c:569,base:1170,door:[565,1145],hw:165,h:250},
+ inn:{c:642,base:868,door:[615,870],hw:120,h:290},
+ alch:{c:428,base:777,door:[430,785],hw:95,h:240},
+ smith:{c:355,base:957,door:[360,940],hw:95,h:240}};
+const GATEP={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
+const RIVER=[[1560,300],[1490,345],[1445,395],[1395,455],[1335,525],[1315,590],[1355,655],[1385,705],[1320,765],[1235,825],[1160,875],[1125,905]];
+const LAMPS=[[660,575],[760,540],[1240,555],[1300,655],[1030,815],[900,835],[700,655],[560,635],[1480,775],[1560,875],[1230,995],[1050,655],[820,655],[1450,445],[760,445],[860,470],[1080,470],[700,760],[1220,760]];
+const WIND=[0.398,0.698,0.662,0.513,0.212,-0.236,-0.64,-0.691,-0.165,0.349,0.322,0.017,-0.279,-0.34,-0.164,0.053,-0.059,-0.452,-0.715,-0.781,-0.566,-0.173,0.159,0.153,-0.108,-0.343,-0.554,-0.607,-0.308,0.227,0.459,0.135];
+const windAt=t=>WIND[Math.floor(t*2)%32];
+const imgs={};
+function img(name){if(!imgs[name]){const im=new Image();
+ im.decoding='async';im.src='assets/ash-city/'+name;
+ if(typeof plateReady==='function')plateReady(im);imgs[name]=im}return imgs[name]}
+const BIDS=Object.keys(BLD);
+['photo-city-day.webp','light_sharp.png','sprite-smoke.png','sprite-spark.png',
+ 'sheet-butterfly-8f.png','sprite-bird.png','sprite-leaf.png','sheet-water-8f.webp',
+ 'pxd-crystal-floating-1.webp','pxd-crystal-floating-2.webp',
+ 'pxd-crystal-floating-3.webp','pxd-crystal-floating-4.webp'].forEach(img);
+for(let i=0;i<5;i++)img('photo-depth-day-'+i+'.webp');
+/* night plate+layers lazy: decode on first night frame, not at entry */
+let nightLoaded=false;
+function loadNight(){if(nightLoaded)return;nightLoaded=true;
+ img('photo-city-night.webp');
+ for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp')}
+for(const b of B){const d=BLD[b.id];if(!d)continue;
+ b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
+ b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
+ b.npcAt=[X(d.door[0]+105),X(d.door[1]+58)]}
+FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
+for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
+for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
+ n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=36}
+const _npcState1698=npcState;
+npcState=function(n){const st=_npcState1698(n);
+ if(n&&n.scene==='city'&&n.b&&BLD[n.b.id]){const d=BLD[n.b.id];
+  if(st.x>X(d.c-d.hw)-24&&st.x<X(d.c+d.hw)+24&&st.y<X(d.base+14))st.y=X(d.base+14)}
+ return st};
+for(const c of CATS)if(c.scene==='city'){c.home=[X(960),X(820)];
+ c.box=[X(800),X(1240),X(800),X(900)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
+ c.tx=c.x;c.ty=c.y}
+window.__worldProps1393=[];
+const prevEntranceX=entranceX,prevEntranceY=window.entranceY;
+entranceX=function(b){return b&&b.door1694?b.door1694[0]:prevEntranceX(b)};
+window.entranceY=function(b){return b&&b.door1694?b.door1694[1]+14:
+ (prevEntranceY?prevEntranceY(b):b.y+34)};
+window.__cityBody993=function(){return null};
+function segDist(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1];
+ const t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/(vx*vx+vy*vy)));
+ return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))}
+const prevSolid=solidAt;
+solidAt=function(x0,y0){
+ if(scene!=='city')return prevSolid(x0,y0);
+ const px=x0/K,py=y0/K;
+ /* visible bodies only — no invisible walls anywhere */
+ const ellO=((px-960)/900)**2+((py-720)/610)**2;
+ const ellI=((px-960)/858)**2+((py-720)/574)**2;
+ const inGate=(Math.abs(px-960)<62&&(py<235||py>1185))||
+  (Math.abs(py-600)<58&&(px<245||px>1675));
+ if(!inGate&&ellO<1.04&&ellI>0.97)return true; /* wall stone band */
+ if(ellO>1.42)return true; /* visible cliff/map edge only */
+ for(const id of BIDS){const d=BLD[id];
+  /* building base footprint only; door corridor fully open */
+  if(Math.abs(px-d.c)<d.hw*0.82&&py>d.base-52&&py<d.base+8){
+   if(Math.abs(px-d.door[0])<46&&py>d.base-64)return false;
+   return true}}
+ const fx=(px-960)/132,fy=(py-655)/90;
+ if(fx*fx+fy*fy<1)return true; /* fountain basin only */
+ const onBridge=((px-1332)/82)**2+((py-752)/46)**2<1||
+  (px>1240&&px<1450&&Math.abs(py-600)<36);
+ if(!onBridge)for(let i=0;i<RIVER.length-1;i++)
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<28)return true; /* river water */
+ const _now=Date.now();
+ if(!solidAt._npc||_now-solidAt._npcAt>120){
+  solidAt._npc=placeNpcs();solidAt._npcAt=_now}
+ for(const n of solidAt._npc){const dx=x0-n.x,dy=y0-n.y;
+  if(dx*dx+dy*dy<256)return true}
+ return false};
+if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
+function hour1698(){return ((Date.now()/1000)%1800)/1800*24}
+window.__gameHour1681=hour1698;
+function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
+/* audio kept from healthy city stage */
+const AU={};let auStarted=false;
+function au(name,loop,vol){if(!AU[name]){const a=new Audio('assets/ash-city/audio/'+name);
+ a.loop=!!loop;a.volume=vol||0;a.preload='auto';AU[name]=a}return AU[name]}
+function startAudio(){if(auStarted||!S.sound)return;auStarted=true;
+ for(const n of['01_music_day.ogg','02_music_night.ogg','03_ambient_birds_wind.ogg',
+  '04_river.ogg','05_fire.ogg','12_market.ogg','13_stable.ogg','16_fountain.ogg',
+  '17_enchanter_crystal.ogg'])au(n,true,0).play().catch(()=>{})}
+addEventListener('pointerdown',startAudio,{passive:true});
+addEventListener('keydown',startAudio);
+function doorSound(id,open){if(!S.sound)return;
+ const iron=id==='smith'||id==='guard'||id==='pvp';
+ const a=au((iron?'08_door_iron_':'06_door_wood_')+(open?'open':'close')+'.ogg',false,.8);
+ a.currentTime=0;a.play().catch(()=>{})}
+const prevInteract=interact;
+interact=function(){const n=(typeof findNear==='function')?findNear():near;
+ if(n&&n.type==='entrance'&&scene==='city'){doorSound(n.b.id,true);
+  setTimeout(()=>doorSound(n.b.id,false),900)}
+ else if(S.sound){const a=au('15_ui_click.ogg',false,.5);a.currentTime=0;
+  a.play().catch(()=>{})}
+ return prevInteract()};
+/* door swing state per building: eased, very natural */
+const doorT={},doorSnd={};
+let lastT=0,clockMin=-1,clockTxt='',clockW=0,_auFrame=0;
+const easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
+ /* crop from photo plate (1920-coords) drawn at world rect */
+ if(!im.complete||!im.naturalWidth)return;
+ const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
+ x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
+drawCity=function(cam){
+ const h=hour1698(),night=nightAmt(h),dn=night>.5?'night':'day';
+ if(dn==='night')loadNight();
+ const plate=img('photo-city-'+dn+'.webp');
+ const dt=Math.min(.05,Math.max(0,T-lastT));lastT=T;
+ if(plate.complete&&plate.naturalWidth)
+  drawPlateView(plate,cam,WORLD.w,WORLD.h,'#2a3a2a');
+ else{x.fillStyle='#3a5a34';
+  x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH)}
+ /* depth parallax: 5 feathered depth layers, near shifts more.
+    Offset grows with camera travel across the city + a gentle
+    breathing sway, so depth reads while walking and standing. */
+ const parX=((cam.x-WORLD.w/2)/WORLD.w)*46+windAt(T)*3;
+ const parY=((cam.y-WORLD.h/2)/WORLD.h)*30;
+ const vx0=cam.x-cam.viewW/2,vx1=cam.x+cam.viewW/2;
+ const vy0=cam.y-cam.viewH/2,vy1=cam.y+cam.viewH/2;
+ for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
+  if(!li.complete||!li.naturalWidth)continue;
+  const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
+  /* view-clipped blit of the layer (world 2560x1920) */
+  const sx=Math.max(0,vx0-ox),sy=Math.max(0,vy0-oy);
+  const ex=Math.min(WORLD.w,vx1-ox),ey=Math.min(WORLD.h,vy1-oy);
+  if(ex<=sx||ey<=sy)continue;
+  const kx=li.naturalWidth/WORLD.w,ky=li.naturalHeight/WORLD.h;
+  x.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox,sy+oy,ex-sx,ey-sy)}
+ /* entities sorted by depth: occluders (photo crops) + dynamics */
+ const ents=[],dyn=[];
+ const push=(depth,fn)=>ents.push({depth,fn});
+ /* building occluders: redraw the photo building over anyone
+    walking behind it -> real 2.5D depth sorting */
+ for(const id of BIDS){const d=BLD[id];
+  if(X(d.c)<vx0-260||X(d.c)>vx1+260||X(d.base)<vy0-80||X(d.base-d.h)>vy1+80)continue;
+  push(X(d.base),()=>{
+   plateCrop(plate,d.c-d.hw,d.base-d.h,d.hw*2,d.h+12,
+    X(d.c-d.hw),X(d.base-d.h),X(d.hw*2),X(d.h+12))})}
+ /* south wall occluder band */
+ if(vy1>X(1120))push(X(1345),()=>{
+  plateCrop(plate,0,1120,1920,320,0,X(1120),WORLD.w,X(320))});
+ /* fountain crystal occluder + bobbing floating crystals */
+ push(X(745),()=>{
+  plateCrop(plate,850,470,220,275,X(850),X(470),X(220),X(275));
+  for(let i=0;i<4;i++){const im=img('pxd-crystal-floating-'+(i+1)+'.webp');
+   if(!im.complete||!im.naturalWidth)continue;
+   const a=T*.7+i*1.57,bob=Math.sin(T*2.1+i*1.4)*9;
+   x.drawImage(im,X(960+Math.cos(a)*118)-19,X(600+Math.sin(a)*26)+bob-19,38,38)}});
+ const top=cam.y-cam.viewH/2;
+ const _inView=(px,py)=>px>vx0-40&&px<vx1+40&&py>vy0-40&&py<vy1+160;
+ for(const n of placeNpcs())if(n.y>top+56&&_inView(n.x,n.y))
+  dyn.push({depth:n.y,kind:2,n});
+ for(const c of CATS)if(c.scene==='city'&&c.y>top+36&&_inView(c.x,c.y))
+  dyn.push({depth:c.y,kind:3,c});
+ for(const rp of remotePlayers.values())
+  if(rp.scene==='city'&&rp.y>top+56&&_inView(rp.x,rp.y))
+   dyn.push({depth:rp.y,kind:4,rp});
+ dyn.push({depth:hero.y,kind:5});
+ dyn.push({depth:compPos?compPos.y:hero.y+16,kind:6});
+ dyn.sort((a,b)=>(a.depth-b.depth)||((a.kind===5?1:0)-(b.kind===5?1:0)));
+ ents.sort((a,b)=>a.depth-b.depth);
+ let si=0,di=0;
+ const drawDyn=r=>{if(r.kind===2)drawNpc(r.n);else if(r.kind===3)drawCat(r.c);
+  else if(r.kind===4)drawRemotePlayer(r.rp);
+  else if(r.kind===5){drawHeroRing();drawHero(heroAlpha)}
+  else drawCompanion()};
+ while(si<ents.length||di<dyn.length){
+  if(di>=dyn.length||(si<ents.length&&ents[si].depth<=dyn[di].depth))
+   ents[si++].fn();else drawDyn(dyn[di++])}
+ /* doors: swing open very naturally as you approach.
+    The photo's own door leaf rotates on its hinge (perspective
+    foreshorten + slight lift) over a warm lit doorway. */
+ for(const id of BIDS){const d=BLD[id];
+  const dxw=X(d.door[0]),dyw=X(d.door[1]);
+  if(dxw<vx0-160||dxw>vx1+160||dyw<vy0-160||dyw>vy1+160){
+   doorT[id]=Math.max(0,(doorT[id]||0)-dt*1.4);continue}
+  const dist=Math.hypot(hero.x-dxw,hero.y-(dyw+40));
+  const entering=entranceAnim&&entranceAnim.b&&entranceAnim.b.id===id;
+  const target=entering?1:dist<210?1:dist<430?.45:0;
+  const cur=doorT[id]||0;
+  const step=dt*(target>cur?.85:.6); /* slow, weighty wooden door */
+  doorT[id]=cur+Math.max(-step,Math.min(step,target-cur));
+  if(target>0&&!doorSnd[id]){doorSnd[id]=1;doorSound(id,true)}
+  if(target===0&&doorSnd[id]&&doorT[id]<.05){doorSnd[id]=0;doorSound(id,false)}
+  const t=easeIO(Math.max(0,Math.min(1,doorT[id])));
+  if(t<.02)continue;
+  const dw=X(46),dh=X(74),hx=dxw-dw/2,hy=dyw-dh+X(30);
+  /* lit doorway behind the leaf */
+  x.save();
+  const grd=x.createLinearGradient(hx,hy,hx,hy+dh);
+  grd.addColorStop(0,'rgba(46,26,10,.96)');
+  grd.addColorStop(.55,'rgba(120,66,22,.96)');
+  grd.addColorStop(1,'rgba(255,176,84,.96)');
+  x.fillStyle=grd;
+  x.beginPath();
+  x.moveTo(hx,hy+dh);x.lineTo(hx,hy+dh*.22);
+  x.quadraticCurveTo(hx+dw/2,hy-dh*.10,hx+dw,hy+dh*.22);
+  x.lineTo(hx+dw,hy+dh);x.closePath();x.fill();
+  /* warm light spilling out, grows with opening */
+  x.globalCompositeOperation='lighter';
+  x.globalAlpha=.30*t;
+  const spill=x.createRadialGradient(dxw,hy+dh,4,dxw,hy+dh,dw*1.7);
+  spill.addColorStop(0,'rgba(255,190,100,.9)');
+  spill.addColorStop(1,'rgba(255,150,50,0)');
+  x.fillStyle=spill;x.beginPath();
+  x.ellipse(dxw,hy+dh+8,dw*1.15*t+6,20,0,0,7);x.fill();
+  x.restore();
+  /* the leaf itself: photo crop, hinged left, foreshortened */
+  if(plate.complete&&plate.naturalWidth){
+   const ang=t*1.85; /* ~106 degrees */
+   const sx=Math.cos(ang),lift=Math.sin(ang)*7;
+   x.save();x.translate(hx,hy);
+   x.transform(Math.max(.06,sx),-Math.sin(ang)*.10,0,1,0,0);
+   const kx=plate.naturalWidth/1920,ky=plate.naturalHeight/1440;
+   x.drawImage(plate,(d.door[0]-23)*kx,(d.door[1]-44)*ky,46*kx,74*ky,
+    0,-lift,dw,dh);
+   x.restore();
+   /* hinge shadow line */
+   x.save();x.fillStyle='rgba(0,0,0,'+(.35*t)+')';
+   x.fillRect(hx-2,hy,4,dh);x.restore()}}
+ /* living overlays, professional density, all view-culled */
+ const smoke=img('sprite-smoke.png');
+ if(smoke.complete&&smoke.naturalWidth)
+  for(const ch of[[255,745],[690,640],[470,270],[1310,905]])
+   if(X(ch[0])>vx0-120&&X(ch[0])<vx1+120&&X(ch[1])>vy0-200&&X(ch[1])<vy1+80)
+   for(let i=0;i<4;i++){const q=(T*.11+i/4)%1;
+    x.save();x.globalAlpha=.42*(1-q);
+    x.drawImage(smoke,X(ch[0])+q*46+windAt(T+q*8)*22-12,
+     X(ch[1])-q*104-12,22+q*40,22+q*40);x.restore()}
+ const spark=img('sprite-spark.png');
+ if(spark.complete&&spark.naturalWidth&&X(330)>vx0-120&&X(330)<vx1+120&&
+  X(925)>vy0-160&&X(925)<vy1+80)
+  for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
+   x.save();x.globalAlpha=1-q;
+   x.drawImage(spark,X(330)+Math.sin(i*7+T)*30*q,X(925)-q*66,8,8);x.restore()}
+ /* fountain spray + crystal pulse glow */
+ if(X(960)>vx0-220&&X(960)<vx1+220&&X(640)>vy0-260&&X(640)<vy1+220){
+  x.save();x.fillStyle='rgba(205,240,255,.92)';x.beginPath();
+  for(let i=0;i<20;i++){const q=(T*.8+i/20)%1;
+   const ax=X(960)+Math.sin(i*2.4)*58*q,ay=X(578)-q*64+q*q*84;
+   x.moveTo(ax+2.6,ay);x.arc(ax,ay,2.6,0,7)}
+  x.fill();x.restore()}
+ const glow=img('light_sharp.png');
+ if(glow.complete&&glow.naturalWidth){x.save();
+  x.globalCompositeOperation='lighter';
+  /* fountain + enchanter crystal pulse (palette #6c00ab) */
+  x.globalAlpha=(.20+.09*Math.sin(T*2.4))*(1+night*1.1);
+  const bobY=Math.sin(T*1.7)*6;
+  x.drawImage(glow,X(960)-62,X(548)+bobY-62,124,124);
+  x.globalAlpha=(.14+.07*Math.sin(T*2.9+1))*(1+night*1.1);
+  x.drawImage(glow,X(1112)-42,X(120)-42,84,84);
+  if(night>.03)for(const l of LAMPS){
+   if(X(l[0])<vx0-120||X(l[0])>vx1+120||X(l[1])<vy0-160||X(l[1])>vy1+120)continue;
+   x.globalAlpha=night*(.85+Math.sin(T*7+l[0])*.08);
+   x.drawImage(glow,X(l[0])-32,X(l[1])-60,64,64)}
+  x.restore()}
+ /* river shimmer + waterfall streaks */
+ const water=img('sheet-water-8f.webp');
+ if(water.complete&&water.naturalWidth){const fw=water.naturalWidth/8;
+  const fr=Math.floor(T*8)%8;
+  for(const p of[[1450,400],[1395,465],[1340,535],[1358,665],[1385,712],[1280,800],[1180,868],[1500,360]])
+   if(X(p[0])>vx0-90&&X(p[0])<vx1+90&&X(p[1])>vy0-90&&X(p[1])<vy1+90)
+    x.drawImage(water,fr*fw,0,fw,water.naturalHeight,X(p[0])-30,X(p[1])-16,60,32)}
+ x.save();x.strokeStyle='rgba(195,238,255,.8)';x.lineWidth=2.4;
+ for(const wf of[[1445,392],[1352,642],[1240,822]])
+  if(X(wf[0])>vx0-90&&X(wf[0])<vx1+90&&X(wf[1])>vy0-120&&X(wf[1])<vy1+90)
+  for(let i=0;i<6;i++){const q=(T*.55+i/6)%1;
+   const wx=X(wf[0])+(i-2.5)*7,wy=X(wf[1])+q*44;
+   x.globalAlpha=.85*(1-q);x.beginPath();x.moveTo(wx,wy);x.lineTo(wx,wy+13);x.stroke()}
+ x.restore();
+ /* drifting clouds, birds, butterflies, petals/leaves on the wind */
+ if(smoke.complete&&smoke.naturalWidth)for(let i=0;i<3;i++){
+  const q=(T*.006+i/3)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+420)-210,
+   ey=cam.y-cam.viewH/2+34+i*40;
+  x.save();x.globalAlpha=.10;x.drawImage(smoke,ex,ey,170,58);x.restore()}
+ const bird=img('sprite-bird.png'),bfly=img('sheet-butterfly-8f.png'),
+  leaf=img('sprite-leaf.png');
+ if(bird.complete&&bird.naturalWidth)for(let i=0;i<4;i++){
+  const q=(T*.014+i/4)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+180)-90,
+   ey=cam.y-cam.viewH/2+58+i*42+Math.sin(T*2+i*1.7)*9;
+  x.drawImage(bird,ex,ey,27,20)}
+ if(bfly.complete&&bfly.naturalWidth){const fw=bfly.naturalWidth/8;
+  const fr=Math.floor(T*10)%8;
+  for(let i=0;i<7;i++){const ex=X(960)+Math.sin(T*.55+i*1.7)*340+windAt(T+i)*26,
+    ey=X(640)+Math.cos(T*.75+i*2.1)*190+44+Math.sin(T*6+i)*6;
+   if(ex>vx0-40&&ex<vx1+40&&ey>vy0-40&&ey<vy1+40)
+    x.drawImage(bfly,fr*fw,0,fw,bfly.naturalHeight,ex,ey,19,15)}}
+ if(leaf.complete&&leaf.naturalWidth)for(let i=0;i<8;i++){
+  const q=(T*.026+i/8)%1;
+  const ex=cam.x-cam.viewW/2+q*cam.viewW+windAt(T+i*3)*30,
+   ey=cam.y-cam.viewH/2+((i*173)%Math.max(200,cam.viewH-120))+Math.sin(T+i)*16;
+  x.save();x.globalAlpha=.85;x.translate(ex,ey);x.rotate(T*1.4+i);
+  x.drawImage(leaf,-7,-7,14,14);x.restore()}
+ if(night>0&&night<1){x.save();
+  x.fillStyle='rgba(14,12,52,'+(night*.30)+')';
+  x.fillRect(vx0,vy0,cam.viewW,cam.viewH);x.restore()}
+ for(const g of GATES)drawGateGlow(g);
+ if(near&&near.type==='entrance')
+  label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,true);
+ if(auStarted&&(_auFrame=(_auFrame+1)%6)===0){
+  const prox=(px,py,r)=>Math.max(0,1-Math.hypot(hero.x-px,hero.y-py)/r);
+  const set=(n,v)=>{const a=AU[n];if(a)a.volume=S.sound?Math.min(1,v):0};
+  set('01_music_day.ogg',(1-night)*.34);set('02_music_night.ogg',night*.34);
+  set('03_ambient_birds_wind.ogg',(1-night)*.3);
+  set('16_fountain.ogg',prox(X(960),X(640),650)*.5);
+  set('04_river.ogg',prox(X(1350),X(650),750)*.45);
+  set('05_fire.ogg',prox(X(340),X(900),580)*.5);
+  set('12_market.ogg',prox(X(1370),X(900),700)*.45);
+  set('13_stable.ogg',prox(X(565),X(1050),650)*.45);
+  set('17_enchanter_crystal.ogg',prox(X(1120),X(350),600)*.4)}
+ x.save();x.setTransform(DPR,0,0,DPR,0,0);
+ const hh=Math.floor(h),mm=Math.floor((h-hh)*60),minKey=hh*60+mm;
+ x.font='800 13px Vazirmatn,Tahoma';
+ if(minKey!==clockMin){clockMin=minKey;
+  const fa2=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  clockTxt='🕐 '+fa2(hh)+':'+fa2(mm);
+  clockW=x.measureText(clockTxt).width+22}
+ x.fillStyle='rgba(20,14,38,.78)';x.beginPath();
+ if(x.roundRect)x.roundRect(W/2-clockW/2,8,clockW,24,12);
+ else x.rect(W/2-clockW/2,8,clockW,24);
+ x.fill();x.strokeStyle='rgba(217,168,78,.8)';x.stroke();
+ x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(clockTxt,W/2,20);x.restore();
+};
+/* big map = the exact photo city itself, alive */
+const _prevDrawMini=drawMini;let _miniBg=null,_miniAt=0;
+drawMini=function(){
+ if(scene!=='city')return _prevDrawMini();
+ if(window.__paintMini1247)window.__paintMini1247();
+ const el=$('miniCv');if(el.width!==300){el.width=300;el.height=232}
+ const now=Date.now();
+ if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
+ const m=el.getContext('2d');
+ const plate=img('photo-city-day.webp');
+ const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
+ if(!_miniBg||!_miniBg._ready){
+  if(!_miniBg){_miniBg=document.createElement('canvas');
+   _miniBg.width=300;_miniBg.height=232}
+  const g=_miniBg.getContext('2d');
+  g.fillStyle='#16241c';g.fillRect(0,0,300,232);
+  if(plate.complete&&plate.naturalWidth)g.drawImage(plate,8,34,284,190);
+  g.strokeStyle='rgba(255,233,168,.8)';g.lineWidth=2;g.strokeRect(8,34,284,190);
+  g.font='900 11px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';
+  const lab=(px,py,t,col)=>{const w=g.measureText(t).width+8;
+   g.fillStyle='rgba(13,10,24,.88)';g.fillRect(MX(px)-w/2,MY(py)-8,w,14);
+   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+3)};
+  for(const gid in GATEP){const gp=GATEP[gid];
+   g.fillStyle='#ffd75e';g.beginPath();g.arc(MX(gp[0]),MY(gp[1]),4,0,7);g.fill()}
+  lab(960,120,'شمال');lab(960,1380,'جنوب');lab(150,540,'غرب');lab(1770,540,'شرق');
+  const short={guild:'انجمن',pvp:'تالار نبرد',ench:'افسونگری',temple:'معبد آتش',
+   clinic:'درمانگاه',guard:'نگهبانی',market:'بازار',stable:'اصطبل',inn:'مسافرخانه',
+   alch:'کیمیاگری',smith:'آهنگری'};
+  for(const id of BIDS){const d=BLD[id];
+   g.fillStyle='#ffd75e';g.save();g.translate(MX(d.c),MY(d.base));g.rotate(Math.PI/4);
+   g.fillRect(-3,-3,6,6);g.restore();lab(d.c,d.base-52,short[id])}
+  lab(960,760,'فواره');
+  g.fillStyle='rgba(58,74,52,.94)';g.fillRect(4,1,292,30);
+  g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
+  g.fillText('شهر خاکستر ↑',150,23);
+  if(plate.complete&&plate.naturalWidth)_miniBg._ready=true}
+ m.drawImage(_miniBg,0,0);
+ const pulse=.55+.45*Math.sin(T*2.6);
+ m.fillStyle='rgba(216,130,255,'+(.35+.4*pulse)+')';
+ m.beginPath();m.arc(MX(960),MY(590),5+3*pulse,0,7);m.fill();
+ m.fillStyle='rgba(160,225,255,.85)';
+ for(let i=0;i<3;i++){const q=(T*.05+i/3)%1;
+  m.beginPath();m.arc(MX(1250+q*260),MY(430+q*430),2.2,0,7);m.fill()}
+ m.fillStyle='#fff';
+ for(let i=0;i<3;i++){const q=(T*.03+i/3)%1;
+  m.beginPath();m.arc(20+q*260,52+i*16+Math.sin(T*3+i)*3,2.4,0,7);m.fill()}
+ const hx=MX(hero.x/K),hy=MY(hero.y/K);
+ m.fillStyle='#ff5a5a';m.beginPath();m.arc(hx,hy,7,0,7);m.fill();
+ m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
+ m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();
+};
+window.__ashCityNative1698={name:'Ash City',fa:'شهر خاکستر',native:true,
+ photoCity:true,depthLayers:5,parallax:true,occluders:true,
+ naturalDoors:true,living:true,buildings:11,world:[2560,1920],
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true};
+window.__ashCityNative1697=window.__ashCityNative1698;
+window.__ashCityNative1695=window.__ashCityNative1698;
+window.__ashCityNative1694=window.__ashCityNative1698;
+})();
