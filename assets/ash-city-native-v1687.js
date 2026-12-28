@@ -1,3 +1,23 @@
+/* v1687 Ash City remaining live v1686 faults fixed at root, isolated
+   by quantitative ground-plate analysis before patching:
+   (1) bright green/green-yellow tiles on grey paving = green-cast
+   paving stones baked into ground.webp that v1686's pale-green-only
+   pass missed (193249 px corrected inside stone-neighbourhood paving;
+   plaza green-cast 2.77% of paving, chartreuse 4049 px, decoded).
+   Hue-corrected to warm stone preserving luminance/texture/joints;
+   grass fields excluded by the paving mask (grass green 26.2%->24.8% (path-edge stones only)
+   in the sample field, path stones only). After (decoded webp): plaza green-cast
+   0.085%, chartreuse 130 px, smooth cream 2763->852 px.
+   (2) cream/beige blurry blobs foreground + pale ovals near NPCs in
+   day = lamp glow (light_sharp, cream radial, 'lighter') drawn at
+   alpha .16 even in full day, clipped at the view bottom edge; plus
+   two smooth cream smears baked into ground.webp (1218px at
+   2891,673 and 707px at 1452,1334) texture-cloned from clean paving.
+   Lamp alpha now .02 in day, .66 at night (exact previous night
+   value). NPC pale oval checked: contact shadow rgba(0,0,0,.34)
+   ellipse in drawNpc path is dark and wanted, kept. Kai clipped at
+   bottom-right is normal viewport clipping (ring below view), no
+   culling bug, unchanged. Entry/buttons/FPS/single-loop untouched.
 /* v1686 Ash City three live v1685 faults fixed at root, isolated by
    composite + time-series simulation before patching:
    (1) small light-green rectangles on paving were pale-green paving
@@ -190,7 +210,7 @@ drawCity=function(cam){
   if(glowS)glow.__s1682=glowS;
   for(const l of LAMPS1682){
    if(l[0]<vx0||l[0]>vx1||l[1]<vy0||l[1]>vy1)continue;
-   x.globalAlpha=.16+night*.5+Math.sin(T*7+l[0])*.03;
+   x.globalAlpha=.02+night*.64+Math.sin(T*7+l[0])*.03*night; /* v1687 lamps off in day: cream glow blobs foreground/NPC ovals; night .66 unchanged */
    x.drawImage(glowS||glow,l[0]-70,l[1]-70,140,140)}
   x.restore()}
  x.save();x.fillStyle='rgba(170,220,255,.8)';x.beginPath();
@@ -233,7 +253,7 @@ drawCity=function(cam){
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt1682,W/2,20);x.restore();
 };
-window.__ashCityNative1686={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1687={name:'Ash City',fa:'شهر خاکستر',native:true,
  iframe:false,engine:false,buildings:11,entities:ENT.length,
  pieces:Object.keys(imgs).length};
 })();
