@@ -32,7 +32,7 @@
     if(frame) return frame;
     frame=document.createElement('iframe');
     frame.id='godotCity1569';
-    frame.src='/godot-city/?v=1600';
+    frame.src='/godot-city/?v=1601';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:0;visibility:visible;pointer-events:none;background:#14101f';
     frame.setAttribute('allow','fullscreen');
     document.body.appendChild(frame);
@@ -89,7 +89,7 @@
         if(readyAt&&paintedMean<0.03&&Date.now()-readyAt>8000&&blackRetries<1){
           blackRetries++;readyAt=0;paintedMean=-1;
           window.__godotCityBlack1579={retry:blackRetries,at:Date.now()};
-          if(frame)frame.src='/godot-city/?v=1600&cb='+Date.now();
+          if(frame)frame.src='/godot-city/?v=1601&cb='+Date.now();
         }
         if(paintedMean>=0.03)ready=true;
         if(ready){
@@ -160,24 +160,16 @@
    +'body.godotCity1569 #rt1255{visibility:visible!important;content-visibility:visible;pointer-events:none!important;z-index:70}'
    +'body.godotCity1569 #rtSkills{visibility:visible!important;content-visibility:visible;pointer-events:auto!important;z-index:70!important}'
    +'body.godotCity1569 #rt1255,body.godotCity1569 #rtBottom{visibility:visible!important;content-visibility:visible}'
-   +'body.godotCity1569 #rtSkills{display:flex!important;position:fixed!important;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:flex-end;width:230px!important;height:auto!important;right:8px;bottom:8px;left:auto;top:auto;z-index:86!important}'
+   +'body.godotCity1569 #rtSkills{z-index:86!important}' /* v1601 root clipped buttons: city flex/relative override broke final thumb arc; final HUD arc owns exact 8 places */
    +'body.godotCity1569 #act{z-index:87!important}'
-   +'body.godotCity1569 #rtSkills button{position:relative!important;left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important}'
-   /* v1600 live v1598: floating duplicate HP/MP bars + faded loot feed over the city removed (status orbs already show them) */
+   +'body.godotCity1569 #rtSkills button{pointer-events:auto!important;visibility:visible!important;opacity:1!important}'
+   /* v1601 live v1598: floating duplicate HP/MP bars + faded loot feed over the city removed (status orbs already show them) */
    +'body.godotCity1569 #rtBottom .rtBars,body.godotCity1569 #rtFeed{display:none!important}'
    +'body.godotCity1569 #placePill,body.godotCity1569 #onlineBadge'
    +'{visibility:visible!important;content-visibility:visible;z-index:70}'
    +'body.godotCity1569 #panelWrap{visibility:visible!important;content-visibility:visible;pointer-events:auto;z-index:80}'
    +'body.godotCity1569 #toast{visibility:visible!important;content-visibility:visible;z-index:90}'
    +'body.godotCityLoading1574 #mini{visibility:hidden!important;pointer-events:none!important}'
-   /* v1598 live v1597: attack/skill cluster was one wide row running
-      off the phone edge with no readable labels. In the city it wraps
-      into a compact bottom-right cluster, manual attack biggest and
-      golden, every button carries its Persian name chip. */
-   +'body.godotCity1569 #rtSkills{flex-wrap:wrap;justify-content:flex-end;max-width:min(62vw,340px);row-gap:16px}'
-   +'body.godotCity1569 #rtSkills .rtSkill{overflow:visible}'
-   +'body.godotCity1569 #rtSkills .rtSkill::after{content:attr(title);position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:10.5px;font-weight:900;color:#ffe9a8;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap;pointer-events:none}'
-   +'body.godotCity1569 #rtSkills .rtManual1268{width:68px;height:68px}'
    +'body.godotCity1569 #quick .qbLabel{font-size:12.5px;font-weight:900}';
   document.head.appendChild(style);
   function cover(show){
@@ -222,12 +214,12 @@
   setInterval(function(){tick();wire1594();
     if(document.body.classList.contains('godotCity1569')&&++hudTick1594%4===0){
       try{if(typeof hud==='function')hud()}catch(e){}
-      try{if(typeof updateBar1255==='function')updateBar1255();var _sk=document.querySelectorAll('#rtSkills button');window.__cityButtons1600=_sk.length}catch(e){}
+      try{if(typeof updateBar1255==='function')updateBar1255();var _sk=[...document.querySelectorAll('#rtSkills button')].filter(function(b){var r=b.getBoundingClientRect();return getComputedStyle(b).display!=='none'&&r.width>0&&r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1});window.__cityButtons1601=_sk.length;window.__cityButtonSlots1601=_sk.map(function(b){return b.dataset.slot})}catch(e){}
       /* v1598: the previous game's frame loop sleeps under the city,
          so its minimap and interact label froze at entry values.
          Refresh both here at 1Hz, cheap and exact. */
       try{if(typeof drawMini==='function'&&!(typeof S!=='undefined'&&S.miniClosed1247))drawMini()}catch(e){}
-      /* v1600: act label comes from Godot state below; the frozen
+      /* v1601: act label comes from Godot state below; the frozen
          previous-game near.label kept fountain interact after leaving */
     }},250);
   /* v1598 ROOT of live joystick fault: the stick was sampled every
@@ -260,12 +252,12 @@
               worst=Math.max(0,Math.round(+d.worst||fps)),ms=(+d.ms||0).toFixed(1),
               hz=window.__dispHz1478||'—';
           badge.style.visibility='visible';
-          badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 v1600';
+          var _meta=document.querySelector('meta[name="etranom-build"]'),_ver=(_meta&&(_meta.content.match(/v\d+$/)||[])[0])||'v1601';badge.textContent='FPS '+fps+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(avg,Math.round(1000/Math.max(1,+d.ms||1)))+' \u2022 \u0633\u0642\u0641 '+hz+' \u2022 '+ms+'ms \u2022 '+_ver;
           window.__cityFps1598={fps:fps,avg:avg,worst:worst,ms:+d.ms||0,at:Date.now()};
         }}catch(e){}
       return; }
     if(d.type==='etranom-godot-state'){
-      /* v1600: city hero position + nearest interact from Godot itself.
+      /* v1601: city hero position + nearest interact from Godot itself.
          No label -> interact button hidden, never a stale fountain. */
       try{var actEl=document.getElementById('act');
         if(actEl){if(d.label){actEl.textContent=d.label;actEl.style.display=''}
@@ -273,7 +265,7 @@
         if(typeof hero!=='undefined'&&typeof scene!=='undefined'&&scene==='city'){
           hero.x=Math.max(0,Math.min(1,+d.fx||0))*2048;
           hero.y=Math.max(0,Math.min(1,+d.fy||0))*2000;}
-        window.__cityState1600={label:d.label||'',fx:+d.fx||0,fy:+d.fy||0,at:Date.now()};
+        window.__cityState1601={label:d.label||'',fx:+d.fx||0,fy:+d.fy||0,at:Date.now()};
       }catch(e){}
       return; }
     if(d.type==='etranom-godot-painted'){ paintedMean=+d.mean||0; paintedAt=Date.now();

@@ -80,9 +80,10 @@
  #joyKnob{border-radius:50%!important;
   background:radial-gradient(circle at 35% 30%,#fff0bd,#d9a84e 70%)!important;
   box-shadow:0 3px 10px rgba(0,0,0,.6)!important}
- #mini.miniBig1583{border-radius:18px!important;overflow:visible!important;z-index:85!important}
- #mini.miniBig1583 canvas{width:min(78vw,460px)!important;
-  height:auto!important;aspect-ratio:300/232!important;border-radius:14px!important}
+ #mini.miniBig1583{width:min(78vw,460px)!important;height:auto!important;
+  aspect-ratio:300/232!important;border-radius:18px!important;overflow:hidden!important;z-index:130!important;background:#16241c!important}
+ #mini.miniBig1583 canvas{width:100%!important;height:100%!important;
+  border-radius:14px!important;display:block!important}
  #quick .qb{overflow:visible!important;clip-path:none!important}
  #quick .qbLabel{font-size:12.5px!important;font-weight:900!important;
   color:#ffe9a8!important;text-shadow:0 1px 3px #000,0 0 6px #000!important}

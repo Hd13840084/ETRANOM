@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1600';
+const CACHE='etranom-assets-v1601';
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -41,7 +41,7 @@ self.addEventListener('fetch',e=>{
           const mr=await c.match('etranom-content-map-v1');
           self.__map1590=mr?await mr.json().catch(()=>null):null;
           self.__mapAt1590=now}
-        const hk=self.__map1590&&(self.__map1590[u.pathname+u.search]||self.__map1590[u.pathname]);
+        const hk=self.__map1590&&(u.search.includes('v=')?self.__map1590[u.pathname+u.search]:self.__map1590[u.pathname]); /* v1601 root stale badge/modules: versioned request never falls back to old plain stored copy */
         if(hk)hit=await c.match(hk);
       }catch(_){}
       if(!hit)hit=await c.match(e.request);

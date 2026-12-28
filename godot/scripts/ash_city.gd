@@ -238,7 +238,7 @@ func _apply_render_cap() -> void:
 	var win := DisplayServer.window_get_size()
 	if win.x <= 0 or win.y <= 0:
 		return
-	var cap_px := 1024.0 * 576.0
+	var cap_px := 854.0 * 480.0 # v1601 live FPS10 desktop: lighter fill, same view/detail/entities
 	var px := float(win.x * win.y)
 	var target := win
 	if px > cap_px:
@@ -707,7 +707,7 @@ func _build_hud() -> void:
 	fps_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
 	fps_label.clip_text = false
 	fps_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	fps_label.text = "فریم -- - نسخه 1600"
+	fps_label.text = "فریم -- - نسخه 1601"
 	fps_bg.add_child(fps_label)
 	# Moon and stars on the city screen at night (Eron night design).
 	var add_mat := CanvasItemMaterial.new()
@@ -815,7 +815,7 @@ func _layout_hud() -> void:
 
 func _send_ready() -> void:
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1600'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
+		JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'etranom-godot-ready',version:'v1601'},location.origin);if(window.parent.__godotReady1569)window.parent.__godotReady1569()}}catch(e){}")
 		# v1579 black-canvas proof: sample the actually painted frame and
 		# report its mean brightness; parent never shows a black canvas.
 		if painted_reports < 3 or (painted_reports < 20 and ready_sent % 3 == 0): # v1590 bright proof repeats until seen, readback throttled for FPS
@@ -1086,14 +1086,14 @@ func _process(delta: float) -> void:
 		var ds := 0.55 + near_amount * 0.20
 		dg.scale = Vector2(ds, ds * 1.30)
 	ambient_acc += delta
-	if ambient_acc >= 1.0 / 3.0: # v1600 ambient 3Hz, FPS headroom, living motion retained
+	if ambient_acc >= 1.0 / 3.0: # v1601 ambient 3Hz, FPS headroom, living motion retained
 		var ambient_delta := ambient_acc
 		ambient_acc = 0.0
 		# living light, staggered phases
 		var glow_view := _view_rect()
 		for i in glows.size():
 			var g: Sprite2D = glows[i]
-			g.visible = glow_boost > 0.02 and glow_view.has_point(g.position)
+			g.visible = _night_factor() > 0.03 and glow_view.has_point(g.position) # v1601 day transparent glow overdraw removed, night lights unchanged
 			if g.visible:
 				g.modulate.a = clampf((0.30 + 0.08 * sin(time * 2.6 + float(i) * 1.7)) * glow_boost, 0.0, 0.62) * (1.0 - _night_factor() * 0.9)
 		for item in sparkles:
@@ -1173,8 +1173,8 @@ func _process(delta: float) -> void:
 			g.modulate.a = clampf((0.32 + 0.15 * sin(time * 2.1 + float(i) * 1.9)) * glow_boost, 0.0, 0.98) * (1.0 - _night_factor() * 0.9)
 			var cs := 0.78 + 0.16 * sin(time * 1.6 + float(i))
 			g.scale = Vector2.ONE * cs
-			g.visible = glow_boost > 0.02 and view.has_point(g.position)
-		sway_phase = (sway_phase + 1) % 4 # v1600 stagger quarter tufts per tick
+			g.visible = _night_factor() > 0.03 and view.has_point(g.position) # v1601 crystal glow dusk/night only
+		sway_phase = (sway_phase + 1) % 4 # v1601 stagger quarter tufts per tick
 		for idx1598 in living_sway.size():
 			if idx1598 % 4 != sway_phase: continue
 			var item = living_sway[idx1598]
@@ -1218,10 +1218,10 @@ func _process(delta: float) -> void:
 			if hero.position.distance_to(g[1]) < 320.0:
 				near_gate = true
 		interact_btn.visible = _nearest_door() >= 0 or near_gate
-	if fps_timer > 0.5:
+	if fps_timer > 1.0: # v1601 DOM state/mini/label 1Hz, movement/ambient unchanged
 		fps_timer = 0.0
 		if OS.has_feature("web"):
-			# v1600: report hero frac + nearest interact label; empty
+			# v1601: report hero frac + nearest interact label; empty
 			# label hides the DOM interact button (stale fountain root).
 			var lbl := ""
 			var di := _nearest_door()
@@ -1235,7 +1235,7 @@ func _process(delta: float) -> void:
 						lbl = "سفر از دروازه"
 			var spayload := JSON.stringify({"type": "etranom-godot-state", "label": lbl, "fx": hero.position.x / W, "fy": hero.position.y / H})
 			JavaScriptBridge.eval("try{if(window.parent&&window.parent!==window)window.parent.postMessage(" + spayload + ",location.origin)}catch(e){}")
-		fps_label.text = "فریم %d - نسخه 1600" % Engine.get_frames_per_second()
+		fps_label.text = "فریم %d - نسخه 1601" % Engine.get_frames_per_second()
 		if mini:
 			mini.set("hero_frac", Vector2(hero.position.x / W, hero.position.y / H))
 			mini.set("hero_dir", move_dir)
