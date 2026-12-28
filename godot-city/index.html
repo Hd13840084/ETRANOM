@@ -156,6 +156,7 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
+		try{window.parent.postMessage({type:'etranom-godot-error',message:String((err&&err.message)||err)},location.origin)}catch(e){} /* v1658 CITY-WEBGL-UNAVAILABLE reaches parent at once -> bright previous city, never black trap */
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
