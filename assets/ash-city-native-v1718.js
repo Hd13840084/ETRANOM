@@ -1,3 +1,14 @@
+/* v1718 Ash City dark edge strip root (live v1717: dark bottom strip
+   south of gate cut hero feet + button labels, right strip near
+   Arden): camera overscroll pad=36 world units beyond the photo
+   world, and the city cache filled that overscroll with flat
+   #22331f because the plate draw is clipped to the world rect.
+   Every other plate scene edge-stretches the photo's own 3px edge
+   into the overscroll (paintPlateView1415, v1243); the city cache
+   now does the same on all four sides, so ground/wall colours
+   continue to the screen edge and no dark strip can appear.
+   Photo/design/detail/entry/buttons/labels/FPS/wall/gates/NPC
+   homes unchanged. */
 /* v1717 Mira visibility root (live v1716: Arden whole on grass fixed,
    Mira label only, body hidden behind stable sprite fence/horses at
    yard home 690,1080 inside sprite box 410..730 x 930..1170 with
@@ -413,6 +424,15 @@ drawCity=function(cam){
    const pex=Math.min(WORLD.w,ex1),pey=Math.min(WORLD.h,ey1);
    if(pex>psx&&pey>psy)g.drawImage(plate,psx*pkx,psy*pky,
     (pex-psx)*pkx,(pey-psy)*pky,psx,psy,pex-psx,pey-psy);
+   /* v1718 edge-stretch the photo edge into camera overscroll */
+   if(ex0<0)g.drawImage(plate,0,0,3*pkx,plate.naturalHeight,
+    ex0,ey0,-ex0,ey1-ey0);
+   if(ex1>WORLD.w)g.drawImage(plate,(WORLD.w-3)*pkx,0,3*pkx,
+    plate.naturalHeight,WORLD.w,ey0,ex1-WORLD.w,ey1-ey0);
+   if(ey0<0)g.drawImage(plate,0,0,plate.naturalWidth,3*pky,
+    ex0,ey0,ex1-ex0,-ey0);
+   if(ey1>WORLD.h)g.drawImage(plate,0,(WORLD.h-3)*pky,
+    plate.naturalWidth,3*pky,ex0,WORLD.h,ex1-ex0,ey1-WORLD.h);
    for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
     if(!li.complete||!li.naturalWidth)continue;
     const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
