@@ -1,4 +1,4 @@
-/* v1704 Ash City FPS remaining root: adapt limit-cycle fix in main perfAdapt1121 (learned ceiling, hysteresis) + overlay state batching here, pixels identical. v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
+/* v1705 Ash City FPS remaining idle hitch root: adapt ceiling-learn/revert + strict scale-up gate + perf-low hysteresis in main (profile1705.mjs); clock pill readable here. v1704 adapt limit-cycle fix + overlay batching kept, pixels identical. v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -414,17 +414,17 @@ drawCity=function(cam){
   set('17_enchanter_crystal.ogg',prox(X(1120),X(350),600)*.4)}
  x.save();x.setTransform(DPR,0,0,DPR,0,0);
  const hh=Math.floor(h),mm=Math.floor((h-hh)*60),minKey=hh*60+mm;
- x.font='800 13px Vazirmatn,Tahoma';
+ x.font='800 15px Vazirmatn,Tahoma'; /* v1705 clock pill top-center tiny/unreadable live: 13px at perfScale .52-.72 backing = 7-9px glyphs; 15px/28px pill, same place */
  if(minKey!==clockMin){clockMin=minKey;
   const fa2=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
   clockTxt='🕐 '+fa2(hh)+':'+fa2(mm);
-  clockW=x.measureText(clockTxt).width+22}
+  clockW=x.measureText(clockTxt).width+26}
  x.fillStyle='rgba(20,14,38,.78)';x.beginPath();
- if(x.roundRect)x.roundRect(W/2-clockW/2,8,clockW,24,12);
- else x.rect(W/2-clockW/2,8,clockW,24);
+ if(x.roundRect)x.roundRect(W/2-clockW/2,8,clockW,28,14);
+ else x.rect(W/2-clockW/2,8,clockW,28);
  x.fill();x.strokeStyle='rgba(217,168,78,.8)';x.stroke();
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
- x.fillText(clockTxt,W/2,20);x.restore();
+ x.fillText(clockTxt,W/2,22);x.restore();
 };
 /* big map = the exact photo city itself, alive, FULLSCREEN */
 try{const _st=document.createElement('style');_st.textContent=
@@ -493,14 +493,15 @@ drawMini=function(){
  m.strokeStyle='#fff';m.lineWidth=2.5;m.stroke();
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
-window.__ashCityNative1704={name:'Ash City',fa:'شهر خاکستر',native:true,
+window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
-window.__ashCityNative1703=window.__ashCityNative1704;
-window.__ashCityNative1702=window.__ashCityNative1704;
-window.__ashCityNative1700=window.__ashCityNative1704;
-window.__ashCityNative1697=window.__ashCityNative1704;
-window.__ashCityNative1695=window.__ashCityNative1704;
-window.__ashCityNative1694=window.__ashCityNative1704;
+window.__ashCityNative1704=window.__ashCityNative1705;
+window.__ashCityNative1703=window.__ashCityNative1705;
+window.__ashCityNative1702=window.__ashCityNative1705;
+window.__ashCityNative1700=window.__ashCityNative1705;
+window.__ashCityNative1697=window.__ashCityNative1705;
+window.__ashCityNative1695=window.__ashCityNative1705;
+window.__ashCityNative1694=window.__ashCityNative1705;
 })();
