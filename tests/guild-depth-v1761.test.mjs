@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+let n=0,f=0;const ok=(c,m)=>{n++;if(!c){f++;console.log('FAIL',m)}};
+const main=fs.readFileSync('assets/main.js','utf8'),idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+ok(main.includes("BUILD='2026-12-29-etranom-v1761'"),'badge v1761');
+ok(idx.includes('2026-12-29-etranom-v1761')&&idx.includes('preload-manifest-v1761.json'),'index v1761');
+ok(sw.includes("CACHE='etranom-assets-v1761'"),'sw v1761');
+ok(idx.includes('assets/guild-depth-v1761.js?v=1761'),'guild depth module in index');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1761.json','utf8'));
+ok(man.version==='v1761'&&man.count===man.files.length,'manifest v1761 '+man.count);
+const mod=fs.readFileSync('assets/guild-depth-v1761.js','utf8');
+ok(mod.includes('details:1606')&&mod.includes('exactObjectOnly:true')&&mod.includes('depthTaken:true'),'1606 exact details depth');
+ok(mod.includes('counterAccessible:true')&&mod.includes('noInvisibleWall:true'),'counter accessible no invisible wall');
+const layers=fs.readdirSync('assets/interiors/guild-depth').filter(x=>x.endsWith('.webp'));
+ok(layers.length===36,'36 occluder layers '+layers.length);
+for(const l of layers)ok(man.files.some(x=>x.u==='assets/interiors/guild-depth/'+l),'manifest layer '+l);
+ok(man.files.some(x=>x.u==='assets/guild-depth-v1761.js'),'manifest module');
+ok(!fs.existsSync('assets/preload-manifest-v1760.json'),'old manifest deleted');
+// BFS: existing guild solids (visible ground bodies, shrunk v1740) keep talk/guest/centre/north reachable
+const SOLIDS=[[.01,.20,.28,.39],[.54,.17,.72,.32],[.72,.10,.88,.36],[.88,0,1,.30],[.32,.30,.67,.48],[.01,.40,.30,.64],[.65,.40,.87,.54],[.84,.48,1,.61],[.61,.53,.80,.64],[.75,.59,.96,.72],[.64,.70,.84,.83],[.27,.50,.35,.57],[.54,.60,.62,.71],[.30,.72,.40,.94],[.60,.72,.70,.94]];
+const shrink=r=>{const w=r[2]-r[0],h=r[3]-r[1],ix=w*.22;return[r[0]<=.02?r[0]:r[0]+ix,Math.max(r[1],r[3]-Math.min(.075,h*.30)),r[2]>=.98?r[2]:r[2]-ix,r[3]]};
+const sol=SOLIDS.map(shrink),W=1408,H=1760,cell=22,gw=W/cell|0,gh=H/cell|0;
+const blocked=new Set();for(const[a,b,c,d]of sol)for(let y=(b*H/cell|0);y<=(d*H/cell|0);y++)for(let x=(a*W/cell|0);x<=(c*W/cell|0);x++)blocked.add(x+','+y);
+function reach(tx,ty){const s=[704/cell|0,(H-60)/cell|0],seen=new Set([s.join(',')]),q=[s];
+ while(q.length){const[x,y]=q.shift();if(x===(tx/cell|0)&&y===(ty/cell|0))return true;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,k=nx+','+ny;
+   if(nx>=0&&ny>=0&&nx<gw&&ny<gh&&!blocked.has(k)&&!seen.has(k)){seen.add(k);q.push([nx,ny])}}}return false}
+ok(reach(960,950),'talk front of counter reachable');
+ok(reach(366,1162),'guest reachable');
+ok(reach(704,1100),'centre reachable');
+ok(reach(704,420),'north reachable');
+console.log(`guild-depth-v1761 ${n-f}/${n}`);if(f)process.exit(1);
