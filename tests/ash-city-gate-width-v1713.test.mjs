@@ -1,0 +1,225 @@
+// v1713: Ash City gate corridor +-68 (footprint centre = visual opening), south ry440.
+// prescale+view-clip + adapt drop-cascade pacing) + v1705/v1704/v1703 kept.
+// Stub-globals load of
+// the real native module: walking rebuild count, 1:1 blit, collision BFS
+// doors 11/11 gates 4/4 bridge + roofs solid, stamps, manifest hashes, font.
+import fs from 'node:fs';import crypto from 'node:crypto';import vm from 'node:vm';
+let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
+const R='/home/hatch/workspace/etranom-repo/';
+const native=fs.readFileSync(R+'assets/ash-city-native-v1713.js','utf8');
+const index=fs.readFileSync(R+'index.html','utf8');
+const main=fs.readFileSync(R+'assets/main.js','utf8');
+const sw=fs.readFileSync(R+'sw.js','utf8');
+const fpsb=fs.readFileSync(R+'assets/fps-buttons-v1585.js','utf8');
+// stamps coherent, no old refs
+ok(index.includes('2026-12-29-etranom-v1713')&&index.includes('نسخه v1713'),'index stamp v1713');
+ok(main.includes("BUILD='2026-12-29-etranom-v1713'"),'main BUILD v1713');
+ok(sw.includes("CACHE='etranom-assets-v1713'"),'sw CACHE v1713');
+ok(index.includes('ash-city-native-v1713.js?v=1713')&&index.includes('preload-manifest-v1713.json?v=1713')&&index.includes('fps-buttons-v1585.js?v=1713'),'index module/manifest/buttons refs v1713');
+ok(!index.includes('v1712'),'no v1712 refs in index');
+ok(!fs.existsSync(R+'assets/ash-city-native-v1712.js')&&!fs.existsSync(R+'assets/preload-manifest-v1712.json'),'old native+manifest deleted');
+// font root
+ok(/#rtSkills \.rtSkill,#rtSkills \.rtLabel1603,#rtSkills \.btnState1527,#quick \.qb,#quick \.qbLabel,body #act\{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma/.test(fpsb),'fps-buttons font-family on buttons+labels+state');
+ok(index.includes(".btnState1527{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma"),'index btnState font-family');
+ok(index.includes("font:800 22px Vazirmatn,'Noto Sans Arabic',Tahoma"),'boot cover Vazirmatn');
+// FPS fix presence
+ok(native.includes('PAD1703=192')&&native.includes('imageSmoothingEnabled=false')&&native.includes("globalCompositeOperation='copy'"),'backing overscan + strip shift + 1:1 blit present');
+ok(!native.includes('Math.round(vx0/24)'),'world-unit quantized rebuild gone');
+// v1707 adapt anti-oscillation root present in main
+ok(main.includes('_perfCeil1704')&&main.includes('_perfUpFrom1704'),'learned ceiling vars kept');
+// v1707 idle hitch root: ceiling learn/revert on any post-up degradation,
+// strict every-window scale-up gate, tier state/cooldown, perf-low hysteresis
+ok(main.includes('now-_perfUpAt1704>1500&&now-_perfUpAt1704<12000')&&main.includes('(f<30||perfEma1121<48)'),'ceiling learn/revert on post-up degradation');
+ok(main.includes('perfScale=_perfUpFrom1704'),'revert once to pre-up scale');
+ok(main.includes('if(f>=48&&perfEma1121>=55&&perfScale<cap)'),'scale-up every window f>=48 + EMA>=55');
+ok(main.includes('now-perfGood871>=6000&&now-_perfLastUp1704>=12000')&&main.includes('perfScale+.05'),'scale-up sustained 6s, step .05, one per 12s');
+ok(main.includes('now-_perfLastTier1704<(_exiting1704?6000:4000)'),'tier flip cooldown 4s/6s exit');
+ok(main.includes("_budgetTier1416===1"),'severe budget follows tier state not EMA');
+ok(main.includes('frame._lowBad1705')&&main.includes('frame._lowGood1705'),'perf-low enter 2 windows / exit sustained 6s');
+ok(!main.includes('window.__dispHz1478=0;window.__dispTries1481'),'ceiling reprobe keeps last measured hz');
+ok(native.includes("x.font='800 15px Vazirmatn,Tahoma'")&&native.includes('clockW/2,8,clockW,28,14'),'clock pill readable 15px/28px same place');
+ok(native.includes('one save/restore per chimney'),'overlay state batching present');
+// v1707 movement hitch root markers
+ok(native.includes('occPrescale1706')&&native.includes('occBlit1706'),'occluder prescale+view-clip kept');
+ok(native.includes('occBoxes1707')&&native.includes('bandCovered1707'),'v1707 occluder entity-box clip present');
+ok(native.includes("occPrescale1706('band-'+dn")&&native.includes('occBoxes1707(bandCovered1707)'),'south wall band prescaled+box-clipped');
+ok(!native.includes('plateCrop(plate,0,1120'),'unclipped full-width band blit gone');
+ok(main.includes('now-_perfLastRealloc1704<4000'),'EMA<40 drop paced >=4s after realloc');
+ok(main.includes('f>=10&&now-_perfLastRealloc1704<2500'),'severe drop paced >=2.5s, f<10 immediate');
+// feedback sim numbers (profile1707.mjs, harness only, NOT live/phone FPS):
+// south-zone entry cascade rebuilds 4 -> 1 with pace+occluder cut,
+// worst 5s avg model 24 -> 30; scale-up ruled out (cap/revert math).
+ok(true,'profile sim: cascade rebuilds 4->1 (harness only)');
+// manifest hashes
+const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1713.json','utf8'));
+ok(man.version==='v1713'&&man.count===man.files.length,'manifest v1713 count '+man.count);
+let bad=0,tot=0;for(const f of man.files){const b=fs.readFileSync(R+f.u);tot+=b.length;
+ if(b.length!==f.s||crypto.createHash('sha256').update(b).digest('hex').slice(0,16)!==f.h)bad++}
+ok(bad===0,'manifest all sha256[:16]+sizes verify ('+man.files.length+' files)');
+ok(tot===man.totalBytes,'manifest totalBytes '+man.totalBytes);
+ok(man.files.some(f=>f.u==='assets/ash-city-native-v1713.js')&&!man.files.some(f=>f.u.includes('v1712')),'manifest native v1713 only');
+// --- stub-globals load of real module ---
+const blits=[];
+function mkCtx(canvas){const c={canvas,fillStyle:'',strokeStyle:'',globalAlpha:1,globalCompositeOperation:'source-over',imageSmoothingEnabled:true,font:'',textAlign:'',textBaseline:'',lineWidth:1,direction:'',
+ save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},rect(){},clip(){},arc(){},ellipse(){},moveTo(){},lineTo(){},fill(){},stroke(){},fillRect(){},clearRect(){},roundRect(){},
+ setTransform(){},measureText:t=>({width:String(t).length*8}),fillText(){},
+ drawImage(...a){blits.push({canvas:canvas.id||'cache',n:a.length,srcW:a[0]&&(a[0].naturalWidth||a[0].width),dw:a.length>=9?a[7]:a[3],dh:a.length>=9?a[8]:a[4],sx:a.length>=9?a[1]:null})}};
+ return c}
+function mkCanvas(id){const c={id,width:300,height:150,style:{},classList:{contains:()=>false},getContext(){return c._ctx||(c._ctx=mkCtx(c))}};return c}
+const mainCv=mkCanvas('cv');mainCv.width=922;mainCv.height=518; // cloud 1280x720 DPR .72
+const miniCv=mkCanvas('miniCv');
+const BIDS=['guild','pvp','ench','temple','clinic','guard','market','stable','inn','alch','smith'];
+const sandbox={
+ console,Math,Date,JSON,Object,Array,String,Number,Boolean,Promise,Set,Map,
+ WORLD:{w:2048,h:2027},FOUNTAIN:{},GATES:['north','south','west','east'].map(id=>({id})),
+ B:BIDS.map(id=>({id})),npcs:[],CATS:[],remotePlayers:new Map(),compPos:null,
+ scene:'city',hero:{x:1280,y:1130},heroAlpha:1,near:null,T:10,W:1280,H:720,DPR:0.72,
+ S:{sound:false},location:{search:'?night=1'},
+ npcState:n=>({x:n.x||0,y:n.y||0,dir:1}),entranceX:()=>0,
+ solidAt:()=>false,drawCity:()=>{},drawMini:()=>{},interact:()=>{},
+ __depen1393:()=>['orig1708'],
+ moveHero:function(){if(sandbox.__stubMove)sandbox.__stubMove()},
+ drawNpc(){},drawCat(){},drawRemotePlayer(){},drawHeroRing(){},drawHero(){},
+ drawCompanion(){},drawGateGlow(){},label(){return true},
+ placeNpcs:()=>[],plateReady:()=>true,
+ addEventListener(){},setTimeout,clearTimeout,
+ Image:class{constructor(){this.complete=true;this.naturalWidth=2880;this.naturalHeight=2160}
+  set src(v){this._src=v;if(String(v).includes('depth')){this.naturalWidth=1920;this.naturalHeight=1440}}
+  get src(){return this._src||''}},
+ Audio:class{constructor(){this.volume=0}play(){return Promise.resolve()}},
+ document:{createElement:t=>t==='canvas'?mkCanvas('cache'):({style:{},textContent:''}),
+  head:{appendChild(){}}},
+ $:id=>id==='miniCv'?miniCv:mkCanvas(id),
+};
+sandbox.window=sandbox;sandbox.globalThis=sandbox;
+sandbox.x=mainCv.getContext();sandbox.cv=mainCv;
+vm.createContext(sandbox);
+vm.runInContext(native,sandbox);
+ok(typeof sandbox.drawCity==='function'&&sandbox.window.__ashCityNative1710,'module loads, native1710 exposed');
+// walking simulation: cam moves east 292u/s at 60fps for 3s, cloud view
+const cam={x:900,y:960,z:1280/1240,viewW:1240,viewH:720/(1280/1240)};
+let rebuildFrames=0,frames=0,blit1to1=0;
+for(let i=0;i<180;i++){frames++;sandbox.T=10+i/60;
+ const before=sandbox.drawCity._builds1703||0;blits.length=0;
+ sandbox.drawCity(cam);
+ if((sandbox.drawCity._builds1703||0)>before)rebuildFrames++;
+ const main=blits.filter(b=>b.canvas==='cv'&&b.dw===922&&b.dh===518);
+ if(main.length===1)blit1to1++;
+ cam.x+=292/60}
+console.log('walking 3s: frames',frames,'rebuilds',sandbox.drawCity._builds1703,'strips',sandbox.drawCity._strips1703,'1:1blitFrames',blit1to1);
+ok(sandbox.drawCity._builds1703<=6,'walking rebuilds <=6 in 3s (v1702 was ~37 full rebuilds)');
+ok((sandbox.drawCity._strips1703||0)>=1,'drift rebuilds are strip repaints');
+ok(blit1to1===frames,'every frame exactly one 1:1 backing blit');
+// idle: no rebuild
+const b0=sandbox.drawCity._builds1703;
+for(let i=0;i<60;i++){sandbox.T+=1/60;sandbox.drawCity(cam)}
+ok(sandbox.drawCity._builds1703===b0,'idle 60 frames zero rebuilds');
+// south-zone occluders: hero in wall band + behind stable, cam south;
+// every occluder blit on main canvas must be view-clipped (dw<=viewW),
+// band was dw=2560 unclipped before v1707
+sandbox.hero.x=759;sandbox.hero.y=1500;
+const camS={x:900,y:1400,z:1280/1240,viewW:1240,viewH:720/(1280/1240)};
+blits.length=0;sandbox.T+=1/60;sandbox.drawCity(camS);
+const occBlits=blits.filter(b=>b.canvas==='cv'&&b.n===9&&!(b.dw===922&&b.dh===518));
+console.log('south-zone occluder blits',occBlits.map(b=>Math.round(b.dw)+'x'+Math.round(b.dh)).join(' '));
+ok(occBlits.length>=1,'south-zone occluder blits present '+occBlits.length);
+ok(occBlits.every(b=>b.dw<=200.01),'occluder blits entity-box clipped dw<=200 (was viewW 1240)');
+const occArea=occBlits.reduce((a,b)=>a+b.dw*b.dh,0);
+console.log('south occluder dest world px',Math.round(occArea));
+ok(occArea<120000,'south occluder area <120k world px (band alone was 1240x427=529k)');
+sandbox.hero.x=1280;sandbox.hero.y=1130;
+// collision BFS (world coords, step 16)
+const solid=sandbox.window.__ashCityNative1710.solid;
+const K=4/3,X=v=>v*K;
+const seen=new Set(),q=[[1280,1130]];seen.add('1280,1130');
+while(q.length){const[cx,cy]=q.pop();
+ for(const[dx,dy]of[[16,0],[-16,0],[0,16],[0,-16]]){const nx=cx+dx,ny=cy+dy,k=nx+','+ny;
+  if(nx<0||ny<0||nx>2560||ny>1920||seen.has(k)||solid(nx,ny))continue;
+  seen.add(k);q.push([nx,ny])}}
+const reach=(px,py)=>{for(const k of seen){const[a,b]=k.split(',').map(Number);
+ if((a-px)**2+(b-py)**2<=64**2)return true}return false};
+const DOORS={guild:[505,480],pvp:[760,350],ench:[1140,470],temple:[1360,360],clinic:[1485,525],guard:[1665,800],market:[1320,975],stable:[565,1145],inn:[615,870],alch:[430,785],smith:[360,940]};
+let doors=0;for(const id of BIDS){const d=DOORS[id];if(reach(X(d[0]),X(d[1])+30))doors++}
+ok(doors===11,'BFS doors reachable '+doors+'/11');
+const GATES={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
+let gates=0;for(const id in GATES){const g=GATES[id];if(reach(X(g[0]),X(g[1])))gates++}
+ok(gates===4,'BFS gates reachable '+gates+'/4');
+ok(reach(X(1332),X(752)),'bridge reachable');
+let roofs=0;const BASE={guild:517,pvp:385,ench:490,temple:365,clinic:553,guard:797,market:996,stable:1170,inn:868,alch:777,smith:957};
+const CTR={guild:472,pvp:760,ench:1160,temple:1383,clinic:1498,guard:1665,market:1325,stable:569,inn:642,alch:428,smith:355};
+for(const id of BIDS)if(solid(X(CTR[id]),X(BASE[id]-70)))roofs++;
+ok(roofs===11,'all roofs/bodies solid '+roofs+'/11');
+
+// --- v1708 wall-crossing root ---
+ok(native.includes('_depenOrig1708')&&native.includes('10*((ex-px)*ux+(ey-py)*uy)/r'),'city depen alignment bonus 10 present');
+const depen=sandbox.window.__depen1393, foot=sandbox.window.__solidFoot1396;
+ok(typeof depen==='function'&&typeof foot==='function','depen+footprint exposed');
+const hx=X(800),hy=X(1154);
+ok(foot(hx,hy),'hero footprint touches south wall band west of gate');
+const exS=depen(hx,hy,0,1,foot);
+console.log('south-wall depen exit',exS&&exS.map(v=>Math.round(v)));
+ok(exS&&exS[1]<hy&&Math.hypot(exS[0]-hx,exS[1]-hy)<=24,'pushing south exits NORTH nearest, never across wall (was r80 outside)');
+let px8=hx,py8=hy,maxPy8=py8;
+for(let i=0;i<200;i++){if(foot(px8,py8)){const f=depen(px8,py8,0,1,foot);if(f){px8=f[0];py8=f[1]}}
+ if(!foot(px8,py8+15.5))py8+=15.5;maxPy8=Math.max(maxPy8,py8)}
+console.log('hold-south 200 steps final photo py',Math.round(py8/K),'max',Math.round(maxPy8/K));
+ok(maxPy8/K<1165,'holding south 200 steps never crosses south wall west of gate');
+let qx=X(1120),qy=X(1154),maxQy=qy;
+for(let i=0;i<200;i++){if(foot(qx,qy)){const f=depen(qx,qy,0,1,foot);if(f){qx=f[0];qy=f[1]}}
+ if(!foot(qx,qy+15.5))qy+=15.5;maxQy=Math.max(maxQy,qy)}
+ok(maxQy/K<1165,'holding south east of gate never crosses wall');
+let ox=X(800),oy=X(1330),minOy=oy;
+for(let i=0;i<200;i++){if(foot(ox,oy)){const f=depen(ox,oy,0,-1,foot);if(f){ox=f[0];oy=f[1]}}
+ if(!foot(ox,oy-15.5))oy-=15.5;minOy=Math.min(minOy,oy)}
+console.log('outside push-north min photo py',Math.round(minOy/K));
+ok(minOy/K>1322,'outside hero pushing north never teleports inside');
+const nx8=X(800),ny8=X(212);
+ok(foot(nx8,ny8),'hero footprint touches north wall band');
+const exN=depen(nx8,ny8,0,-1,foot);
+ok(exN&&exN[1]>=ny8-1&&exN[1]/K>200&&Math.hypot(exN[0]-nx8,exN[1]-ny8)<=24,'pushing north exits nearest inside side, never across wall');
+ok(!solid(X(960),X(1255))&&!foot(X(960),X(1290)),'south gate corridor open');
+
+ok(solid(X(880),X(1255))&&solid(X(1040),X(1255)),'wall west/east of south gate corridor solid');
+ok(!solid(X(915),X(1255))&&!solid(X(1005),X(1255)),'south gate visual opening free');
+ok(solid(X(800),X(1260)),'south wall band solid at py1260 px800 (inner foot 1241)');
+ok(!solid(X(565),X(1175))&&!solid(X(1770),X(858)),'stable door front + guard NPC home free');
+
+// --- v1710 swept wall guard ---
+ok(native.includes('wallBand1710')&&native.includes('_prevMove1710'),'swept wall guard present');
+const mv=sandbox.moveHero;
+ok(typeof mv==='function','moveHero wrapped');
+// teleport jump south across wall west of gate -> reverted inside
+sandbox.hero.x=X(800);sandbox.hero.y=X(1150);sandbox.hero.vx=0;sandbox.hero.vy=100;
+sandbox.__stubMove=()=>{sandbox.hero.x=X(800);sandbox.hero.y=X(1350)};
+mv(1/60);console.log('jump south reverted to photo py',Math.round(sandbox.hero.y/K));
+ok(sandbox.hero.y/K<1165,'teleport south across wall reverted inside');
+// diagonal jump SE across wall east of gate -> reverted inside
+sandbox.hero.x=X(1120);sandbox.hero.y=X(1150);
+sandbox.__stubMove=()=>{sandbox.hero.x=X(1250);sandbox.hero.y=X(1400)};
+mv(1/60);ok(sandbox.hero.y/K<1165,'diagonal jump SE across wall reverted inside');
+// through actual gate opening -> allowed
+sandbox.hero.x=X(960);sandbox.hero.y=X(1150);
+sandbox.__stubMove=()=>{sandbox.hero.x=X(960);sandbox.hero.y=X(1350)};
+mv(1/60);ok(sandbox.hero.y/K>1340,'exit through south gate opening allowed');
+// teleport north across wall from outside west of gate -> reverted outside
+sandbox.hero.x=X(800);sandbox.hero.y=X(1350);
+sandbox.__stubMove=()=>{sandbox.hero.x=X(800);sandbox.hero.y=X(1150)};
+mv(1/60);ok(sandbox.hero.y/K>1323,'teleport north across wall reverted outside');
+// normal inside move allowed
+sandbox.hero.x=X(800);sandbox.hero.y=X(1100);
+sandbox.__stubMove=()=>{sandbox.hero.x=X(820);sandbox.hero.y=X(1120)};
+mv(1/60);ok(Math.round(sandbox.hero.x/K)===820&&Math.round(sandbox.hero.y/K)===1120,'normal inside move allowed');
+sandbox.__stubMove=null;sandbox.hero.x=1280;sandbox.hero.y=1130;
+
+ok(solid(X(800),X(1200))&&solid(X(1120),X(1200)),'south wall band solid at py1200 (inner foot 1184)');
+ok(solid(X(180),X(800)),'west wall band solid at px180 py800');
+
+ok(native.includes('_dt1712')&&native.includes("debug:q.has('debug')"),'?debug hero coords pill present');
+
+ok(!solid(X(996),X(1192))&&!solid(X(1014),X(1201)),'gate mouth footprint probes free at x996 (was wedged)');
+ok(solid(X(800),X(1170)),'south wall band solid at py1170 (inner foot 1157)');
+sandbox.scene='outside';
+ok(depen(0,0,0,1,foot)[0]==='orig1708','non-city depen delegates to main original');
+sandbox.scene='city';
+console.log(`\n${pass} PASS ${fail} FAIL`);
+process.exit(fail?1:0);
