@@ -1,3 +1,23 @@
+/* v1719 Ash City gate-arch/roof-edge depth occluder root (live
+   v1716/v1717 gate return HERO 931,1117 read as standing ON the
+   south gate arch crown; live v1718 once shop roof edge HERO
+   1404,816): (1) no occluder existed for the south gate arch —
+   the wall band starts py1185 and triggers only py>1145, so in
+   the gate passage the hero drew fully over the arch crown
+   stones (plate py1060..1120). Now that exact plate crop is
+   redrawn over anyone in the gate corridor py1030..1185 at
+   depth py1185 (alpha .85 hero/.92 others, entity-box clipped,
+   same prescale blit as the wall band), so he passes UNDER the
+   arch; south of py1185 the band/front order is unchanged.
+   (2) building behind-test used the whole sprite box x-range,
+   so standing beside a building on open ground east/west of
+   its footprint (market 1404,816: sprite alpha 0 at his feet,
+   footprint east edge 1402) still triggered the roof sprite
+   over him. Behind now = feet inside the same FOOT footprint
+   span collision uses (row + back-narrowing shrink), so beside
+   = in front of the roof edge, behind the body = occluded.
+   Photo/design/detail/entry/buttons/labels/FPS/wall/gates/NPC
+   homes unchanged. */
 /* v1718 Ash City dark edge strip root (live v1717: dark bottom strip
    south of gate cut hero feet + button labels, right strip near
    Arden): camera overscroll pad=36 world units beyond the photo
@@ -467,8 +487,13 @@ drawCity=function(cam){
      it fell on the hero as a rectangle. Plate already shows the
      building; sprite occluder only when someone is BEHIND it, and
      faded over the hero so he stays visible (real 2.5D sorting) */
-  const behind=dyn0.filter(e=>e.y<X(d.base-4)&&e.y>X(bx[1])&&
-   e.x>X(bx[0]-10)&&e.x<X(bx[2]+10));
+  /* v1719 roof-edge root: behind = feet inside the FOOT footprint
+     span (same row+shrink as collision), not the sprite box —
+     beside the building on open ground is in front of its roof */
+  const behind=dyn0.filter(e=>{if(!(e.y<X(d.base-4)&&e.y>X(bx[1])))return false;
+   const py=e.y/K,row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
+   const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
+   return row&&e.x>X(row[0]+shrink)&&e.x<X(row[1]-shrink)});
   if(!behind.length)continue;
   const heroBehind=behind.includes(hero);
   push(X(d.base),()=>{const im=img('sprite-'+id+'-'+dn+'.webp');
@@ -488,6 +513,21 @@ drawCity=function(cam){
    0,X(1185),WORLD.w,X(255),
    (hero.y<X(1345)&&hero.y>X(1185))?0.45:0.92,vx0,vy0,vx1,vy1,
    occBoxes1707(bandCovered1707))});
+ /* v1719 south gate arch occluder: arch crown plate crop
+    px855..1065 py1060..1120 redrawn over anyone in the gate
+    corridor north of the arch front (py1030..1185), depth
+    py1185, so the hero passes under the arch instead of
+    reading as standing on its crown; identity pixels elsewhere */
+ const archCovered1719=dyn0.filter(e=>Math.abs(e.x-X(960))<X(80)&&
+  e.y>X(1030)&&e.y<X(1185));
+ if(archCovered1719.length&&vy1>X(1060)&&vy0<X(1120))push(X(1185),()=>{
+  const kx1719=plate.naturalWidth/1920,ky1719=plate.naturalHeight/1440;
+  occBlit1706(occPrescale1706('gatearch-'+dn,sc1706,X(210)*sc1706,
+   X(60)*sc1706,(g,w,h)=>g.drawImage(plate,855*kx1719,1060*ky1719,
+    210*kx1719,60*ky1719,0,0,w,h)),
+   X(855),X(1060),X(210),X(60),
+   archCovered1719.includes(hero)?0.85:0.92,vx0,vy0,vx1,vy1,
+   occBoxes1707(archCovered1719))});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
   const fCovered1707=dyn0.filter(e=>e.y<X(745)&&e.y>X(455)&&e.x>X(840)&&e.x<X(1080));
