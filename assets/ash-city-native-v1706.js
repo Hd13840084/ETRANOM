@@ -1,4 +1,10 @@
-/* v1705 Ash City FPS remaining idle hitch root: adapt ceiling-learn/revert + strict scale-up gate + perf-low hysteresis in main (profile1705.mjs); clock pill readable here. v1704 adapt limit-cycle fix + overlay batching kept, pixels identical. v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
+/* v1706 Ash City movement-segment hitch root (profile1706.mjs): south-zone
+   occluder alpha-blend stack (wall band dest 603kpx unclipped/292k visible
+   =61% backing + building sprites ~485k dest kpx/frame) crossed EMA40
+   while moving; adapt drop cascade amplified (rebuild window f~8-14 every
+   >=1.5s). Occluders now prescaled to backing dest size + view-clipped
+   exact sub-rect blit, same pixels/depth/alpha; drop pacing in main.
+   v1705 Ash City FPS remaining idle hitch root: adapt ceiling-learn/revert + strict scale-up gate + perf-low hysteresis in main (profile1705.mjs); clock pill readable here. v1704 adapt limit-cycle fix + overlay batching kept, pixels identical. v1703 Ash City FPS root (backing overscan cache, strip repaint) + v1702 night: Eron approved night photo as night plate, lamps/light pools brighter lighting roads+wall+buildings; v1700 Ash City: Eron approved the living 2.5D photo city
    («خوبه عالیه حالا اینبار تو بازی بزار») — the photo itself is the
    city, whole and uncut, with 5 feathered depth layers over it for
    camera parallax (near shifts more than far), depth-shaded hi-res
@@ -162,6 +168,27 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  if(!im.complete||!im.naturalWidth)return;
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
+/* v1706 occluder prescale+view-clip: same sprite/band pixels, depth and
+   alpha; source prescaled once per dn+scale bucket to backing dest size
+   and blit clipped to the exact visible sub-rect (band dest was 603kpx
+   unclipped from a 2880px-wide source every frame in the south zone) */
+let _occ1706={bucket:-1,map:{}};
+function occPrescale1706(key,sc,pw,ph,draw){const bucket=Math.round(sc*20);
+ if(_occ1706.bucket!==bucket)_occ1706={bucket,map:{}};
+ let c=_occ1706.map[key];
+ if(!c){c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(pw));c.height=Math.max(1,Math.round(ph));
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
+  draw(g,c.width,c.height);_occ1706.map[key]=c}
+ return c}
+function occBlit1706(c,dx,dy,dw,dh,alpha,vx0,vy0,vx1,vy1){
+ const cx0=Math.max(dx,vx0),cy0=Math.max(dy,vy0);
+ const cx1=Math.min(dx+dw,vx1),cy1=Math.min(dy+dh,vy1);
+ if(cx1<=cx0||cy1<=cy0)return;
+ x.save();x.globalAlpha=alpha;
+ x.drawImage(c,(cx0-dx)/dw*c.width,(cy0-dy)/dh*c.height,
+  (cx1-cx0)/dw*c.width,(cy1-cy0)/dh*c.height,cx0,cy0,cx1-cx0,cy1-cy0);
+ x.restore()}
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
@@ -250,7 +277,7 @@ drawCity=function(cam){
    PAD1703+(cam.y-drawCity._cam1703.y)*sc1703,
    cv.width,cv.height,0,0,cv.width,cv.height);x.restore()}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
- const ents=[],dyn=[];
+ const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
  const npcList=placeNpcs(),dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
@@ -271,18 +298,28 @@ drawCity=function(cam){
   const heroBehind=behind.includes(hero);
   push(X(d.base),()=>{const im=img('sprite-'+id+'-'+dn+'.webp');
    if(!(im.complete&&im.naturalWidth))return;
-   x.save();x.globalAlpha=heroBehind?0.85:0.92;
-   x.drawImage(im,X(bx[0]),X(bx[1]),X(bx[2]-bx[0]),X(bx[3]-bx[1]));
-   x.restore()})}
+   const dw1706=X(bx[2]-bx[0]),dh1706=X(bx[3]-bx[1]);
+   occBlit1706(occPrescale1706('sprite-'+id+'-'+dn,sc1706,
+    dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(im,0,0,w,h)),
+    X(bx[0]),X(bx[1]),dw1706,dh1706,heroBehind?0.85:0.92,
+    vx0,vy0,vx1,vy1)})}
  /* south wall occluder band */
  if(vy1>X(1120)&&dyn0.some(e=>e.y<X(1345)&&e.y>X(1120)))push(X(1345),()=>{
-  x.save();x.globalAlpha=(hero.y<X(1345)&&hero.y>X(1120))?0.45:0.92;
-  plateCrop(plate,0,1120,1920,320,0,X(1120),WORLD.w,X(320));x.restore()});
+  const ky1706=plate.naturalHeight/1440;
+  occBlit1706(occPrescale1706('band-'+dn,sc1706,WORLD.w*sc1706,
+   X(320)*sc1706,(g,w,h)=>g.drawImage(plate,0,1120*ky1706,
+    plate.naturalWidth,320*ky1706,0,0,w,h)),
+   0,X(1120),WORLD.w,X(320),
+   (hero.y<X(1345)&&hero.y>X(1120))?0.45:0.92,vx0,vy0,vx1,vy1)});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
   if(_fi.complete&&_fi.naturalWidth&&dyn0.some(e=>e.y<X(745)&&e.y>X(455)&&e.x>X(840)&&e.x<X(1080))){
-   x.save();x.globalAlpha=(hero.y<X(745)&&hero.y>X(455)&&hero.x>X(840)&&hero.x<X(1080))?0.45:0.92;
-   x.drawImage(_fi,X(_fb[0]),X(_fb[1]),X(_fb[2]-_fb[0]),X(_fb[3]-_fb[1]));x.restore()}
+   const dw1706=X(_fb[2]-_fb[0]),dh1706=X(_fb[3]-_fb[1]);
+   occBlit1706(occPrescale1706('sprite-fountain-'+dn,sc1706,
+    dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(_fi,0,0,w,h)),
+    X(_fb[0]),X(_fb[1]),dw1706,dh1706,
+    (hero.y<X(745)&&hero.y>X(455)&&hero.x>X(840)&&hero.x<X(1080))?0.45:0.92,
+    vx0,vy0,vx1,vy1)}
   for(let i=0;i<4;i++){const im=img('pxd-crystal-floating-'+(i+1)+'.webp');
    if(!im.complete||!im.naturalWidth)continue;
    const a=T*.7+i*1.57,bob=Math.sin(T*2.1+i*1.4)*9;
@@ -497,6 +534,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1706=window.__ashCityNative1705;
 window.__ashCityNative1704=window.__ashCityNative1705;
 window.__ashCityNative1703=window.__ashCityNative1705;
 window.__ashCityNative1702=window.__ashCityNative1705;
