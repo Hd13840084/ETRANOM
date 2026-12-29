@@ -354,8 +354,6 @@ for(const[px,py,dx,dy,nm]of[[800,1150,0,1,'south wall'],[1325,1040,0,-1,'market 
  console.log('push',nm,'end photo',Math.round(hx2/K),Math.round(hy2/K),'maxBack',maxBack.toFixed(2));
  ok(maxBack<=5.01,'v1732 push '+nm+': never jumps back (max '+maxBack.toFixed(1)+'u)')}
 
-console.log(`\n${pass} PASS ${fail} FAIL`);
-process.exit(fail?1:0);
 // v1732 video roots: legacy grounding teleport in city, interact flicker, day cache rebuilds
 const clash1732=fs.readFileSync(R+'assets/outside-reset-clash-v959.js','utf8');
 ok(clash1732.includes("const t993=scene==='city'?null:cityBody993"),'v1732 no entrance-front teleport behind city buildings (passable)');
@@ -365,3 +363,5 @@ ok(native.includes('_nearSticky1732')&&native.includes('dNew>dOld-70'),'v1732 in
 ok(native.includes("ready1703>=6?'full':'plate'"),'v1732 city cache rebuild plate+full only (day FPS)');
 ok(main.includes('_try1730<7'),'v1732 label stack slots 7');
 console.log('v1732 extra roots checked');
+console.log(`\n${pass} PASS ${fail} FAIL`);
+process.exit(fail?1:0);
