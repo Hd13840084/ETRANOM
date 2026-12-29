@@ -21,7 +21,7 @@
     ['arch',389,1258,635,433,1640],['treee',752,1018,195,274,1240]];
   const imgs1733={};
   for(const o of OBJ1733){const im=new Image();
-    im.src='assets/interiors/guild-depth-'+o[0]+'.webp?v=1735';imgs1733[o[0]]=im}
+    im.src='assets/interiors/guild-depth-'+o[0]+'.webp?v=1736';imgs1733[o[0]]=im}
   /* measured visible ground bodies of THIS plate [u0,v0,u1,v1] */
   const SOLIDS1733=[
     [.01,.20,.28,.39],   /* fireplace + mantel whole body */
@@ -110,26 +110,26 @@
       window.__heroDepth1373=true;
     }
   };
-  /* v1735 Eron: Toren behind the L counter could not be talked to.
+  /* v1736 Eron: Toren behind the L counter could not be talked to.
      Root: interior talk range is 230, but the closest standable
      point in front of the counter is ~265 (west arm) to ~310
      (south arm) from Toren, so the button stayed far go-to with a
      target inside the counter body. In front of either counter arm
      the keeper talk now wins directly, across the counter. */
-  const prevFindNear1735=typeof findNear==='function'?findNear:null;
-  if(prevFindNear1735)findNear=function(){
+  const prevFindNear1736=typeof findNear==='function'?findNear:null;
+  if(prevFindNear1736)findNear=function(){
     if(scene==='in'&&curB&&curB.id==='guild'&&hero.y<=1430){
-      const d1735=Math.hypot(hero.x-1225,hero.y-792);
-      const front1735=(hero.x<1030&&hero.y>640&&hero.y<1010)||
+      const d1736=Math.hypot(hero.x-1225,hero.y-792);
+      const front1736=(hero.x<1030&&hero.y>640&&hero.y<1010)||
         (hero.y>1010&&hero.y<1240&&hero.x>980);
-      if(front1735&&d1735<420)
+      if(front1736&&d1736<420)
         return{type:'keeper',tx:1225,ty:856,
           label:'✋ صحبت با '+curB.npc};
     }
-    return prevFindNear1735();
+    return prevFindNear1736();
   };
   window.__guildInterior1733={objects:OBJ1733,solids:SOLIDS1733,
     keeper:[1225,792],guest:[366,1162],depthTaken:true,
-    talkAcrossCounter1735:true,
+    talkAcrossCounter1736:true,
     sam21:true,westTreeMaskRejected:true,newSql:false,extraButton:false};
 })();
