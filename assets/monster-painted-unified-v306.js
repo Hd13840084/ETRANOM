@@ -25,9 +25,7 @@
     }
     /* v707 version is in the filename and /assets/* is immutable:
        no ?v=BUILD, so a release never cold-downloads every sheet. */
-    img=loadPlate(new Image(),
-      'assets/monsters-r'+region+'z'+zi+'-painted-v'+versions[region]+
-      '.webp','high');
+    return null; /* v1767 all monster photos deleted completely */
     atlases.set(key,img);
     while(atlases.size>3) /* v743 companion+current+warmed next */atlases.delete(atlases.keys().next().value);
     return img;

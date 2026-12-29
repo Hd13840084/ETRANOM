@@ -32,8 +32,7 @@
     if(img){atlases.delete(region);atlases.set(region,img);return img}
     /* v708 fallback yields bandwidth to the painted sheet and uses the
        immutable filename cache (no ?v=BUILD cold download per release). */
-    img=loadPlate(new Image(),'assets/monsters-r'+region+
-      '-distinct-v'+versions[region]+'.webp','low');
+    return null; /* v1767 all monster photos deleted completely */
     atlases.set(region,img);
     while(atlases.size>2)atlases.delete(atlases.keys().next().value);
     return img;

@@ -16781,7 +16781,7 @@ function drawOverlay1255(){
     const ver={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[rg]||263;
     const key=rg+'-'+zi;window.__vfoe1448=window.__vfoe1448||{};
     let im=window.__vfoe1448[key];
-    if(!im){im=new Image();im.src='assets/monsters-r'+rg+'z'+zi+'-painted-v'+ver+'.webp';window.__vfoe1448[key]=im}
+    if(!im){im=new Image();window.__vfoe1448[key]=im} /* v1767 all monster photos deleted completely */
     const sz=118*c.z,k=Math.min(1,age/cp.death1516.dur),e=1-(1-k)*(1-k);
     g.save();g.translate(shx,shy);
     g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(c.x,c.y+4*c.z,sz*.34,sz*.09,0,0,7);g.fill();
@@ -16828,7 +16828,7 @@ function drawOverlay1255(){
       const ver={1:263,2:264,3:272,4:273,5:275,6:276,7:278,8:279,9:281,10:282}[rg]||263;
       const key=rg+'-'+zi;window.__vfoe1448=window.__vfoe1448||{};
       let im=window.__vfoe1448[key];
-      if(!im){im=new Image();im.src='assets/monsters-r'+rg+'z'+zi+'-painted-v'+ver+'.webp';window.__vfoe1448[key]=im}
+      if(!im){im=new Image();window.__vfoe1448[key]=im} /* v1767 all monster photos deleted completely */
       const sz=118*c.z,bob=Math.abs(Math.sin(performance.now()/240+f.id))*5*c.z;
       g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(c.x,c.y+4*c.z,sz*.30,sz*.08,0,0,7);g.fill();
       if(im.complete&&im.naturalWidth){const fr=f.hitFlash>0?9:Math.floor(performance.now()/180+f.id)%6;
