@@ -1,4 +1,15 @@
-/* v1710 Ash City wall swept guard (live v1709 keyboard: diagonal
+/* v1715 Ash City wall-top occluder root (live v1714: feet ring at
+   wall stop py1149 still read standing ON the south wall top, Mira
+   head-only above wall): south wall occluder band started at photo
+   py1120, north of the wall's inner top edge (~1185) and north of
+   the hero wall-stop feet (1149), so semi-transparent wall pixels
+   were redrawn over the hero's feet/lower legs and over Mira's
+   whole body in the stable yard. Band now starts at the inner top
+   edge py1185 (height 255 to photo bottom): hero inside the city
+   (box bottom py1179) gets no wall over his feet, Mira (feet
+   py1203) only lower legs behind the wall, entities truly south
+   of the wall/gate still occluded. Collision/gate/guard unchanged.
+   v1710 Ash City wall swept guard (live v1709 keyboard: diagonal
    crossing east of gate, NW entry through wall, on wall top):
    movement chain layers (main depen, v959 south-first grounding
    r54..288, old cityBody entrance grounding, slide/wedge) can each
@@ -413,14 +424,14 @@ drawCity=function(cam){
     X(bx[0]),X(bx[1]),dw1706,dh1706,heroBehind?0.85:0.92,
     vx0,vy0,vx1,vy1,occBoxes1707(behind))})}
  /* south wall occluder band */
- const bandCovered1707=dyn0.filter(e=>e.y+40>X(1120)&&e.y-190<X(1440)&&e.y<X(1345));
- if(vy1>X(1120)&&bandCovered1707.length)push(X(1345),()=>{
+ const bandCovered1707=dyn0.filter(e=>e.y+40>X(1185)&&e.y-190<X(1440)&&e.y<X(1345)); /* v1715 band top = inner wall top edge */
+ if(vy1>X(1185)&&bandCovered1707.length)push(X(1345),()=>{
   const ky1706=plate.naturalHeight/1440;
   occBlit1706(occPrescale1706('band-'+dn,sc1706,WORLD.w*sc1706,
-   X(320)*sc1706,(g,w,h)=>g.drawImage(plate,0,1120*ky1706,
-    plate.naturalWidth,320*ky1706,0,0,w,h)),
-   0,X(1120),WORLD.w,X(320),
-   (hero.y<X(1345)&&hero.y>X(1120))?0.45:0.92,vx0,vy0,vx1,vy1,
+   X(255)*sc1706,(g,w,h)=>g.drawImage(plate,0,1185*ky1706,
+    plate.naturalWidth,255*ky1706,0,0,w,h)),
+   0,X(1185),WORLD.w,X(255),
+   (hero.y<X(1345)&&hero.y>X(1185))?0.45:0.92,vx0,vy0,vx1,vy1,
    occBoxes1707(bandCovered1707))});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
@@ -654,6 +665,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1715=window.__ashCityNative1705;
 window.__ashCityNative1714=window.__ashCityNative1705;
 window.__ashCityNative1713=window.__ashCityNative1705;
 window.__ashCityNative1712=window.__ashCityNative1705;
