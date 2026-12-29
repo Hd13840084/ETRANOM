@@ -1,4 +1,4 @@
-// v1720 gate-arch/roof-edge depth occluder; v1719 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
+// v1721 gate-arch/roof-edge depth occluder; v1720 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
 // building clamp; v1715 wall-top occluder / gate / swept guard kept.
 // prescale+view-clip + adapt drop-cascade pacing) + v1705/v1704/v1703 kept.
 // Stub-globals load of
@@ -7,18 +7,18 @@
 import fs from 'node:fs';import crypto from 'node:crypto';import vm from 'node:vm';
 let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
 const R='/home/hatch/workspace/etranom-repo/';
-const native=fs.readFileSync(R+'assets/ash-city-native-v1720.js','utf8');
+const native=fs.readFileSync(R+'assets/ash-city-native-v1721.js','utf8');
 const index=fs.readFileSync(R+'index.html','utf8');
 const main=fs.readFileSync(R+'assets/main.js','utf8');
 const sw=fs.readFileSync(R+'sw.js','utf8');
 const fpsb=fs.readFileSync(R+'assets/fps-buttons-v1585.js','utf8');
 // stamps coherent, no old refs
-ok(index.includes('2026-12-29-etranom-v1720')&&index.includes('نسخه v1720'),'index stamp v1720');
-ok(main.includes("BUILD='2026-12-29-etranom-v1720'"),'main BUILD v1720');
-ok(sw.includes("CACHE='etranom-assets-v1720'"),'sw CACHE v1720');
-ok(index.includes('ash-city-native-v1720.js?v=1720')&&index.includes('preload-manifest-v1720.json?v=1720')&&index.includes('fps-buttons-v1585.js?v=1720'),'index module/manifest/buttons refs v1720');
-ok(!index.includes('v1719'),'no v1719 refs in index');
-ok(!fs.existsSync(R+'assets/ash-city-native-v1719.js')&&!fs.existsSync(R+'assets/preload-manifest-v1719.json'),'old native+manifest deleted');
+ok(index.includes('2026-12-29-etranom-v1721')&&index.includes('نسخه v1721'),'index stamp v1721');
+ok(main.includes("BUILD='2026-12-29-etranom-v1721'"),'main BUILD v1721');
+ok(sw.includes("CACHE='etranom-assets-v1721'"),'sw CACHE v1721');
+ok(index.includes('ash-city-native-v1721.js?v=1721')&&index.includes('preload-manifest-v1721.json?v=1721')&&index.includes('fps-buttons-v1585.js?v=1721'),'index module/manifest/buttons refs v1721');
+ok(!index.includes('v1720'),'no v1720 refs in index');
+ok(!fs.existsSync(R+'assets/ash-city-native-v1720.js')&&!fs.existsSync(R+'assets/preload-manifest-v1720.json'),'old native+manifest deleted');
 // font root
 ok(/#rtSkills \.rtSkill,#rtSkills \.rtLabel1603,#rtSkills \.btnState1527,#quick \.qb,#quick \.qbLabel,body #act\{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma/.test(fpsb),'fps-buttons font-family on buttons+labels+state');
 ok(index.includes(".btnState1527{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma"),'index btnState font-family');
@@ -52,13 +52,13 @@ ok(main.includes('f>=10&&now-_perfLastRealloc1704<2500'),'severe drop paced >=2.
 // worst 5s avg model 24 -> 30; scale-up ruled out (cap/revert math).
 ok(true,'profile sim: cascade rebuilds 4->1 (harness only)');
 // manifest hashes
-const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1720.json','utf8'));
-ok(man.version==='v1720'&&man.count===man.files.length,'manifest v1720 count '+man.count);
+const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1721.json','utf8'));
+ok(man.version==='v1721'&&man.count===man.files.length,'manifest v1721 count '+man.count);
 let bad=0,tot=0;for(const f of man.files){const b=fs.readFileSync(R+f.u);tot+=b.length;
  if(b.length!==f.s||crypto.createHash('sha256').update(b).digest('hex').slice(0,16)!==f.h)bad++}
 ok(bad===0,'manifest all sha256[:16]+sizes verify ('+man.files.length+' files)');
 ok(tot===man.totalBytes,'manifest totalBytes '+man.totalBytes);
-ok(man.files.some(f=>f.u==='assets/ash-city-native-v1720.js')&&!man.files.some(f=>f.u.includes('v1719')),'manifest native v1720 only');
+ok(man.files.some(f=>f.u==='assets/ash-city-native-v1721.js')&&!man.files.some(f=>f.u.includes('v1720')),'manifest native v1721 only');
 // --- stub-globals load of real module ---
 const blits=[];
 function mkCtx(canvas){const c={canvas,fillStyle:'',strokeStyle:'',globalAlpha:1,globalCompositeOperation:'source-over',imageSmoothingEnabled:true,font:'',textAlign:'',textBaseline:'',lineWidth:1,direction:'',
@@ -156,7 +156,7 @@ ok(roofs===11,'all roofs/bodies solid '+roofs+'/11');
 ok(native.includes('_depenOrig1708')&&native.includes('10*((ex-px)*ux+(ey-py)*uy)/r'),'city depen alignment bonus 10 present');
 const depen=sandbox.window.__depen1393, foot=sandbox.window.__solidFoot1396;
 ok(typeof depen==='function'&&typeof foot==='function','depen+footprint exposed');
-const hx=X(800),hy=X(1154);
+const hx=X(800),hy=X(1178);
 ok(foot(hx,hy),'hero footprint touches south wall band west of gate');
 const exS=depen(hx,hy,0,1,foot);
 console.log('south-wall depen exit',exS&&exS.map(v=>Math.round(v)));
@@ -165,20 +165,20 @@ let px8=hx,py8=hy,maxPy8=py8;
 for(let i=0;i<200;i++){if(foot(px8,py8)){const f=depen(px8,py8,0,1,foot);if(f){px8=f[0];py8=f[1]}}
  if(!foot(px8,py8+15.5))py8+=15.5;maxPy8=Math.max(maxPy8,py8)}
 console.log('hold-south 200 steps final photo py',Math.round(py8/K),'max',Math.round(maxPy8/K));
-ok(maxPy8/K<1165,'holding south 200 steps never crosses south wall west of gate');
-let qx=X(1120),qy=X(1154),maxQy=qy;
+ok(maxPy8/K<1190,'holding south 200 steps never crosses south wall west of gate');
+let qx=X(1120),qy=X(1178),maxQy=qy;
 for(let i=0;i<200;i++){if(foot(qx,qy)){const f=depen(qx,qy,0,1,foot);if(f){qx=f[0];qy=f[1]}}
  if(!foot(qx,qy+15.5))qy+=15.5;maxQy=Math.max(maxQy,qy)}
-ok(maxQy/K<1165,'holding south east of gate never crosses wall');
+ok(maxQy/K<1190,'holding south east of gate never crosses wall');
 let ox=X(800),oy=X(1330),minOy=oy;
 for(let i=0;i<200;i++){if(foot(ox,oy)){const f=depen(ox,oy,0,-1,foot);if(f){ox=f[0];oy=f[1]}}
  if(!foot(ox,oy-15.5))oy-=15.5;minOy=Math.min(minOy,oy)}
 console.log('outside push-north min photo py',Math.round(minOy/K));
-ok(minOy/K>1322,'outside hero pushing north never teleports inside');
-const nx8=X(800),ny8=X(212);
+ok(minOy/K>1295,'outside hero pushing north never teleports inside');
+const nx8=X(800),ny8=X(160);
 ok(foot(nx8,ny8),'hero footprint touches north wall band');
 const exN=depen(nx8,ny8,0,-1,foot);
-ok(exN&&exN[1]>=ny8-1&&exN[1]/K>200&&Math.hypot(exN[0]-nx8,exN[1]-ny8)<=24,'pushing north exits nearest inside side, never across wall');
+ok(exN&&exN[1]>=ny8-1&&exN[1]/K>140&&Math.hypot(exN[0]-nx8,exN[1]-ny8)<=24,'pushing north exits nearest inside side, never across wall');
 ok(!solid(X(960),X(1255))&&!foot(X(960),X(1290)),'south gate corridor open');
 
 ok(solid(X(880),X(1255))&&solid(X(1040),X(1255)),'wall west/east of south gate corridor solid');
@@ -194,11 +194,11 @@ ok(typeof mv==='function','moveHero wrapped');
 sandbox.hero.x=X(800);sandbox.hero.y=X(1150);sandbox.hero.vx=0;sandbox.hero.vy=100;
 sandbox.__stubMove=()=>{sandbox.hero.x=X(800);sandbox.hero.y=X(1350)};
 mv(1/60);console.log('jump south reverted to photo py',Math.round(sandbox.hero.y/K));
-ok(sandbox.hero.y/K<1165,'teleport south across wall reverted inside');
+ok(sandbox.hero.y/K<1185,'teleport south across wall reverted inside');
 // diagonal jump SE across wall east of gate -> reverted inside
 sandbox.hero.x=X(1120);sandbox.hero.y=X(1150);
 sandbox.__stubMove=()=>{sandbox.hero.x=X(1250);sandbox.hero.y=X(1400)};
-mv(1/60);ok(sandbox.hero.y/K<1165,'diagonal jump SE across wall reverted inside');
+mv(1/60);ok(sandbox.hero.y/K<1185,'diagonal jump SE across wall reverted inside');
 // through actual gate opening -> allowed
 sandbox.hero.x=X(960);sandbox.hero.y=X(1150);
 sandbox.__stubMove=()=>{sandbox.hero.x=X(960);sandbox.hero.y=X(1350)};
@@ -206,7 +206,7 @@ mv(1/60);ok(sandbox.hero.y/K>1340,'exit through south gate opening allowed');
 // teleport north across wall from outside west of gate -> reverted outside
 sandbox.hero.x=X(800);sandbox.hero.y=X(1350);
 sandbox.__stubMove=()=>{sandbox.hero.x=X(800);sandbox.hero.y=X(1150)};
-mv(1/60);ok(sandbox.hero.y/K>1323,'teleport north across wall reverted outside');
+mv(1/60);ok(sandbox.hero.y/K>1295,'teleport north across wall reverted outside');
 // normal inside move allowed
 sandbox.hero.x=X(800);sandbox.hero.y=X(1100);
 sandbox.__stubMove=()=>{sandbox.hero.x=X(820);sandbox.hero.y=X(1120)};
@@ -219,7 +219,7 @@ ok(solid(X(180),X(800)),'west wall band solid at px180 py800');
 ok(native.includes('_dt1712')&&native.includes("debug:q.has('debug')"),'?debug hero coords pill present');
 
 ok(!solid(X(996),X(1192))&&!solid(X(1014),X(1201)),'gate mouth footprint probes free at x996 (was wedged)');
-ok(solid(X(800),X(1170)),'south wall band solid at py1170 (inner foot 1157)');
+ok(solid(X(800),X(1190)),'south wall band solid at py1190');
 
 ok(native.includes('_nn1714'),'debug nearest NPC present');
 sandbox.scene='outside';
@@ -238,7 +238,7 @@ console.log('Mira home photo',Math.round(mira.home/K),Math.round(mira.homeY/K),'
 ok(Math.round(mira.home/K)===762&&Math.round(mira.homeY/K)===1062,'Mira home 762,1062 visible cobble east of fence (was 690,1080 hidden in yard)');
 ok(Math.round(arden.home/K)===1620&&Math.round(arden.homeY/K)===860,'Arden home 1620,860 guardhouse grass (was 1770,858 wall crown)');
 ok(mira.range===24&&arden.range===24,'boxed NPC wander range 24');
-const ellI=(px,py)=>((px-960)/780)**2+((py-725)/(py>725?440:525))**2;
+const ellI=(px,py)=>((px-960)/800)**2+((py-670)/520)**2;
 ok(ellI(762,1062)<0.85&&ellI(1620,860)<0.85,'both homes inside inner wall ellipse (was 1.32/1.17)');
 ok(X(1062)+40<X(1185),'Mira no longer triggers south wall occluder band every frame');
 ok(762>730+10&&745>730+10,'Mira home+box east of stable sprite occluder trigger 740: sprite never draws over her');
@@ -256,7 +256,7 @@ ok(JSON.stringify(clampTo(guildNpc,610,480))==='[610,480]','guild NPC side yard 
 ok(reach(X(762),X(1062))&&reach(X(1620),X(860)),'BFS hero can reach Mira + Arden homes');
 
 
-// --- v1719 dark edge strip root: photo edge stretched into overscroll ---
+// --- v1720 dark edge strip root: photo edge stretched into overscroll ---
 ok(native.includes('v1718 edge-stretch')&&native.includes('ex1>WORLD.w')&&native.includes('ey1>WORLD.h'),'edge-stretch all sides present');
 sandbox.hero.x=1280;sandbox.hero.y=960;
 // SE corner: camera overscroll 36u past south+east photo edges
@@ -274,7 +274,7 @@ ok(cacheBlitsNW.some(b=>b.dy<0&&b.dh>30),'top overscroll painted by stretched ph
 ok(cacheBlitsNW.some(b=>b.dx<0&&b.dw>30),'left overscroll painted by stretched photo edge');
 sandbox.hero.x=1280;sandbox.hero.y=1130;
 
-// --- v1720 gate-arch / roof-edge depth occluder root ---
+// --- v1721 gate-arch / roof-edge depth occluder root ---
 ok(native.includes('archCovered1719')&&native.includes('gatearch-'),'south gate arch occluder present');
 ok(native.includes('855*kx1719,1060*ky1719')&&native.includes('push(X(1185)'),'arch crown crop py1060..1120 at depth py1185');
 ok(native.includes('FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))]')&&native.includes('e.x>X(row[0]+shrink)&&e.x<X(row[1]-shrink)'),'building behind = FOOT footprint span, not sprite box');
@@ -308,10 +308,23 @@ ok(occ9().some(b=>b.dw>100&&b.dy>X(780)-1&&b.dy<X(996)),'market sprite still occ
 sandbox.hero.x=1280;sandbox.hero.y=1130;
 
 
-// v1720 markers
+// v1721 markers
 ok(native.includes('_dcx1720')&&native.includes('W-168-_dw1712/2'),'debug pill clamped clear of minimap');
 ok(native.includes('archCovered1719.includes(hero)?0.58:0.92'),'arch hero alpha softened .58');
 ok(native.includes('hero.y>X(1100))?0.45:0.92'),'band hero fade from py1100');
 
+
+// --- v1721 invisible collision root (Eron: east+west gate roads, around market/smithy/stable, most places; live v1720 hero stood ON east wall 1792,876) ---
+const freePt=(px,py)=>!solid(X(px),X(py));
+ok(freePt(1350,645)&&freePt(1500,615)&&freePt(1700,615)&&freePt(1798,612),'east gate road free incl river culvert south half');
+ok(freePt(300,612)&&freePt(200,612)&&freePt(122,612),'west gate road free');
+ok(freePt(1215,930)&&freePt(1465,930)&&freePt(1325,1015)&&freePt(1180,1010),'around Ren market free W/E/S plaza');
+ok(freePt(270,900)&&freePt(440,900)&&freePt(355,975),'around smithy free W/E/S');
+ok(freePt(480,1050)&&freePt(720,1100)&&freePt(762,1062),'around stable free W/E + Mira');
+ok(freePt(1500,300)&&freePt(450,330)&&freePt(1450,1020)&&freePt(420,1000),'grass NE/NW/SE/SW inside wall free (old ellipse cut here)');
+ok(solid(X(1792),X(876)),'east wall solid at live stand point 1792,876');
+ok(solid(X(800),X(120))&&solid(X(800),X(1240))&&solid(X(1800),X(800))&&solid(X(120),X(800)),'wall N/S/E/W solid');
+ok(solid(X(1700),X(420))&&solid(X(1700),X(950)),'wall NE/SE diagonal solid');
+ok(reach(X(1798),X(612))&&reach(X(122),X(612)),'BFS east+west gates reachable on roads');
 console.log(`\n${pass} PASS ${fail} FAIL`);
 process.exit(fail?1:0);

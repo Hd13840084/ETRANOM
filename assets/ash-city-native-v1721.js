@@ -1,3 +1,4 @@
+/* v1721 invisible-collision root: wall ellipse fitted to photo wall base, yards capped inside band (east wall standable 1792,876), east/west gate roads py612, river culvert full road width, building back rows narrower. */
 /* v1720 debug pill clear of minimap + soften gate-arch/band double occlusion (live v1719: pill cut under minimap; hero 982,1146 only feet under arch+band .85/.92). Arch hero alpha .58, band hero fade starts py1100. */
 /* v1719 Ash City gate-arch/roof-edge depth occluder root (live
    v1716/v1717 gate return HERO 931,1117 read as standing ON the
@@ -187,8 +188,8 @@ npcState=function(n){const st=_npcState1702(n);
    if(py>d.base-112&&py<d.base+3&&
     !(py>d.base-50&&Math.abs(px-d.door[0])<36)){
     const row=FOOT[n.b.id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-    const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
-    if(row&&px>row[0]+6+shrink&&px<row[1]-6-shrink)st.y=X(d.base+14)}}}
+    const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
+    if(row&&px>row[0]+10+shrink&&px<row[1]-10-shrink)st.y=X(d.base+14)}}}
  return st};
 for(const c of CATS)if(c.scene==='city'){c.home=[X(960),X(820)];
  c.box=[X(800),X(1240),X(800),X(900)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
@@ -228,11 +229,11 @@ solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/780)**2+((py-725)/(py>725?440:525))**2; /* v1711 inner wall foot */
- const inGate=(Math.abs(px-960)<68&&(py<245||py>1130))||
-  (Math.abs(py-600)<62&&(px<260||px>1660)); /* v1709 visual gate openings only */
- const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ const ellO=((px-960)/895)**2+((py-695)/615)**2;
+ const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
+ const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
+  (Math.abs(py-612)<60&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+ const yard1711=(px>515&&px<705&&py>1020&&py<1195)||(px>1590&&px<1720&&py>720&&py<920); /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  if(!inGate&&!yard1711&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
  if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
@@ -247,35 +248,35 @@ solidAt=function(x0,y0){
   if(py>d.base-112&&py<d.base+3){
    if(py>d.base-50&&Math.abs(px-d.door[0])<36)continue;
    const row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-   const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
-   if(row&&px>row[0]+6+shrink&&px<row[1]-6-shrink)return true}}
- const fx=(px-960)/118,fy=(py-655)/78;
+   const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
+   if(row&&px>row[0]+10+shrink&&px<row[1]-10-shrink)return true}}
+ const fx=(px-960)/108,fy=(py-655)/70; /* v1721 basin only */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/82)**2+((py-752)/46)**2<1||
-  (px>1240&&px<1450&&Math.abs(py-600)<36);
+  (px>1240&&px<1450&&Math.abs(py-610)<46) /* v1721 culvert under east road full width: river band crossed road south half */;
  if(!onBridge)for(let i=0;i<RIVER.length-1;i++)
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<15)return true; /* river water only */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<12)return true; /* river water only */
  const _now=Date.now();
  if(!solidAt._npc||_now-solidAt._npcAt>120){
   solidAt._npc=placeNpcs();solidAt._npcAt=_now}
  for(const n of solidAt._npc){const dx=x0-n.x,dy=y0-n.y;
-  if(dx*dx+dy*dy<64)return true}
+  if(dx*dx+dy*dy<49)return true}
  return false};
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
- const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/780)**2+((py-725)/(py>725?440:525))**2;
- const inGate=(Math.abs(px-960)<68&&(py<245||py>1130))||
-  (Math.abs(py-600)<62&&(px<260||px>1660));
- const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ const ellO=((px-960)/895)**2+((py-695)/615)**2;
+ const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
+ const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
+  (Math.abs(py-612)<60&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+ const yard1711=(px>515&&px<705&&py>1020&&py<1195)||(px>1590&&px<1720&&py>720&&py<920); /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  return !inGate&&!yard1711&&ellO<1.008&&ellI>0.992}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
- const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/780)**2+((py-725)/(py>725?440:525))**2;
- const inGate=(Math.abs(px-960)<68&&(py<245||py>1130))||
-  (Math.abs(py-600)<62&&(px<260||px>1660));
- const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ const ellO=((px-960)/895)**2+((py-695)/615)**2;
+ const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
+ const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
+  (Math.abs(py-612)<60&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+ const yard1711=(px>515&&px<705&&py>1020&&py<1195)||(px>1590&&px<1720&&py>720&&py<920); /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  if(inGate||yard1711)return'gate';if(ellI<=0.992)return'in';
  if(ellO>=1.008)return'out';return'band'}
 let _lastFreeSide1710=null;
@@ -493,7 +494,7 @@ drawCity=function(cam){
      beside the building on open ground is in front of its roof */
   const behind=dyn0.filter(e=>{if(!(e.y<X(d.base-4)&&e.y>X(bx[1])))return false;
    const py=e.y/K,row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-   const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
+   const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
    return row&&e.x>X(row[0]+shrink)&&e.x<X(row[1]-shrink)});
   if(!behind.length)continue;
   const heroBehind=behind.includes(hero);
