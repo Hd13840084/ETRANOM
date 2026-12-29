@@ -21,24 +21,21 @@
     ['arch',389,1258,635,433,1640],['treee',752,1018,195,274,1240]];
   const imgs1733={};
   for(const o of OBJ1733){const im=new Image();
-    im.src='assets/interiors/guild-depth-'+o[0]+'.webp?v=1734';imgs1733[o[0]]=im}
+    im.src='assets/interiors/guild-depth-'+o[0]+'.webp?v=1735';imgs1733[o[0]]=im}
   /* measured visible ground bodies of THIS plate [u0,v0,u1,v1] */
   const SOLIDS1733=[
-    [.02,.21,.27,.37],   /* fireplace + mantel */
-    [.54,.17,.72,.32],   /* armour alcoves */
-    [.72,.10,.88,.36],   /* stairs */
-    [.88,0,1,.30],       /* north-east shelves */
-    [.34,.34,.65,.46],   /* round map table + chairs */
-    [.01,.40,.33,.64],   /* mission board */
-    [.72,.42,.86,.52],   /* L counter west arm */
-    [.84,.48,1,.59],     /* L counter south arm + east shelves */
-    [.64,.55,.75,.61],   /* round table 1 */
-    [.78,.61,.94,.69],   /* round table 2 */
-    [.64,.69,.80,.79],   /* round table 3 */
-    [.24,.47,.36,.58],   /* west tree */
-    [.56,.62,.64,.70],   /* east tree */
-    [.30,.72,.40,.94],   /* arch west pillar */
-    [.60,.72,.70,.94]];  /* arch east pillar; door lane .40-.60 open */
+    [.01,.20,.28,.39],   /* fireplace + mantel whole body */
+    [.54,.17,.72,.32],[.72,.10,.88,.36],[.88,0,1,.30],
+    [.32,.30,.67,.48],   /* round map table + chairs whole body */
+    [.01,.40,.30,.64],   /* mission board, east aisle unsealed */
+    [.65,.40,.87,.54],   /* L counter west arm whole body */
+    [.84,.48,1,.61],     /* L counter south arm + east shelves */
+    [.61,.53,.80,.64],   /* round table 1 + stools */
+    [.75,.59,.96,.72],   /* round table 2 + stools */
+    [.64,.70,.84,.83],   /* round table 3 + stools */
+    [.27,.50,.35,.57],   /* west tree planter */
+    [.54,.60,.62,.71],   /* east tree planter */
+    [.30,.72,.40,.94],[.60,.72,.70,.94]];  /* arch pillars; door lane open */  /* arch east pillar; door lane .40-.60 open */
   const ci=window.__cityInteriors862;
   if(ci&&ci.geo11&&ci.geo11.guild){
     ci.geo11.guild.keeper=[.87,.45];  /* Toren behind L counter */
@@ -113,26 +110,26 @@
       window.__heroDepth1373=true;
     }
   };
-  /* v1734 Eron: Toren behind the L counter could not be talked to.
+  /* v1735 Eron: Toren behind the L counter could not be talked to.
      Root: interior talk range is 230, but the closest standable
      point in front of the counter is ~265 (west arm) to ~310
      (south arm) from Toren, so the button stayed far go-to with a
      target inside the counter body. In front of either counter arm
      the keeper talk now wins directly, across the counter. */
-  const prevFindNear1734=typeof findNear==='function'?findNear:null;
-  if(prevFindNear1734)findNear=function(){
+  const prevFindNear1735=typeof findNear==='function'?findNear:null;
+  if(prevFindNear1735)findNear=function(){
     if(scene==='in'&&curB&&curB.id==='guild'&&hero.y<=1430){
-      const d1734=Math.hypot(hero.x-1225,hero.y-792);
-      const front1734=(hero.x<1030&&hero.y>640&&hero.y<1010)||
+      const d1735=Math.hypot(hero.x-1225,hero.y-792);
+      const front1735=(hero.x<1030&&hero.y>640&&hero.y<1010)||
         (hero.y>1010&&hero.y<1240&&hero.x>980);
-      if(front1734&&d1734<420)
+      if(front1735&&d1735<420)
         return{type:'keeper',tx:1225,ty:856,
           label:'✋ صحبت با '+curB.npc};
     }
-    return prevFindNear1734();
+    return prevFindNear1735();
   };
   window.__guildInterior1733={objects:OBJ1733,solids:SOLIDS1733,
     keeper:[1225,792],guest:[366,1162],depthTaken:true,
-    talkAcrossCounter1734:true,
+    talkAcrossCounter1735:true,
     sam21:true,westTreeMaskRejected:true,newSql:false,extraButton:false};
 })();
