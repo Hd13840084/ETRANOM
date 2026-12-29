@@ -74,7 +74,7 @@
       if(c.kind==='boss'&&d.gate4){const g=P(d.gate4);
         const open=typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(4);
         consider({type:'regionBossGate1251',r:3,x:g[0],y:g[1],
-          label:open?'🔓 ورود به منطقه ۴ (شمال‌شرق)'
+          label:open?'🔓 ورود به منطقه ۴ — ساحلِ شورابهٔ گردباد (شمال‌شرق)'
             :'🔒 دروازه منطقه ۴ شمال‌شرق — اول آهن‌سردِ بی‌خواب را شکست بده'});}
       for(const n of placeNpcs())
         consider({type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc});
