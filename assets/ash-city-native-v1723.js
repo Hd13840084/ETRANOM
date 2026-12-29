@@ -1,3 +1,5 @@
+/* v1723 Eron: whole photo city made 2.5D, no sprites. Depth Anything V2 depth map + SAM2 masks per building/fountain (tools run on this machine, GrabCut dropped: zero masks), OpenCV/shapely mask->collision spans, photo drawn in 24 depth bands over whoever is behind. */
+const FOOT1723={"guild": [[278, 629], [278, 629], [285, 629], [285, 629], [285, 614], [270, 606], [270, 599], [270, 569], [270, 554], [270, 539], [270, 524], [285, 509], [300, 494], [300, 487], [323, 464]], "pvp": [[607, 846], [607, 846], [607, 854], [615, 854], [615, 854], [615, 861], [615, 861], [615, 861], [637, 839], [645, 839], [660, 824], [660, 771], [660, 749], [667, 734], [675, 681]], "ench": [[1042, 1109], [1042, 1161], [1042, 1161], [1042, 1199], [1050, 1199], [1042, 1199], [1050, 1176], [1057, 1161], [1050, 1169], [1050, 1169], [1050, 1161], [1057, 1139], [1072, 1139], [1087, 1139], null], "temple": [[1267, 1424], [1260, 1424], [1260, 1454], [1260, 1454], [1260, 1454], [1260, 1454], [1252, 1454], [1252, 1454], [1275, 1447], [1275, 1439], [1282, 1447], [1290, 1447], [1312, 1439], [1297, 1432], [1297, 1379]], "clinic": [[1440, 1612], [1440, 1589], [1440, 1574], [1440, 1544], [1440, 1537], [1440, 1529], [1440, 1537], [1455, 1552], [1463, 1552], [1470, 1544], [1470, 1544], [1515, 1529], null, null, null], "guard": [[1613, 1724], [1613, 1724], [1613, 1724], [1613, 1717], [1613, 1717], [1613, 1717], [1613, 1717], [1613, 1717], [1605, 1717], [1605, 1717], [1598, 1717], [1598, 1717], [1598, 1717], [1605, 1717], [1605, 1702]], "market": [[1267, 1507], [1252, 1484], [1245, 1484], [1237, 1484], [1237, 1462], [1230, 1462], [1230, 1447], [1230, 1447], [1207, 1447], [1207, 1454], [1207, 1454], [1290, 1454], [1290, 1432], [1373, 1394], [1373, 1394]], "stable": [[383, 756], [375, 764], [383, 764], [405, 764], [420, 764], [435, 764], [450, 756], [473, 741], [480, 741], [510, 711], [540, 711], [577, 681], [600, 681], [615, 666], null], "inn": [[555, 764], [555, 764], [555, 764], [562, 764], [562, 764], [562, 764], [562, 764], [562, 764], [562, 764], [570, 764], [540, 779], [570, 764], [547, 764], [547, 741], [570, 726]], "alch": [[345, 487], [345, 472], [353, 472], [330, 509], [330, 509], [338, 516], [338, 516], [345, 524], [345, 524], [360, 524], [323, 524], [323, 494], [323, 494], [338, 479], [375, 472]], "smith": [[248, 404], [248, 397], [240, 397], [233, 404], [240, 404], [240, 404], [248, 404], [255, 404], [255, 457], [263, 404], [263, 404], [263, 397], [263, 397], [270, 389], [293, 382]], "fountain": [[877, 1056], [862, 1056], [862, 1056], [855, 1056], [855, 1056], [862, 1056], [862, 1049], [862, 1049], [862, 1049], [855, 1056], [855, 1056], [862, 1056], [862, 1049], [907, 1019], [937, 996]]};
 /* v1721 invisible-collision root: wall ellipse fitted to photo wall base, yards capped inside band (east wall standable 1792,876), east/west gate roads py612, river culvert full road width, building back rows narrower. */
 /* v1720 debug pill clear of minimap + soften gate-arch/band double occlusion (live v1719: pill cut under minimap; hero 982,1146 only feet under arch+band .85/.92). Arch hero alpha .58, band hero fade starts py1100. */
 /* v1719 Ash City gate-arch/roof-edge depth occluder root (live
@@ -142,8 +144,6 @@ const BLD={
  inn:{c:642,base:868,door:[615,870],hw:120,h:290},
  alch:{c:428,base:777,door:[430,785],hw:95,h:240},
  smith:{c:355,base:957,door:[360,940],hw:95,h:240}};
-const SPRITE_BOX={"guild": [330, 235, 625, 517], "pvp": [640, 110, 885, 385], "ench": [1065, 45, 1255, 490], "temple": [1275, 120, 1490, 365], "clinic": [1400, 320, 1600, 553], "guard": [1595, 620, 1735, 797], "market": [1200, 780, 1455, 996], "stable": [410, 930, 730, 1170], "inn": [530, 590, 760, 868], "alch": [340, 545, 520, 777], "smith": [265, 730, 450, 957], "fountain": [850, 455, 1070, 745]};
-const FOOT={"guild":[[373,548],[378,547],[376,534],[379,522],[385,512],[397,509],[407,509],[408,506]],"pvp":[[694,823],[698,823],[726,823],[727,820],[727,812],[729,808],[729,803],[731,794]],"ench":[[1065,1196],[1065,1195],[1065,1188],[1070,1185],[1072,1180],[1079,1180],[1090,1175],[1131,1168]],"temple":[[1275,1447],[1275,1448],[1275,1445],[1275,1445],[1275,1444],[1275,1438],[1275,1428],[1275,1424]],"clinic":[[1433,1569],[1434,1567],[1433,1566],[1431,1566],[1431,1561],[1432,1557],[1430,1552],[1430,1548]],"guard":[[1600,1718],[1599,1722],[1597,1721],[1598,1720],[1598,1717],[1601,1716],[1604,1715],[1607,1693]],"market":[[1229,1454],[1230,1454],[1231,1454],[1234,1454],[1239,1454],[1248,1454],[1250,1454],[1257,1454]],"stable":[[491,676],[487,669],[488,669],[492,662],[499,655],[521,655],[531,621],[536,619]],"inn":[[572,759],[578,759],[589,759],[596,759],[600,759],[603,759],[610,759],[616,759]],"alch":[[374,485],[377,484],[378,484],[385,477],[388,473],[394,460],[394,458],[397,458]],"smith":[[291,419],[286,423],[285,424],[285,420],[286,407],[292,400],[293,394],[297,386]]};
 const GATEP={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
 const NPC_AT1716={stable:[762,1062],guard:[1620,860]}; /* v1717 Mira east of stable fence on visible cobble (live v1716: 690,1080 inside yard was hidden behind stable sprite fence/horses, label only); Arden v1716 grass home kept */
 const NPC_BOX1716={stable:[745,810,1028,1102],guard:[1570,1685,812,905]}; /* v1717 Mira box east of stable sprite box (730+10 occluder trigger), never behind fence */
@@ -161,13 +161,14 @@ const BIDS=Object.keys(BLD);
  'pxd-crystal-floating-1.webp','pxd-crystal-floating-2.webp',
  'pxd-crystal-floating-3.webp','pxd-crystal-floating-4.webp'].forEach(img);
 for(let i=0;i<5;i++)img('photo-depth-day-'+i+'.webp');
-for(const _sn in SPRITE_BOX)img('sprite-'+_sn+'-day.webp');
+for(let i=0;i<24;i++)img('depth-band-day-'+i+'.webp');
 /* night plate+layers lazy: decode on first night frame, not at entry */
 let nightLoaded=false;
 function loadNight(){if(nightLoaded)return;nightLoaded=true;
  img('photo-city-night.webp');
  for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp');
- for(const _sn in SPRITE_BOX)img('sprite-'+_sn+'-night.webp')}
+ for(let i=0;i<24;i++)img('depth-band-night-'+i+'.webp');
+}
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
@@ -184,12 +185,10 @@ npcState=function(n){const st=_npcState1702(n);
   const bx1716=NPC_BOX1716[n.b.id];
   if(bx1716){st.x=Math.max(X(bx1716[0]),Math.min(X(bx1716[1]),st.x));
    st.y=Math.max(X(bx1716[2]),Math.min(X(bx1716[3]),st.y))}
-  else{const px=st.x/K,py=st.y/K;
-   if(py>d.base-112&&py<d.base+3&&
-    !(py>d.base-50&&Math.abs(px-d.door[0])<36)){
-    const row=FOOT[n.b.id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-    const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
-    if(row&&px>row[0]+10+shrink&&px<row[1]-10-shrink)st.y=X(d.base+14)}}}
+  else{const px=st.x/K,py=st.y/K,top=d.base-170;
+   if(py>top&&py<d.base+3&&!(py>d.base-50&&Math.abs(px-d.door[0])<36)){
+    const rows=FOOT1723[n.b.id],row=rows[Math.max(0,Math.min(14,Math.floor((py-(d.base-112))/8)))]||rows[13];
+    if(row&&Math.abs(px-(row[0]+row[1])/2)<(row[1]-row[0])/2*0.72)st.y=X(d.base+14)}}}
  return st};
 for(const c of CATS)if(c.scene==='city'){c.home=[X(960),X(820)];
  c.box=[X(800),X(1240),X(800),X(900)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
@@ -237,20 +236,15 @@ solidAt=function(x0,y0){
  if(!inGate&&!yard1711&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
  if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
-  /* v1702 precise: collision = sprited body footprint spans
-     extracted from the real sprite alpha (GrabCut), front band
-     only; door corridor + roads fully open, no invisible wall */
-  /* v1702 live root: front band only (base-44) let hero walk in
-     from the side/north onto the roof (live v1702 market roof).
-     Solid = whole visible ground footprint: front FOOT spans,
-     narrowing toward the back wall; door corridor front only and
-     skips just this building, never frees wall/river. */
-  if(py>d.base-112&&py<d.base+3){
+  /* v1723 collision from SAM2 mask bottom spans (OpenCV/shapely),
+     inset to visible ground body; roads around stay open */
+  if(py>d.base-170&&py<d.base+3){
    if(py>d.base-50&&Math.abs(px-d.door[0])<36)continue;
-   const row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-   const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
-   if(row&&px>row[0]+10+shrink&&px<row[1]-10-shrink)return true}}
- const fx=(px-960)/108,fy=(py-655)/70; /* v1721 basin only */
+   const rows=FOOT1723[id],ri=Math.max(0,Math.min(14,Math.floor((py-(d.base-112))/8)));
+   const row=rows[ri]||rows[13];if(!row)continue;
+   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*(py<d.base-112?0.55:0.62);
+   if(Math.abs(px-c)<hw)return true}}
+ const fx=(px-960)/96,fy=(py-652)/50; /* v1723 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/82)**2+((py-752)/46)**2<1||
   (px>1240&&px<1450&&Math.abs(py-610)<46) /* v1721 culvert under east road full width: river band crossed road south half */;
@@ -337,42 +331,6 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  if(!im.complete||!im.naturalWidth)return;
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
-/* v1706 occluder prescale+view-clip: same sprite/band pixels, depth and
-   alpha; source prescaled once per dn+scale bucket to backing dest size
-   and blit clipped to the exact visible sub-rect (band dest was 603kpx
-   unclipped from a 2880px-wide source every frame in the south zone) */
-let _occ1706={bucket:-1,map:{}};
-function occPrescale1706(key,sc,pw,ph,draw){const bucket=Math.round(sc*20);
- if(_occ1706.bucket!==bucket)_occ1706={bucket,map:{}};
- let c=_occ1706.map[key];
- if(!c){c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(pw));c.height=Math.max(1,Math.round(ph));
-  const g=c.getContext('2d');g.imageSmoothingEnabled=true;
-  draw(g,c.width,c.height);_occ1706.map[key]=c}
- return c}
-/* v1707 entity boxes an occluder actually covers: body+label+weapon,
-   generous; overlapping boxes merged so alpha never applies twice */
-function occBoxes1707(ents){const bs=[];
- for(const e of ents)bs.push([e.x-100,e.y-190,e.x+100,e.y+40]);
- let merged=true;
- while(merged){merged=false;
-  for(let i=0;i<bs.length&&!merged;i++)for(let j=i+1;j<bs.length;j++){
-   const a=bs[i],b=bs[j];
-   if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){
-    a[0]=Math.min(a[0],b[0]);a[1]=Math.min(a[1],b[1]);
-    a[2]=Math.max(a[2],b[2]);a[3]=Math.max(a[3],b[3]);
-    bs.splice(j,1);merged=true;break}}}
- return bs}
-function occBlit1706(c,dx,dy,dw,dh,alpha,vx0,vy0,vx1,vy1,boxes){
- const rects=boxes&&boxes.length?boxes:[[vx0,vy0,vx1,vy1]];
- x.save();x.globalAlpha=alpha;
- for(const r of rects){
-  const cx0=Math.max(dx,vx0,r[0]),cy0=Math.max(dy,vy0,r[1]);
-  const cx1=Math.min(dx+dw,vx1,r[2]),cy1=Math.min(dy+dh,vy1,r[3]);
-  if(cx1<=cx0||cy1<=cy0)continue;
-  x.drawImage(c,(cx0-dx)/dw*c.width,(cy0-dy)/dh*c.height,
-   (cx1-cx0)/dw*c.width,(cy1-cy0)/dh*c.height,cx0,cy0,cx1-cx0,cy1-cy0)}
- x.restore()}
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
@@ -477,73 +435,7 @@ drawCity=function(cam){
  for(const rp of remotePlayers.values())if(rp.scene==='city')dyn0.push(rp);
  if(compPos&&compPos.scene==='city')dyn0.push(compPos); /* v1707 every dynamic an occluder can cover */
  const push=(depth,fn)=>ents.push({depth,fn});
- /* building occluders: redraw the photo building over anyone
-    walking behind it -> real 2.5D depth sorting */
- /* v1702 exact sprites: every building + fountain is its own
-    alpha-masked sprite (silhouette of the real building, day and
-    night), depth-sorted against hero/NPC. Collision = the same
-    sprite body footprint only. */
- for(const id of BIDS){const d=BLD[id],bx=SPRITE_BOX[id];
-  if(X(bx[2])<vx0||X(bx[0])>vx1||X(bx[3])<vy0||X(bx[1])>vy1)continue;
-  /* v1702 depth root: sprite was redrawn ALWAYS over the plate, so
-     it fell on the hero as a rectangle. Plate already shows the
-     building; sprite occluder only when someone is BEHIND it, and
-     faded over the hero so he stays visible (real 2.5D sorting) */
-  /* v1719 roof-edge root: behind = feet inside the FOOT footprint
-     span (same row+shrink as collision), not the sprite box —
-     beside the building on open ground is in front of its roof */
-  const behind=dyn0.filter(e=>{if(!(e.y<X(d.base-4)&&e.y>X(bx[1])))return false;
-   const py=e.y/K,row=FOOT[id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
-   const shrink=py<d.base-44?(d.base-44-py)*0.52:0; /* v1721 back rows narrower: front alpha span stuck out over grass/roads around market/smithy/stable */
-   return row&&e.x>X(row[0]+shrink)&&e.x<X(row[1]-shrink)});
-  if(!behind.length)continue;
-  const heroBehind=behind.includes(hero);
-  push(X(d.base),()=>{const im=img('sprite-'+id+'-'+dn+'.webp');
-   if(!(im.complete&&im.naturalWidth))return;
-   const dw1706=X(bx[2]-bx[0]),dh1706=X(bx[3]-bx[1]);
-   occBlit1706(occPrescale1706('sprite-'+id+'-'+dn,sc1706,
-    dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(im,0,0,w,h)),
-    X(bx[0]),X(bx[1]),dw1706,dh1706,heroBehind?0.85:0.92,
-    vx0,vy0,vx1,vy1,occBoxes1707(behind))})}
- /* south wall occluder band */
- const bandCovered1707=dyn0.filter(e=>e.y+40>X(1185)&&e.y-190<X(1440)&&e.y<X(1345)); /* v1715 band top = inner wall top edge */
- if(vy1>X(1185)&&bandCovered1707.length)push(X(1345),()=>{
-  const ky1706=plate.naturalHeight/1440;
-  occBlit1706(occPrescale1706('band-'+dn,sc1706,WORLD.w*sc1706,
-   X(255)*sc1706,(g,w,h)=>g.drawImage(plate,0,1185*ky1706,
-    plate.naturalWidth,255*ky1706,0,0,w,h)),
-   0,X(1185),WORLD.w,X(255),
-   (hero.y<X(1345)&&hero.y>X(1100))?0.45:0.92,vx0,vy0,vx1,vy1,
-   occBoxes1707(bandCovered1707))});
- /* v1719 south gate arch occluder: arch crown plate crop
-    px855..1065 py1060..1120 redrawn over anyone in the gate
-    corridor north of the arch front (py1030..1185), depth
-    py1185, so the hero passes under the arch instead of
-    reading as standing on its crown; identity pixels elsewhere */
- const archCovered1719=dyn0.filter(e=>Math.abs(e.x-X(960))<X(80)&&
-  e.y>X(1030)&&e.y<X(1185));
- if(archCovered1719.length&&vy1>X(1060)&&vy0<X(1120))push(X(1185),()=>{
-  const kx1719=plate.naturalWidth/1920,ky1719=plate.naturalHeight/1440;
-  occBlit1706(occPrescale1706('gatearch-'+dn,sc1706,X(210)*sc1706,
-   X(60)*sc1706,(g,w,h)=>g.drawImage(plate,855*kx1719,1060*ky1719,
-    210*kx1719,60*ky1719,0,0,w,h)),
-   X(855),X(1060),X(210),X(60),
-   archCovered1719.includes(hero)?0.58:0.92,vx0,vy0,vx1,vy1,
-   occBoxes1707(archCovered1719))});
- /* fountain crystal occluder + bobbing floating crystals */
- push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
-  const fCovered1707=dyn0.filter(e=>e.y<X(745)&&e.y>X(455)&&e.x>X(840)&&e.x<X(1080));
-  if(_fi.complete&&_fi.naturalWidth&&fCovered1707.length){
-   const dw1706=X(_fb[2]-_fb[0]),dh1706=X(_fb[3]-_fb[1]);
-   occBlit1706(occPrescale1706('sprite-fountain-'+dn,sc1706,
-    dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(_fi,0,0,w,h)),
-    X(_fb[0]),X(_fb[1]),dw1706,dh1706,
-    (hero.y<X(745)&&hero.y>X(455)&&hero.x>X(840)&&hero.x<X(1080))?0.45:0.92,
-    vx0,vy0,vx1,vy1,occBoxes1707(fCovered1707))}
-  for(let i=0;i<4;i++){const im=img('pxd-crystal-floating-'+(i+1)+'.webp');
-   if(!im.complete||!im.naturalWidth)continue;
-   const a=T*.7+i*1.57,bob=Math.sin(T*2.1+i*1.4)*9;
-   x.drawImage(im,X(960+Math.cos(a)*118)-19,X(600+Math.sin(a)*26)+bob-19,38,38)}});
+ /* v1723 no sprite occluders: whole photo under entities only */
  const top=cam.y-cam.viewH/2;
  const _inView=(px,py)=>px>vx0-40&&px<vx1+40&&py>vy0-40&&py<vy1+160;
  for(const n of npcList)if(n.y>top+56&&_inView(n.x,n.y))
@@ -569,6 +461,14 @@ drawCity=function(cam){
  while(si<ents.length||di<dyn.length){
   if(di>=dyn.length||(si<ents.length&&ents[si].depth<=dyn[di].depth))
    ents[si++].fn();else drawDyn(dyn[di++])}
+ /* v1723 2.5D depth bands: photo pixels deeper than an entity
+    redrawn over that entity only (SAM2 object depth + ground) */
+ for(const e of dyn0){const py=e.y/K;
+  for(const b of [6,8,9,11,12,13,14,15,16,19,21]){if((b+1)*60<=py)continue;const im=img('depth-band-'+dn+'-'+b+'.webp');
+   if(!(im.complete&&im.naturalWidth))continue;
+   const bx0=e.x-100,by0=e.y-190,bw=200,bh=230;
+   x.save();x.globalAlpha=e===hero?0.88:0.95;x.beginPath();x.rect(bx0,by0,bw,bh);x.clip();
+   x.drawImage(im,bx0/K,by0/K,bw/K,bh/K,bx0,by0,bw,bh);x.restore()}}
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=img('sprite-smoke.png');
@@ -759,9 +659,9 @@ drawMini=function(){
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
 window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true,
- photoCity:true,depthLayers:5,parallax:true,occluders:true,
- naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
- gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+ photoCity:true,depthLayers:24,parallax:true,occluders:true,
+ naturalDoors:false,exactSprites:false,living:true,buildings:11,world:[2560,1920],
+ gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:false,preciseFootprint:false,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
 window.__ashCityNative1716=window.__ashCityNative1705;
 window.__ashCityNative1715=window.__ashCityNative1705;
 window.__ashCityNative1714=window.__ashCityNative1705;
