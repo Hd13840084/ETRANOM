@@ -74,7 +74,7 @@
       if(c.kind==='boss'&&d.gate3){const g=P(d.gate3);
         const open=typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(3);
         consider({type:'regionBossGate1251',r:2,x:g[0],y:g[1],
-          label:open?'🔓 ورود به منطقه ۳ (شمال‌شرق)'
+          label:open?'🔓 ورود به منطقه ۳ — چکادِ فولادین (شمال‌شرق)'
             :'🔒 دروازه منطقه ۳ شمال‌شرق — اول شهبانوی ژرفای بی‌صدا را شکست بده'});}
       for(const n of placeNpcs())
         consider({type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc});
