@@ -1,4 +1,15 @@
-/* v1706 Ash City movement-segment hitch root (profile1706.mjs): south-zone
+/* v1707 Ash City south movement hitch root (profile1707.mjs): live v1706
+   idle 85-87 but one continuous south segment 2~34 worst2. Visible
+   occluder alpha area itself was the remaining root: south wall band
+   292k backing px = 61% of backing alpha-blended EVERY frame south is
+   in view (stable NPC always in band zone triggers it, alpha .92/.45),
+   + building sprites 41-75k each. Band/sprite pixels are the same
+   plate/building already in the cache blit, so the blend is identity
+   except over dynamic entities drawn between plate and occluder.
+   Occluder blits now clipped to merged boxes of the entities behind
+   them (band 292k -> ~25k px/entity, -91%): identical pixels over
+   bodies/labels, identity blend elsewhere removed, depth/alpha same.
+   v1706 Ash City movement-segment hitch root (profile1706.mjs): south-zone
    occluder alpha-blend stack (wall band dest 603kpx unclipped/292k visible
    =61% backing + building sprites ~485k dest kpx/frame) crossed EMA40
    while moving; adapt drop cascade amplified (rebuild window f~8-14 every
@@ -181,13 +192,28 @@ function occPrescale1706(key,sc,pw,ph,draw){const bucket=Math.round(sc*20);
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;
   draw(g,c.width,c.height);_occ1706.map[key]=c}
  return c}
-function occBlit1706(c,dx,dy,dw,dh,alpha,vx0,vy0,vx1,vy1){
- const cx0=Math.max(dx,vx0),cy0=Math.max(dy,vy0);
- const cx1=Math.min(dx+dw,vx1),cy1=Math.min(dy+dh,vy1);
- if(cx1<=cx0||cy1<=cy0)return;
+/* v1707 entity boxes an occluder actually covers: body+label+weapon,
+   generous; overlapping boxes merged so alpha never applies twice */
+function occBoxes1707(ents){const bs=[];
+ for(const e of ents)bs.push([e.x-100,e.y-190,e.x+100,e.y+40]);
+ let merged=true;
+ while(merged){merged=false;
+  for(let i=0;i<bs.length&&!merged;i++)for(let j=i+1;j<bs.length;j++){
+   const a=bs[i],b=bs[j];
+   if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){
+    a[0]=Math.min(a[0],b[0]);a[1]=Math.min(a[1],b[1]);
+    a[2]=Math.max(a[2],b[2]);a[3]=Math.max(a[3],b[3]);
+    bs.splice(j,1);merged=true;break}}}
+ return bs}
+function occBlit1706(c,dx,dy,dw,dh,alpha,vx0,vy0,vx1,vy1,boxes){
+ const rects=boxes&&boxes.length?boxes:[[vx0,vy0,vx1,vy1]];
  x.save();x.globalAlpha=alpha;
- x.drawImage(c,(cx0-dx)/dw*c.width,(cy0-dy)/dh*c.height,
-  (cx1-cx0)/dw*c.width,(cy1-cy0)/dh*c.height,cx0,cy0,cx1-cx0,cy1-cy0);
+ for(const r of rects){
+  const cx0=Math.max(dx,vx0,r[0]),cy0=Math.max(dy,vy0,r[1]);
+  const cx1=Math.min(dx+dw,vx1,r[2]),cy1=Math.min(dy+dh,vy1,r[3]);
+  if(cx1<=cx0||cy1<=cy0)continue;
+  x.drawImage(c,(cx0-dx)/dw*c.width,(cy0-dy)/dh*c.height,
+   (cx1-cx0)/dw*c.width,(cy1-cy0)/dh*c.height,cx0,cy0,cx1-cx0,cy1-cy0)}
  x.restore()}
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
@@ -278,7 +304,11 @@ drawCity=function(cam){
    cv.width,cv.height,0,0,cv.width,cv.height);x.restore()}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
- const npcList=placeNpcs(),dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
+ const npcList=placeNpcs();
+ const dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
+ for(const c of CATS)if(c.scene==='city')dyn0.push(c);
+ for(const rp of remotePlayers.values())if(rp.scene==='city')dyn0.push(rp);
+ if(compPos&&compPos.scene==='city')dyn0.push(compPos); /* v1707 every dynamic an occluder can cover */
  const push=(depth,fn)=>ents.push({depth,fn});
  /* building occluders: redraw the photo building over anyone
     walking behind it -> real 2.5D depth sorting */
@@ -302,24 +332,27 @@ drawCity=function(cam){
    occBlit1706(occPrescale1706('sprite-'+id+'-'+dn,sc1706,
     dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(im,0,0,w,h)),
     X(bx[0]),X(bx[1]),dw1706,dh1706,heroBehind?0.85:0.92,
-    vx0,vy0,vx1,vy1)})}
+    vx0,vy0,vx1,vy1,occBoxes1707(behind))})}
  /* south wall occluder band */
- if(vy1>X(1120)&&dyn0.some(e=>e.y<X(1345)&&e.y>X(1120)))push(X(1345),()=>{
+ const bandCovered1707=dyn0.filter(e=>e.y+40>X(1120)&&e.y-190<X(1440)&&e.y<X(1345));
+ if(vy1>X(1120)&&bandCovered1707.length)push(X(1345),()=>{
   const ky1706=plate.naturalHeight/1440;
   occBlit1706(occPrescale1706('band-'+dn,sc1706,WORLD.w*sc1706,
    X(320)*sc1706,(g,w,h)=>g.drawImage(plate,0,1120*ky1706,
     plate.naturalWidth,320*ky1706,0,0,w,h)),
    0,X(1120),WORLD.w,X(320),
-   (hero.y<X(1345)&&hero.y>X(1120))?0.45:0.92,vx0,vy0,vx1,vy1)});
+   (hero.y<X(1345)&&hero.y>X(1120))?0.45:0.92,vx0,vy0,vx1,vy1,
+   occBoxes1707(bandCovered1707))});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
-  if(_fi.complete&&_fi.naturalWidth&&dyn0.some(e=>e.y<X(745)&&e.y>X(455)&&e.x>X(840)&&e.x<X(1080))){
+  const fCovered1707=dyn0.filter(e=>e.y<X(745)&&e.y>X(455)&&e.x>X(840)&&e.x<X(1080));
+  if(_fi.complete&&_fi.naturalWidth&&fCovered1707.length){
    const dw1706=X(_fb[2]-_fb[0]),dh1706=X(_fb[3]-_fb[1]);
    occBlit1706(occPrescale1706('sprite-fountain-'+dn,sc1706,
     dw1706*sc1706,dh1706*sc1706,(g,w,h)=>g.drawImage(_fi,0,0,w,h)),
     X(_fb[0]),X(_fb[1]),dw1706,dh1706,
     (hero.y<X(745)&&hero.y>X(455)&&hero.x>X(840)&&hero.x<X(1080))?0.45:0.92,
-    vx0,vy0,vx1,vy1)}
+    vx0,vy0,vx1,vy1,occBoxes1707(fCovered1707))}
   for(let i=0;i<4;i++){const im=img('pxd-crystal-floating-'+(i+1)+'.webp');
    if(!im.complete||!im.naturalWidth)continue;
    const a=T*.7+i*1.57,bob=Math.sin(T*2.1+i*1.4)*9;
@@ -534,6 +567,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1707=window.__ashCityNative1705;
 window.__ashCityNative1706=window.__ashCityNative1705;
 window.__ashCityNative1704=window.__ashCityNative1705;
 window.__ashCityNative1703=window.__ashCityNative1705;
