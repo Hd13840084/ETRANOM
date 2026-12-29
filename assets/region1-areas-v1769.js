@@ -76,7 +76,7 @@
       if(c.kind==='boss'&&d.gate2){const g=P(d.gate2);
         const open=typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(2);
         consider({type:'regionBossGate1251',r:1,x:g[0],y:g[1],
-          label:open?'🔓 ورود به منطقه ۲ — باتلاق پژواک — محدوده ۱ (شمال‌شرق)'
+          label:open?'🔓 ورود به منطقه ۲ — خلابِ وهم‌آب (شمال‌شرق)'
             :'🔒 دروازه منطقه ۲ شمال‌شرق — اول نگهبان واپسین ریشه‌پوش را شکست بده'});}
       for(const n of placeNpcs())
         consider({type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc});
