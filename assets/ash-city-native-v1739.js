@@ -150,7 +150,7 @@ const GATEP={north:[140,288],west:[428,1120],south:[1328,1232],east:[1688,284]};
 const NPC_AT1716={stable:[770,1010],guard:[1330,905]}; /* v1750 Mira east of stable yard, Arden east of guardhouse, visible road */
 const NPC_BOX1716={stable:[740,830,980,1050],guard:[1300,1390,870,940]};
 const RIVER=[[1580,0],[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960],[1620,1080]];
-const LAMPS=[[140,288],[300,360],[420,430],[420,470],[620,470],[420,610],[620,610],[700,330],[820,400],[1050,430],[1150,430],[1450,340],[1600,340],[1500,520],[1400,588],[1550,588],[1420,832],[1570,832],[850,700],[1000,760],[350,800],[500,900],[560,1030],[720,1060],[1200,940],[1330,905],[1050,1180],[1280,1180],[1160,1280],[428,1120],[1328,1232],[1688,284],[760,880],[900,980],[1020,1080],[220,520],[180,760],[300,980],[1700,520],[1680,760],[1660,960],[560,180],[820,220],[1040,300],[520,640],[960,560]]; /* v1753 street lamps natural halo light +50% effect area 2.25x, night like Eron reference */
+const LAMPS=[[140,288],[300,360],[420,430],[420,470],[620,470],[420,610],[620,610],[700,330],[820,400],[1050,430],[1150,430],[1450,340],[1600,340],[1500,520],[1400,588],[1550,588],[1420,832],[1570,832],[850,700],[1000,760],[350,800],[500,900],[560,1030],[720,1060],[1200,940],[1330,905],[1050,1180],[1280,1180],[1160,1280],[428,1120],[1328,1232],[1688,284],[760,880],[900,980],[1020,1080],[220,520],[180,760],[300,980],[1700,520],[1680,760],[1660,960],[560,180],[820,220],[1040,300],[520,640],[960,560]]; /* v1754 night redesigned from scratch like Eron reference: city lit by own lamps, no white wash */
 const WIND=[0.398,0.698,0.662,0.513,0.212,-0.236,-0.64,-0.691,-0.165,0.349,0.322,0.017,-0.279,-0.34,-0.164,0.053,-0.059,-0.452,-0.715,-0.781,-0.566,-0.173,0.159,0.153,-0.108,-0.343,-0.554,-0.607,-0.308,0.227,0.459,0.135];
 const windAt=t=>WIND[Math.floor(t*2)%32];
 const imgs={};
@@ -511,15 +511,15 @@ drawCity=function(cam){
  if(glow.complete&&glow.naturalWidth){x.save();
   x.globalCompositeOperation='lighter';
   /* fountain + enchanter crystal pulse (palette #6c00ab) */
-  x.globalAlpha=Math.min(.92,(.30+.135*Math.sin(T*2.4))*(1+night*1.9)); /* v1753 crystal light +50% */
+  x.globalAlpha=Math.min(.78,(.26+.11*Math.sin(T*2.4))*(1+night*1.5)); /* v1754 crystal contained natural glow */
   const bobY=Math.sin(T*1.7)*6;
-  x.drawImage(glow,X(520)-122,X(448)+bobY-122,244,244); /* v1753 effect area ~2x */
+  x.drawImage(glow,X(520)-100,X(448)+bobY-100,200,200); /* v1754 contained */
   x.globalAlpha=Math.min(.85,(.21+.105*Math.sin(T*2.9+1))*(1+night*1.9));
   x.drawImage(glow,X(1168)-82,X(60)-82,164,164);
   if(night>.03)for(const l of LAMPS){
    if(X(l[0])<vx0-160||X(l[0])>vx1+160||X(l[1])<vy0-200||X(l[1])>vy1+160)continue;
-   x.globalAlpha=Math.min(.57,night*(.51+Math.sin(T*7+l[0])*.06)); /* v1753 lamp light +50% */
-   x.drawImage(glow,X(l[0])-33,X(l[1])-61,66,66)} /* v1753 halo area 2.25x, soft natural falloff */
+   x.globalAlpha=Math.min(.42,night*(.38+Math.sin(T*7+l[0])*.04)); /* v1754 lamp flicker natural, plate carries light */
+   x.drawImage(glow,X(l[0])-26,X(l[1])-54,52,52)} /* v1754 small natural halo, no blob */
   x.restore()}
  /* river shimmer + waterfall streaks */
  const water=img('sheet-water-8f.webp');
