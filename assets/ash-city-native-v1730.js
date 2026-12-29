@@ -235,23 +235,23 @@ solidAt=function(x0,y0){
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(!inGate&&!yard1711&&ellO<1.015&&ellI>0.985 /* v1729 wall band thicker: hero walked on N/E/W wall live v1727 */)return true; /* wall stone band only */
+ if(!inGate&&!yard1711&&ellO<1.015&&ellI>0.992 /* v1730 phone screenshots: hero stuck everywhere; wall band thinner, still solid on wall */)return true; /* wall stone band only */
  if(ellO>1.65)return true; /* v1727 hero left the map live v1723: far cliff closer, gate roads still exit */ /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
   /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
      inset to visible ground body; roads around stay open */
-  if(py>d.base-90&&py<d.base+3 /* v1729 behind market onto roof live v1727 */&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
-   if(py>d.base-54&&Math.abs(px-d.door[0])<34)continue;
+  if(py>d.base-72&&py<d.base+3 /* v1730 phone: building collision sealed roads beside/behind; ground body only, roof still solid */&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
+   if(py>d.base-64&&Math.abs(px-d.door[0])<46)continue; /* v1730 door corridor wider, never wedged at entrance */
    const rows=FOOT1724[id],ri=Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)));
    const row=rows[ri]||rows[29];if(!row)continue;
-   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.65;
+   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.60; /* v1730 mask span wider than visible body = invisible sticking around every building in phone shots */
    if(Math.abs(px-c)<hw)return true}}
- const fx=(px-960)/112,fy=(py-652)/60; /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+ const fx=(px-960)/100,fy=(py-652)/54; /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/135)**2+((py-752)/72)**2<1|| /* v1727 bridge deck wider: cut on river */ (px>1260&&px<1460&&py>400&&py<560)|| /* v1727 temple road culvert over stream: temple path was fully cut */ /* v1724 bridge deck corridor widened, river band narrowed: hero stuck at stream/bridge live v1721 */
   (px>1220&&px<1470&&Math.abs(py-610)<58) /* v1726 east road culvert wider: road passable */ /* v1721 culvert under east road full width: river band crossed road south half */;
  if(!onBridge&&px>1080&&px<1620&&py>260&&py<940)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<9)return true; /* river water only */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<7)return true; /* v1730 water only, banks/bridge passable */ /* river water only */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
@@ -261,14 +261,14 @@ function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- return !inGate&&!yard1711&&ellO<1.015&&ellI>0.985 /* v1729 wall band thicker: hero walked on N/E/W wall live v1727 */}
+ return !inGate&&!yard1711&&ellO<1.015&&ellI>0.992 /* v1730 thinner wall band, consistent with solidAt */}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/895)**2+((py-695)/615)**2;
  const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(inGate||yard1711)return'gate';if(ellI<=0.985)return'in';
+ if(inGate||yard1711)return'gate';if(ellI<=0.992)return'in';
  if(ellO>=1.015)return'out';return'band'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
@@ -277,6 +277,19 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
   if(!startBand){const sd=wallSide1710(ox,oy);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
   _prevMove1710(dt);
+  /* v1730 phone shots: hero wedged at building/fountain/river corners
+     everywhere and could not pass. If input is pushed but the body
+     barely moved, slide around the corner at full step, foot+midpoint
+     checked, never through a visible body. */
+  if(Math.hypot(hero.x-ox,hero.y-oy)<1.2&&typeof joyVec!=='undefined'){
+   const _jm1730=Math.hypot(joyVec.x,joyVec.y);
+   if(_jm1730>.12){const _ba1730=Math.atan2(joyVec.y,joyVec.x);
+    const _st1730=Math.min(6,292*dt*_jm1730);
+    for(const _da1730 of[.45,-.45,.9,-.9,1.35,-1.35]){
+     const _a1730=_ba1730+_da1730;
+     const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
+     if(!window.__solidFoot1396(_nx1730,_ny1730)&&!window.__solidFoot1396((ox+_nx1730)/2,(oy+_ny1730)/2)&&!wallBand1710(_nx1730,_ny1730)){
+      hero.x=_nx1730;hero.y=_ny1730;break}}}}
   if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
    if(Math.abs(_px1724-_d1724.door[0])>30||_py1724>_d1724.base+8)entranceAnim=null} /* v1724 walking north beside guard auto-entered live v1721: enter only inside the door corridor */
@@ -436,15 +449,15 @@ drawCity=function(cam){
  for(const e of dyn0){if(e!==hero&&!e._npc1728)continue; /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(const o of OBJ1725){if(py>=o[5])continue;
-   if(px<o[1]-70||px>o[3]+70)continue;
-   const cx0=Math.max(px-32,o[1]),cy0=Math.max(py-100,o[2]); /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
-   const cx1=Math.min(px+32,o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
+   if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
+   const cx0=Math.max(px-40,o[1]),cy0=Math.max(py-128,o[2]); /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
+   const cx1=Math.min(px+40,o[3]),cy1=Math.min(py+4,o[4]); /* v1727 ground/road below feet never over hero */
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
     c[2]=Math.max(c[2],cx1);c[3]=Math.max(c[3],cy1)}
    else clips1725[o[0]]=[cx0,cy0,cx1,cy1]}
-  x.globalAlpha=e===hero?0.92:0.96; /* v1728 one alpha set, no save/restore per band */
+  x.globalAlpha=1; /* v1730 opaque cover behind building: alpha .92 left fragmented body pieces visible */ /* v1728 one alpha set, no save/restore per band */
   for(const b in clips1725){const c=clips1725[b];
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
@@ -600,10 +613,10 @@ drawMini=function(){
   g.fillStyle='#16241c';g.fillRect(0,0,300,232);
   if(plate.complete&&plate.naturalWidth)g.drawImage(plate,8,34,284,190);
   g.strokeStyle='rgba(255,233,168,.8)';g.lineWidth=2;g.strokeRect(8,34,284,190);
-  g.font='900 11px Vazirmatn,Tahoma';g.textAlign='center';g.direction='rtl';
-  const lab=(px,py,t,col)=>{const w=g.measureText(t).width+8;
-   g.fillStyle='rgba(13,10,24,.88)';g.fillRect(MX(px)-w/2,MY(py)-8,w,14);
-   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+3)};
+  g.font='900 19px Vazirmatn,Tahoma'; /* v1730 small minimap labels unreadable on phone: 11px in 300px map shown ~86px = 3px */g.textAlign='center';g.direction='rtl';
+  const lab=(px,py,t,col)=>{const w=g.measureText(t).width+10;
+   g.fillStyle='rgba(13,10,24,.78)';g.fillRect(MX(px)-w/2,MY(py)-13,w,24);
+   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+6)};
   for(const gid in GATEP){const gp=GATEP[gid];
    g.fillStyle='#ffd75e';g.beginPath();g.arc(MX(gp[0]),MY(gp[1]),4,0,7);g.fill()}
   lab(960,120,'شمال');lab(960,1380,'جنوب');lab(150,540,'غرب');lab(1770,540,'شرق');
