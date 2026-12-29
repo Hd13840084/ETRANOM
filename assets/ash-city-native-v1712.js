@@ -224,7 +224,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
   if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
-const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day')}}catch(e){return{}}})();
+const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
 function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
 window.__gameHour1681=hour1703;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
@@ -574,6 +574,13 @@ drawCity=function(cam){
  x.fill();x.strokeStyle='rgba(217,168,78,.8)';x.stroke();
  x.fillStyle='#ffe9b8';x.textAlign='center';x.textBaseline='middle';
  x.fillText(clockTxt,W/2,22);x.restore();
+ if(_q1703.debug){x.save();x.setTransform(1,0,0,1,0,0);
+  x.font='700 13px monospace';x.textAlign='center';x.textBaseline='middle';
+  const _dt1712='HERO '+Math.round(hero.x/K)+','+Math.round(hero.y/K)+' '+scene+' solid='+(solidAt(hero.x,hero.y)?1:0);
+  const _dw1712=x.measureText(_dt1712).width+20;
+  x.fillStyle='rgba(10,10,20,.82)';x.beginPath();
+  if(x.roundRect)x.roundRect(W/2-_dw1712/2,40,_dw1712,24,12);else x.rect(W/2-_dw1712/2,40,_dw1712,24);
+  x.fill();x.fillStyle='#7dffb0';x.fillText(_dt1712,W/2,52);x.restore()}
 };
 /* big map = the exact photo city itself, alive, FULLSCREEN */
 try{const _st=document.createElement('style');_st.textContent=
@@ -646,6 +653,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1712=window.__ashCityNative1705;
 window.__ashCityNative1711=window.__ashCityNative1705;
 window.__ashCityNative1710=window.__ashCityNative1705;
 window.__ashCityNative1709=window.__ashCityNative1705;
