@@ -101,11 +101,11 @@
     if(py>1600&&Math.abs(px-L.exit[0])<70){ /* v1510 lane = v1440 exit corridor width */
       if(furn1510)return false;
       const g0=guestPos862(b||curB);
-      return dist(px,py,L.keeper[0],L.keeper[1])<52||
-        dist(px,py,g0.x,g0.y)<46}
+      return dist(px,py,L.keeper[0],L.keeper[1])<30||
+        dist(px,py,g0.x,g0.y)<28}
     if(py>1640)return true;
-    if(py>1490&&(px<400||px>1010))return true; /* v1510 bottom crate/wall bands narrowed: py>1408 x<430 sealed the market west-aisle mouth (aisle centre x410) and x>978 the east floor */
-    if(py>1580&&(Math.abs(px-(L.exit[0]-120))<36||Math.abs(px-(L.exit[0]+120))<36))return true; /* v1510 arch pillars at the drawn columns (exit+-120): exit+-82 py>1540 + Ren body sealed the market east-aisle mouth */ /* v1471 arch pillars solid to visible body, hero never clips arch */
+    /* v1740 Eron: invisible bottom bands removed, paths fully open */
+    /* v1740 invisible arch-pillar rects removed; pillar bases are in solids */
     const u=px/1408,v=py/1760;
     for(const r of L.g.solids){
       /* v1510 whole drawn furniture rect solid, margin only a front lip: the old .055 (77px) margin double-counted the footprint probes (+-24/+-12) and sealed every aisle between stalls; footprint keeps feet+ring off the furniture */
@@ -117,14 +117,13 @@
          market props sit on plate crates already solid, keep base ellipse
          so aisle mouths stay open (v1510). */
       const sp=SPR1397[pr[0]],ph=sp?pr[3]*sp[3]/sp[2]:40;
-      const tall=(b||curB).id!=='market';
-      const cy=tall?pr[2]-ph*.30:pr[2],ry=tall?(pr[5]+8)+ph*.28:pr[5]+8;
-      const ex=(px-pr[1])/(pr[4]+10),ey=(py-cy)/ry;
+      const cy=pr[2],ry=pr[5]+4; /* v1740 prop collision = visible base only */
+      const ex=(px-pr[1])/(pr[4]*0.7+4),ey=(py-cy)/ry;
       if(ex*ex+ey*ey<1)return true}
     if(furn1510)return false;
     const g=guestPos862(b||curB);
-    return dist(px,py,L.keeper[0],L.keeper[1])<52 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
-      dist(px,py,g.x,g.y)<46 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */;
+    return dist(px,py,L.keeper[0],L.keeper[1])<30 /* v1397 NPC collision = body+feet, was 92 invisible wall */ /* v1346 head overlap1346: keeper radius92, hero head never behind Ren sprite */ /* v1343 keeper collision1343 */||
+      dist(px,py,g.x,g.y)<28 /* v1398 collision1398 guest body+feet like keeper, was 84 invisible wall */;
   }
   /* v1401 strip1401+fps1401 live v1400 brown strip every frame +
      FPS avg16: backdrop was a 1408x1760 intermediate canvas (plate
