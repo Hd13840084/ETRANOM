@@ -1,0 +1,21 @@
+import fs from 'fs'; import crypto from 'crypto';
+let pass=0,fail=0; const ok=(c,m)=>{c?pass++:(fail++,console.log('FAIL',m))};
+const idx=fs.readFileSync('index.html','utf8');
+const nat=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+ok(idx.includes('2026-12-29-etranom-v1749'),'v1749 stamp');
+ok(idx.includes('preload-manifest-v1749.json')&&idx.includes("version!=='v1749'"),'manifest v1749 wired');
+ok(nat.includes('WORLD.w=3200;WORLD.h=2400'),'world bigger 3200x2400');
+ok(nat.includes('const K=5/3'),'K 5/3');
+for(const id of ['guild','pvp','ench','temple','clinic','guard','market','stable','inn','alch','smith'])
+  ok(new RegExp(id+':\\{c:').test(nat),'building '+id);
+ok(nat.includes('معبد عناصر'),'temple elements kept');
+for(const g of ['north','south','west','east']) ok(nat.includes(g+':['),'gate '+g);
+for(const f of ['assets/ash-city/photo-city-day.webp','assets/ash-city/photo-city-night.webp'])
+  ok(fs.statSync(f).size>500000,'plate '+f);
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1749.json','utf8'));
+ok(man.version==='v1749'&&man.count===man.files.length,'manifest count');
+let bad=0; for(const f of man.files){const d=fs.readFileSync(f.u);
+  if(d.length!==f.s||crypto.createHash('sha256').update(d).digest('hex').slice(0,16)!==f.h)bad++}
+ok(bad===0,'manifest hashes '+bad);
+console.log(`ash-city-bigger-v1749 ${pass}/${pass+fail}`);
+process.exit(fail?1:0);
