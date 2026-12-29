@@ -1,4 +1,19 @@
-/* v1715 Ash City wall-top occluder root (live v1714: feet ring at
+/* v1716 Ash City NPC wall-crown root (live v1715: Mira + Arden read
+   standing ON the wall crown, feet/ring on wall top): generic NPC
+   home = door+[105,58] photo put Mira (stable) at 670,1203 on the
+   south wall face and Arden (guard) at 1770,858 on the east wall
+   crown (inner-ellipse 1.32/1.17, every other NPC <=0.85), and the
+   npcState building clamp (x-range + y<base+14 -> y=base+14) forced
+   Mira's north waypoint to py1184 on the wall. Homes now explicit
+   on visible ground: Mira 690,1080 in the stable yard by the fence,
+   Arden 1620,860 on the guardhouse grass south of his door; wander
+   boxes clamp both inside the city (stable x640..702 y1040..1112,
+   guard x1570..1685 y812..905) so no waypoint reaches the crown.
+   Building clamp now footprint-only (same FOOT spans as collision):
+   side-yard NPCs are no longer teleported to base+14. Mira north of
+   py1185 also stops triggering the south wall occluder band every
+   frame in the stable view. Photo/entry/buttons/labels/FPS kept.
+v1715 Ash City wall-top occluder root (live v1714: feet ring at
    wall stop py1149 still read standing ON the south wall top, Mira
    head-only above wall): south wall occluder band started at photo
    py1120, north of the wall's inner top edge (~1185) and north of
@@ -89,6 +104,8 @@ const BLD={
 const SPRITE_BOX={"guild": [330, 235, 625, 517], "pvp": [640, 110, 885, 385], "ench": [1065, 45, 1255, 490], "temple": [1275, 120, 1490, 365], "clinic": [1400, 320, 1600, 553], "guard": [1595, 620, 1735, 797], "market": [1200, 780, 1455, 996], "stable": [410, 930, 730, 1170], "inn": [530, 590, 760, 868], "alch": [340, 545, 520, 777], "smith": [265, 730, 450, 957], "fountain": [850, 455, 1070, 745]};
 const FOOT={"guild":[[373,548],[378,547],[376,534],[379,522],[385,512],[397,509],[407,509],[408,506]],"pvp":[[694,823],[698,823],[726,823],[727,820],[727,812],[729,808],[729,803],[731,794]],"ench":[[1065,1196],[1065,1195],[1065,1188],[1070,1185],[1072,1180],[1079,1180],[1090,1175],[1131,1168]],"temple":[[1275,1447],[1275,1448],[1275,1445],[1275,1445],[1275,1444],[1275,1438],[1275,1428],[1275,1424]],"clinic":[[1433,1569],[1434,1567],[1433,1566],[1431,1566],[1431,1561],[1432,1557],[1430,1552],[1430,1548]],"guard":[[1600,1718],[1599,1722],[1597,1721],[1598,1720],[1598,1717],[1601,1716],[1604,1715],[1607,1693]],"market":[[1229,1454],[1230,1454],[1231,1454],[1234,1454],[1239,1454],[1248,1454],[1250,1454],[1257,1454]],"stable":[[491,676],[487,669],[488,669],[492,662],[499,655],[521,655],[531,621],[536,619]],"inn":[[572,759],[578,759],[589,759],[596,759],[600,759],[603,759],[610,759],[616,759]],"alch":[[374,485],[377,484],[378,484],[385,477],[388,473],[394,460],[394,458],[397,458]],"smith":[[291,419],[286,423],[285,424],[285,420],[286,407],[292,400],[293,394],[297,386]]};
 const GATEP={north:[960,190],south:[960,1255],west:[122,625],east:[1798,600]};
+const NPC_AT1716={stable:[690,1080],guard:[1620,860]}; /* v1716 visible-ground homes */
+const NPC_BOX1716={stable:[640,702,1040,1112],guard:[1570,1685,812,905]};
 const RIVER=[[1560,300],[1490,345],[1445,395],[1395,455],[1335,525],[1315,590],[1355,655],[1385,705],[1320,765],[1235,825],[1160,875],[1125,905]];
 const LAMPS=[[660,575],[760,540],[1240,555],[1300,655],[1030,815],[900,835],[700,655],[560,635],[1480,775],[1560,875],[1230,995],[1050,655],[820,655],[1450,445],[760,445],[860,470],[1080,470],[700,760],[1220,760]];
 const WIND=[0.398,0.698,0.662,0.513,0.212,-0.236,-0.64,-0.691,-0.165,0.349,0.322,0.017,-0.279,-0.34,-0.164,0.053,-0.059,-0.452,-0.715,-0.781,-0.566,-0.173,0.159,0.153,-0.108,-0.343,-0.554,-0.607,-0.308,0.227,0.459,0.135];
@@ -113,15 +130,25 @@ function loadNight(){if(nightLoaded)return;nightLoaded=true;
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
- b.npcAt=[X(d.door[0]+105),X(d.door[1]+58)]}
+ const _na1716=NPC_AT1716[b.id]||[d.door[0]+105,d.door[1]+58];
+ b.npcAt=[X(_na1716[0]),X(_na1716[1])]}
 FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
 for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
- n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;n.range=36}
+ n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;
+ n.range=NPC_BOX1716[n.b.id]?24:36}
 const _npcState1702=npcState;
 npcState=function(n){const st=_npcState1702(n);
  if(n&&n.scene==='city'&&n.b&&BLD[n.b.id]){const d=BLD[n.b.id];
-  if(st.x>X(d.c-d.hw)-24&&st.x<X(d.c+d.hw)+24&&st.y<X(d.base+14))st.y=X(d.base+14)}
+  const bx1716=NPC_BOX1716[n.b.id];
+  if(bx1716){st.x=Math.max(X(bx1716[0]),Math.min(X(bx1716[1]),st.x));
+   st.y=Math.max(X(bx1716[2]),Math.min(X(bx1716[3]),st.y))}
+  else{const px=st.x/K,py=st.y/K;
+   if(py>d.base-112&&py<d.base+3&&
+    !(py>d.base-50&&Math.abs(px-d.door[0])<36)){
+    const row=FOOT[n.b.id][Math.min(7,Math.max(0,Math.floor((py-(d.base-44))/6)))];
+    const shrink=py<d.base-44?(d.base-44-py)*0.38:0;
+    if(row&&px>row[0]+6+shrink&&px<row[1]-6-shrink)st.y=X(d.base+14)}}}
  return st};
 for(const c of CATS)if(c.scene==='city'){c.home=[X(960),X(820)];
  c.box=[X(800),X(1240),X(800),X(900)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
@@ -665,6 +692,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1716=window.__ashCityNative1705;
 window.__ashCityNative1715=window.__ashCityNative1705;
 window.__ashCityNative1714=window.__ashCityNative1705;
 window.__ashCityNative1713=window.__ashCityNative1705;
