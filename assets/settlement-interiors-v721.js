@@ -240,7 +240,7 @@
     const L=layout721(b||curB),z=L.z,geo=L.geo;
     if(px<54||px>z.w-54||py<260||py>1732)return true; /* v883 exact city bound */
     if(py>1600&&Math.abs(px-L.exit[0])<72){const g0=guestPos721(b||curB),k0=keeperPos1243(b||curB);return dist(px,py,k0.x,k0.y)<34||dist(px,py,g0.x,g0.y)<32} /* v861 exit corridor always open */
-    if(py>1640)return true;
+    /* v1757 lower side removed: bottom floor open, no invisible wall */
     if(geo){
       const u=px/1408,v=(py-PLATE_Y861)/PLATE_H861;
       for(const r of geo.solids){

@@ -103,7 +103,7 @@
       const g0=guestPos862(b||curB);
       return dist(px,py,L.keeper[0],L.keeper[1])<30||
         dist(px,py,g0.x,g0.y)<28}
-    if(py>1640)return true;
+    /* v1757 lower side removed: bottom floor open, no invisible wall */
     /* v1740 Eron: invisible bottom bands removed, paths fully open */
     /* v1740 invisible arch-pillar rects removed; pillar bases are in solids */
     const u=px/1408,v=py/1760;
