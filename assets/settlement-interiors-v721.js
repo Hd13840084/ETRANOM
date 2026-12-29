@@ -244,8 +244,9 @@
     if(geo){
       const u=px/1408,v=(py-PLATE_Y861)/PLATE_H861;
       for(const r of geo.solids){
-        const fy=r[3]-(r[3]-r[1])*.42;
-        if(u>r[0]+.012&&u<r[2]-.012&&v>fy&&v<r[3]+.012)return true;
+        /* v1739 whole visible body solid like city interiors:
+           footprint-only let hero stand on counters/furniture */
+        if(u>r[0]&&u<r[2]&&v>r[1]&&v<r[3]+.006)return true;
       }
     }else if(py<800)return true;
     const g=guestPos721(b||curB),k=keeperPos1243(b||curB);
@@ -424,8 +425,12 @@
       if(typeof mountPos!=='undefined'&&mountPos&&solid721(mountPos.x,mountPos.y,b)){
         mountPos.x=hero.x;mountPos.y=hero.y+22}
     }});
-    if(L.geo)for(const r of L.geo.solids)
-      ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
+    /* v1739 remaining interiors have own SAM2.1 occluders;
+       rectangular plate crops would double-draw furniture */
+    if(L.geo&&!(window.__interiorsRemaining1739&&
+        window.__interiorsRemaining1739.ids.includes(b.id)))
+      for(const r of L.geo.solids)
+        ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
     const lv1174=LIVE1174[b.id];
     if(lv1174)ents.push({y:lv1174[1]*1760+120,f:()=>drawLive1174(b)});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());

@@ -79,7 +79,7 @@
     if(layoutCache862[b.id])return layoutCache862[b.id];
     const g=GEO11[b.id],z=indoorSize();
     const L={g,z,keeper:[px862(g.keeper[0]),py862(g.keeper[1])],
-      guest:[px862(g.guest[0]),py862(g.guest[1])],exit:[z.cx,1668]};
+      guest:[px862(g.guest[0]),py862(g.guest[1])],exit:[(window.__interiorExitX1739&&window.__interiorExitX1739[b.id])||z.cx,1668]}; /* v1739 exit at real door */
     layoutCache862[b.id]=L;return L;
   }
   /* preload all eleven own plates before entry, never a fallback */

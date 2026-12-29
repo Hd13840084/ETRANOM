@@ -50,6 +50,10 @@
   drawInterior=function(){
     prevDraw();
     if(typeof scene==='undefined'||scene!=='in'||!curB||!ID[curB.id])return;
+    /* v1739 remaining interiors carry own living glow at measured
+       places; generic fixed flames/lights would float wrong */
+    if(window.__interiorsRemaining1739&&
+       window.__interiorsRemaining1739.ids.includes(curB.id))return;
     const[col,kind]=ID[curB.id],t=(typeof T!=='undefined'?T:0);
     const sp=lightSprite();
     x.save();

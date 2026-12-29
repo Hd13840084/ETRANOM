@@ -1,4 +1,4 @@
-/* v1738 five Ash City interiors approved by Eron 2026-12-29:
+/* v1739 five Ash City interiors approved by Eron 2026-12-29:
    Mira stable, Bram smithy, Ella inn, Liora alchemy, Nara clinic.
    Whole approved plates (1408x1760, graphics like outside, no
    painted people), depth taken like outside: Depth Anything V2
@@ -13,7 +13,7 @@
    talkable across it from the first day (guild v1734 lesson).
    Fire/candles/crystals/water alive. No new SQL, no extra button. */
 (function(){
-  const CFG1738={
+  const CFG1739={
     stable:{keeper:[1120,820],guest:[620,1150],talk:[740,1020,680,1180,520],
       obj:[['stalls',0,0,491,1196,1150],['cart',582,0,354,296,300],['counter',868,571,540,522,1080],['saddle',835,461,156,192,620],['trough',994,1182,327,337,1520],['barrels',1137,921,271,323,1220],['entrance',0,1162,788,481,1600],['hay',1159,0,249,206,180]],
       solids:[[0.0,0.0,0.36,0.65],[0.41,0.01,0.64,0.17],[0.6,0.32,1,0.62],[0.59,0.24,0.7,0.36],[0.71,0.69,0.95,0.87],[0.84,0.53,1,0.7],[0.84,0.0,1,0.11],[0.17,0.68,0.24,0.9],[0.41,0.72,0.48,0.93],[0.54,0.74,0.7,0.86]],
@@ -35,26 +35,26 @@
       solids:[[0,0.43,0.4,0.74],[0,0.26,0.26,0.56],[0.26,0.0,0.57,0.22],[0.45,0.22,1,0.49],[0.04,0.13,0.28,0.27],[0.84,0.32,1,0.67],[0.77,0.05,1,0.17],[0.34,0.64,0.43,0.94],[0.63,0.68,0.72,0.94],[0,0.74,0.34,0.92],[0.72,0.78,1,0.92]],
       glow:[[580,190,140,90],[1010,170,80,235],[470,820,60,0],[260,560,60,235],[1240,780,60,0],[480,900,50,0]]},
   };
-  const imgs1738={};
-  for(const bid in CFG1738){imgs1738[bid]={};
-    for(const o of CFG1738[bid].obj){const im=new Image();
-      im.src='assets/interiors/'+bid+'-depth-'+o[0]+'.webp?v=1738';
-      imgs1738[bid][o[0]]=im}}
+  const imgs1739={};
+  for(const bid in CFG1739){imgs1739[bid]={};
+    for(const o of CFG1739[bid].obj){const im=new Image();
+      im.src='assets/interiors/'+bid+'-depth-'+o[0]+'.webp?v=1739';
+      imgs1739[bid][o[0]]=im}}
   const ci=window.__cityInteriors862;
-  if(ci&&ci.geo11)for(const bid in CFG1738){
+  if(ci&&ci.geo11)for(const bid in CFG1739){
     if(!ci.geo11[bid])continue;
-    ci.geo11[bid].keeper=[CFG1738[bid].keeper[0]/1408,CFG1738[bid].keeper[1]/1760];
-    ci.geo11[bid].guest=[CFG1738[bid].guest[0]/1408,CFG1738[bid].guest[1]/1760];
-    ci.geo11[bid].solids=CFG1738[bid].solids;
+    ci.geo11[bid].keeper=[CFG1739[bid].keeper[0]/1408,CFG1739[bid].keeper[1]/1760];
+    ci.geo11[bid].guest=[CFG1739[bid].guest[0]/1408,CFG1739[bid].guest[1]/1760];
+    ci.geo11[bid].solids=CFG1739[bid].solids;
   }
   if(window.__interiorProps1397)
-    for(const bid in CFG1738)window.__interiorProps1397[bid]=[];
-  let glow1738=null;
-  function glowAt1738(gx,gy,r,alpha,hue){
+    for(const bid in CFG1739)window.__interiorProps1397[bid]=[];
+  let glow1739=null;
+  function glowAt1739(gx,gy,r,alpha,hue){
     if(viewBox&&(gx<viewBox.x0-r||gx>viewBox.x1+r||gy<viewBox.y0-r||gy>viewBox.y1+r))return;
-    if(!glow1738){glow1738=document.createElement('canvas');
-      glow1738.width=glow1738.height=128;
-      const g=glow1738.getContext('2d');
+    if(!glow1739){glow1739=document.createElement('canvas');
+      glow1739.width=glow1739.height=128;
+      const g=glow1739.getContext('2d');
       const gr=g.createRadialGradient(64,64,2,64,64,64);
       gr.addColorStop(0,'rgba(255,220,150,1)');
       gr.addColorStop(.45,'rgba(255,170,80,.45)');
@@ -63,20 +63,34 @@
     x.save();x.globalCompositeOperation='lighter';
     x.globalAlpha=alpha;
     if(hue)x.filter='hue-rotate('+hue+'deg)';
-    x.drawImage(glow1738,gx-r,gy-r,r*2,r*2);x.restore();
+    x.drawImage(glow1739,gx-r,gy-r,r*2,r*2);x.restore();
   }
-  function living1738(cfg){
+  function flame1739(fx,fy,sc,seed){
+    const f=1+Math.sin(T*13+seed)*.18+Math.sin(T*29+seed*2)*.07;
+    x.save();x.translate(fx+Math.sin(T*9+seed)*3,fy);x.scale(sc,sc*f);
+    x.globalCompositeOperation='lighter';
+    x.fillStyle='rgba(255,122,40,.75)';x.beginPath();
+    x.moveTo(0,-46);x.quadraticCurveTo(24,-8,15,20);
+    x.quadraticCurveTo(0,34,-15,20);
+    x.quadraticCurveTo(-24,-8,0,-46);x.fill();
+    x.fillStyle='rgba(255,224,120,.9)';x.beginPath();
+    x.ellipse(0,9,9,18,0,0,7);x.fill();
+    x.restore();
+  }
+  function living1739(cfg){
     const fl=.10+.035*Math.sin(T*11)+.02*Math.sin(T*23+1.7);
-    for(const g of cfg.glow)
-      glowAt1738(g[0],g[1]+(g[3]?Math.sin(T*1.6+g[0])*.012*g[2]:0),
+    for(const g of cfg.glow){
+      glowAt1739(g[0],g[1]+(g[3]?Math.sin(T*1.6+g[0])*.012*g[2]:0),
         g[2],fl+.02,g[3]);
+      if(!g[3]&&g[2]>=80)flame1739(g[0],g[1]+18,g[2]/130,g[0]*.01);
+    }
   }
-  function cover1738(bid,cfg,ex,ey){
+  function cover1739(bid,cfg,ex,ey){
     let any=false;
     for(const o of cfg.obj){
       if(ey>=o[5]-4||ey<=o[2]-40)continue;
       if(ex<o[1]-46||ex>o[1]+o[3]+46)continue;
-      const im=imgs1738[bid][o[0]];
+      const im=imgs1739[bid][o[0]];
       if(!im.complete||!im.naturalWidth)continue;
       const cx0=Math.max(ex-46,o[1]),cy0=Math.max(ey-132,o[2]);
       const cx1=Math.min(ex+46,o[1]+o[3]),cy1=Math.min(ey+8,o[2]+o[4]);
@@ -86,36 +100,36 @@
     }
     return any;
   }
-  const prevDraw1738=drawInterior;
+  const prevDraw1739=drawInterior;
   drawInterior=function(){
-    prevDraw1738();
-    if(scene!=='in'||!curB||!CFG1738[curB.id])return;
-    const bid=curB.id,cfg=CFG1738[bid];
-    living1738(cfg);
+    prevDraw1739();
+    if(scene!=='in'||!curB||!CFG1739[curB.id])return;
+    const bid=curB.id,cfg=CFG1739[bid];
+    living1739(cfg);
     const L=ci?ci.layout(curB):null;
-    if(L)cover1738(bid,cfg,L.keeper[0],L.keeper[1]);
-    if(ci){const g=ci.guestPos(curB);cover1738(bid,cfg,g.x,g.y)}
+    if(L)cover1739(bid,cfg,L.keeper[0],L.keeper[1]);
+    if(ci){const g=ci.guestPos(curB);cover1739(bid,cfg,g.x,g.y)}
     const behind=cfg.obj.some(o=>hero.y<o[5]-4&&hero.y>o[2]-40&&
       hero.x>o[1]-46&&hero.x<o[1]+o[3]+46);
     if(behind){
       try{drawHeroRing();drawHero(1)}catch(e){}
-      cover1738(bid,cfg,hero.x,hero.y);
+      cover1739(bid,cfg,hero.x,hero.y);
       window.__heroDepth1373=true;
     }
   };
   /* keeper behind the counter talkable across it from the start */
-  const prevFindNear1738=typeof findNear==='function'?findNear:null;
-  if(prevFindNear1738)findNear=function(){
-    if(scene==='in'&&curB&&CFG1738[curB.id]){
-      const cfg=CFG1738[curB.id],t=cfg.talk;
+  const prevFindNear1739=typeof findNear==='function'?findNear:null;
+  if(prevFindNear1739)findNear=function(){
+    if(scene==='in'&&curB&&CFG1739[curB.id]){
+      const cfg=CFG1739[curB.id],t=cfg.talk;
       const d=Math.hypot(hero.x-cfg.keeper[0],hero.y-cfg.keeper[1]);
       if(hero.x>t[0]&&hero.x<t[1]&&hero.y>t[2]&&hero.y<t[3]&&d<t[4])
         return{type:'keeper',tx:cfg.keeper[0],ty:cfg.keeper[1]+40,
           label:'✋ صحبت با '+curB.npc};
     }
-    return prevFindNear1738();
+    return prevFindNear1739();
   };
-  window.__interiors5v1738={cfg:CFG1738,depthTaken:true,
+  window.__interiors5v1739={cfg:CFG1739,depthTaken:true,
     talkAcrossCounter:true,sam21:true,noPaintedPeople:true,
     newSql:false,extraButton:false};
 })();
