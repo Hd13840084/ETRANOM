@@ -156,9 +156,10 @@
       x.drawImage(im,ix0*kx,(1760-26)*ky,(ix1-ix0)*kx,26*ky,
         ix0,1760,ix1-ix0,sh)}
     if(vb.y0<0){const sh=Math.min(560,-vb.y0);
-      x.save();x.scale(1,-1);
-      x.drawImage(im,ix0*kx,0,(ix1-ix0)*kx,sh*ky,ix0,-sh,ix1-ix0,sh);
-      x.restore()}
+      /* v1737 live battle hall: mirrored top doubled the north wall
+         into a horizontal seam/orange strip above the arena; stretch
+         the first floor rows instead, like the bottom edge */
+      x.drawImage(im,ix0*kx,0,(ix1-ix0)*kx,26*ky,ix0,-sh,ix1-ix0,sh)}
     if(vb.x0<0){const sw=Math.min(560,-vb.x0);
       x.save();x.translate(0,0);x.scale(-1,1);
       x.drawImage(im,0,iy0*ky,sw*kx,(iy1-iy0)*ky,0,iy0,sw,iy1-iy0); /* v1515 left mirror dest -sw flipped onto plate 0..sw = repeated seam strip; dest 0 flips to -sw..0 */
@@ -219,7 +220,7 @@
     }else if(window.__backCache1414)window.__backCache1414.hits++;
     x.save();x.setTransform(1,0,0,1,0,0);
     x.imageSmoothingEnabled=false;
-    x.drawImage(_backCache1414,PAD1420+(vb.x0-_backVb1420.x0)*scx1420,PAD1420+(vb.y0-_backVb1420.y0)*scy1420,cv.width,cv.height,0,0,cv.width,cv.height);x.restore(); /* v1564 exact viewport source-rect blit, overscan never rastered per frame */
+    x.drawImage(_backCache1414,PAD1420+Math.round((vb.x0-_backVb1420.x0)*scx1420),PAD1420+Math.round((vb.y0-_backVb1420.y0)*scy1420),cv.width,cv.height,0,0,cv.width,cv.height);x.restore(); /* v1737 blit offset rounded to match strip-shift rounding; fractional offset left a 1px horizontal seam */
   }
   /* v1396 depth-piece function deleted with its call (panel/strands root) */
   let entered862='';
