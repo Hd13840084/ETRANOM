@@ -378,7 +378,15 @@ drawCity=function(cam){
    g.drawImage(plate,0,0,WORLD.w,WORLD.h);
    for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
     if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,WORLD.w,WORLD.h)}}
-  x.fillStyle='#22331f';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
+  /* v1728 remaining-lag root: full-view fill under the cache blit every
+     frame (whole screen rastered twice); fill only exposed edge strips,
+     cache blit resample medium (same source pixels/detail) */
+  x.fillStyle='#22331f';
+  if(vx0<0)x.fillRect(vx0,vy0,-vx0,cam.viewH);
+  if(vx1>WORLD.w)x.fillRect(WORLD.w,vy0,vx1-WORLD.w,cam.viewH);
+  if(vy0<0)x.fillRect(vx0,vy0,cam.viewW,-vy0);
+  if(vy1>WORLD.h)x.fillRect(vx0,WORLD.h,cam.viewW,vy1-WORLD.h);
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
   const _sx=Math.max(0,vx0),_sy=Math.max(0,vy0);
   const _ex=Math.min(WORLD.w,vx1),_ey=Math.min(WORLD.h,vy1);
   if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx,_sy,_ex-_sx,_ey-_sy,_sx,_sy,_ex-_sx,_ey-_sy);
@@ -390,7 +398,7 @@ drawCity=function(cam){
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
  const npcList=placeNpcs();
- const dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
+ for(const n of npcList)n._npc1728=1;const dyn0=[hero,...npcList]; /* v1703 one NPC list per frame */
  for(const c of CATS)if(c.scene==='city')dyn0.push(c);
  for(const rp of remotePlayers.values())if(rp.scene==='city')dyn0.push(rp);
  if(compPos&&compPos.scene==='city')dyn0.push(compPos); /* v1707 every dynamic an occluder can cover */
@@ -425,7 +433,7 @@ drawCity=function(cam){
     the entity feet (entity behind them) and whose bbox overlaps the
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
- for(const e of dyn0){if(e!==hero&&!npcList.includes(e))continue; /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
+ for(const e of dyn0){if(e!==hero&&!e._npc1728)continue; /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(const o of OBJ1725){if(py>=o[5])continue;
    if(px<o[1]-70||px>o[3]+70)continue;
@@ -436,12 +444,13 @@ drawCity=function(cam){
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
     c[2]=Math.max(c[2],cx1);c[3]=Math.max(c[3],cy1)}
    else clips1725[o[0]]=[cx0,cy0,cx1,cy1]}
+  x.globalAlpha=e===hero?0.92:0.96; /* v1728 one alpha set, no save/restore per band */
   for(const b in clips1725){const c=clips1725[b];
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
-   x.save();x.globalAlpha=e===hero?0.92:0.96;
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],
-    c[0]*K,c[1]*K,(c[2]-c[0])*K,(c[3]-c[1])*K);x.restore()}}
+    c[0]*K,c[1]*K,(c[2]-c[0])*K,(c[3]-c[1])*K)}
+  x.globalAlpha=1}
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=img('sprite-smoke.png');
@@ -557,7 +566,7 @@ drawCity=function(cam){
  x.fillText(clockTxt,W/2,22);x.restore();
  if(_q1703.debug){x.save();x.setTransform(1,0,0,1,0,0);
   x.font='700 13px monospace';x.textAlign='center';x.textBaseline='middle';
-  let _nn1714=null,_nd1714=1e9;for(const _n1714 of placeNpcs()){const _d1714=Math.hypot(_n1714.x-hero.x,_n1714.y-hero.y);if(_d1714<_nd1714){_nd1714=_d1714;_nn1714=_n1714}}
+  let _nn1714=null,_nd1714=1e9;for(const _n1714 of npcList) /* v1728 placeNpcs twice per frame removed */{const _d1714=Math.hypot(_n1714.x-hero.x,_n1714.y-hero.y);if(_d1714<_nd1714){_nd1714=_d1714;_nn1714=_n1714}}
   const _dt1712='HERO '+Math.round(hero.x/K)+','+Math.round(hero.y/K)+' '+scene+' solid='+(solidAt(hero.x,hero.y)?1:0)+(_nn1714?' NPC '+_nn1714.b.id+' '+Math.round(_nn1714.x/K)+','+Math.round(_nn1714.y/K)+' d'+Math.round(_nd1714/K):'');
   const _dw1712=x.measureText(_dt1712).width+20;
   x.fillStyle='rgba(10,10,20,.82)';x.beginPath();
