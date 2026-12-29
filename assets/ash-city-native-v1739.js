@@ -1,7 +1,7 @@
 /* v1725 Eron: things fell over hero + lag. Root: depth bands merged many objects and drew over any entity with py>=band*30-15 in a 200x230 box, for every dynamic incl off-screen (37 alpha blits, ~1.7Mpx/frame sim). Fix: per-object SAM2.1 bbox+base (Python/NumPy/PIL from sam21 masks), object drawn only when entity feet are north of that object's own base and x overlaps its bbox, clip=intersect(entity box,object bbox), one blit per band, view-culled (~478kpx/frame sim, less in view). Front of a building = nothing of it over hero; behind = it covers hero. v1724 Eron: better tools. Depth Anything V2 BASE (was small) depth + SAM2.1 hiera-base-plus (was SAM2 hiera-tiny) masks: 11 buildings (alch complete now) + fountain + 19 lamps + 10 trees, feathered alpha, photo in 30px depth bands over whoever is behind; grid auto-props masks were huge ground/sky and were rejected, stream mask included buildings and was rejected. Live v1721 faults: yard exemptions freed SW/NE wall, NPC radius wedged hero, river band stuck at bridge, auto-enter beside guard. */
-const FOOT1724={"guild": [[285, 637], [283, 634], [267, 629], [274, 629], [277, 624], [277, 622], [284, 622], [285, 622], [285, 615], [285, 614], [270, 607], [262, 584], [256, 568], [263, 561], [270, 547], [270, 547], [270, 544], [270, 521], [270, 505], [270, 502], [291, 496], [297, 488], [293, 480], [298, 472], [293, 464], [292, 449], [293, 426], [301, 418], [308, 412], [255, 637]], "pvp": [[600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 847], [600, 849], [604, 850], [607, 851], [602, 854], [606, 867], [607, 863], [607, 862], [607, 862], [607, 854], [600, 846], [608, 840], [658, 847], [654, 845], [662, 755], [667, 732], [670, 724], [686, 693], [592, 869]], "ench": [[1050, 1177], [1050, 1177], [1050, 1169], [1042, 1169], [1042, 1168], [1042, 1162], [1041, 1162], [1035, 1163], [1020, 1172], [1020, 1177], [1020, 1177], [1015, 1184], [1018, 1190], [1026, 1198], [1027, 1206], [1027, 1207], [1027, 1207], [1027, 1199], [1020, 1199], [1012, 1198], [1005, 1193], [1005, 1198], [1003, 1177], [1000, 1174], [1005, 1166], [1005, 1150], [1050, 1147], [1050, 1147], [1089, 1140], [998, 1207]], "temple": [[1242, 1524], [1245, 1522], [1245, 1522], [1245, 1522], [1245, 1522], [1238, 1529], [1237, 1529], [1237, 1529], [1237, 1537], [1237, 1543], [1237, 1537], [1239, 1542], [1243, 1522], [1241, 1518], [1249, 1518], [1257, 1502], [1260, 1499], [1260, 1499], [1260, 1506], [1267, 1507], [1267, 1492], [1273, 1499], [1267, 1499], [1261, 1494], [1266, 1499], [1261, 1499], [1282, 1497], [1285, 1384], [1361, 1361], [1237, 1544]], "clinic": [[1480, 1612], [1477, 1617], [1471, 1619], [1470, 1619], [1483, 1626], [1470, 1627], [1470, 1634], [1470, 1634], [1454, 1634], [1440, 1634], [1440, 1634], [1440, 1632], [1440, 1617], [1440, 1601], [1440, 1592], [1428, 1584], [1438, 1553], [1440, 1552], [1440, 1537], [1440, 1537], [1440, 1532], [1455, 1536], [1455, 1544], [1455, 1544], [1455, 1543], [1455, 1539], [1457, 1544], [1515, 1542], [1518, 1526], [1425, 1634]], "guard": [[1648, 1673], [1640, 1687], [1632, 1690], [1623, 1721], [1615, 1729], [1612, 1732], [1612, 1732], [1612, 1732], [1606, 1717], [1612, 1717], [1612, 1717], [1612, 1717], [1612, 1717], [1612, 1717], [1611, 1717], [1605, 1717], [1588, 1717], [1582, 1717], [1582, 1717], [1582, 1717], [1582, 1717], [1590, 1717], [1590, 1717], [1604, 1710], [1605, 1709], [1605, 1709], [1605, 1694], [1613, 1687], [1621, 1686], [1575, 1732]], "market": [[1280, 1509], [1271, 1510], [1267, 1507], [1262, 1507], [1254, 1512], [1246, 1509], [1238, 1558], [1237, 1559], [1237, 1559], [1237, 1559], [1237, 1559], [1230, 1559], [1221, 1559], [1207, 1559], [1200, 1557], [1200, 1552], [1200, 1552], [1200, 1552], [1200, 1552], [1281, 1546], [1289, 1530], [1297, 1529], [1335, 1514], [1335, 1499], [1335, 1492], [1335, 1492], [1336, 1491], [1351, 1469], [1365, 1467], [1200, 1559]], "stable": [[387, 655], [378, 671], [375, 687], [375, 695], [369, 703], [361, 718], [360, 719], [360, 734], [360, 757], [360, 757], [361, 757], [375, 764], [375, 765], [377, 773], [393, 779], [401, 779], [424, 775], [433, 766], [463, 751], [465, 749], [479, 742], [487, 742], [502, 719], [518, 719], [548, 711], [563, 688], [601, 681], [609, 673], [639, 657], [360, 779]], "inn": [[555, 764], [555, 809], [555, 809], [557, 809], [562, 809], [562, 809], [562, 805], [562, 802], [568, 802], [570, 802], [570, 802], [570, 802], [540, 809], [540, 809], [540, 809], [540, 817], [540, 824], [540, 825], [542, 832], [557, 832], [573, 834], [615, 839], [620, 839], [628, 839], [636, 839], [644, 729], [660, 733], [660, 734], [690, 734], [540, 839]], "alch": [[339, 395], [323, 403], [315, 411], [315, 412], [307, 419], [307, 419], [300, 427], [300, 427], [300, 428], [300, 432], [300, 429], [300, 430], [300, 427], [300, 427], [300, 427], [300, 427], [307, 433], [307, 441], [307, 449], [308, 457], [315, 457], [316, 457], [324, 464], [332, 464], [370, 462], [378, 457], [412, 453], [417, 437], [420, 429], [300, 464]], "smith": [[247, 389], [247, 396], [233, 397], [232, 404], [225, 399], [225, 404], [225, 397], [225, 397], [227, 397], [235, 399], [240, 409], [240, 445], [240, 449], [220, 449], [217, 449], [217, 449], [217, 449], [217, 449], [217, 449], [223, 449], [218, 442], [226, 441], [239, 433], [234, 425], [240, 387], [243, 382], [259, 378], [267, 362], [275, 299], [217, 449]], "fountain": [[922, 1004], [922, 1004], [922, 1004], [922, 1004], [894, 1004], [892, 1011], [899, 1033], [870, 1028], [870, 1034], [855, 1042], [856, 1056], [862, 1051], [846, 1057], [840, 1057], [840, 1057], [840, 1057], [840, 1052], [835, 1049], [838, 1044], [840, 1048], [855, 1056], [855, 1057], [855, 1057], [860, 1057], [855, 1057], [856, 1064], [916, 1063], [924, 1003], [932, 972], [833, 1064]]}; /* v1749 SAM2.1 foot spans new bigger map */
+const FOOT1724={"guild": [[263, 569], [330, 569], [308, 577], [307, 592], [299, 599], [291, 599], [285, 599], [285, 599], [291, 593], [293, 591], [293, 591], [293, 591], [285, 576], [270, 576], [270, 576], [270, 614], [278, 614], [278, 614], [278, 606], [278, 599], [278, 576], [278, 531], [278, 509], [298, 489], [300, 465], [300, 450], [300, 434], [300, 419], [308, 412], [330, 404]], "pvp": [[592, 811], [592, 818], [592, 824], [592, 824], [599, 817], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 824], [600, 824], [600, 824], [600, 824], [600, 824], [607, 824], [622, 824], [637, 824], [645, 816], [652, 779], [652, 756], [652, 726], [660, 719]], "ench": [[1117, 1221], [1117, 1221], [1117, 1229], [1110, 1229], [1102, 1221], [1102, 1214], [1110, 1215], [1110, 1229], [1115, 1229], [1117, 1229], [1110, 1229], [1110, 1222], [1110, 1221], [1110, 1214], [1102, 1244], [1102, 1244], [1095, 1244], [1087, 1244], [1087, 1244], [1102, 1230], [1102, 1236], [1110, 1236], [1108, 1238], [1102, 1244], [1102, 1244], [1102, 1244], [1072, 1237], [1072, 1230], [1072, 1221], [1065, 1221]], "temple": [[1395, 1627], [1395, 1628], [1395, 1634], [1394, 1634], [1388, 1636], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1403, 1642], [1403, 1642], [1403, 1642], [1395, 1642], [1388, 1642], [1388, 1642], [1395, 1634], [1395, 1634], [1408, 1621], [1403, 1619], [1403, 1619], [1403, 1598], [1403, 1582], [1425, 1567], [1470, 1559], [1470, 1559], [1470, 1559], [1470, 1559]], "clinic": [[1626, 1664], [1620, 1664], [1620, 1664], [1613, 1664], [1605, 1664], [1590, 1672], [1575, 1672], [1553, 1679], [1545, 1679], [1538, 1687], [1523, 1687], [1523, 1687], [1508, 1687], [1508, 1687], [1508, 1679], [1508, 1674], [1508, 1704], [1508, 1717], [1508, 1717], [1508, 1717], [1508, 1717], [1508, 1709], [1508, 1709], [1508, 1709], [1530, 1709], [1530, 1709], [1530, 1687], [1538, 1687], [1538, 1612], [1575, 1597]], "guard": [[1192, 1312], [1192, 1312], [1192, 1312], [1192, 1312], [1192, 1312], [1237, 1259], [1230, 1259], [1222, 1274], [1215, 1289], [1207, 1304], [1200, 1304], [1200, 1304], [1207, 1304], [1207, 1304], [1207, 1304], [1207, 1296], [1207, 1296], [1207, 1296], [1207, 1296], [1192, 1296], [1192, 1296], [1192, 1296], [1192, 1304], [1185, 1304], [1185, 1304], [1192, 1304], [1192, 1296], [1192, 1289], [1192, 1289], [1192, 1289]], "market": [[1094, 1230], [1087, 1237], [1087, 1246], [1070, 1261], [1057, 1281], [1057, 1289], [1057, 1289], [1050, 1289], [1042, 1281], [1027, 1281], [1027, 1304], [1020, 1311], [1020, 1319], [1020, 1319], [1019, 1334], [1012, 1334], [1011, 1334], [1005, 1334], [1010, 1334], [1012, 1328], [1012, 1326], [1057, 1326], [1057, 1326], [1027, 1326], [1027, 1319], [1027, 1304], [1027, 1304], [1035, 1296], [1027, 1289], [1026, 1274]], "stable": [[635, 698], [628, 704], [600, 704], [600, 711], [592, 719], [585, 719], [570, 726], [562, 726], [555, 726], [540, 726], [532, 726], [524, 726], [516, 726], [509, 726], [501, 726], [495, 726], [495, 728], [488, 734], [480, 734], [480, 720], [480, 719], [480, 719], [480, 719], [480, 711], [488, 659], [495, 651], [495, 644], [495, 644], [503, 644], [517, 636]], "inn": [[840, 1011], [840, 1011], [840, 1020], [840, 1034], [847, 1036], [847, 1043], [847, 1066], [847, 1071], [847, 1071], [847, 1065], [847, 1064], [847, 1064], [855, 1064], [855, 1064], [847, 1064], [832, 1064], [832, 1064], [832, 1072], [831, 1080], [825, 1086], [825, 1086], [830, 1086], [853, 1086], [876, 1094], [906, 1094], [907, 1087], [907, 1064], [915, 1056], [937, 1011], [937, 996]], "alch": [[368, 496], [368, 496], [368, 496], [428, 434], [420, 442], [405, 464], [398, 472], [390, 479], [389, 487], [383, 487], [383, 489], [381, 494], [375, 494], [375, 494], [375, 494], [375, 494], [375, 494], [383, 494], [383, 494], [383, 494], [383, 502], [383, 516], [383, 516], [383, 524], [390, 524], [390, 524], [426, 524], [465, 524], [508, 524], [368, 496]], "smith": [[210, 293], [210, 300], [210, 315], [210, 329], [210, 331], [203, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [203, 344], [187, 397], [180, 397], [180, 397], [180, 397], [186, 397], [180, 397], [187, 397], [188, 382], [188, 375], [195, 367], [203, 337], [210, 329], [218, 329], [225, 322], [225, 299]], "fountain": [[503, 539], [503, 539], [503, 539], [503, 539], [488, 554], [488, 554], [488, 554], [480, 554], [480, 554], [465, 556], [465, 569], [443, 563], [435, 584], [435, 599], [435, 606], [428, 606], [428, 606], [420, 606], [420, 606], [413, 599], [413, 599], [420, 591], [434, 592], [428, 606], [428, 606], [435, 606], [435, 606], [435, 606], [479, 606], [509, 531]]}; /* v1750 SAM2.1 foot spans completely new map, buildings same shape */
 const BAND1724=[[12, 591, 89, 1470, 399], [13, 247, 264, 345, 399], [16, 697, 50, 1238, 500], [17, 269, 219, 1628, 551], [18, 1342, 303, 1635, 573], [19, 696, 432, 1350, 585], [20, 614, 466, 1275, 602], [22, 367, 551, 1568, 686], [23, 659, 472, 1365, 770], [25, 299, 534, 525, 799], [26, 1169, 612, 1740, 821], [27, 157, 663, 772, 838], [28, 531, 612, 1088, 917], [29, 846, 776, 908, 872], [30, 1491, 798, 1620, 928], [31, 216, 714, 863, 984], [33, 1161, 759, 1545, 1040], [34, 629, 894, 1297, 1035], [37, 1409, 995, 1508, 1119], [39, 351, 882, 1071, 1198], [43, 159, 975, 1761, 1319]]; /* [band,x0,y0,x1,y1] photo coords */
-const OBJ1725=[[17, 255, 247, 637, 549, 543], [12, 592, 150, 869, 382, 376], [16, 998, 60, 1207, 479, 473], [12, 1237, 120, 1544, 393, 387], [18, 1425, 300, 1634, 528, 522], [26, 1575, 647, 1732, 819, 813], [33, 1200, 793, 1559, 1039, 1033], [39, 360, 889, 779, 1163, 1157], [28, 540, 620, 839, 919, 913], [25, 300, 619, 464, 799, 793], [31, 217, 748, 449, 979, 973], [23, 833, 473, 1064, 713, 707], [43, 159, 1185, 1761, 1319, 1310], [39, 848, 1053, 1071, 1150, 1120]]; /* [band,x0,y0,x1,y1,base] per SAM2.1 object photo coords v1749 */
+const OBJ1725=[[13, 263, 163, 614, 421, 410], [8, 592, 68, 824, 280, 266], [11, 1065, 23, 1244, 404, 370], [9, 1388, 34, 1642, 314, 298], [15, 1508, 287, 1717, 488, 474], [28, 1185, 759, 1304, 916, 890], [38, 1005, 990, 1334, 1237, 1210], [31, 480, 810, 734, 1012, 986], [22, 825, 467, 1094, 753, 714], [27, 375, 714, 524, 865, 858], [23, 180, 563, 397, 764, 754], [18, 413, 411, 606, 612, 594], [43, 40, 40, 1880, 1400, 1370]]; /* [band,x0,y0,x1,y1,base] SAM2.1 v1750 */
 /* v1721 invisible-collision root: wall ellipse fitted to photo wall base, yards capped inside band (east wall standable 1792,876), east/west gate roads py612, river culvert full road width, building back rows narrower. */
 /* v1720 debug pill clear of minimap + soften gate-arch/band double occlusion (live v1719: pill cut under minimap; hero 982,1146 only feet under arch+band .85/.92). Arch hero alpha .58, band hero fade starts py1100. */
 /* v1719 Ash City gate-arch/roof-edge depth occluder root (live
@@ -130,27 +130,27 @@ v1715 Ash City wall-top occluder root (live v1714: feet ring at
    Entry/8 buttons/interact/audio kept. */
 (function(){
 'use strict';
-const K=5/3; /* v1749 Eron: map bigger, photo 1920x1440 -> world 3200x2400 (+25% linear, +56% area) */
-WORLD.w=3200;WORLD.h=2400;WORLD.wall=90;
+const K=15/8; /* v1750 Eron: map completely changed, bigger, buildings same shape, photo 1920x1440 -> world 3600x2700 */
+WORLD.w=3600;WORLD.h=2700;WORLD.wall=90;
 const X=v=>v*K;
 /* photo-coord building data: center, base, door, half-width, height */
 const BLD={
- guild:{c:446,base:549,door:[509,461],hw:191,h:302},
- pvp:{c:730,base:382,door:[758,331],hw:139,h:232},
- ench:{c:1102,base:479,door:[1085,418],hw:105,h:419},
- temple:{c:1390,base:393,door:[1354,331],hw:154,h:273} /* v1743 Eron: elements temple exterior exactly in old temple place, door south clear */,
- clinic:{c:1529,base:528,door:[1459,490],hw:105,h:228},
- guard:{c:1653,base:819,door:[1651,763],hw:79,h:172},
- market:{c:1379,base:1039,door:[1363,950],hw:180,h:246},
- stable:{c:569,base:1163,door:[538,1040],hw:210,h:274},
- inn:{c:689,base:919,door:[634,864],hw:150,h:299},
- alch:{c:382,base:799,door:[432,770],hw:82,h:180},
- smith:{c:333,base:979,door:[365,936],hw:116,h:231}};
-const GATEP={north:[960,170],south:[960,1240],west:[110,625],east:[1810,625]}; /* v1749 gates flush in bigger wall */
-const NPC_AT1716={stable:[762,1062],guard:[1610,875]}; /* v1717 Mira east of stable fence on visible cobble (live v1716: 690,1080 inside yard was hidden behind stable sprite fence/horses, label only); Arden v1716 grass home kept */
-const NPC_BOX1716={stable:[745,810,1028,1102],guard:[1560,1685,830,920]}; /* v1717 Mira box east of stable sprite box (730+10 occluder trigger), never behind fence */
-const RIVER=[[1560,300],[1490,345],[1445,395],[1395,455],[1335,525],[1315,590],[1355,655],[1385,705],[1320,765],[1235,825],[1160,875],[1125,905]];
-const LAMPS=[[660,575],[760,540],[1240,555],[1300,655],[1030,815],[900,835],[700,655],[560,635],[1480,775],[1560,875],[1230,995],[1050,655],[820,655],[1450,445],[760,445],[860,470],[1080,470],[700,760],[1220,760]];
+ guild:{c:440,base:416,door:[472,336],hw:168,h:248},
+ pvp:{c:728,base:272,door:[736,240],hw:136,h:184},
+ ench:{c:1168,base:376,door:[1160,344],hw:80,h:328},
+ temple:{c:1544,base:304,door:[1540,272],hw:152,h:232} /* v1750 Temple of Elements 16 incl darkness kept, same shape */,
+ clinic:{c:1612,base:480,door:[1548,436],hw:100,h:192},
+ guard:{c:1252,base:896,door:[1248,864],hw:60,h:144},
+ market:{c:1168,base:1216,door:[1160,1144],hw:144,h:224},
+ stable:{c:612,base:992,door:[640,944],hw:124,h:184},
+ inn:{c:944,base:720,door:[912,656],hw:112,h:248},
+ alch:{c:432,base:864,door:[460,824],hw:64,h:160},
+ smith:{c:280,base:760,door:[320,720],hw:88,h:208}};
+const GATEP={north:[140,288],west:[428,1120],south:[1328,1232],east:[1688,284]}; /* v1750 gates flush in irregular wall NW/SW/SE/E */
+const NPC_AT1716={stable:[770,1010],guard:[1330,905]}; /* v1750 Mira east of stable yard, Arden east of guardhouse, visible road */
+const NPC_BOX1716={stable:[740,830,980,1050],guard:[1300,1390,870,940]};
+const RIVER=[[1580,0],[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960],[1620,1080]];
+const LAMPS=[[660,430],[820,380],[1040,470],[1330,560],[700,650],[380,620],[560,760],[900,820],[1150,980],[1350,1080],[980,1180],[760,1120],[1500,420],[1620,620],[480,980],[1240,760]];
 const WIND=[0.398,0.698,0.662,0.513,0.212,-0.236,-0.64,-0.691,-0.165,0.349,0.322,0.017,-0.279,-0.34,-0.164,0.053,-0.059,-0.452,-0.715,-0.781,-0.566,-0.173,0.159,0.153,-0.108,-0.343,-0.554,-0.607,-0.308,0.227,0.459,0.135];
 const windAt=t=>WIND[Math.floor(t*2)%32];
 const imgs={};
@@ -163,20 +163,20 @@ const BIDS=Object.keys(BLD);
  'pxd-crystal-floating-1.webp','pxd-crystal-floating-2.webp',
  'pxd-crystal-floating-3.webp','pxd-crystal-floating-4.webp'].forEach(img);
 for(let i=0;i<5;i++)img('photo-depth-day-'+i+'.webp');
-for(const i of[12,13,16,17,18,19,20,22,23,25,26,27,28,29,30,31,33,34,37,39,43])img('depth-band-day-'+i+'.webp');
+for(const i of[8,9,11,13,15,18,22,23,27,28,31,38,43])img('depth-band-day-'+i+'.webp');
 /* night plate+layers lazy: decode on first night frame, not at entry */
 let nightLoaded=false;
 function loadNight(){if(nightLoaded)return;nightLoaded=true;
  img('photo-city-night.webp');
  for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp');
- for(const i of[12,13,16,17,18,19,20,22,23,25,26,27,28,29,30,31,33,34,37,39,43])img('depth-band-night-'+i+'.webp');
+ for(const i of[8,9,11,13,15,18,22,23,27,28,31,38,43])img('depth-band-night-'+i+'.webp');
 }
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
  const _na1716=NPC_AT1716[b.id]||[d.door[0]+105,d.door[1]+58];
  b.npcAt=[X(_na1716[0]),X(_na1716[1])]}
-FOUNTAIN.x=X(960);FOUNTAIN.y=X(640);FOUNTAIN.r=X(150);
+FOUNTAIN.x=X(520);FOUNTAIN.y=X(540);FOUNTAIN.r=X(95);
 for(const g of GATES){const p=GATEP[g.id];if(p){g.x=X(p[0]);g.y=X(p[1])}}
 for(const n of npcs)if(n.scene==='city'&&n.b&&BLD[n.b.id]){
  n.home=n.b.npcAt[0];n.homeY=n.b.npcAt[1];n.x=n.home;n.y=n.homeY;
@@ -192,8 +192,8 @@ npcState=function(n){const st=_npcState1702(n);
     const rows=FOOT1724[n.b.id],row=rows[Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)))]||rows[29];
     if(row&&Math.abs(px-(row[0]+row[1])/2)<(row[1]-row[0])/2*0.72)st.y=X(d.base+14)}}}
  return st};
-for(const c of CATS)if(c.scene==='city'){c.home=[X(960),X(820)];
- c.box=[X(800),X(1240),X(800),X(900)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
+for(const c of CATS)if(c.scene==='city'){c.home=[X(700),X(680)];
+ c.box=[X(620),X(900),X(640),X(760)];c.x=c.home[0]+(c.a-2)*70;c.y=c.home[1];
  c.tx=c.x;c.ty=c.y}
 window.__worldProps1393=[];
 const prevEntranceX=entranceX,prevEntranceY=window.entranceY;
@@ -234,18 +234,20 @@ window.__depen1393=function(px,py,dx,dy,solidFn){
 function segDist(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1];
  const t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/(vx*vx+vy*vy)));
  return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))}
+const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240,110],[1500,120],[1720,180],[1820,300],[1860,500],[1840,750],[1800,1000],[1720,1180],[1500,1280],[1328,1232],[1100,1330],[800,1340],[560,1280],[428,1120],[300,1020],[180,850],[90,650],[70,450],[140,288]];
+function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
+ if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
+ const d=segDist(px,py,a,b);if(d<best)best=d}return best}
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<72)return true}return false}
+function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
+ if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
 solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- const ellO=((px-960)/930)**2+((py-700)/640)**2;
- const ellI=((px-960)/845)**2+((py-675)/545)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
- const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
- const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(!inGate&&!yard1711&&ellO<1.015&&ellI>0.995 /* v1730 phone screenshots: hero stuck everywhere; wall band thinner, still solid on wall */)return true; /* wall stone band only */
- if(ellO>1.65)return true; /* v1727 hero left the map live v1723: far cliff closer, gate roads still exit */ /* far visible cliff edge only, no invisible wall near city */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<13)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
+ if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
  for(const id of BIDS){const d=BLD[id];
   /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
      inset to visible ground body; roads around stay open */
@@ -255,30 +257,20 @@ solidAt=function(x0,y0){
    const row=rows[ri]||rows[29];if(!row)continue;
    const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.57; /* v1731 mask wider than visible body wedged hero in all 14 shots */ /* v1730 mask span wider than visible body = invisible sticking around every building in phone shots */
    if(Math.abs(px-c)<hw)return true}}
- const fx=(px-960)/88,fy=(py-652)/48; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+ const fx=(px-520)/62,fy=(py-552)/36; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1332)/135)**2+((py-752)/72)**2<1|| /* v1727 bridge deck wider: cut on river */ (px>1260&&px<1460&&py>400&&py<560)|| /* v1727 temple road culvert over stream: temple path was fully cut */ /* v1724 bridge deck corridor widened, river band narrowed: hero stuck at stream/bridge live v1721 */
-  (px>1220&&px<1470&&Math.abs(py-610)<58) /* v1726 east road culvert wider: road passable */ /* v1721 culvert under east road full width: river band crossed road south half */;
- if(!onBridge&&px>1080&&px<1620&&py>260&&py<940)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
+ const onBridge=((px-1472)/120)**2+((py-588)/58)**2<1||((px-1496)/120)**2+((py-832)/58)**2<1; /* v1750 two arched bridges over river */
+ if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<5)return true; /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
- const ellO=((px-960)/930)**2+((py-700)/640)**2;
- const ellI=((px-960)/845)**2+((py-675)/545)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
- const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
- const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- return !inGate&&!yard1711&&ellO<1.015&&ellI>0.995 /* v1730 thinner wall band, consistent with solidAt */}
+ return !inGate1750(px,py)&&wallDist1750(px,py)<13}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
- const ellO=((px-960)/930)**2+((py-700)/640)**2;
- const ellI=((px-960)/845)**2+((py-675)/545)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
- const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
- const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(inGate||yard1711)return'gate';if(ellI<=0.995)return'in';
- if(ellO>=1.015)return'out';return'band'}
+ if(inGate1750(px,py))return'gate';
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<13)return'band';
+ return inWall1750(px,py)?'in':'out'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
  moveHero=function(dt){if(scene!=='city')return _prevMove1710(dt);
@@ -318,7 +310,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     hero.x=ox;hero.y=oy;hero.vx*=.18;hero.vy*=.18}}
   if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
-if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
+if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(700);hero.y=X(700)}
 const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
 function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
 window.__gameHour1681=hour1703;
@@ -496,23 +488,23 @@ drawCity=function(cam){
  /* living overlays, professional density, all view-culled */
  const smoke=img('sprite-smoke.png');
  if(smoke.complete&&smoke.naturalWidth)
-  for(const ch of[[255,745],[690,640],[470,270],[1310,905]])
+  for(const ch of[[225,575],[905,590],[560,210],[1180,1050]])
    if(X(ch[0])>vx0-120&&X(ch[0])<vx1+120&&X(ch[1])>vy0-200&&X(ch[1])<vy1+80)
    {x.save();for(let i=0;i<4;i++){const q=(T*.11+i/4)%1;
     x.globalAlpha=.42*(1-q); /* v1704 one save/restore per chimney, same pixels */
     x.drawImage(smoke,X(ch[0])+q*46+windAt(T+q*8)*22-12,
      X(ch[1])-q*104-12,22+q*40,22+q*40)}x.restore()}
  const spark=img('sprite-spark.png');
- if(spark.complete&&spark.naturalWidth&&X(330)>vx0-120&&X(330)<vx1+120&&
-  X(925)>vy0-160&&X(925)<vy1+80)
+ if(spark.complete&&spark.naturalWidth&&X(285)>vx0-120&&X(285)<vx1+120&&
+  X(735)>vy0-160&&X(735)<vy1+80)
   {x.save();for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
    x.globalAlpha=1-q;
-   x.drawImage(spark,X(330)+Math.sin(i*7+T)*30*q,X(925)-q*66,8,8)}x.restore()}
+   x.drawImage(spark,X(285)+Math.sin(i*7+T)*30*q,X(735)-q*66,8,8)}x.restore()}
  /* fountain spray + crystal pulse glow */
- if(X(960)>vx0-220&&X(960)<vx1+220&&X(640)>vy0-260&&X(640)<vy1+220){
+ if(X(520)>vx0-220&&X(520)<vx1+220&&X(540)>vy0-260&&X(540)<vy1+220){
   x.save();x.fillStyle='rgba(205,240,255,.92)';x.beginPath();
   for(let i=0;i<20;i++){const q=(T*.8+i/20)%1;
-   const ax=X(960)+Math.sin(i*2.4)*58*q,ay=X(578)-q*64+q*q*84;
+   const ax=X(520)+Math.sin(i*2.4)*58*q,ay=X(478)-q*64+q*q*84;
    x.moveTo(ax+2.6,ay);x.arc(ax,ay,2.6,0,7)}
   x.fill();x.restore()}
  const glow=img('light_sharp.png');
@@ -521,9 +513,9 @@ drawCity=function(cam){
   /* fountain + enchanter crystal pulse (palette #6c00ab) */
   x.globalAlpha=(.20+.09*Math.sin(T*2.4))*(1+night*1.9);
   const bobY=Math.sin(T*1.7)*6;
-  x.drawImage(glow,X(960)-86,X(548)+bobY-86,172,172);
+  x.drawImage(glow,X(520)-86,X(448)+bobY-86,172,172);
   x.globalAlpha=(.14+.07*Math.sin(T*2.9+1))*(1+night*1.9);
-  x.drawImage(glow,X(1112)-58,X(120)-58,116,116);
+  x.drawImage(glow,X(1168)-58,X(60)-58,116,116);
   if(night>.03)for(const l of LAMPS){
    if(X(l[0])<vx0-120||X(l[0])>vx1+120||X(l[1])<vy0-160||X(l[1])>vy1+120)continue;
    x.globalAlpha=Math.min(1,night*(1.25+Math.sin(T*7+l[0])*.1));
@@ -533,11 +525,11 @@ drawCity=function(cam){
  const water=img('sheet-water-8f.webp');
  if(water.complete&&water.naturalWidth){const fw=water.naturalWidth/8;
   const fr=Math.floor(T*8)%8;
-  for(const p of[[1450,400],[1395,465],[1340,535],[1358,665],[1385,712],[1280,800],[1180,868],[1500,360]])
+  for(const p of[[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960]])
    if(X(p[0])>vx0-90&&X(p[0])<vx1+90&&X(p[1])>vy0-90&&X(p[1])<vy1+90)
     x.drawImage(water,fr*fw,0,fw,water.naturalHeight,X(p[0])-30,X(p[1])-16,60,32)}
  x.save();x.strokeStyle='rgba(195,238,255,.8)';x.lineWidth=2.4;
- for(const wf of[[1445,392],[1352,642],[1240,822]])
+ for(const wf of[[1470,470],[1500,700],[1540,900]])
   if(X(wf[0])>vx0-90&&X(wf[0])<vx1+90&&X(wf[1])>vy0-120&&X(wf[1])<vy1+90)
   for(let i=0;i<6;i++){const q=(T*.55+i/6)%1;
    const wx=X(wf[0])+(i-2.5)*7,wy=X(wf[1])+q*44;
@@ -557,8 +549,8 @@ drawCity=function(cam){
   x.drawImage(bird,ex,ey,27,20)}
  if(bfly.complete&&bfly.naturalWidth){const fw=bfly.naturalWidth/8;
   const fr=Math.floor(T*10)%8;
-  for(let i=0;i<7;i++){const ex=X(960)+Math.sin(T*.55+i*1.7)*340+windAt(T+i)*26,
-    ey=X(640)+Math.cos(T*.75+i*2.1)*190+44+Math.sin(T*6+i)*6;
+  for(let i=0;i<7;i++){const ex=X(700)+Math.sin(T*.55+i*1.7)*340+windAt(T+i)*26,
+    ey=X(620)+Math.cos(T*.75+i*2.1)*190+44+Math.sin(T*6+i)*6;
    if(ex>vx0-40&&ex<vx1+40&&ey>vy0-40&&ey<vy1+40)
     x.drawImage(bfly,fr*fw,0,fw,bfly.naturalHeight,ex,ey,19,15)}}
  if(!_low1732&&leaf.complete&&leaf.naturalWidth)for(let i=0;i<8;i++){
@@ -586,12 +578,12 @@ drawCity=function(cam){
   const set=(n,v)=>{const a=AU[n];if(a)a.volume=S.sound?Math.min(1,v):0};
   set('01_music_day.ogg',(1-night)*.34);set('02_music_night.ogg',night*.34);
   set('03_ambient_birds_wind.ogg',(1-night)*.3);
-  set('16_fountain.ogg',prox(X(960),X(640),650)*.5);
-  set('04_river.ogg',prox(X(1350),X(650),750)*.45);
-  set('05_fire.ogg',prox(X(340),X(900),580)*.5);
-  set('12_market.ogg',prox(X(1370),X(900),700)*.45);
-  set('13_stable.ogg',prox(X(565),X(1050),650)*.45);
-  set('17_enchanter_crystal.ogg',prox(X(1120),X(350),600)*.4)}
+  set('16_fountain.ogg',prox(X(520),X(540),650)*.5);
+  set('04_river.ogg',prox(X(1500),X(600),750)*.45);
+  set('05_fire.ogg',prox(X(285),X(720),580)*.5);
+  set('12_market.ogg',prox(X(1168),X(1150),700)*.45);
+  set('13_stable.ogg',prox(X(640),X(980),650)*.45);
+  set('17_enchanter_crystal.ogg',prox(X(1168),X(300),600)*.4)}
  x.save();x.setTransform(DPR,0,0,DPR,0,0);
  const hh=Math.floor(h),mm=Math.floor((h-hh)*60),minKey=hh*60+mm;
  x.font='800 15px Vazirmatn,Tahoma'; /* v1705 clock pill top-center tiny/unreadable live: 13px at perfScale .52-.72 backing = 7-9px glyphs; 15px/28px pill, same place */
@@ -647,14 +639,14 @@ drawMini=function(){
    g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+6)};
   for(const gid in GATEP){const gp=GATEP[gid];
    g.fillStyle='#ffd75e';g.beginPath();g.arc(MX(gp[0]),MY(gp[1]),4,0,7);g.fill()}
-  lab(960,120,'شمال');lab(960,1380,'جنوب');lab(150,540,'غرب');lab(1770,540,'شرق');
+  lab(140,220,'شمال');lab(1328,1330,'جنوب');lab(428,1200,'غرب');lab(1688,220,'شرق');
   const short={guild:'انجمن',pvp:'تالار نبرد',ench:'افسونگری',temple:'معبد عناصر',
    clinic:'درمانگاه',guard:'نگهبانی',market:'بازار',stable:'اصطبل',inn:'مسافرخانه',
    alch:'کیمیاگری',smith:'آهنگری'};
   for(const id of BIDS){const d=BLD[id];
    g.fillStyle='#ffd75e';g.save();g.translate(MX(d.c),MY(d.base));g.rotate(Math.PI/4);
    g.fillRect(-3,-3,6,6);g.restore();lab(d.c,d.base-52,short[id])}
-  lab(960,760,'فواره');
+  lab(520,650,'فواره');
   g.fillStyle='rgba(58,74,52,.94)';g.fillRect(4,1,292,30);
   g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
   g.fillText('شهر خاکستر ↑',150,23);
@@ -669,10 +661,10 @@ drawMini=function(){
  const _ms=el.width/300;m.save();m.scale(_ms,_ms);
  const pulse=.55+.45*Math.sin(T*2.6);
  m.fillStyle='rgba(216,130,255,'+(.35+.4*pulse)+')';
- m.beginPath();m.arc(MX(960),MY(590),5+3*pulse,0,7);m.fill();
+ m.beginPath();m.arc(MX(520),MY(490),5+3*pulse,0,7);m.fill();
  m.fillStyle='rgba(160,225,255,.85)';
  for(let i=0;i<3;i++){const q=(T*.05+i/3)%1;
-  m.beginPath();m.arc(MX(1250+q*260),MY(430+q*430),2.2,0,7);m.fill()}
+  m.beginPath();m.arc(MX(1480+q*120),MY(200+q*800),2.2,0,7);m.fill()}
  m.fillStyle='#fff';
  for(let i=0;i<3;i++){const q=(T*.03+i/3)%1;
   m.beginPath();m.arc(20+q*260,52+i*16+Math.sin(T*3+i)*3,2.4,0,7);m.fill()}
@@ -683,7 +675,7 @@ drawMini=function(){
 };
 window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true,
  photoCity:true,depthLayers:24,parallax:true,occluders:true,
- naturalDoors:false,exactSprites:false,living:true,buildings:11,world:[3200,2400],
+ naturalDoors:false,exactSprites:false,living:true,buildings:11,world:[3600,2700],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:false,preciseFootprint:false,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
 window.__ashCityNative1716=window.__ashCityNative1705;
 window.__ashCityNative1715=window.__ashCityNative1705;
