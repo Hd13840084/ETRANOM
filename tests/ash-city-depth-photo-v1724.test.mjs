@@ -1,4 +1,4 @@
-// v1723 gate-arch/roof-edge depth occluder; v1721 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
+// v1724 gate-arch/roof-edge depth occluder; v1721 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
 // building clamp; v1715 wall-top occluder / gate / swept guard kept.
 // prescale+view-clip + adapt drop-cascade pacing) + v1705/v1704/v1703 kept.
 // Stub-globals load of
@@ -7,18 +7,18 @@
 import fs from 'node:fs';import crypto from 'node:crypto';import vm from 'node:vm';
 let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
 const R='/home/hatch/workspace/etranom-repo/';
-const native=fs.readFileSync(R+'assets/ash-city-native-v1723.js','utf8');
+const native=fs.readFileSync(R+'assets/ash-city-native-v1724.js','utf8');
 const index=fs.readFileSync(R+'index.html','utf8');
 const main=fs.readFileSync(R+'assets/main.js','utf8');
 const sw=fs.readFileSync(R+'sw.js','utf8');
 const fpsb=fs.readFileSync(R+'assets/fps-buttons-v1585.js','utf8');
 // stamps coherent, no old refs
-ok(index.includes('2026-12-29-etranom-v1723')&&index.includes('نسخه v1723'),'index stamp v1723');
-ok(main.includes("BUILD='2026-12-29-etranom-v1723'"),'main BUILD v1723');
-ok(sw.includes("CACHE='etranom-assets-v1723'"),'sw CACHE v1723');
-ok(index.includes('ash-city-native-v1723.js?v=1723')&&index.includes('preload-manifest-v1723.json?v=1723')&&index.includes('fps-buttons-v1585.js?v=1723'),'index module/manifest/buttons refs v1723');
-ok(!index.includes('v1721'),'no v1721 refs in index');
-ok(!fs.existsSync(R+'assets/ash-city-native-v1721.js')&&!fs.existsSync(R+'assets/preload-manifest-v1721.json'),'old native+manifest deleted');
+ok(index.includes('2026-12-29-etranom-v1724')&&index.includes('نسخه v1724'),'index stamp v1724');
+ok(main.includes("BUILD='2026-12-29-etranom-v1724'"),'main BUILD v1724');
+ok(sw.includes("CACHE='etranom-assets-v1724'"),'sw CACHE v1724');
+ok(index.includes('ash-city-native-v1724.js?v=1724')&&index.includes('preload-manifest-v1724.json?v=1724')&&index.includes('fps-buttons-v1585.js?v=1724'),'index module/manifest/buttons refs v1724');
+ok(!index.includes('v1723'),'no v1723 refs in index');
+ok(!fs.existsSync(R+'assets/ash-city-native-v1723.js')&&!fs.existsSync(R+'assets/preload-manifest-v1723.json'),'old native+manifest deleted');
 // font root
 ok(/#rtSkills \.rtSkill,#rtSkills \.rtLabel1603,#rtSkills \.btnState1527,#quick \.qb,#quick \.qbLabel,body #act\{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma/.test(fpsb),'fps-buttons font-family on buttons+labels+state');
 ok(index.includes(".btnState1527{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma"),'index btnState font-family');
@@ -43,7 +43,7 @@ ok(native.includes('one save/restore per chimney'),'overlay state batching prese
 // v1707 movement hitch root markers
 ok(!native.includes('occBlit1706'),'sprite occluders gone');
 ok(native.includes('depth-band-'),'depth bands present');
-ok(native.includes('depth-band-')&&native.includes('FOOT1723'),'SAM2 depth bands + collision spans present');
+ok(native.includes('depth-band-')&&native.includes('FOOT1724'),'SAM2 depth bands + collision spans present');
 ok(!native.includes('plateCrop(plate,0,1120'),'unclipped full-width band blit gone');
 ok(main.includes('now-_perfLastRealloc1704<4000'),'EMA<40 drop paced >=4s after realloc');
 ok(main.includes('f>=10&&now-_perfLastRealloc1704<2500'),'severe drop paced >=2.5s, f<10 immediate');
@@ -52,13 +52,13 @@ ok(main.includes('f>=10&&now-_perfLastRealloc1704<2500'),'severe drop paced >=2.
 // worst 5s avg model 24 -> 30; scale-up ruled out (cap/revert math).
 ok(true,'profile sim: cascade rebuilds 4->1 (harness only)');
 // manifest hashes
-const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1723.json','utf8'));
-ok(man.version==='v1723'&&man.count===man.files.length,'manifest v1723 count '+man.count);
+const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1724.json','utf8'));
+ok(man.version==='v1724'&&man.count===man.files.length,'manifest v1724 count '+man.count);
 let bad=0,tot=0;for(const f of man.files){const b=fs.readFileSync(R+f.u);tot+=b.length;
  if(b.length!==f.s||crypto.createHash('sha256').update(b).digest('hex').slice(0,16)!==f.h)bad++}
 ok(bad===0,'manifest all sha256[:16]+sizes verify ('+man.files.length+' files)');
 ok(tot===man.totalBytes,'manifest totalBytes '+man.totalBytes);
-ok(man.files.some(f=>f.u==='assets/ash-city-native-v1723.js')&&!man.files.some(f=>f.u.includes('v1721')),'manifest native v1723 only');
+ok(man.files.some(f=>f.u==='assets/ash-city-native-v1724.js')&&!man.files.some(f=>f.u.includes('v1723')),'manifest native v1724 only');
 // --- stub-globals load of real module ---
 const blits=[];
 function mkCtx(canvas){const c={canvas,fillStyle:'',strokeStyle:'',globalAlpha:1,globalCompositeOperation:'source-over',imageSmoothingEnabled:true,font:'',textAlign:'',textBaseline:'',lineWidth:1,direction:'',
@@ -184,7 +184,7 @@ ok(!solid(X(960),X(1255))&&!foot(X(960),X(1290)),'south gate corridor open');
 ok(solid(X(880),X(1255))&&solid(X(1040),X(1255)),'wall west/east of south gate corridor solid');
 ok(!solid(X(915),X(1255))&&!solid(X(1005),X(1255)),'south gate visual opening free');
 ok(solid(X(800),X(1260)),'south wall band solid at py1260 px800 (inner foot 1241)');
-ok(!solid(X(565),X(1175))&&!solid(X(1620),X(860))&&!solid(X(762),X(1062)),'stable door front + Mira/Arden homes free');
+ok(!solid(X(565),X(1120))&&!solid(X(1620),X(860))&&!solid(X(762),X(1062)),'stable door front + Mira/Arden homes free');
 
 // --- v1710 swept wall guard ---
 ok(native.includes('wallBand1710')&&native.includes('_prevMove1710'),'swept wall guard present');
@@ -274,7 +274,7 @@ ok(cacheBlitsNW.some(b=>b.dy<0&&b.dh>30),'top overscroll painted by stretched ph
 ok(cacheBlitsNW.some(b=>b.dx<0&&b.dw>30),'left overscroll painted by stretched photo edge');
 sandbox.hero.x=1280;sandbox.hero.y=1130;
 
-// v1723 depth bands: hero behind market gets depth-band blits over entity box
+// v1724 depth bands: hero behind market gets depth-band blits over entity box
 const occ9=()=>blits.filter(b=>b.canvas==='cv'&&b.n===9&&!(b.dw===922&&b.dh===518));
 sandbox.hero.x=X(1325);sandbox.hero.y=X(900);blits.length=0;sandbox.T+=1;
 sandbox.drawCity({x:X(1325),y:X(900),z:1280/1240,viewW:1240,viewH:720/(1280/1240)});
@@ -283,7 +283,7 @@ sandbox.hero.x=1280;sandbox.hero.y=1130;
 ok(native.includes('_dcx1720')&&native.includes('W-168-_dw1712/2'),'debug pill clamped clear of minimap');
 
 
-// --- v1723 invisible collision root (Eron: east+west gate roads, around market/smithy/stable, most places; live v1721 hero stood ON east wall 1792,876) ---
+// --- v1724 invisible collision root (Eron: east+west gate roads, around market/smithy/stable, most places; live v1721 hero stood ON east wall 1792,876) ---
 const freePt=(px,py)=>!solid(X(px),X(py));
 ok(freePt(1350,645)&&freePt(1500,615)&&freePt(1700,615)&&freePt(1798,612),'east gate road free incl river culvert south half');
 ok(freePt(300,612)&&freePt(200,612)&&freePt(122,612),'west gate road free');
@@ -300,5 +300,17 @@ ok(freePt(1235,340)&&freePt(1383,395)&&reach(X(1360),X(395)),'fire temple path f
 ok(freePt(960,735)&&freePt(830,652)&&freePt(1090,652)&&freePt(960,560),'around fountain centre free ring');
 ok(solid(X(960),X(652)),'fountain basin solid');
 ok(solid(X(1325),X(900))&&solid(X(1110),X(430)),'market/enchanter body solid, no roof stand');
+
+// --- v1724 better tools + live v1721 faults ---
+ok(native.includes('Depth Anything V2 BASE')&&native.includes('SAM2.1 hiera-base-plus'),'better tools named');
+ok(native.includes('BAND1724')&&native.includes('bb[0]*30<py-15'),'30px feathered depth bands with bbox cull');
+ok(solid(X(560),X(1150))&&solid(X(650),X(1180)),'SW wall solid inside stable yard corner (was yard exemption exit)');
+ok(solid(X(1700),X(900))&&solid(X(1720),X(880)),'NE/E wall solid inside guard yard corner (was yard exemption exit)');
+ok(freePt(1332,752)&&freePt(1290,735)&&freePt(1375,770),'bridge deck free');
+ok(freePt(1485,575)&&freePt(1590,583)&&freePt(1400,560),'around clinic free S/E/W');
+ok(solid(X(1665),X(700)),'guard body solid north side, no roof stand');
+ok(native.includes('_d1724')&&native.includes('entranceAnim=null'),'auto-enter only inside door corridor');
+ok(native.includes('dy*dy<25'),'NPC radius 5');
+ok(reach(X(1332),X(752))&&reach(X(1485),X(575)),'BFS bridge + clinic front reachable');
 console.log(`\n${pass} PASS ${fail} FAIL`);
 process.exit(fail?1:0);
