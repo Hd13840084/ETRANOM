@@ -38,7 +38,7 @@
     [.30,.72,.40,.94],[.60,.72,.70,.94]];  /* arch pillars; door lane open */  /* arch east pillar; door lane .40-.60 open */
   const ci=window.__cityInteriors862;
   if(ci&&ci.geo11&&ci.geo11.guild){
-    ci.geo11.guild.keeper=[.87,.45];  /* Toren behind L counter */
+    ci.geo11.guild.keeper=[.87,.537];  /* v1766 Toren feet behind L counter (was .45: big body stood ON counter over painted extra person, both removed/fixed) */
     ci.geo11.guild.guest=[.26,.66];   /* guest by mission board */
     ci.geo11.guild.solids=SOLIDS1733;
   }
@@ -119,17 +119,17 @@
   const prevFindNear1739=typeof findNear==='function'?findNear:null;
   if(prevFindNear1739)findNear=function(){
     if(scene==='in'&&curB&&curB.id==='guild'&&hero.y<=1430){
-      const d1739=Math.hypot(hero.x-1225,hero.y-792);
+      const d1739=Math.hypot(hero.x-1225,hero.y-945);
       const front1739=(hero.x<1030&&hero.y>640&&hero.y<1010)||
         (hero.y>1010&&hero.y<1240&&hero.x>980);
       if(front1739&&d1739<420)
-        return{type:'keeper',tx:1225,ty:856,
+        return{type:'keeper',tx:1225,ty:1000,
           label:'✋ صحبت با '+curB.npc};
     }
     return prevFindNear1739();
   };
   window.__guildInterior1733={objects:OBJ1733,solids:SOLIDS1733,
-    keeper:[1225,792],guest:[366,1162],depthTaken:false,photoOnly:true,
+    keeper:[1225,945],guest:[366,1162],depthTaken:false,photoOnly:true,
     talkAcrossCounter1739:true,
     sam21:true,westTreeMaskRejected:true,newSql:false,extraButton:false};
 })();
