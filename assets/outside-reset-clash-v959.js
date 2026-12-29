@@ -2541,7 +2541,14 @@
       if(scene!=='outside'){
         returnGateArmed995=false;gatePrevY1011=null;
         if(scene==='city'&&hero.y>396)northGateLatch994=false;
-        const t993=cityBody993(hero.x,hero.y);
+        /* v1732 Eron video: hero jumped between places in Ash City.
+           Root: this legacy grounding teleported him to a building
+           entrance front (or up to 288u south-first) whenever he
+           walked BEHIND a building, which the photo-city method
+           makes passable. In the city the native visible-body
+           collision owns movement; no teleport grounding here.
+           Settlements keep the old grounding. */
+        const t993=scene==='city'?null:cityBody993(hero.x,hero.y);
         if(t993){hero.vx=0;hero.vy=0;
           let grounded994=false;
           for(const dy994 of[54,96,140,196,260]){
@@ -2557,7 +2564,7 @@
           if(!grounded994){
             hero.x=t993.entranceX;hero.y=t993.body.base+54;
           }
-        }else if(typeof solidAt==='function'&&solidAt(hero.x,hero.y)){
+        }else if(scene!=='city'&&typeof solidAt==='function'&&solidAt(hero.x,hero.y)){
           /* v994 forced-return root: a hero starting inside any
              solid (gate pillar/wall, fountain, NPC feet) fell
              into the index depenetration spiral, which could
@@ -2585,7 +2592,7 @@
         const startFree993=typeof solidAt!=='function'||
           !solidAt(ox993,oy993);
         prevMove980(dt);
-        if(startFree993&&(hero.x!==ox993||hero.y!==oy993)){
+        if(scene!=='city'&&startFree993&&(hero.x!==ox993||hero.y!==oy993)){ /* v1732 city: axis collision + native wall guard own the step; segment revert read as jump-back */
           const steps993=Math.max(1,Math.ceil(
             Math.hypot(hero.x-ox993,hero.y-oy993)/12));
           let lx993=ox993,ly993=oy993;
@@ -2614,7 +2621,7 @@
            !(typeof battle!=='undefined'&&battle)&&
            !(typeof entranceAnim!=='undefined'&&entranceAnim)){
           northGateLatch994=true;
-          hero.y=374;hero.vx=0;hero.vy=0;
+          hero.vx=0;hero.vy=0; /* v1732 no position jump at north gate */
           if(typeof moveTarget!=='undefined')moveTarget=null;
           stuck991.key='';
           showGateChoice();

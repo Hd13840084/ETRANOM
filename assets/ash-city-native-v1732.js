@@ -337,6 +337,24 @@ function doorSound(id,open){if(!S.sound)return;
  const iron=id==='smith'||id==='guard'||id==='pvp';
  const a=au((iron?'08_door_iron_':'06_door_wood_')+(open?'open':'close')+'.ogg',false,.8);
  a.currentTime=0;a.play().catch(()=>{})}
+/* v1732 Eron video: interact button flickered between NPC/entrance/gate
+   while walking. Sticky target: keep the current one while it is still
+   in range, switch only when it leaves range or a new target is much
+   closer. Walking through every place stays passable, button stable. */
+const _findNear1732=typeof findNear==='function'?findNear:null;let _nearSticky1732=null;
+function _nearKey1732(n){return n?n.type+'|'+(n.b?n.b.id:'')+'|'+(n.g?n.g.id:'')+'|'+(n.label||''):''}
+function _nearDist1732(n){if(!n)return 1e9;
+ if(n.type==='entrance'&&n.b)return Math.hypot(hero.x-entranceX(n.b),hero.y-entranceY(n.b));
+ if(n.type==='gate'&&n.g)return Math.hypot(hero.x-n.g.x,hero.y-n.g.y);
+ if(n.type==='fountain')return Math.hypot(hero.x-FOUNTAIN.x,hero.y-(FOUNTAIN.y+FOUNTAIN.r));
+ if(isFinite(n.x)&&isFinite(n.y))return Math.hypot(hero.x-n.x,hero.y-n.y);
+ return 1e9}
+if(_findNear1732)findNear=function(){const n=_findNear1732();
+ if(scene!=='city'||!n){_nearSticky1732=n;return n}
+ if(_nearSticky1732&&_nearKey1732(_nearSticky1732)!==_nearKey1732(n)){
+  const dOld=_nearDist1732(_nearSticky1732),dNew=_nearDist1732(n);
+  if(dOld<250&&dNew>dOld-70)return _nearSticky1732}
+ _nearSticky1732=n;return n};
 const prevInteract=interact;
 interact=function(){const n=(typeof findNear==='function')?findNear():near;
  if(n&&n.type==='entrance'&&scene==='city'){doorSound(n.b.id,true);
@@ -390,7 +408,7 @@ drawCity=function(cam){
      visible rect, zero rebuild while walking, no detail deleted. */
   let ready1703=1;for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
    if(li.complete&&li.naturalWidth)ready1703++}
-  const key=dn+'|'+ready1703;
+  const key=dn+'|'+(ready1703>=6?'full':'plate'); /* v1732 day FPS video ~31 worst 9-20: cache rebuilt on every layer arrival (up to 6 whole-city 2560x1920 rebuilds); now plate once + full once */
   if(!drawCity._cache||drawCity._key!==key){
    drawCity._key=key;drawCity._builds1703=(drawCity._builds1703||0)+1;
    if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
@@ -455,7 +473,8 @@ drawCity=function(cam){
     the entity feet (entity behind them) and whose bbox overlaps the
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
- for(const e of dyn0){if(e!==hero&&!e._npc1728)continue; /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
+ const _low1732=document.body&&document.body.classList.contains('perf-low1422');
+ for(const e of dyn0){if(e!==hero&&(!e._npc1728||_low1732))continue; /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(const o of OBJ1725){if(py>=o[5])continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
@@ -525,7 +544,7 @@ drawCity=function(cam){
    x.globalAlpha=.85*(1-q);x.beginPath();x.moveTo(wx,wy);x.lineTo(wx,wy+13);x.stroke()}
  x.restore();
  /* drifting clouds, birds, butterflies, petals/leaves on the wind */
- if(smoke.complete&&smoke.naturalWidth){x.save();x.globalAlpha=.10;
+ if(!_low1732&&smoke.complete&&smoke.naturalWidth){x.save();x.globalAlpha=.10; /* v1732 perf-low skips cloud/leaf drift blits, photo detail untouched */
   for(let i=0;i<3;i++){
   const q=(T*.006+i/3)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+420)-210,
    ey=cam.y-cam.viewH/2+34+i*40;
@@ -542,7 +561,7 @@ drawCity=function(cam){
     ey=X(640)+Math.cos(T*.75+i*2.1)*190+44+Math.sin(T*6+i)*6;
    if(ex>vx0-40&&ex<vx1+40&&ey>vy0-40&&ey<vy1+40)
     x.drawImage(bfly,fr*fw,0,fw,bfly.naturalHeight,ex,ey,19,15)}}
- if(leaf.complete&&leaf.naturalWidth)for(let i=0;i<8;i++){
+ if(!_low1732&&leaf.complete&&leaf.naturalWidth)for(let i=0;i<8;i++){
   const q=(T*.026+i/8)%1;
   const ex=cam.x-cam.viewW/2+q*cam.viewW+windAt(T+i*3)*30,
    ey=cam.y-cam.viewH/2+((i*173)%Math.max(200,cam.viewH-120))+Math.sin(T+i)*16;
@@ -611,7 +630,7 @@ drawMini=function(){
  const _tw=_big?1200:300,_th=_big?928:232;
  if(el.width!==_tw){el.width=_tw;el.height=_th;_miniAt=0}
  const now=Date.now();
- if(now-_miniAt<120&&_miniBg)return;_miniAt=now;
+ if(now-_miniAt<(_big?120:500)&&_miniBg)return;_miniAt=now; /* v1732 small minimap label redraw 500ms, not 120ms */
  const m=el.getContext('2d');
  const _dn=nightAmt(hour1703())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
