@@ -37,14 +37,15 @@
       const x0=bx[0]*W1755,y0=bx[1]*H1755,x1=bx[2]*W1755,y1=bx[3]*H1755;
       door1755[b.id]=[bx[4]*W1755,y1];
       const apply=o=>{o.x=(x0+x1)/2;o.y=y1-60;o.fp=[x0,x1,y0];
-        o.npcAt=[bx[4]*W1755+95,y1+55];o.box1755=[x0,y0,x1,y1]};
+        o.npcAt=[bx[4]*W1755+95,y1+85];o.box1755=[x0,y0,x1,y1]};
       apply(b);
       const all=ALL_B.find(v=>v.id===b.id);if(all&&all!==b)apply(all);
     }
   }
   for(const n of npcs){
     if(!BOX[n.scene]||!n.b||!door1755[n.b.id])continue;
-    n.home=door1755[n.b.id][0]+95;n.homeY=door1755[n.b.id][1]+55;
+    n.home=door1755[n.b.id][0]+95;n.homeY=door1755[n.b.id][1]+85;
+    n.range=Math.min(n.range||55,40); /* v1760 wander north point stays south of the door, NPC never walks into the building body */
     n.x=n.px=n.home;n.y=n.py=n.homeY;
   }
   for(const c of CATS){
@@ -64,6 +65,17 @@
     if(!imgs1755[src])imgs1755[src]=loadPlate(new Image(),src,'high');
     return imgs1755[src];
   }
+  /* v1760 Eron: all 3 settlement maps broken/fragmented. Root: the
+     depth pass redrew each building as a RECTANGULAR crop of the
+     plate over hero/NPC behind it, cutting a visible chunk out of
+     the map. Front plates are the same plate with alpha only on the
+     exact SAM2.1 building body, so depth cover is the building
+     itself, never a rectangle. */
+  function front1755(sid,night){
+    const src='assets/settlements/'+sid+'-front'+(night?'-night':'')+'.webp';
+    if(!imgs1755[src])imgs1755[src]=loadPlate(new Image(),src,'high');
+    return imgs1755[src];
+  }
   function night1755(){
     const hour=((Date.now()/1000)%600)/600*24;
     return hour>=19.5||hour<5;
@@ -79,10 +91,15 @@
     else{x.fillStyle='#2a3a2a';
       x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH)}
     const ents=[];
-    if(plateReady(plate))for(const b of placeBuildings()){
+    const front=front1755(scene,night);
+    const bodies=[hero,...placeNpcs()];
+    if(plateReady(front))for(const b of placeBuildings()){
       const bx=b.box1755;if(!bx)continue;
+      /* depth cover only while a body is actually behind this
+         building; exact alpha body, never a rectangular chunk */
+      if(!bodies.some(e=>e.y<bx[3]&&e.y>bx[1]-150&&e.x>bx[0]-70&&e.x<bx[2]+70))continue;
       ents.push({y:bx[3],x:(bx[0]+bx[2])/2,w:bx[2]-bx[0],h:bx[3]-bx[1],
-        f:()=>{x.drawImage(plate,bx[0]/K,bx[1]/K,(bx[2]-bx[0])/K,(bx[3]-bx[1])/K,
+        f:()=>{x.drawImage(front,bx[0]/K,bx[1]/K,(bx[2]-bx[0])/K,(bx[3]-bx[1])/K,
           bx[0],bx[1],bx[2]-bx[0],bx[3]-bx[1])}});
     }
     for(const n of placeNpcs())ents.push({y:n.y,x:n.x,f:()=>drawNpc(n)});
