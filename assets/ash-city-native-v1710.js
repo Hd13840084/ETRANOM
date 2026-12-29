@@ -1,4 +1,12 @@
-/* v1709 Ash City wall geometry root (live v1708 still crossed west
+/* v1710 Ash City wall swept guard (live v1709 keyboard: diagonal
+   crossing east of gate, NW entry through wall, on wall top):
+   movement chain layers (main depen, v959 south-first grounding
+   r54..288, old cityBody entrance grounding, slide/wedge) can each
+   jump the wall band in one dt. Native loads last and wraps
+   moveHero: sample the actual hero segment every <=8 world units,
+   revert to last free sample before the wall band; gate corridor
+   exempt. Start-in-band destination must match last free side.
+   v1709 Ash City wall geometry root (live v1708 still crossed west
    of south gate + stood on wall): gate corridor |px-960|<78 was
    wider than the photo gate opening ~910..1010, so hero walked
    through the gate tower; narrowed to +-50 (west/east +-52).
@@ -174,6 +182,44 @@ solidAt=function(x0,y0){
  for(const n of solidAt._npc){const dx=x0-n.x,dy=y0-n.y;
   if(dx*dx+dy*dy<64)return true}
  return false};
+
+/* v1710 swept wall guard: no movement layer can jump the band */
+function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
+ const ellO=((px-960)/900)**2+((py-720)/610)**2;
+ const ellI=((px-960)/850)**2+((py-725)/525)**2;
+ const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
+  (Math.abs(py-600)<52&&(px<260||px>1660));
+ return !inGate&&ellO<1.008&&ellI>0.992}
+function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
+ const ellO=((px-960)/900)**2+((py-720)/610)**2;
+ const ellI=((px-960)/850)**2+((py-725)/525)**2;
+ const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
+  (Math.abs(py-600)<52&&(px<260||px>1660));
+ if(inGate)return'gate';if(ellI<=0.992)return'in';
+ if(ellO>=1.008)return'out';return'band'}
+let _lastFreeSide1710=null;
+if(typeof moveHero==='function'){const _prevMove1710=moveHero;
+ moveHero=function(dt){if(scene!=='city')return _prevMove1710(dt);
+  const ox=hero.x,oy=hero.y,startBand=wallBand1710(ox,oy);
+  if(!startBand){const sd=wallSide1710(ox,oy);
+   if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
+  _prevMove1710(dt);
+  if(hero.x===ox&&hero.y===oy)return;
+  const dist1710=Math.hypot(hero.x-ox,hero.y-oy);
+  const steps1710=Math.max(1,Math.ceil(dist1710/8));
+  if(!startBand){let lx=ox,ly=oy;
+   for(let i=1;i<=steps1710;i++){
+    const px=ox+(hero.x-ox)*i/steps1710;
+    const py=oy+(hero.y-oy)*i/steps1710;
+    if(wallBand1710(px,py)){hero.x=lx;hero.y=ly;
+     hero.vx*=.18;hero.vy*=.18;break}
+    lx=px;ly=py}}
+  else if(_lastFreeSide1710&&!wallBand1710(hero.x,hero.y)){
+   const sd=wallSide1710(hero.x,hero.y);
+   if((sd==='in'||sd==='out')&&sd!==_lastFreeSide1710){
+    hero.x=ox;hero.y=oy;hero.vx*=.18;hero.vy*=.18}}
+  if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
+   if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
 if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(960);hero.y=X(850)}
 const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day')}}catch(e){return{}}})();
 function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
@@ -597,6 +643,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1710=window.__ashCityNative1705;
 window.__ashCityNative1709=window.__ashCityNative1705;
 window.__ashCityNative1708=window.__ashCityNative1705;
 window.__ashCityNative1707=window.__ashCityNative1705;
