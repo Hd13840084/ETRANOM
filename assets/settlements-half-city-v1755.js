@@ -123,27 +123,7 @@
     if(near&&near.type==='returnGate')
       label(st.gate[0],st.gate[1]-40,'🏰 برگشت به شهر خاکستر','#ffd75e',19,true);
   };
-  const prevSolid=solidAt;
-  solidAt=function(px,py){
-    if(!BOX[scene])return prevSolid(px,py);
-    const st=SETTLEMENTS[scene];
-    const gateLane=Math.abs(px-1275)<95&&py>1500;
-    if(px<70||px>W1755-70||py<70||(py>H1755-70&&!gateLane))return true;
-    for(const b of placeBuildings()){
-      const bx=b.box1755;if(!bx)continue;
-      const bw=bx[2]-bx[0];
-      const x0=bx[0]+bw*.12,x1=bx[2]-bw*.12;
-      const top=bx[1]+(bx[3]-bx[1])*.22,base=bx[3];
-      if(px<x0||px>x1||py<top||py>base+2)continue;
-      if(Math.abs(px-door1755[b.id][0])<46&&py>base-70)continue;
-      return true;
-    }
-    if(((px-st.center[0])/120)**2+((py-(st.center[1]+25))/55)**2<1)
-      return true;
-    for(const n of placeNpcs())
-      if(dist(px,py,n.x,n.y)<26)return true;
-    return false;
-  };
+  /* v1765 old invisible rectangle building collision DELETED at Eron order; settlements-free-v1765 owns settlement collision, exact building base only, everything else free. */
   window.__settlementsHalfCity1755={world:[W1755,H1755],
     cityWorld:[3600,2700],areaRatio:(W1755*H1755)/(3600*2700),
     plate:[PW,PH],buildings:Object.keys(door1755).length,
