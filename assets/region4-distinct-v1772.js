@@ -74,7 +74,7 @@
       if(c.kind==='boss'&&d.gate5){const g=P(d.gate5);
         const open=typeof regionGateUnlocked1251==='function'&&regionGateUnlocked1251(5);
         consider({type:'regionBossGate1251',r:4,x:g[0],y:g[1],
-          label:open?'🔓 ورود به منطقه ۵ (شمال‌شرق)'
+          label:open?'🔓 ورود به منطقه ۵ — بیابانِ منشورین (شمال‌شرق)'
             :'🔒 دروازه منطقه ۵ شمال‌شرق — اول آشیانهٔ توفانِ مادر را شکست بده'});}
       for(const n of placeNpcs())
         consider({type:'npc',b:n.b,x:n.x,y:n.y,label:'✋ صحبت با '+n.b.npc});
