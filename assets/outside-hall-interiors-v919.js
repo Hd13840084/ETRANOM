@@ -275,15 +275,7 @@
            solid919(compPos.x,compPos.y,d,q)){
           compPos.x=hero.x;compPos.y=hero.y+16}
         drawCompanion()}});
-    if(im)for(const r of L.geo.solids)
-      ents.push({y:py919(r[3]),f:()=>{
-        const fy=r[3]-(r[3]-r[1])*.42;
-        x.save();x.imageSmoothingEnabled=true;
-        x.imageSmoothingQuality='high' /* v939 sharp like city */;
-        x.drawImage(im,r[0]*im.naturalWidth,fy*im.naturalHeight,
-          (r[2]-r[0])*im.naturalWidth,(r[3]-fy)*im.naturalHeight,
-          px919(r[0]),py919(fy),(r[2]-r[0])*1408,(r[3]-fy)*1760);
-        x.restore()}});
+    /* v1747 Eron: interiors photo only, no depth front strips */
     /* v921 interior depth providers (v920 stations/resident)
        join the SAME sorted entity list as keeper/guest/hero/
        furniture front strips, so nothing is painted under

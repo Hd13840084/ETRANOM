@@ -360,16 +360,6 @@
     x.restore();
   }
 
-  function depthPiece861(b,r){
-    const plate=roomPlate863(b);if(!plate)return false;
-    /* v883 exact crop of the same plate at exact room coordinates:
-       identical pixels, no canvas/radial-mask creation on entry */
-    x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-    x.drawImage(plate,r[0]*plate.naturalWidth,r[1]*plate.naturalHeight,
-      (r[2]-r[0])*plate.naturalWidth,(r[3]-r[1])*plate.naturalHeight,
-      px861(r[0]),py861(r[1]),(r[2]-r[0])*1408,(r[3]-r[1])*1760);
-    x.restore();return true;
-  }
   let entered861='';
   function ensureOpen861(b){
     if(entered861===b.id)return;entered861=b.id;
@@ -425,12 +415,7 @@
       if(typeof mountPos!=='undefined'&&mountPos&&solid721(mountPos.x,mountPos.y,b)){
         mountPos.x=hero.x;mountPos.y=hero.y+22}
     }});
-    /* v1739 remaining interiors have own SAM2.1 occluders;
-       rectangular plate crops would double-draw furniture */
-    if(L.geo&&!(window.__interiorsRemaining1739&&
-        window.__interiorsRemaining1739.ids.includes(b.id)))
-      for(const r of L.geo.solids)
-        ents.push({y:py861(r[3]),f:()=>depthPiece861(b,r)});
+    /* v1747 Eron: interiors photo only, no depth pieces */
     const lv1174=LIVE1174[b.id];
     if(lv1174)ents.push({y:lv1174[1]*1760+120,f:()=>drawLive1174(b)});
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
