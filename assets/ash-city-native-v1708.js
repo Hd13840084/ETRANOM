@@ -1,4 +1,14 @@
-/* v1707 Ash City south movement hitch root (profile1707.mjs): live v1706
+/* v1708 Ash City south-wall crossing root (live v1707: hero crossed
+   south wall west of gate, walked east on wall face): wall band at
+   photo px=800 is py1281.6..1322.8 (55 world units), movement step
+   max 15.5 footprint-checked, so no tunneling. Root was main
+   __depen1393 score r-56*alignment: pushing south into the band,
+   north free exit r=8 scored 64 while south OUTSIDE exit r=80
+   scored 24, teleporting hero across the wall (idle depen south
+   bias same). City depen now alignment bonus 10: nearest exit
+   wins (18 vs 70), aligned exit still preferred within 20 units.
+   Collision shapes/design/buttons unchanged.
+   v1707 Ash City south movement hitch root (profile1707.mjs): live v1706
    idle 85-87 but one continuous south segment 2~34 worst2. Visible
    occluder alpha area itself was the remaining root: south wall band
    292k backing px = 61% of backing alpha-blended EVERY frame south is
@@ -104,6 +114,19 @@ window.__solidFoot1396=function(px,py){
  if(scene!=='city')return _solidFootOrig(px,py);
  return solidAt(px,py)||solidAt(px-9,py)||solidAt(px+9,py)||
   solidAt(px,py-5)||solidAt(px,py+5)};
+/* v1708 city depen: nearest exit, small alignment bonus only, so a
+   thin visible body (wall band/river) can never be jumped by the
+   exit search; non-city scenes keep main __depen1393 exactly */
+const _depenOrig1708=window.__depen1393;
+window.__depen1393=function(px,py,dx,dy,solidFn){
+ if(scene!=='city')return _depenOrig1708?_depenOrig1708(px,py,dx,dy,solidFn):null;
+ let best=null,bs=1e18;const m=Math.hypot(dx,dy),ux=m?dx/m:0,uy=m?dy/m:0;
+ for(let r=8;r<=256;r+=r<64?8:r<128?16:32)for(let a=0;a<16;a++){
+  const ex=px+Math.cos(a*Math.PI/8)*r,ey=py+Math.sin(a*Math.PI/8)*r;
+  if(solidFn(ex,ey))continue;
+  const score=r-(m?10*((ex-px)*ux+(ey-py)*uy)/r:0)+(ey>py?0:2);
+  if(score<bs){bs=score;best=[ex,ey]}}
+ return best};
 function segDist(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1];
  const t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/(vx*vx+vy*vy)));
  return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))}
@@ -567,6 +590,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1708=window.__ashCityNative1705;
 window.__ashCityNative1707=window.__ashCityNative1705;
 window.__ashCityNative1706=window.__ashCityNative1705;
 window.__ashCityNative1704=window.__ashCityNative1705;
