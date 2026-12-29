@@ -151,10 +151,11 @@ solidAt=function(x0,y0){
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
  const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/850)**2+((py-725)/525)**2; /* v1709 inner wall foot */
+ const ellI=((px-960)/780)**2+((py-725)/(py>725?470:525))**2; /* v1711 inner wall foot */
  const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
   (Math.abs(py-600)<52&&(px<260||px>1660)); /* v1709 visual gate openings only */
- if(!inGate&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
+ const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ if(!inGate&&!yard1711&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
  if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
   /* v1702 precise: collision = sprited body footprint spans
@@ -186,16 +187,18 @@ solidAt=function(x0,y0){
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/850)**2+((py-725)/525)**2;
+ const ellI=((px-960)/780)**2+((py-725)/(py>725?470:525))**2;
  const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
   (Math.abs(py-600)<52&&(px<260||px>1660));
- return !inGate&&ellO<1.008&&ellI>0.992}
+ const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ return !inGate&&!yard1711&&ellO<1.008&&ellI>0.992}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/850)**2+((py-725)/525)**2;
+ const ellI=((px-960)/780)**2+((py-725)/(py>725?470:525))**2;
  const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
   (Math.abs(py-600)<52&&(px<260||px>1660));
- if(inGate)return'gate';if(ellI<=0.992)return'in';
+ const yard1711=(px>500&&px<710&&py<1215)||(px>1600&&px<1810&&py>700&&py<930);
+ if(inGate||yard1711)return'gate';if(ellI<=0.992)return'in';
  if(ellO>=1.008)return'out';return'band'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
@@ -643,6 +646,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1711=window.__ashCityNative1705;
 window.__ashCityNative1710=window.__ashCityNative1705;
 window.__ashCityNative1709=window.__ashCityNative1705;
 window.__ashCityNative1708=window.__ashCityNative1705;
