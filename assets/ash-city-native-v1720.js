@@ -1,3 +1,4 @@
+/* v1720 debug pill clear of minimap + soften gate-arch/band double occlusion (live v1719: pill cut under minimap; hero 982,1146 only feet under arch+band .85/.92). Arch hero alpha .58, band hero fade starts py1100. */
 /* v1719 Ash City gate-arch/roof-edge depth occluder root (live
    v1716/v1717 gate return HERO 931,1117 read as standing ON the
    south gate arch crown; live v1718 once shop roof edge HERO
@@ -511,7 +512,7 @@ drawCity=function(cam){
    X(255)*sc1706,(g,w,h)=>g.drawImage(plate,0,1185*ky1706,
     plate.naturalWidth,255*ky1706,0,0,w,h)),
    0,X(1185),WORLD.w,X(255),
-   (hero.y<X(1345)&&hero.y>X(1185))?0.45:0.92,vx0,vy0,vx1,vy1,
+   (hero.y<X(1345)&&hero.y>X(1100))?0.45:0.92,vx0,vy0,vx1,vy1,
    occBoxes1707(bandCovered1707))});
  /* v1719 south gate arch occluder: arch crown plate crop
     px855..1065 py1060..1120 redrawn over anyone in the gate
@@ -526,7 +527,7 @@ drawCity=function(cam){
    X(60)*sc1706,(g,w,h)=>g.drawImage(plate,855*kx1719,1060*ky1719,
     210*kx1719,60*ky1719,0,0,w,h)),
    X(855),X(1060),X(210),X(60),
-   archCovered1719.includes(hero)?0.85:0.92,vx0,vy0,vx1,vy1,
+   archCovered1719.includes(hero)?0.58:0.92,vx0,vy0,vx1,vy1,
    occBoxes1707(archCovered1719))});
  /* fountain crystal occluder + bobbing floating crystals */
  push(X(745),()=>{const _fi=img('sprite-fountain-'+dn+'.webp'),_fb=SPRITE_BOX.fountain;
@@ -686,8 +687,8 @@ drawCity=function(cam){
   const _dt1712='HERO '+Math.round(hero.x/K)+','+Math.round(hero.y/K)+' '+scene+' solid='+(solidAt(hero.x,hero.y)?1:0)+(_nn1714?' NPC '+_nn1714.b.id+' '+Math.round(_nn1714.x/K)+','+Math.round(_nn1714.y/K)+' d'+Math.round(_nd1714/K):'');
   const _dw1712=x.measureText(_dt1712).width+20;
   x.fillStyle='rgba(10,10,20,.82)';x.beginPath();
-  if(x.roundRect)x.roundRect(W/2-_dw1712/2,40,_dw1712,24,12);else x.rect(W/2-_dw1712/2,40,_dw1712,24);
-  x.fill();x.fillStyle='#7dffb0';x.fillText(_dt1712,W/2,52);x.restore()}
+  const _dcx1720=Math.max(_dw1712/2+6,Math.min(W/2,W-168-_dw1712/2));if(x.roundRect)x.roundRect(_dcx1720-_dw1712/2,40,_dw1712,24,12);else x.rect(_dcx1720-_dw1712/2,40,_dw1712,24);
+  x.fill();x.fillStyle='#7dffb0';x.fillText(_dt1712,_dcx1720,52);x.restore()}
 };
 /* big map = the exact photo city itself, alive, FULLSCREEN */
 try{const _st=document.createElement('style');_st.textContent=
