@@ -1,4 +1,11 @@
-/* v1708 Ash City south-wall crossing root (live v1707: hero crossed
+/* v1709 Ash City wall geometry root (live v1708 still crossed west
+   of south gate + stood on wall): gate corridor |px-960|<78 was
+   wider than the photo gate opening ~910..1010, so hero walked
+   through the gate tower; narrowed to +-50 (west/east +-52).
+   Inner wall ellipse 858x574 cy720 reached the outer wall base
+   (south py1282 at px800); now rx850 ry525 cy725 (south py1241 at
+   px800, north 200), all 11 door fronts + NPC homes verified free.
+   v1708 Ash City south-wall crossing root (live v1707: hero crossed
    south wall west of gate, walked east on wall face): wall band at
    photo px=800 is py1281.6..1322.8 (55 world units), movement step
    max 15.5 footprint-checked, so no tunneling. Root was main
@@ -136,9 +143,9 @@ solidAt=function(x0,y0){
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
  const ellO=((px-960)/900)**2+((py-720)/610)**2;
- const ellI=((px-960)/858)**2+((py-720)/574)**2;
- const inGate=(Math.abs(px-960)<78&&(py<245||py>1175))||
-  (Math.abs(py-600)<72&&(px<260||px>1660));
+ const ellI=((px-960)/850)**2+((py-725)/525)**2; /* v1709 inner wall foot */
+ const inGate=(Math.abs(px-960)<50&&(py<245||py>1175))||
+  (Math.abs(py-600)<52&&(px<260||px>1660)); /* v1709 visual gate openings only */
  if(!inGate&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
  if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
@@ -590,6 +597,7 @@ window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true
  photoCity:true,depthLayers:5,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:true,living:true,buildings:11,world:[2560,1920],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:true,preciseFootprint:true,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
+window.__ashCityNative1709=window.__ashCityNative1705;
 window.__ashCityNative1708=window.__ashCityNative1705;
 window.__ashCityNative1707=window.__ashCityNative1705;
 window.__ashCityNative1706=window.__ashCityNative1705;
