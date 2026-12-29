@@ -1,7 +1,7 @@
 /* v1725 Eron: things fell over hero + lag. Root: depth bands merged many objects and drew over any entity with py>=band*30-15 in a 200x230 box, for every dynamic incl off-screen (37 alpha blits, ~1.7Mpx/frame sim). Fix: per-object SAM2.1 bbox+base (Python/NumPy/PIL from sam21 masks), object drawn only when entity feet are north of that object's own base and x overlaps its bbox, clip=intersect(entity box,object bbox), one blit per band, view-culled (~478kpx/frame sim, less in view). Front of a building = nothing of it over hero; behind = it covers hero. v1724 Eron: better tools. Depth Anything V2 BASE (was small) depth + SAM2.1 hiera-base-plus (was SAM2 hiera-tiny) masks: 11 buildings (alch complete now) + fountain + 19 lamps + 10 trees, feathered alpha, photo in 30px depth bands over whoever is behind; grid auto-props masks were huge ground/sky and were rejected, stream mask included buildings and was rejected. Live v1721 faults: yard exemptions freed SW/NE wall, NPC radius wedged hero, river band stuck at bridge, auto-enter beside guard. */
 const FOOT1724={"guild": [[263, 569], [330, 569], [308, 577], [307, 592], [299, 599], [291, 599], [285, 599], [285, 599], [291, 593], [293, 591], [293, 591], [293, 591], [285, 576], [270, 576], [270, 576], [270, 614], [278, 614], [278, 614], [278, 606], [278, 599], [278, 576], [278, 531], [278, 509], [298, 489], [300, 465], [300, 450], [300, 434], [300, 419], [308, 412], [330, 404]], "pvp": [[592, 811], [592, 818], [592, 824], [592, 824], [599, 817], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 816], [600, 824], [600, 824], [600, 824], [600, 824], [600, 824], [607, 824], [622, 824], [637, 824], [645, 816], [652, 779], [652, 756], [652, 726], [660, 719]], "ench": [[1117, 1221], [1117, 1221], [1117, 1229], [1110, 1229], [1102, 1221], [1102, 1214], [1110, 1215], [1110, 1229], [1115, 1229], [1117, 1229], [1110, 1229], [1110, 1222], [1110, 1221], [1110, 1214], [1102, 1244], [1102, 1244], [1095, 1244], [1087, 1244], [1087, 1244], [1102, 1230], [1102, 1236], [1110, 1236], [1108, 1238], [1102, 1244], [1102, 1244], [1102, 1244], [1072, 1237], [1072, 1230], [1072, 1221], [1065, 1221]], "temple": [[1395, 1627], [1395, 1628], [1395, 1634], [1394, 1634], [1388, 1636], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1388, 1642], [1403, 1642], [1403, 1642], [1403, 1642], [1395, 1642], [1388, 1642], [1388, 1642], [1395, 1634], [1395, 1634], [1408, 1621], [1403, 1619], [1403, 1619], [1403, 1598], [1403, 1582], [1425, 1567], [1470, 1559], [1470, 1559], [1470, 1559], [1470, 1559]], "clinic": [[1626, 1664], [1620, 1664], [1620, 1664], [1613, 1664], [1605, 1664], [1590, 1672], [1575, 1672], [1553, 1679], [1545, 1679], [1538, 1687], [1523, 1687], [1523, 1687], [1508, 1687], [1508, 1687], [1508, 1679], [1508, 1674], [1508, 1704], [1508, 1717], [1508, 1717], [1508, 1717], [1508, 1717], [1508, 1709], [1508, 1709], [1508, 1709], [1530, 1709], [1530, 1709], [1530, 1687], [1538, 1687], [1538, 1612], [1575, 1597]], "guard": [[1192, 1312], [1192, 1312], [1192, 1312], [1192, 1312], [1192, 1312], [1237, 1259], [1230, 1259], [1222, 1274], [1215, 1289], [1207, 1304], [1200, 1304], [1200, 1304], [1207, 1304], [1207, 1304], [1207, 1304], [1207, 1296], [1207, 1296], [1207, 1296], [1207, 1296], [1192, 1296], [1192, 1296], [1192, 1296], [1192, 1304], [1185, 1304], [1185, 1304], [1192, 1304], [1192, 1296], [1192, 1289], [1192, 1289], [1192, 1289]], "market": [[1094, 1230], [1087, 1237], [1087, 1246], [1070, 1261], [1057, 1281], [1057, 1289], [1057, 1289], [1050, 1289], [1042, 1281], [1027, 1281], [1027, 1304], [1020, 1311], [1020, 1319], [1020, 1319], [1019, 1334], [1012, 1334], [1011, 1334], [1005, 1334], [1010, 1334], [1012, 1328], [1012, 1326], [1057, 1326], [1057, 1326], [1027, 1326], [1027, 1319], [1027, 1304], [1027, 1304], [1035, 1296], [1027, 1289], [1026, 1274]], "stable": [[635, 698], [628, 704], [600, 704], [600, 711], [592, 719], [585, 719], [570, 726], [562, 726], [555, 726], [540, 726], [532, 726], [524, 726], [516, 726], [509, 726], [501, 726], [495, 726], [495, 728], [488, 734], [480, 734], [480, 720], [480, 719], [480, 719], [480, 719], [480, 711], [488, 659], [495, 651], [495, 644], [495, 644], [503, 644], [517, 636]], "inn": [[840, 1011], [840, 1011], [840, 1020], [840, 1034], [847, 1036], [847, 1043], [847, 1066], [847, 1071], [847, 1071], [847, 1065], [847, 1064], [847, 1064], [855, 1064], [855, 1064], [847, 1064], [832, 1064], [832, 1064], [832, 1072], [831, 1080], [825, 1086], [825, 1086], [830, 1086], [853, 1086], [876, 1094], [906, 1094], [907, 1087], [907, 1064], [915, 1056], [937, 1011], [937, 996]], "alch": [[368, 496], [368, 496], [368, 496], [428, 434], [420, 442], [405, 464], [398, 472], [390, 479], [389, 487], [383, 487], [383, 489], [381, 494], [375, 494], [375, 494], [375, 494], [375, 494], [375, 494], [383, 494], [383, 494], [383, 494], [383, 502], [383, 516], [383, 516], [383, 524], [390, 524], [390, 524], [426, 524], [465, 524], [508, 524], [368, 496]], "smith": [[210, 293], [210, 300], [210, 315], [210, 329], [210, 331], [203, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [195, 344], [203, 344], [187, 397], [180, 397], [180, 397], [180, 397], [186, 397], [180, 397], [187, 397], [188, 382], [188, 375], [195, 367], [203, 337], [210, 329], [218, 329], [225, 322], [225, 299]], "fountain": [[503, 539], [503, 539], [503, 539], [503, 539], [488, 554], [488, 554], [488, 554], [480, 554], [480, 554], [465, 556], [465, 569], [443, 563], [435, 584], [435, 599], [435, 606], [428, 606], [428, 606], [420, 606], [420, 606], [413, 599], [413, 599], [420, 591], [434, 592], [428, 606], [428, 606], [435, 606], [435, 606], [435, 606], [479, 606], [509, 531]]}; /* v1750 SAM2.1 foot spans completely new map, buildings same shape */
 const BAND1724=[[12, 591, 89, 1470, 399], [13, 247, 264, 345, 399], [16, 697, 50, 1238, 500], [17, 269, 219, 1628, 551], [18, 1342, 303, 1635, 573], [19, 696, 432, 1350, 585], [20, 614, 466, 1275, 602], [22, 367, 551, 1568, 686], [23, 659, 472, 1365, 770], [25, 299, 534, 525, 799], [26, 1169, 612, 1740, 821], [27, 157, 663, 772, 838], [28, 531, 612, 1088, 917], [29, 846, 776, 908, 872], [30, 1491, 798, 1620, 928], [31, 216, 714, 863, 984], [33, 1161, 759, 1545, 1040], [34, 629, 894, 1297, 1035], [37, 1409, 995, 1508, 1119], [39, 351, 882, 1071, 1198], [43, 159, 975, 1761, 1319]]; /* [band,x0,y0,x1,y1] photo coords */
-const OBJ1725=[[13, 263, 163, 614, 421, 410], [8, 592, 68, 824, 280, 266], [11, 1065, 23, 1244, 404, 370], [9, 1388, 34, 1642, 314, 298], [15, 1508, 287, 1717, 488, 474], [28, 1185, 759, 1304, 916, 890], [38, 1005, 990, 1334, 1237, 1210], [31, 480, 810, 734, 1012, 986], [22, 825, 467, 1094, 753, 714], [27, 375, 714, 524, 865, 858], [23, 180, 563, 397, 764, 754], [18, 413, 411, 606, 612, 594], [43, 40, 40, 1880, 1400, 1370]]; /* [band,x0,y0,x1,y1,base] SAM2.1 v1750 */
+const OBJ1725=[[13, 263, 163, 614, 421, 410], [8, 592, 68, 824, 280, 266], [11, 1065, 23, 1244, 404, 370], [9, 1388, 34, 1642, 314, 298], [15, 1508, 287, 1717, 488, 474], [28, 1185, 759, 1304, 916, 890], [38, 1005, 990, 1334, 1237, 1210], [31, 480, 810, 734, 1012, 986], [22, 825, 467, 1094, 753, 714], [27, 375, 714, 524, 865, 858], [23, 180, 563, 397, 764, 754], [18, 413, 411, 606, 612, 594]]; /* [band,x0,y0,x1,y1,base] SAM2.1 v1750 */
 /* v1721 invisible-collision root: wall ellipse fitted to photo wall base, yards capped inside band (east wall standable 1792,876), east/west gate roads py612, river culvert full road width, building back rows narrower. */
 /* v1720 debug pill clear of minimap + soften gate-arch/band double occlusion (live v1719: pill cut under minimap; hero 982,1146 only feet under arch+band .85/.92). Arch hero alpha .58, band hero fade starts py1100. */
 /* v1719 Ash City gate-arch/roof-edge depth occluder root (live
@@ -238,7 +238,7 @@ const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
  if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<72)return true}return false}
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<96)return true}return false}
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -246,30 +246,28 @@ solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- if(!inGate1750(px,py)&&wallDist1750(px,py)<13)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<18)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
  if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
  for(const id of BIDS){const d=BLD[id];
   /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
      inset to visible ground body; roads around stay open */
-  if(py>d.base-64&&py<d.base+3 /* v1731 ground body only, beside/behind every building passable */ /* v1730 phone: building collision sealed roads beside/behind; ground body only, roof still solid */&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
-   if(py>d.base-64&&Math.abs(px-d.door[0])<56)continue; /* v1730 door corridor wider, never wedged at entrance */
-   const rows=FOOT1724[id],ri=Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)));
-   const row=rows[ri]||rows[29];if(!row)continue;
-   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.57; /* v1731 mask wider than visible body wedged hero in all 14 shots */ /* v1730 mask span wider than visible body = invisible sticking around every building in phone shots */
-   if(Math.abs(px-c)<hw)return true}}
- const fx=(px-520)/62,fy=(py-552)/36; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+  if(py>d.base-62&&py<d.base+3&&Math.abs(px-d.c)<d.hw+8){ /* v1756 live faults: FOOT spans were offset from BLD on the completely-new map, so hero entered roofs/arches and hit invisible walls beside buildings; collision is now the visible ground body aligned to each building centre/base, roads beside/behind stay open */
+   if(py>d.base-52&&Math.abs(px-d.door[0])<38)continue; /* door corridor open, never wedged */
+   const taper=0.78+0.22*Math.max(0,Math.min(1,(py-(d.base-62))/65));
+   if(Math.abs(px-d.c)<d.hw*taper)return true}}
+ const fx=(px-520)/74,fy=(py-552)/44; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1472)/120)**2+((py-588)/58)**2<1||((px-1496)/120)**2+((py-832)/58)**2<1; /* v1750 two arched bridges over river */
+ const onBridge=((px-1472)/138)**2+((py-588)/70)**2<1||((px-1496)/138)**2+((py-832)/70)**2<1; /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<5)return true; /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<15)return true; /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
- return !inGate1750(px,py)&&wallDist1750(px,py)<13}
+ return !inGate1750(px,py)&&wallDist1750(px,py)<18}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  if(inGate1750(px,py))return'gate';
- if(!inGate1750(px,py)&&wallDist1750(px,py)<13)return'band';
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<18)return'band';
  return inWall1750(px,py)?'in':'out'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
@@ -418,15 +416,11 @@ drawCity=function(cam){
   if(vx1>WORLD.w)x.fillRect(WORLD.w,vy0,vx1-WORLD.w,cam.viewH);
   if(vy0<0)x.fillRect(vx0,vy0,cam.viewW,-vy0);
   if(vy1>WORLD.h)x.fillRect(vx0,WORLD.h,cam.viewW,vy1-WORLD.h);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low' /* v1756 FPS: cheaper resample, same plate detail */;
   const _sx=Math.max(0,vx0),_sy=Math.max(0,vy0);
   const _ex=Math.min(WORLD.w,vx1),_ey=Math.min(WORLD.h,vy1);
-  if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx,_sy,_ex-_sx,_ey-_sy,_sx,_sy,_ex-_sx,_ey-_sy);
+  if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx,_sy,_ex-_sx,_ey-_sy,_sx,_sy,_ex-_sx,_ey-_sy)} /* v1756 no edge-stretch striped/orange bands; solid terrain fill only */
   /* edge-stretch photo edge into camera overscroll */
-  if(vx0<0)x.drawImage(drawCity._cache,0,_sy,3,_ey-_sy,vx0,vy0,-vx0,cam.viewH);
-  if(vx1>WORLD.w)x.drawImage(drawCity._cache,WORLD.w-3,_sy,3,_ey-_sy,WORLD.w,vy0,vx1-WORLD.w,cam.viewH);
-  if(vy0<0)x.drawImage(drawCity._cache,_sx,0,_ex-_sx,3,vx0,vy0,cam.viewW,-vy0);
-  if(vy1>WORLD.h)x.drawImage(drawCity._cache,_sx,WORLD.h-3,_ex-_sx,3,vx0,WORLD.h,cam.viewW,vy1-WORLD.h)}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
  const npcList=placeNpcs();
@@ -466,9 +460,12 @@ drawCity=function(cam){
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
  const _low1732=document.body&&document.body.classList.contains('perf-low1422');
- for(const e of dyn0){if(e!==hero&&(!e._npc1728||_low1732))continue; /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
+ for(const e of dyn0){if(e!==hero)continue; /* v1756 FPS: depth alpha cover for hero only, NPCs sorted by depth */ /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
-  for(const o of OBJ1725){if(py>=o[5])continue;
+  for(let oi1756=0;oi1756<OBJ1725.length;oi1756++){const o=OBJ1725[oi1756];if(py>=o[5])continue;
+   const _bd1756=oi1756<11?BLD[BIDS[oi1756]]:null;
+   if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
+   if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
    const cx0=Math.max(px-40,o[1]),cy0=Math.max(py-128,o[2]); /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
    const cx1=Math.min(px+40,o[3]),cy1=Math.min(py+4,o[4]); /* v1727 ground/road below feet never over hero */

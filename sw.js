@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1739'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
+const CACHE='etranom-assets-v1756'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -68,7 +68,7 @@ self.addEventListener('fetch',e=>{
       if(u.pathname.endsWith('/assets/main.js')&&valid1416(u,res)&&!u.search.includes('cb=')){
         try{const want=(u.search.match(/v=(\d+)/)||[])[1];
           const text=await res.clone().text();
-          if(!want||text.includes("BUILD='2026-12-27-etranom-v"+want+"'")||text.includes('v'+want)){
+          if(!want||text.includes("BUILD='2026-12-29-etranom-v"+want+"'")||text.includes('v'+want)){
             const copy=res.clone();
             caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{})}
         }catch(_){}}
