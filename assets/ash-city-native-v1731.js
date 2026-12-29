@@ -207,21 +207,30 @@ window.__cityBody993=function(){return null};
 const _solidFootOrig=window.__solidFoot1396;
 window.__solidFoot1396=function(px,py){
  if(scene!=='city')return _solidFootOrig(px,py);
- return solidAt(px,py)||solidAt(px-9,py)||solidAt(px+9,py)||
-  solidAt(px,py-5)||solidAt(px,py+5)};
+ return solidAt(px,py)||solidAt(px-6,py)||solidAt(px+6,py)|| /* v1731 narrower feet: every photo place passable */
+  solidAt(px,py-3)||solidAt(px,py+3)};
 /* v1708 city depen: nearest exit, small alignment bonus only, so a
    thin visible body (wall band/river) can never be jumped by the
    exit search; non-city scenes keep main __depen1393 exactly */
 const _depenOrig1708=window.__depen1393;
 window.__depen1393=function(px,py,dx,dy,solidFn){
  if(scene!=='city')return _depenOrig1708?_depenOrig1708(px,py,dx,dy,solidFn):null;
+ /* v1731 Eron: hero jumps back when he hits those places. Root: depen
+    fired on a mere footprint-probe touch (centre free) and teleported
+    him up to 64u to the nearest free footprint point, often backwards.
+    Now: centre free = no depen at all, he just stops/slides. Centre
+    truly inside a body = one small 5u step toward the nearest exit,
+    repeated per frame, never a jump. */
+ if(!solidAt(px,py))return null;
  let best=null,bs=1e18;const m=Math.hypot(dx,dy),ux=m?dx/m:0,uy=m?dy/m:0;
- for(let r=8;r<=64; /* v1729 depen exit search threw hero over wall/roof/basin live v1727 */r+=r<64?8:r<128?16:32)for(let a=0;a<16;a++){
+ for(let r=8;r<=96;r+=8)for(let a=0;a<16;a++){
   const ex=px+Math.cos(a*Math.PI/8)*r,ey=py+Math.sin(a*Math.PI/8)*r;
   if(solidFn(ex,ey))continue;
   const score=r-(m?10*((ex-px)*ux+(ey-py)*uy)/r:0)+(ey>py?0:2);
   if(score<bs){bs=score;best=[ex,ey]}}
- return best};
+ if(!best)return null;
+ const d=Math.hypot(best[0]-px,best[1]-py)||1,st=Math.min(5,d);
+ return [px+(best[0]-px)/d*st,py+(best[1]-py)/d*st]};
 function segDist(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1];
  const t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/(vx*vx+vy*vy)));
  return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))}
@@ -235,23 +244,23 @@ solidAt=function(x0,y0){
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(!inGate&&!yard1711&&ellO<1.015&&ellI>0.992 /* v1730 phone screenshots: hero stuck everywhere; wall band thinner, still solid on wall */)return true; /* wall stone band only */
+ if(!inGate&&!yard1711&&ellO<1.015&&ellI>0.995 /* v1730 phone screenshots: hero stuck everywhere; wall band thinner, still solid on wall */)return true; /* wall stone band only */
  if(ellO>1.65)return true; /* v1727 hero left the map live v1723: far cliff closer, gate roads still exit */ /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
   /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
      inset to visible ground body; roads around stay open */
-  if(py>d.base-72&&py<d.base+3 /* v1730 phone: building collision sealed roads beside/behind; ground body only, roof still solid */&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
-   if(py>d.base-64&&Math.abs(px-d.door[0])<46)continue; /* v1730 door corridor wider, never wedged at entrance */
+  if(py>d.base-64&&py<d.base+3 /* v1731 ground body only, beside/behind every building passable */ /* v1730 phone: building collision sealed roads beside/behind; ground body only, roof still solid */&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
+   if(py>d.base-64&&Math.abs(px-d.door[0])<56)continue; /* v1730 door corridor wider, never wedged at entrance */
    const rows=FOOT1724[id],ri=Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)));
    const row=rows[ri]||rows[29];if(!row)continue;
-   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.60; /* v1730 mask span wider than visible body = invisible sticking around every building in phone shots */
+   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.57; /* v1731 mask wider than visible body wedged hero in all 14 shots */ /* v1730 mask span wider than visible body = invisible sticking around every building in phone shots */
    if(Math.abs(px-c)<hw)return true}}
- const fx=(px-960)/100,fy=(py-652)/54; /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+ const fx=(px-960)/88,fy=(py-652)/48; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=((px-1332)/135)**2+((py-752)/72)**2<1|| /* v1727 bridge deck wider: cut on river */ (px>1260&&px<1460&&py>400&&py<560)|| /* v1727 temple road culvert over stream: temple path was fully cut */ /* v1724 bridge deck corridor widened, river band narrowed: hero stuck at stream/bridge live v1721 */
   (px>1220&&px<1470&&Math.abs(py-610)<58) /* v1726 east road culvert wider: road passable */ /* v1721 culvert under east road full width: river band crossed road south half */;
  if(!onBridge&&px>1080&&px<1620&&py>260&&py<940)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<7)return true; /* v1730 water only, banks/bridge passable */ /* river water only */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<5)return true; /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
@@ -261,14 +270,14 @@ function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- return !inGate&&!yard1711&&ellO<1.015&&ellI>0.992 /* v1730 thinner wall band, consistent with solidAt */}
+ return !inGate&&!yard1711&&ellO<1.015&&ellI>0.995 /* v1730 thinner wall band, consistent with solidAt */}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/895)**2+((py-695)/615)**2;
  const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
   (Math.abs(py-612)<112&&(px<320||px>1600)) /* v1729 E/W border invisible, west gate not found live v1727 */; /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
- if(inGate||yard1711)return'gate';if(ellI<=0.992)return'in';
+ if(inGate||yard1711)return'gate';if(ellI<=0.995)return'in';
  if(ellO>=1.015)return'out';return'band'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
@@ -285,7 +294,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    const _jm1730=Math.hypot(joyVec.x,joyVec.y);
    if(_jm1730>.12){const _ba1730=Math.atan2(joyVec.y,joyVec.x);
     const _st1730=Math.min(6,292*dt*_jm1730);
-    for(const _da1730 of[.45,-.45,.9,-.9,1.35,-1.35]){
+    for(const _da1730 of[.45,-.45,.9,-.9]){ /* v1731 no sideways/back jump */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
      if(!window.__solidFoot1396(_nx1730,_ny1730)&&!window.__solidFoot1396((ox+_nx1730)/2,(oy+_ny1730)/2)&&!wallBand1710(_nx1730,_ny1730)){
