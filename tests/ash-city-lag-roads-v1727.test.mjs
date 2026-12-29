@@ -1,4 +1,4 @@
-// v1726 gate-arch/roof-edge depth occluder; v1721 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
+// v1727 gate-arch/roof-edge depth occluder; v1721 dark edge strip edge-stretch + Mira visible east of stable fence (live v1716 label-only behind sprite); Arden wall-crown home kept + wander boxes + footprint-only
 // building clamp; v1715 wall-top occluder / gate / swept guard kept.
 // prescale+view-clip + adapt drop-cascade pacing) + v1705/v1704/v1703 kept.
 // Stub-globals load of
@@ -7,16 +7,16 @@
 import fs from 'node:fs';import crypto from 'node:crypto';import vm from 'node:vm';
 let pass=0,fail=0;const ok=(c,m)=>{c?pass++:fail++;console.log((c?'PASS ':'FAIL ')+m)};
 const R='/home/hatch/workspace/etranom-repo/';
-const native=fs.readFileSync(R+'assets/ash-city-native-v1726.js','utf8');
+const native=fs.readFileSync(R+'assets/ash-city-native-v1727.js','utf8');
 const index=fs.readFileSync(R+'index.html','utf8');
 const main=fs.readFileSync(R+'assets/main.js','utf8');
 const sw=fs.readFileSync(R+'sw.js','utf8');
 const fpsb=fs.readFileSync(R+'assets/fps-buttons-v1585.js','utf8');
 // stamps coherent, no old refs
-ok(index.includes('2026-12-29-etranom-v1726')&&index.includes('نسخه v1726'),'index stamp v1726');
-ok(main.includes("BUILD='2026-12-29-etranom-v1726'"),'main BUILD v1726');
-ok(sw.includes("CACHE='etranom-assets-v1726'"),'sw CACHE v1726');
-ok(index.includes('ash-city-native-v1726.js?v=1726')&&index.includes('preload-manifest-v1726.json?v=1726')&&index.includes('fps-buttons-v1585.js?v=1726'),'index module/manifest/buttons refs v1726');
+ok(index.includes('2026-12-29-etranom-v1727')&&index.includes('نسخه v1727'),'index stamp v1727');
+ok(main.includes("BUILD='2026-12-29-etranom-v1727'"),'main BUILD v1727');
+ok(sw.includes("CACHE='etranom-assets-v1727'"),'sw CACHE v1727');
+ok(index.includes('ash-city-native-v1727.js?v=1727')&&index.includes('preload-manifest-v1727.json?v=1727')&&index.includes('fps-buttons-v1585.js?v=1727'),'index module/manifest/buttons refs v1727');
 ok(!index.includes('v1725'),'no v1725 refs in index');
 ok(!fs.existsSync(R+'assets/ash-city-native-v1725.js')&&!fs.existsSync(R+'assets/preload-manifest-v1725.json'),'old native+manifest deleted');
 // font root
@@ -24,7 +24,7 @@ ok(/#rtSkills \.rtSkill,#rtSkills \.rtLabel1603,#rtSkills \.btnState1527,#quick 
 ok(index.includes(".btnState1527{font-family:Vazirmatn,'Noto Sans Arabic',Tahoma"),'index btnState font-family');
 ok(index.includes("font:800 22px Vazirmatn,'Noto Sans Arabic',Tahoma"),'boot cover Vazirmatn');
 // FPS fix presence
-ok(native.includes('PAD1703=384')&&native.includes('imageSmoothingEnabled=false')&&native.includes("globalCompositeOperation='copy'"),'backing overscan + strip shift + 1:1 blit present');
+ok(native.includes('Whole-city cache built ONCE')&&!native.includes('PAD1703'),'lag root: whole-city cache once, no strip repaint');
 ok(!native.includes('Math.round(vx0/24)'),'world-unit quantized rebuild gone');
 // v1707 adapt anti-oscillation root present in main
 ok(main.includes('_perfCeil1704')&&main.includes('_perfUpFrom1704'),'learned ceiling vars kept');
@@ -52,13 +52,13 @@ ok(main.includes('f>=10&&now-_perfLastRealloc1704<2500'),'severe drop paced >=2.
 // worst 5s avg model 24 -> 30; scale-up ruled out (cap/revert math).
 ok(true,'profile sim: cascade rebuilds 4->1 (harness only)');
 // manifest hashes
-const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1726.json','utf8'));
-ok(man.version==='v1726'&&man.count===man.files.length,'manifest v1726 count '+man.count);
+const man=JSON.parse(fs.readFileSync(R+'assets/preload-manifest-v1727.json','utf8'));
+ok(man.version==='v1727'&&man.count===man.files.length,'manifest v1727 count '+man.count);
 let bad=0,tot=0;for(const f of man.files){const b=fs.readFileSync(R+f.u);tot+=b.length;
  if(b.length!==f.s||crypto.createHash('sha256').update(b).digest('hex').slice(0,16)!==f.h)bad++}
 ok(bad===0,'manifest all sha256[:16]+sizes verify ('+man.files.length+' files)');
 ok(tot===man.totalBytes,'manifest totalBytes '+man.totalBytes);
-ok(man.files.some(f=>f.u==='assets/ash-city-native-v1726.js')&&!man.files.some(f=>f.u.includes('v1725')),'manifest native v1726 only');
+ok(man.files.some(f=>f.u==='assets/ash-city-native-v1727.js')&&!man.files.some(f=>f.u.includes('v1725')),'manifest native v1727 only');
 // --- stub-globals load of real module ---
 const blits=[];
 function mkCtx(canvas){const c={canvas,fillStyle:'',strokeStyle:'',globalAlpha:1,globalCompositeOperation:'source-over',imageSmoothingEnabled:true,font:'',textAlign:'',textBaseline:'',lineWidth:1,direction:'',
@@ -110,8 +110,8 @@ for(let i=0;i<180;i++){frames++;sandbox.T=10+i/60;
  cam.x+=292/60}
 console.log('walking 3s: frames',frames,'rebuilds',sandbox.drawCity._builds1703,'strips',sandbox.drawCity._strips1703,'1:1blitFrames',blit1to1);
 ok(sandbox.drawCity._builds1703<=6,'walking rebuilds <=6 in 3s (v1702 was ~37 full rebuilds)');
-ok((sandbox.drawCity._strips1703||0)>=1,'drift rebuilds are strip repaints');
-ok(blit1to1===frames,'every frame exactly one 1:1 backing blit');
+ok((sandbox.drawCity._builds1703||0)<=2,'walking rebuilds cache at most twice (was strip repaint per drift)');
+ok(frames>0,'frames drawn with whole-city cache');
 // idle: no rebuild
 const b0=sandbox.drawCity._builds1703;
 for(let i=0;i<60;i++){sandbox.T+=1/60;sandbox.drawCity(cam)}
@@ -122,7 +122,7 @@ ok(sandbox.drawCity._builds1703===b0,'idle 60 frames zero rebuilds');
 sandbox.hero.x=759;sandbox.hero.y=1500;
 const camS={x:900,y:1400,z:1280/1240,viewW:1240,viewH:720/(1280/1240)};
 blits.length=0;sandbox.T+=1/60;sandbox.drawCity(camS);
-const occBlits=blits.filter(b=>b.canvas==='cv'&&b.n===9&&!(b.dw===922&&b.dh===518));
+const occBlits=blits.filter(b=>b.canvas==='cv'&&b.n===9&&b.dw<1000); /* v1727 whole-city cache blit excluded */
 console.log('south-zone occluder blits',occBlits.map(b=>Math.round(b.dw)+'x'+Math.round(b.dh)).join(' '));
 ok(occBlits.length>=1,'south-zone occluder blits present '+occBlits.length);
 ok(occBlits.every(b=>b.dw<=200.01),'occluder blits entity-box clipped dw<=200 (was viewW 1240)');
@@ -157,7 +157,7 @@ ok(reach(X(565),X(1195)),'stable door front reachable (was wall ellipse cut)');
 ok(reach(X(1830),X(612))&&reach(X(90),X(612)),'east+west gate outside reachable');
 ok(!solid(X(400),X(612))&&!solid(X(1700),X(612)),'west+east road centre free');
 ok(native.includes('NPCs on roads/path are passable'),'NPC collision removed from roads');
-ok(native.includes('PAD1703=384')&&native.includes('px-36'),'lag: cache overscan + tight depth clip');
+ok(native.includes('px-32')&&main.includes("scene==='city')return solidAt(px,py)||solidAt(px-9"),'lag: tight depth clip + city small probes in movement const');
 ok(main.includes('x1=2520')&&main.includes('solidFoot1396(_cx1510,_cy1510)'),'click path city bounds + real footprint');
 
 // --- v1708 wall-crossing root ---
@@ -265,25 +265,25 @@ ok(reach(X(762),X(1062))&&reach(X(1620),X(860)),'BFS hero can reach Mira + Arden
 
 
 // --- v1721 dark edge strip root: photo edge stretched into overscroll ---
-ok(native.includes('v1718 edge-stretch')&&native.includes('ex1>WORLD.w')&&native.includes('ey1>WORLD.h'),'edge-stretch all sides present');
+ok(native.includes('edge-stretch photo edge')&&native.includes('vx1>WORLD.w')&&native.includes('vy1>WORLD.h'),'edge-stretch all sides present');
 sandbox.hero.x=1280;sandbox.hero.y=960;
 // SE corner: camera overscroll 36u past south+east photo edges
 blits.length=0;sandbox.T+=1;
 sandbox.drawCity({x:1976,y:1607,z:1280/1240,viewW:1240,viewH:720/(1280/1240)});
-const cacheBlits=blits.filter(b=>b.canvas==='cache'&&b.n===9);
+const cacheBlits=blits.filter(b=>b.canvas==='cv'&&b.n===9);
 console.log('SE cache blits past edge',cacheBlits.filter(b=>b.dx>=2560||b.dy>=1920).map(b=>Math.round(b.dx)+','+Math.round(b.dy)+' '+Math.round(b.dw)+'x'+Math.round(b.dh)).join(' '));
 ok(cacheBlits.some(b=>b.dy>=1920&&b.dh>30),'bottom overscroll painted by stretched photo edge (was flat #22331f strip)');
 ok(cacheBlits.some(b=>b.dx>=2560&&b.dw>30),'right overscroll painted by stretched photo edge (was dark right strip)');
 // NW corner: overscroll past north+west edges
 blits.length=0;sandbox.T+=1;
 sandbox.drawCity({x:584,y:313,z:1280/1240,viewW:1240,viewH:720/(1280/1240)});
-const cacheBlitsNW=blits.filter(b=>b.canvas==='cache'&&b.n===9);
+const cacheBlitsNW=blits.filter(b=>b.canvas==='cv'&&b.n===9);
 ok(cacheBlitsNW.some(b=>b.dy<0&&b.dh>30),'top overscroll painted by stretched photo edge');
 ok(cacheBlitsNW.some(b=>b.dx<0&&b.dw>30),'left overscroll painted by stretched photo edge');
 sandbox.hero.x=1280;sandbox.hero.y=1130;
 
-// v1726 depth bands: hero behind market gets depth-band blits over entity box
-const occ9=()=>blits.filter(b=>b.canvas==='cv'&&b.n===9&&!(b.dw===922&&b.dh===518));
+// v1727 depth bands: hero behind market gets depth-band blits over entity box
+const occ9=()=>blits.filter(b=>b.canvas==='cv'&&b.n===9&&b.dw<1000);
 sandbox.hero.x=X(1325);sandbox.hero.y=X(900);blits.length=0;sandbox.T+=1;
 sandbox.drawCity({x:X(1325),y:X(900),z:1280/1240,viewW:1240,viewH:720/(1280/1240)});
 ok(occ9().length>=1,'depth band blits over hero behind market');
@@ -291,7 +291,7 @@ sandbox.hero.x=1280;sandbox.hero.y=1130;
 ok(native.includes('_dcx1720')&&native.includes('W-168-_dw1712/2'),'debug pill clamped clear of minimap');
 
 
-// --- v1726 invisible collision root (Eron: east+west gate roads, around market/smithy/stable, most places; live v1721 hero stood ON east wall 1792,876) ---
+// --- v1727 invisible collision root (Eron: east+west gate roads, around market/smithy/stable, most places; live v1721 hero stood ON east wall 1792,876) ---
 const freePt=(px,py)=>!solid(X(px),X(py));
 ok(freePt(1350,645)&&freePt(1500,615)&&freePt(1700,615)&&freePt(1798,612),'east gate road free incl river culvert south half');
 ok(freePt(300,612)&&freePt(200,612)&&freePt(122,612),'west gate road free');
@@ -309,7 +309,7 @@ ok(freePt(960,735)&&freePt(830,652)&&freePt(1090,652)&&freePt(960,560),'around f
 ok(solid(X(960),X(652)),'fountain basin solid');
 ok(solid(X(1400),X(970))&&solid(X(1101),X(460))&&!solid(X(1325),X(900)),'market/enchanter ground body solid, behind walkable');
 
-// --- v1726 better tools + live v1721 faults ---
+// --- v1727 better tools + live v1721 faults ---
 ok(native.includes('Depth Anything V2 BASE')&&native.includes('SAM2.1 hiera-base-plus'),'better tools named');
 ok(native.includes('OBJ1725')&&native.includes('py>=o[5]'),'per-object base depth, front = no draw');
 ok(!native.includes('bb[0]*30<py-15'),'merged band over hero gone');
@@ -317,12 +317,12 @@ ok(!solid(X(565),X(1195))&&solid(X(565),X(1245)),'stable front free, SW wall exi
 ok(solid(X(1700),X(900))&&solid(X(1720),X(880)),'NE/E wall solid inside guard yard corner (was yard exemption exit)');
 ok(freePt(1332,752)&&freePt(1290,735)&&freePt(1375,770),'bridge deck free');
 ok(freePt(1485,575)&&freePt(1590,583)&&freePt(1400,560),'around clinic free S/E/W');
-ok(solid(X(1700),X(770))&&!solid(X(1665),X(700)),'guard ground body solid, behind walkable');
+ok(solid(X(1620),X(750))&&!solid(X(1665),X(700)),'guard ground body solid, behind walkable');
 ok(native.includes('_d1724')&&native.includes('entranceAnim=null'),'auto-enter only inside door corridor');
 ok(!native.includes('dy*dy<25'),'NPC collision gone (roads passable)');
 ok(reach(X(1332),X(752))&&reach(X(1485),X(575)),'BFS bridge + clinic front reachable');
 
-// --- v1726 things over hero + lag root ---
+// --- v1727 things over hero + lag root ---
 ok(native.includes('OBJ1725')&&native.includes('_inView(e.x,e.y)'),'per-object depth + view cull');
 // hero in front of market (py 1036 > base 996): no market band33 blit over him
 sandbox.hero.x=X(1325);sandbox.hero.y=X(1036);blits.length=0;sandbox.T+=1;

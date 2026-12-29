@@ -233,24 +233,24 @@ solidAt=function(x0,y0){
  const ellO=((px-960)/895)**2+((py-695)/615)**2;
  const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<72&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+  (Math.abs(py-612)<95&&(px<300||px>1620)); /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  if(!inGate&&!yard1711&&ellO<1.008&&ellI>0.992)return true; /* wall stone band only */
- if(ellO>1.70)return true; /* far visible cliff edge only, no invisible wall near city */
+ if(ellO>1.45)return true; /* v1727 hero left the map live v1723: far cliff closer, gate roads still exit */ /* far visible cliff edge only, no invisible wall near city */
  for(const id of BIDS){const d=BLD[id];
   /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
      inset to visible ground body; roads around stay open */
-  if(py>d.base-64&&py<d.base+3){ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
+  if(py>d.base-90&&py<d.base+3&&Math.abs(px-d.c)<d.hw+30){ /* v1727 roof/dome solid again (hero on smithy roof/dome live v1723), road behind building beyond base-90 open; bbox reject = lag */ /* v1726 Eron: everything on cobble/roads/player path passable; collision only building ground body, wall, fountain basin, water. Roof/behind-building area (was base-170 mask) is walkable path, depth occluder covers hero behind. */
    if(py>d.base-54&&Math.abs(px-d.door[0])<34)continue;
    const rows=FOOT1724[id],ri=Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)));
    const row=rows[ri]||rows[29];if(!row)continue;
-   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.72;
+   const c=(row[0]+row[1])/2,hw=(row[1]-row[0])/2*0.55;
    if(Math.abs(px-c)<hw)return true}}
  const fx=(px-960)/96,fy=(py-652)/50; /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1332)/98)**2+((py-752)/54)**2<1|| /* v1724 bridge deck corridor widened, river band narrowed: hero stuck at stream/bridge live v1721 */
+ const onBridge=((px-1332)/135)**2+((py-752)/72)**2<1|| /* v1727 bridge deck wider: cut on river */ (px>1260&&px<1460&&py>400&&py<560)|| /* v1727 temple road culvert over stream: temple path was fully cut */ /* v1724 bridge deck corridor widened, river band narrowed: hero stuck at stream/bridge live v1721 */
   (px>1220&&px<1470&&Math.abs(py-610)<58) /* v1726 east road culvert wider: road passable */ /* v1721 culvert under east road full width: river band crossed road south half */;
- if(!onBridge)for(let i=0;i<RIVER.length-1;i++)
+ if(!onBridge&&px>1080&&px<1620&&py>260&&py<940)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<9)return true; /* river water only */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
@@ -259,14 +259,14 @@ function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/895)**2+((py-695)/615)**2;
  const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<72&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+  (Math.abs(py-612)<95&&(px<300||px>1620)); /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  return !inGate&&!yard1711&&ellO<1.008&&ellI>0.992}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  const ellO=((px-960)/895)**2+((py-695)/615)**2;
  const ellI=((px-960)/800)**2+((py-670)/520)**2; /* v1721 wall band fitted to photo wall base: old ellipse (780/525@725) cut through grass/roads/buildings NE/NW/SE/SW = invisible sticking everywhere Eron reported (east+west gate roads, around market/smithy/stable) */
  const inGate=(Math.abs(px-960)<68&&(py<240||py>1120))||
-  (Math.abs(py-612)<72&&(px<270||px>1650)); /* v1721 east/west roads centre py612 */
+  (Math.abs(py-612)<95&&(px<300||px>1620)); /* v1721 east/west roads centre py612 */
  const yard1711=((px>480&&px<705&&py>1000&&py<1210)||(ellI<0.995&&px>1590&&px<1695&&py>720&&py<905)); /* v1726 stable front yard carved: wall ellipse inner edge py1120 at stable x cut door front 565,1195 (road cut); outer band py>1210 still stops wall exit */ /* v1724 yard corners crossed the wall band SW/NE: hero walked out through the wall live v1721 */ /* v1721 yards capped inside wall band: old guard yard to px1810 freed east wall, hero stood ON east wall 1792,876 live v1720 */
  if(inGate||yard1711)return'gate';if(ellI<=0.992)return'in';
  if(ellO>=1.008)return'out';return'band'}
@@ -360,73 +360,33 @@ drawCity=function(cam){
     (clipped plate+layers). Walking extra raster 8.5-54x less,
     pixels/detail identical, parallax baked per rebuild. */
  if(plate.complete&&plate.naturalWidth){
-  const sc1703=cam.z*DPR,PAD1703=384; /* v1726 movement lag: bigger overscan, strip rebuild half as often */
+  /* v1727 lag root (live v1723 FPS 1-3 slideshow): strip cache repainted
+     plate+5 depth layers (6 alpha blits) over exposed strips on every
+     camera drift, and perfAdapt scale changes forced full rebuilds of a
+     viewport+768 canvas. Whole-city cache built ONCE per day/night at
+     world resolution (plate+5 layers baked), per frame ONE blit of the
+     visible rect, zero rebuild while walking, no detail deleted. */
   let ready1703=1;for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
    if(li.complete&&li.naturalWidth)ready1703++}
-  const key=dn+'|'+cv.width+'x'+cv.height+'|'+Math.round(cam.viewW)+'x'+
-   Math.round(cam.viewH)+'|'+Math.round(sc1703*1000)+'|'+ready1703;
-  const dx1703=drawCity._cam1703?(cam.x-drawCity._cam1703.x)*sc1703:0;
-  const dy1703=drawCity._cam1703?(cam.y-drawCity._cam1703.y)*sc1703:0;
-  if(!drawCity._cache||drawCity._key!==key||
-     Math.abs(dx1703)>352||Math.abs(dy1703)>352){
-   const same1703=key===drawCity._key&&drawCity._cache&&drawCity._cam1703;
-   drawCity._key=key;drawCity._cam1703={x:cam.x,y:cam.y};
-   drawCity._builds1703=(drawCity._builds1703||0)+1;
+  const key=dn+'|'+ready1703;
+  if(!drawCity._cache||drawCity._key!==key){
+   drawCity._key=key;drawCity._builds1703=(drawCity._builds1703||0)+1;
    if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
-   const cv1703=drawCity._cache;
-   if(cv1703.width!==cv.width+PAD1703*2)cv1703.width=cv.width+PAD1703*2;
-   if(cv1703.height!==cv.height+PAD1703*2)cv1703.height=cv.height+PAD1703*2;
+   const cv1703=drawCity._cache;cv1703.width=WORLD.w;cv1703.height=WORLD.h;
    const g=cv1703.getContext('2d');
-   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
-   g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;
-   let clip1703=null;
-   if(same1703&&(dx1703||dy1703)){
-    const sx1703=Math.round(dx1703),sy1703=Math.round(dy1703);
-    g.globalCompositeOperation='copy';
-    g.drawImage(cv1703,-sx1703,-sy1703);
-    g.globalCompositeOperation='source-over';
-    clip1703=[];
-    if(sx1703>0)clip1703.push([cv1703.width-sx1703,0,sx1703,cv1703.height]);
-    else if(sx1703<0)clip1703.push([0,0,-sx1703,cv1703.height]);
-    if(sy1703>0)clip1703.push([0,cv1703.height-sy1703,cv1703.width,sy1703]);
-    else if(sy1703<0)clip1703.push([0,0,cv1703.width,-sy1703]);
-    drawCity._strips1703=(drawCity._strips1703||0)+1}
-   const padU=PAD1703/sc1703;
-   const ex0=vx0-padU,ey0=vy0-padU,ex1=vx1+padU,ey1=vy1+padU;
-   g.save();
-   if(clip1703){g.beginPath();
-    for(const r of clip1703)g.rect(r[0],r[1],r[2],r[3]);g.clip()}
-   g.translate(PAD1703+cv.width/2,PAD1703+cv.height/2);g.scale(sc1703,sc1703); /* cam centre -> cache centre; viewport top-left -> PAD,PAD */
-   g.translate(-cam.x,-cam.y);
-   g.fillStyle='#22331f';g.fillRect(ex0,ey0,ex1-ex0,ey1-ey0);
-   const pkx=plate.naturalWidth/WORLD.w,pky=plate.naturalHeight/WORLD.h;
-   const psx=Math.max(0,ex0),psy=Math.max(0,ey0);
-   const pex=Math.min(WORLD.w,ex1),pey=Math.min(WORLD.h,ey1);
-   if(pex>psx&&pey>psy)g.drawImage(plate,psx*pkx,psy*pky,
-    (pex-psx)*pkx,(pey-psy)*pky,psx,psy,pex-psx,pey-psy);
-   /* v1718 edge-stretch the photo edge into camera overscroll */
-   if(ex0<0)g.drawImage(plate,0,0,3*pkx,plate.naturalHeight,
-    ex0,ey0,-ex0,ey1-ey0);
-   if(ex1>WORLD.w)g.drawImage(plate,(WORLD.w-3)*pkx,0,3*pkx,
-    plate.naturalHeight,WORLD.w,ey0,ex1-WORLD.w,ey1-ey0);
-   if(ey0<0)g.drawImage(plate,0,0,plate.naturalWidth,3*pky,
-    ex0,ey0,ex1-ex0,-ey0);
-   if(ey1>WORLD.h)g.drawImage(plate,0,(WORLD.h-3)*pky,
-    plate.naturalWidth,3*pky,ex0,WORLD.h,ex1-ex0,ey1-WORLD.h);
+   g.fillStyle='#22331f';g.fillRect(0,0,WORLD.w,WORLD.h);
+   g.drawImage(plate,0,0,WORLD.w,WORLD.h);
    for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
-    if(!li.complete||!li.naturalWidth)continue;
-    const f=(i+1)/5,ox=-parX*f*f,oy=-parY*f*f;
-    const sx=Math.max(0,ex0-ox),sy=Math.max(0,ey0-oy);
-    const ex=Math.min(WORLD.w,ex1-ox),ey=Math.min(WORLD.h,ey1-oy);
-    if(ex<=sx||ey<=sy)continue;
-    const kx=li.naturalWidth/WORLD.w,ky=li.naturalHeight/WORLD.h;
-    g.drawImage(li,sx*kx,sy*ky,(ex-sx)*kx,(ey-sy)*ky,sx+ox,sy+oy,ex-sx,ey-sy)}
-   g.restore()}
-  x.save();x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;
-  x.drawImage(drawCity._cache,
-   PAD1703+(cam.x-drawCity._cam1703.x)*sc1703,
-   PAD1703+(cam.y-drawCity._cam1703.y)*sc1703,
-   cv.width,cv.height,0,0,cv.width,cv.height);x.restore()}
+    if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,WORLD.w,WORLD.h)}}
+  x.fillStyle='#22331f';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
+  const _sx=Math.max(0,vx0),_sy=Math.max(0,vy0);
+  const _ex=Math.min(WORLD.w,vx1),_ey=Math.min(WORLD.h,vy1);
+  if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx,_sy,_ex-_sx,_ey-_sy,_sx,_sy,_ex-_sx,_ey-_sy);
+  /* edge-stretch photo edge into camera overscroll */
+  if(vx0<0)x.drawImage(drawCity._cache,0,_sy,3,_ey-_sy,vx0,vy0,-vx0,cam.viewH);
+  if(vx1>WORLD.w)x.drawImage(drawCity._cache,WORLD.w-3,_sy,3,_ey-_sy,WORLD.w,vy0,vx1-WORLD.w,cam.viewH);
+  if(vy0<0)x.drawImage(drawCity._cache,_sx,0,_ex-_sx,3,vx0,vy0,cam.viewW,-vy0);
+  if(vy1>WORLD.h)x.drawImage(drawCity._cache,_sx,WORLD.h-3,_ex-_sx,3,vx0,WORLD.h,cam.viewW,vy1-WORLD.h)}
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
  const npcList=placeNpcs();
@@ -465,12 +425,12 @@ drawCity=function(cam){
     the entity feet (entity behind them) and whose bbox overlaps the
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
- for(const e of dyn0){if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
+ for(const e of dyn0){if(e!==hero&&!npcList.includes(e))continue; /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(const o of OBJ1725){if(py>=o[5])continue;
    if(px<o[1]-70||px>o[3]+70)continue;
-   const cx0=Math.max(px-36,o[1]),cy0=Math.max(py-108,o[2]); /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
-   const cx1=Math.min(px+36,o[3]),cy1=Math.min(py+20,o[4]);
+   const cx0=Math.max(px-32,o[1]),cy0=Math.max(py-100,o[2]); /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
+   const cx1=Math.min(px+32,o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
