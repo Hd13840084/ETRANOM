@@ -25,14 +25,14 @@
   let sprite=null;
   function lightSprite(){
     if(sprite)return sprite;
-    sprite=document.createElement('canvas');sprite.width=sprite.height=256;
+    sprite=document.createElement('canvas');sprite.width=sprite.height=128; /* v1823 FPS glow source halved, dest radius/alpha identical */
     const g=sprite.getContext('2d');
-    const rg=g.createRadialGradient(128,128,2,128,128,126);
+    const rg=g.createRadialGradient(64,64,1,64,64,63);
     rg.addColorStop(0,'rgba(255,255,255,.95)');
     rg.addColorStop(.12,'rgba(255,230,170,.72)');
     rg.addColorStop(.38,'rgba(255,190,100,.26)');
     rg.addColorStop(1,'rgba(255,170,80,0)');
-    g.fillStyle=rg;g.fillRect(0,0,256,256);
+    g.fillStyle=rg;g.fillRect(0,0,128,128);
     return sprite;
   }
   function flame(fx,fy,s,t,seed){
@@ -63,7 +63,7 @@
       if(typeof viewBox!=='undefined'&&viewBox&&(lx+r<viewBox.x0||lx-r>viewBox.x1||ly+r<viewBox.y0||ly-r>viewBox.y1))return; /* v1822 off-view light never rastered */
       x.globalAlpha=.30*pulse;
       if(typeof viewBox!=='undefined'&&viewBox){const gx0=Math.max(lx-r,viewBox.x0),gy0=Math.max(ly-r,viewBox.y0),gx1=Math.min(lx+r,viewBox.x1),gy1=Math.min(ly+r,viewBox.y1);
-        x.drawImage(sp,(gx0-(lx-r))/(2*r)*256,(gy0-(ly-r))/(2*r)*256,(gx1-gx0)/(2*r)*256,(gy1-gy0)/(2*r)*256,gx0,gy0,gx1-gx0,gy1-gy0)}
+        x.drawImage(sp,(gx0-(lx-r))/(2*r)*128,(gy0-(ly-r))/(2*r)*128,(gx1-gx0)/(2*r)*128,(gy1-gy0)/(2*r)*128,gx0,gy0,gx1-gx0,gy1-gy0)}
       else x.drawImage(sp,lx-r,ly-r,r*2,r*2);
       x.globalAlpha=.85;
       x.fillStyle='#fff3d0';x.beginPath();x.arc(lx,ly-120,7,0,7);x.fill();

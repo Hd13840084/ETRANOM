@@ -64,12 +64,12 @@
     x.restore();
     if(pr[0]==='lantern'){
       if(!glow1397){glow1397=document.createElement('canvas');
-        glow1397.width=glow1397.height=128;
+        glow1397.width=glow1397.height=64;
         const g=glow1397.getContext('2d');
-        const gr=g.createRadialGradient(64,64,4,64,64,64);
+        const gr=g.createRadialGradient(32,32,2,32,32,32) /* v1823 glow source halved */;
         gr.addColorStop(0,'rgba(255,205,110,1)');
         gr.addColorStop(1,'rgba(255,205,110,0)');
-        g.fillStyle=gr;g.fillRect(0,0,128,128)}
+        g.fillStyle=gr;g.fillRect(0,0,64,64)}
       x.save();x.globalCompositeOperation='source-over'; /* v1822 lantern glow standard blend, same sprite/alpha */
       x.globalAlpha=.16+.06*Math.sin(T*11+pr[1]);
       x.drawImage(glow1397,pr[1]-74,pr[2]-86-74,148,148);x.restore()}}

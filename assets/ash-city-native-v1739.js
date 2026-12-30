@@ -370,6 +370,13 @@ function plateCrop(im,sx,sy,sw,sh,dx,dy,dw,dh){
  if(!im.complete||!im.naturalWidth)return;
  const kx=im.naturalWidth/1920,ky=im.naturalHeight/1440;
  x.drawImage(im,sx*kx,sy*ky,sw*kx,sh*ky,dx,dy,dw,dh)}
+const _spr1823={};
+function spr1823(im,px){ /* v1823 FPS: 256px sprites drawn at 8-62px every frame (smoke37k+glow76k world area); prescale once to dest-class size, same pixels at display size */
+ if(!im||!im.complete||!im.naturalWidth||im.naturalWidth<=px)return im;
+ const k=(im.currentSrc||im.src||'')+'|'+px;let c=_spr1823[k];
+ if(!c){c=document.createElement('canvas');c.width=px;c.height=Math.max(1,Math.round(px*im.naturalHeight/im.naturalWidth));
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);_spr1823[k]=c}
+ return c}
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
@@ -407,16 +414,26 @@ drawCity=function(cam){
      visible rect, zero rebuild while walking, no detail deleted. */
   let ready1703=1;for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
    if(li.complete&&li.naturalWidth)ready1703++}
-  const key=dn+'|'+(ready1703>=6?'full':'plate'); /* v1732 day FPS video ~31 worst 9-20: cache rebuilt on every layer arrival (up to 6 whole-city 2560x1920 rebuilds); now plate once + full once */
+  /* v1823 FPS profile1823 desktop: JS1.17ms, draw area901k world
+     units, whole-city cache 3600x2700 blit source766k/frame into
+     295-373k backing px = 2.1-2.6x downsample every frame in
+     software raster. Cache now backing-matched: scale bucket =
+     ceil(cam.z*DPR*8)/8 clamp .5..1 (desktop collapse .625,
+     source301k~dest295k 1:1; phone backing scale>1 keeps 1.0
+     full world cache, resolution/detail preserved). Rebuild only
+     on bucket/day-night/layer-ready change. */
+  const _cs1823=Math.max(.5,Math.min(1,Math.ceil(cam.z*DPR*8)/8));
+  const key=dn+'|'+(ready1703>=6?'full':'plate')+'|'+_cs1823;
   if(!drawCity._cache||drawCity._key!==key){
-   drawCity._key=key;drawCity._builds1703=(drawCity._builds1703||0)+1;
+   drawCity._key=key;drawCity._cs1823=_cs1823;drawCity._builds1703=(drawCity._builds1703||0)+1;
    if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
-   const cv1703=drawCity._cache;cv1703.width=WORLD.w;cv1703.height=WORLD.h;
+   const cv1703=drawCity._cache;cv1703.width=Math.round(WORLD.w*_cs1823);cv1703.height=Math.round(WORLD.h*_cs1823);
    const g=cv1703.getContext('2d');
-   g.fillStyle='#22331f';g.fillRect(0,0,WORLD.w,WORLD.h);
-   g.drawImage(plate,0,0,WORLD.w,WORLD.h);
+   g.fillStyle='#22331f';g.fillRect(0,0,cv1703.width,cv1703.height);
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(plate,0,0,cv1703.width,cv1703.height);
    for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
-    if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,WORLD.w,WORLD.h)}}
+    if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,cv1703.width,cv1703.height)}}
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,
      cache blit resample medium (same source pixels/detail) */
@@ -428,7 +445,8 @@ drawCity=function(cam){
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low' /* v1756 FPS: cheaper resample, same plate detail */;
   const _sx=Math.max(0,vx0),_sy=Math.max(0,vy0);
   const _ex=Math.min(WORLD.w,vx1),_ey=Math.min(WORLD.h,vy1);
-  if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx,_sy,_ex-_sx,_ey-_sy,_sx,_sy,_ex-_sx,_ey-_sy)} /* v1756 no edge-stretch striped/orange bands; solid terrain fill only */
+  const _csB1823=drawCity._cs1823||1;
+  if(_ex>_sx&&_ey>_sy)x.drawImage(drawCity._cache,_sx*_csB1823,_sy*_csB1823,(_ex-_sx)*_csB1823,(_ey-_sy)*_csB1823,_sx,_sy,_ex-_sx,_ey-_sy)} /* v1756 no edge-stretch striped/orange bands; solid terrain fill only */
   /* edge-stretch photo edge into camera overscroll */
  /* entities sorted by depth: occluders (photo crops) + dynamics */
  const ents=[],dyn=[],sc1706=cam.z*DPR; /* v1706 occluder backing scale */
@@ -493,7 +511,7 @@ drawCity=function(cam){
   x.globalAlpha=1}
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
- const smoke=img('sprite-smoke.png');
+ const smoke=spr1823(img('sprite-smoke.png'),64);
  if(smoke.complete&&smoke.naturalWidth)
   for(const ch of[[225,575],[905,590],[560,210],[1180,1050]])
    if(X(ch[0])>vx0-120&&X(ch[0])<vx1+120&&X(ch[1])>vy0-200&&X(ch[1])<vy1+80)
@@ -501,7 +519,7 @@ drawCity=function(cam){
     x.globalAlpha=.42*(1-q); /* v1704 one save/restore per chimney, same pixels */
     x.drawImage(smoke,X(ch[0])+q*46+windAt(T+q*8)*22-12,
      X(ch[1])-q*104-12,22+q*40,22+q*40)}x.restore()}
- const spark=img('sprite-spark.png');
+ const spark=spr1823(img('sprite-spark.png'),32);
  if(spark.complete&&spark.naturalWidth&&X(285)>vx0-120&&X(285)<vx1+120&&
   X(735)>vy0-160&&X(735)<vy1+80)
   {x.save();for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
@@ -526,7 +544,7 @@ drawCity=function(cam){
   if(night>.03)for(const l of LAMPS){
    if(X(l[0])<vx0-160||X(l[0])>vx1+160||X(l[1])<vy0-200||X(l[1])>vy1+160)continue;
    x.globalAlpha=Math.min(.42,night*(.38+Math.sin(T*7+l[0])*.04)); /* v1754 lamp flicker natural, plate carries light */
-   x.drawImage(glow,X(l[0])-26,X(l[1])-54,52,52)} /* v1754 small natural halo, no blob */
+   x.drawImage(spr1823(glow,64),X(l[0])-26,X(l[1])-54,52,52)} /* v1754 small natural halo, no blob */
   x.restore()}
  /* river shimmer + waterfall streaks */
  const water=img('sheet-water-8f.webp');
@@ -548,8 +566,8 @@ drawCity=function(cam){
   const q=(T*.006+i/3)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+420)-210,
    ey=cam.y-cam.viewH/2+34+i*40;
   x.drawImage(smoke,ex,ey,170,58)}x.restore()}
- const bird=img('sprite-bird.png'),bfly=img('sheet-butterfly-8f.png'),
-  leaf=img('sprite-leaf.png');
+ const bird=spr1823(img('sprite-bird.png'),64),bfly=img('sheet-butterfly-8f.png'),
+  leaf=spr1823(img('sprite-leaf.png'),32);
  if(bird.complete&&bird.naturalWidth)for(let i=0;i<4;i++){
   const q=(T*.014+i/4)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+180)-90,
    ey=cam.y-cam.viewH/2+58+i*42+Math.sin(T*2+i*1.7)*9;
@@ -629,7 +647,7 @@ drawMini=function(){
  const _tw=_big?1200:300,_th=_big?928:232;
  if(el.width!==_tw){el.width=_tw;el.height=_th;_miniAt=0}
  const now=Date.now();
- if(now-_miniAt<(_big?250:1000)&&_miniBg)return; /* v1809 FPS minimap throttle, detail kept */_miniAt=now; /* v1732 small minimap label redraw 500ms, not 120ms */
+ if(now-_miniAt<(_big?250:(document.body&&document.body.classList.contains('perf-low1422')?2000:1000))&&_miniBg)return; /* v1823 FPS minimap 2s under collapse, big map 250ms kept */ /* v1809 FPS minimap throttle, detail kept */_miniAt=now; /* v1732 small minimap label redraw 500ms, not 120ms */
  const m=el.getContext('2d');
  const _dn=nightAmt(hour1703())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
