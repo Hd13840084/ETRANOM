@@ -150,7 +150,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
    _body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
   else{foot1820('npc:'+n.b.id,n.x,n.y);_body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
    staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
-  if(_body1818&&(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?'))
+  if(_body1818) /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
    label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown, only over a visible body */
   if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
@@ -197,10 +197,10 @@ if(typeof findNear==='function'){const prevFind=findNear;
     try{const ci=window.__cityInteriors862;
      if(ci&&ci.guestPos){g=ci.guestPos(curB);dg=dist(hero.x,hero.y,g.x,g.y)}}catch(e){}
     if(dk<=215&&dk<=dg)
-     return{type:'keeper',tx:st.x,ty:st.y+64,x:st.x,y:st.y,nearRange976:215,label:'✋ صحبت با '+curB.npc};
+     return{type:'keeper',b:curB,tx:st.x,ty:st.y+64,x:st.x,y:st.y,nearRange976:215,label:'✋ صحبت با '+curB.npc}; /* v1835 identity carried */
     const _front1831=DEFS[curB.id].front; /* v1831 Kai behind west counter: talk across it from the standable front, generic 215 radius alone never reaches him there */
     if(_front1831&&hero.x>_front1831[0]&&hero.x<_front1831[2]&&hero.y>_front1831[1]&&hero.y<_front1831[3]&&dk<380)
-     return{type:'keeper',tx:st.x,ty:st.y+64,x:st.x,y:st.y,nearRange976:380,label:'✋ صحبت با '+curB.npc};
+     return{type:'keeper',b:curB,tx:st.x,ty:st.y+64,x:st.x,y:st.y,nearRange976:380,label:'✋ صحبت با '+curB.npc}; /* v1835 identity carried */
     if(g&&dg<=200)
      return{type:'guest721',tx:g.x,ty:g.y+56,x:g.x,y:g.y,nearRange976:200,label:'✋ صحبت با '+guestOf721(curB).name};
     try{const ci=window.__cityInteriors862,L=ci&&ci.layout(curB);
@@ -213,7 +213,7 @@ if(typeof findNear==='function'){const prevFind=findNear;
     if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:195,label:'✋ صحبت با '+talk.b.npc};
     if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
    return prevFind()}}
-window.__npcMotion1809={version:'v1834',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1835',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,

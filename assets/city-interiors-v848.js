@@ -324,7 +324,7 @@
       const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
       const de=dist(hero.x,hero.y,L.exit[0],1660);
-      if(dk<215&&dk<=dg)return{type:'keeper',tx:L.keeper[0], /* v1820 talk near only */
+      if(dk<215&&dk<=dg)return{type:'keeper',b:curB,x:L.keeper[0],y:L.keeper[1],tx:L.keeper[0], /* v1835 identity carried */ /* v1820 talk near only */
         ty:L.keeper[1]+92,label:'✋ صحبت با '+curB.npc};
       if(dg<200)return{type:'guest721',tx:g.x,ty:g.y+56,
         label:'✋ صحبت با '+guestOf721(curB).name};

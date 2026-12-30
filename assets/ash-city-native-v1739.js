@@ -242,7 +242,9 @@ function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hy
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
-solidAt=function(x0,y0){
+const _solidGrid1835=new Int8Array(1920*1440).fill(-1); /* v1835 FPS live v1834 27-49 worst7-8: city collision is static, path/footprint probes re-ran wall/building/cap polygon math thousands of times; photo-res grid memo, identical results */
+solidAt=function(x0,y0){if(scene==='city'){const _gx=Math.round(x0/K),_gy=Math.round(y0/K);if(_gx>=0&&_gx<1920&&_gy>=0&&_gy<1440){const _gi=_gy*1920+_gx,_gv=_solidGrid1835[_gi];if(_gv>=0)return _gv===1;const _r=_solidCity1835(x0,y0);_solidGrid1835[_gi]=_r?1:0;return _r}}return _solidCity1835(x0,y0)};
+const _solidCity1835=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
@@ -264,7 +266,7 @@ solidAt=function(x0,y0){
   if(bx1805*bx1805+by1805*by1805<1)return true}
  const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1472)/112)**2+((py-590)/40)**2<1||((px-1496)/112)**2+((py-832)/40)**2<1||(px>1360&&px<1585&&py>552&&py<628)||(px>1385&&px<1610&&py>794&&py<870); /* v1834 live v1833 click/manual bridge arch blocked: full visible deck+arch channel passable both bridges, water beside deck solid */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ const onBridge=(px>1355&&px<1590&&py>538&&py<580)||(px>1380&&px<1615&&py>806&&py<854); /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
@@ -306,9 +308,9 @@ solidAt=function(x0,y0){
   for(const seg1827 of LOWWALL1827)
    for(let i=0;i<seg1827.length-1;i++)
     if(segDist(px,py,seg1827[i],seg1827[i+1])<16)return true; /* v1828 live v1827: joystick onto short stone wall east cap beside turret (east terrace end + guard-east stones + south wall cap east of market were open, cap width >13); exact visible cap segments, stair/road gaps open */
- for(const tr1834 of TREES1834){const tx1834=(px-tr1834[0])/tr1834[2],ty1834=(py-tr1834[1])/(tr1834[2]*.55);if(tx1834*tx1834+ty1834*ty1834<1)return true} /* v1834 live v1833 hero on tree canopy/bush: visible trunk/canopy base solid, grass around open, hero behind tree occluded by depth bands */
+ for(const tr1835 of TREES1835){if(px<tr1835[0]-46||px>tr1835[0]+46||py<tr1835[1]-34||py>tr1835[1]+24)continue;const tx1835=(px-tr1835[0])/Math.min(38,tr1835[2]*.5),ty1835=(py-(tr1835[1]-10))/18;if(tx1835*tx1835+ty1835*ty1835<1)return true} /* v1835 live v1834 hero stood on tree canopy: v1834 ellipses sat on grass/roof/wall, not trees; real photo-measured trunk/canopy-base footprint solid, grass/roads around open, canopy occluder below covers hero behind */
  return false};
-const TREES1834=[[790,478,34],[1132,596,36],[565,728,38],[352,905,36],[1452,1252,34],[1285,1312,30],[525,1252,34],[1635,565,32],[760,455,30],[300,650,30],[1700,760,28],[1750,1050,30],[250,1080,32],[620,1180,30],[1050,330,28],[900,250,28]]; /* v1834 major visible tree/bush bases photo-measured */
+const TREES1835=[[95,645,55,540],[155,1090,105,905],[545,1310,70,1190],[1335,1300,60,1200],[1785,545,75,430],[1245,525,55,430],[1135,625,42,555],[565,735,55,650],[722,625,26,520],[765,480,45,420],[300,780,50,690],[210,950,60,860],[900,300,55,215],[1050,360,45,290],[1700,800,50,715],[1750,1080,55,990]]; /* v1835 [cx,baseY,canopyRx,canopyTopY] photo-measured real trees */
 const CANOPY1827=[[[1012,1108],[1096,1092],[1112,1148],[1030,1182],[1008,1150]],[[1082,1096],[1188,1088],[1212,1168],[1120,1198],[1088,1150]],[[1206,1104],[1328,1096],[1342,1162],[1240,1206],[1212,1158]],[[1010,1160],[1120,1160],[1120,1242],[1010,1242]],[[1200,1160],[1345,1160],[1345,1246],[1200,1246]]]; /* v1827 west/centre/east striped canopies + south crates either side of door corridor, photo-measured */
 const LOWWALL1827=[[[830,435],[920,470],[1000,525],[1050,600],[1075,680]],[[700,700],[760,748],[798,788]],[[862,798],[980,838],[1100,858],[1150,815]],[[1245,735],[1285,650],[1342,606]],[[1306,818],[1350,752],[1398,702]]]; /* v1828 east terrace end, guard-east stone cap; v1829 south cap segment removed (sat on open cobble, cap polygon below replaces it) */ /* v1827 short terrace walls, west/east stair gaps open */ /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
@@ -631,6 +633,22 @@ drawCity=function(cam){
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],
     c[0]*K,c[1]*K,(c[2]-c[0])*K,(c[3]-c[1])*K)}
   x.globalAlpha=1}
+ /* v1835 bridge front parapet + tree canopy depth: hero feet on the
+    deck band / behind a tree (feet north of trunk base, x inside
+    canopy) get the exact photo crop redrawn over feet/ring/body,
+    clipped to the entity box; in front (south of base) nothing
+    falls over the hero. Same plate pixels, no detail deleted. */
+ {const _hpx=hero.x/K,_hpy=hero.y/K;
+  const _deck1835=(_hpx>1355&&_hpx<1590&&_hpy>538&&_hpy<580)?[1355,576,1590,614]:(_hpx>1380&&_hpx<1615&&_hpy>806&&_hpy<854)?[1380,850,1615,894]:null;
+  if(_deck1835&&plate.complete&&plate.naturalWidth){
+   const _cx0=Math.max(_hpx-58,_deck1835[0]),_cx1=Math.min(_hpx+58,_deck1835[2]);
+   const _cy0=Math.max(_hpy-4,_deck1835[1]),_cy1=Math.min(_hpy+8,_deck1835[3]);
+   if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}
+  if(plate.complete&&plate.naturalWidth)for(const tr1835 of TREES1835){
+   if(_hpy>=tr1835[1]||Math.abs(_hpx-tr1835[0])>tr1835[2]+24)continue;
+   const _cx0=Math.max(_hpx-58,tr1835[0]-tr1835[2]),_cx1=Math.min(_hpx+58,tr1835[0]+tr1835[2]);
+   const _cy0=Math.max(_hpy-152,tr1835[3]),_cy1=Math.min(_hpy+6,tr1835[1]);
+   if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}}
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=spr1823(img('sprite-smoke.png'),64);

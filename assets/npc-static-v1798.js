@@ -163,7 +163,7 @@ if(typeof drawNpc==='function'){
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':
    q.state==='ready'?' ?':'';
-  if(_body1818&&(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?'))
+  if(_body1818) /* v1835 label glued to every drawn body, no distance disappearance */
    label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* v1818 no floating label without visible body */
  };
 }

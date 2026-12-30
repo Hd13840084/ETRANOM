@@ -50,7 +50,7 @@
   const ci=window.__cityInteriors862;
   if(ci&&ci.geo11&&ci.geo11.pvp){
     ci.geo11.pvp.keeper=[.20,.614];  /* Kai behind west counter */
-    ci.geo11.pvp.guest=[.68,.74];   /* guest by rank wall */
+    ci.geo11.pvp.guest=[.62,.80];   /* v1835 live v1834 Kian not seen inside: guest on open south-east floor in entry view, distinct from Kai counter, entrance lane clear */ /* guest by rank wall */
     ci.geo11.pvp.solids=SOLIDS1739;
   }
   if(window.__interiorProps1397)window.__interiorProps1397.pvp=[];
