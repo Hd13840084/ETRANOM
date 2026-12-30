@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='2026-12-30-etranom-v1812'; /* v1756 badge root: BUILD lagged at v1732 while index advanced, badge lied */
+const BUILD='2026-12-30-etranom-v1813'; /* v1756 badge root: BUILD lagged at v1732 while index advanced, badge lied */
 let _framePending1683=false;function scheduleFrame1683(){if(_framePending1683)return;_framePending1683=true;requestAnimationFrame(t1683=>{_framePending1683=false;frame(t1683)})} /* v1683 single rAF owner: frameInner scheduled the next frame and the frame fault catch scheduled another, so every fault doubled the loop (phone FPS 813, heavy, scene never painted); one pending frame only, fault catch is a no-op while one is pending */
 function badgeOlder1482(build,want){const b=String(build||'').match(/v(\d+)$/),w=String(want||'').match(/v(\d+)$/);return !!(b&&w&&+b[1]<+w[1])} /* v1492 live v1481: index meta lagged main (served index older, main.js already v1481) so stale __badgeOlder1203 kept ⟳ beside the equal actual version forever; ⟳ only when actual BUILD < requested version, equal/newer never marked */function badgeText1481(f,avg,worst,ms,hz,ver,gap){const _rawAvg1683=avg,_hz1683=+hz||0;if(_hz1683){f=Math.min(f,_hz1683);avg=Math.min(avg,_hz1683);worst=Math.min(worst,avg)} /* v1683 visible FPS/avg/worst never above the display ceiling; capacity stays separate headroom from measured work */const _work1564=Math.max(0,+ms||0),_avg1564=Math.max(1,+_rawAvg1683||f||1),_busy1564=Math.round(Math.max(_work1564,1000/_avg1564)*10)/10;return 'FPS '+f+' ~'+avg+' \u2193'+worst+'\n\u062a\u0648\u0627\u0646 '+Math.min(Math.round(_avg1564),Math.round(1000/_busy1564)) /* v1564 live v1562 capacity 999/833/769 while avg~10: busy ms is max(JS work, measured frame interval 1000/avg) and capacity never exceeds avg FPS; no fake headroom */+' \u2022 \u0633\u0642\u0641 '+(hz||'\u2014')+' \u2022 '+_busy1564.toFixed(1)+'ms \u2022 '+ver} /* v1562 badge consistency: frame-bound (avg below 92% of ceiling) busy ms = measured frame interval 1000/avg, so FPS/avg/ms/capacity always reconcile and capacity never jumps to 999 while FPS is 6; at ceiling busy = measured JS work ms (headroom). One ms field, no work+gap split to misread. */
 let _fpsRing1527=[];function fpsSample1527(now){_fpsRing1527.push(now);while(_fpsRing1527.length&&_fpsRing1527[0]<now-6000)_fpsRing1527.shift();if(_fpsRing1527.length>1800)_fpsRing1527.splice(0,_fpsRing1527.length-1200)}function fpsStats1527(now){const a=_fpsRing1527.filter(t=>t>now-5000);if(a.length<10)return null;let worstGap=0;for(let i=1;i<a.length;i++)worstGap=Math.max(worstGap,a[i]-a[i-1]);const span=Math.max(1,now-a[0]),avg=Math.round(a.length*1000/span);return{avg,worst:Math.min(avg,worstGap>0?Math.round(1000/worstGap):avg),n:a.length}} /* v1533 instant/avg/worst from one 5s rAF ring in main; no 10s window, no avg cap120, no p10 relabelled worst */try{const _reprobe1527=()=>{window.__dispTries1481=0;window.__dispNext1481=0}; /* v1705 keep last measured ceiling while re-probing (fullscreen/orientation): سقف — only before the first successful measure, new snap overwrites */addEventListener('fullscreenchange',_reprobe1527);addEventListener('orientationchange',_reprobe1527)}catch(_){} /* v1533 ceiling re-probed on fullscreen/orientation change */ /* v1520 badge second line Persian-first, no bidi scramble */function snapHz1481(iv){if(!iv||iv.length<60)return 0;const mn=Math.min.apply(null,iv);for(const hz of[165,144,120,90,60,30]){const t=1000/hz;if(mn<t*.88)continue;let n=0;for(const v of iv)if(Math.abs(v-t)<=t*.10)n++;if(n>=iv.length*.4)return hz}return 0}function medianMs1481(win,raw){if(raw>0){win.push(raw);if(win.length>8)win.shift()}if(!win.length)return 0;const s=[...win].sort((a,b)=>a-b);return s[s.length>>1]}function smoothMs1481(prev,raw){if(!(raw>0))return prev||0;if(!(prev>0))return raw;const c=Math.max(prev*.7,Math.min(prev*1.4,raw));return prev*.88+c*.12} /* v1479 exact badge always visible two lines: visible FPS avg worst / frame-work ms, capacity headroom, display ceiling, version; fields never omitted, ceiling shows dash only until measured *//* v1406 boot1406 external cacheable main: live v1405 watchdog released at exactly 12s because entry waited on the 478KB inline main inside the 674KB no-store document; main is now assets/main-v1407.js?v=1407 (immutable + SW cache-first), critical auth stays inline before it and never waits for main/modules to accept a grant */
@@ -1145,8 +1145,9 @@ hero.sway=Math.sin(hero.phase*Math.PI*2)*(hero.running?2.6:1.7);
    enters. Buttons remain. */
 if(!entranceAnim&&!panelOpen&&!battle){
  const _man1509=joyVec.y||keys.ArrowUp||keys.ArrowDown||keys.KeyW||keys.KeyS; /* click routes passing a doorway must not hijack into it: click entry only when the click itself is in the doorway */
- if(scene==='in'&&curB&&(dy>.25||hero.vy>60)&&hero.y>=1600&&Math.abs(hero.x-(indoorSize().exitX||704))<66 /* v1519 live guardhouse south-carpet invisible wall: trigger at 1665 unreachable when footprint probe outside 70px lane hit py>1640 solid first; lane entry 1600 exits */&&(_man1509||(moveTarget&&moveTarget.y>=1600))){entranceAnim={b:curB,mode:'exit',t:0,fromX:hero.x,fromY:hero.y};moveTarget=null}
- /* v1809 no auto-entry: building entry only by interact button/click */}
+ /* v1813 live v1812: walking south auto-exited to the fountain;
+    exit only by the interact button, exit front of same door.
+    v1809 no auto-entry either: entry only by interact button/click */}
  hero.blocked1389=moved<sp*.12&&want; /* v1389 treadmill1389 live v1386 cycle ran in place when blocked: visual moving follows actual displacement */
 if(moved<sp*.12){hero.vx*=.35;hero.vy*=.35;hero.stuckT=(hero.stuckT||0)+dt;if(moveTarget&&!holdTarget&&hero.stuckT>.3&&!moveTarget._p1508){const f=moveTarget.final||moveTarget, /* v1508 A* watchdog owns repath; old sidestep replaced the routed target mid-route and looped */dx=f.x-hero.x,dy=f.y-hero.y,d=Math.hypot(dx,dy)||1;for(const s of[1,-1]){const wx=hero.x-dy/d*190*s,wy=hero.y+dx/d*190*s; /* v900 routing sidestep clears fence */if(!solidFoot1396(wx,wy)){moveTarget={x:wx,y:wy,final:f};break}}hero.stuckT=0} /* v890 routing sidesteps instead of cancelling */}else hero.stuckT=0 }
 function findNear(){if(entranceAnim)return null;let best=null,bd=1e9;const consider=(o,d)=>{if(d<bd){bd=d;best=o}};
@@ -1198,7 +1199,21 @@ if(dest){const st=SETTLEMENTS[dest];travelTo(dest,st.spawn[0],st.spawn[1],dest==
 else{showGateChoice()}}}
 $('act').addEventListener('click',()=>interact()); /* v1100 live v1099: button captured ORIGINAL interact, so outside quarter/keeper/hall/workshop/builder types fell through with no panel while keyboard E (name lookup) worked; dispatch to the current wrapped handler */
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-function clearExitSpot(b){const ex=entranceX(b),ey=entranceY(b);let best=null,bs=1e18;for(let r=0;r<=240;r+=12)for(let a=0;a<16;a++){const px=ex+Math.cos(a/16*6.283)*r,py=ey+78+Math.sin(a/16*6.283)*r*.55;if(py<ey+34||solidAt(px,py))continue;const sc=Math.abs(px-ex)*2+Math.abs(py-(ey+78));if(sc<bs){bs=sc;best={x:px,y:py}}}return best||{x:ex,y:ey+78}} /* v1809 exit front of same door, never fountain */
+function clearExitSpot(b){/* v1813 FPS: cached per building, front-door
+   point probed first (was 336 solidAt probes on the exit frame,
+   the FPS2 exit spike); same front-of-door landing, never fountain */
+  if(b._exitSpot1813)return b._exitSpot1813;
+  const ex=entranceX(b),ey=entranceY(b);
+  for(const [px,py] of [[ex,ey+78],[ex-48,ey+84],[ex+48,ey+84],
+      [ex-96,ey+92],[ex+96,ey+92],[ex,ey+128],[ex-64,ey+140],[ex+64,ey+140]])
+    if(!solidAt(px,py))return b._exitSpot1813={x:px,y:py};
+  let best=null,bs=1e18;
+  for(let r=0;r<=240;r+=24)for(let a=0;a<16;a++){
+    const px=ex+Math.cos(a/16*6.283)*r,py=ey+78+Math.sin(a/16*6.283)*r*.55;
+    if(py<ey+34||solidAt(px,py))continue;
+    const sc=Math.abs(px-ex)*2+Math.abs(py-(ey+78));
+    if(sc<bs){bs=sc;best={x:px,y:py}}}
+  return b._exitSpot1813=best||{x:ex,y:ey+78}}
 function updateEntrance(dt){
 if(!entranceAnim)return;const a=entranceAnim,b=a.b;a.t+=dt;hero.vx=0;hero.vy=0;
 if(a.mode==='enter'){const q=ease((a.t-.02)/.30);
