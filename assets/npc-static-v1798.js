@@ -87,7 +87,7 @@ function drawWhole(c,d,px,py,H,dir){
  c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
  c.translate(px,py);
  c.scale(dir<0?-1:1,1);
- c.drawImage(im,-W/2,-H,W,H);
+ c.drawImage(im,-W/2,-H,W,H);c.drawImage(im,-W/2,-H,W,H); /* v1809 opaque uniform body, Sara/Kian never semi-transparent */
  c.restore();
  return true;
 }

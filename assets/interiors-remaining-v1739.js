@@ -200,12 +200,10 @@
     const bid=curB.id,cfg=CFG1739[bid];
     living1739(cfg);
     if(curB.settlement&&si){
-      const kp=si.keeperPos(curB);cover1739(bid,cfg,kp.x,kp.y);
-      const gp=si.guestPos(curB);cover1739(bid,cfg,gp.x,gp.y);
+      /* v1809 keeper/guest visible body, no counter/table label-only */
     }else if(ci){
       const L2=ci.layout(curB);
-      if(L2)cover1739(bid,cfg,L2.keeper[0],L2.keeper[1]);
-      const g=ci.guestPos(curB);cover1739(bid,cfg,g.x,g.y);
+      /* v1809 keeper/guest visible body */
     }
     const behind=cfg.obj.some(o=>hero.y<o[5]-4&&hero.y>o[2]-40&&
       hero.x>o[1]-46&&hero.x<o[1]+o[3]+46);

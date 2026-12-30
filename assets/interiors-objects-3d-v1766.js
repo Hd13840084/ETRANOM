@@ -70,7 +70,7 @@
     prevDraw1766();
     if(scene!=='in'||!curB||!DATA1766[curB.id])return;
     const bid=curB.id;
-    for(const p of keeperGuest1766())if(p)cover1766(bid,p.x,p.y);
+    /* v1809 keeper/guest body never hidden behind counter/table leaving label only; hero depth cover below kept */
     const d=DATA1766[bid];
     const behind=d.layers.some(l=>hero.y<l[5]-2&&hero.x>=l[1]&&hero.x<=l[1]+l[3]);
     if(behind){

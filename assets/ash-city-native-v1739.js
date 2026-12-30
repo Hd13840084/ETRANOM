@@ -352,7 +352,7 @@ if(_findNear1732)findNear=function(){const n=_findNear1732();
  if(scene!=='city'||!n){_nearSticky1732=n;return n}
  if(_nearSticky1732&&_nearKey1732(_nearSticky1732)!==_nearKey1732(n)){
   const dOld=_nearDist1732(_nearSticky1732),dNew=_nearDist1732(n);
-  if(dOld<250&&dNew>dOld-70)return _nearSticky1732}
+  if(dOld<190&&dNew>dOld-30)return _nearSticky1732 /* v1809 no far/hidden sticky talk/go, gate identity nearest */}
  _nearSticky1732=n;return n};
 const prevInteract=interact;
 interact=function(){const n=(typeof findNear==='function')?findNear():near;
@@ -615,11 +615,11 @@ drawCity=function(cam){
 };
 /* big map = the exact photo city itself, alive, FULLSCREEN */
 try{const _st=document.createElement('style');_st.textContent=
- 'body #mini.miniBig1583{width:100vw!important;height:100dvh!important;max-width:none!important;'+
- 'inset:0!important;right:0!important;top:0!important;border-radius:0!important;'+
- 'aspect-ratio:auto!important;padding:0!important;border:none!important;background:#0b1220!important}'+
- 'body #mini.miniBig1583 canvas{width:100vw!important;height:100dvh!important;'+
- 'border-radius:0!important;object-fit:cover}';
+ 'body #mini.miniBig1583{width:min(96vw,760px)!important;height:auto!important;max-width:760px!important;'+
+ 'inset:auto!important;right:2vw!important;top:2dvh!important;border-radius:18px!important;'+
+ 'aspect-ratio:300/232!important;padding:0!important;background:#16241c!important;box-shadow:0 12px 44px #000c}'+
+ 'body #mini.miniBig1583 canvas{width:100%!important;height:100%!important;'+
+ 'border-radius:14px!important;object-fit:contain}'; /* v1809 map no dark fullscreen overlay, labels never cover-cropped */
  document.head.appendChild(_st)}catch(e){}
 const _prevDrawMini=drawMini;let _miniBg=null,_miniAt=0;
 drawMini=function(){
@@ -629,7 +629,7 @@ drawMini=function(){
  const _tw=_big?1200:300,_th=_big?928:232;
  if(el.width!==_tw){el.width=_tw;el.height=_th;_miniAt=0}
  const now=Date.now();
- if(now-_miniAt<(_big?120:500)&&_miniBg)return;_miniAt=now; /* v1732 small minimap label redraw 500ms, not 120ms */
+ if(now-_miniAt<(_big?250:1000)&&_miniBg)return; /* v1809 FPS minimap throttle, detail kept */_miniAt=now; /* v1732 small minimap label redraw 500ms, not 120ms */
  const m=el.getContext('2d');
  const _dn=nightAmt(hour1703())>.5?'night':'day';if(_dn==='night')loadNight();const plate=img('photo-city-'+_dn+'.webp');
  const MX=px=>8+px/1920*284,MY=py=>34+py/1440*190;
@@ -641,9 +641,7 @@ drawMini=function(){
   if(plate.complete&&plate.naturalWidth)g.drawImage(plate,8,34,284,190);
   g.strokeStyle='rgba(255,233,168,.8)';g.lineWidth=2;g.strokeRect(8,34,284,190);
   g.font='900 10px Vazirmatn,Tahoma'; /* v1808 big-map labels not huge/overlapping; v1807 map labels readable not huge opaque overlapping */ /* v1730 small minimap labels unreadable on phone: 11px in 300px map shown ~86px = 3px */g.textAlign='center';g.direction='rtl';
-  const lab=(px,py,t,col)=>{const w=g.measureText(t).width+10;
-   g.fillStyle='rgba(13,10,24,.38)';g.fillRect(MX(px)-w/2,MY(py)-7,w,14);
-   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+4)};
+  const _labR1809=[];const lab=(px,py,t,col)=>{const w=g.measureText(t).width+10;let lx=Math.max(w/2+3,Math.min(297-w/2,MX(px))),ly=Math.max(42,Math.min(220,MY(py)));for(let k=0;k<8&&_labR1809.some(r=>Math.abs(r[0]-lx)<(r[2]+w)/2&&Math.abs(r[1]-ly)<15);k++)ly+=15;ly=Math.min(220,ly);_labR1809.push([lx,ly,w]);g.fillStyle='rgba(13,10,24,.62)';g.fillRect(lx-w/2,ly-7,w,14);g.fillStyle=col||'#ffe9a8';g.fillText(t,lx,ly+4)}; /* v1809 map labels clamped, no overlap/cut */
   for(const gid in GATEP){const gp=GATEP[gid];
    g.fillStyle='#ffd75e';g.beginPath();g.arc(MX(gp[0]),MY(gp[1]),4,0,7);g.fill()}
   lab(140,220,'شمال');lab(1328,1330,'جنوب');lab(428,1200,'غرب');lab(1688,220,'شرق');

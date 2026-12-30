@@ -152,13 +152,13 @@
     if(vb.y1>1760){const sh=Math.min(560,vb.y1-1760);
       /* v1689: mirroring the bottom plate doubled the exit door into a
          giant 8-shape; stretch the last floor rows instead */
-      x.drawImage(im,ix0*kx,(1760-26)*ky,(ix1-ix0)*kx,26*ky,
+      x.drawImage(im,ix0*kx,(1760-118)*ky,(ix1-ix0)*kx,26*ky, /* v1809 south floor from floor rows, wall texture never mirrored/stretched onto floor */
         ix0,1760,ix1-ix0,sh)}
     if(vb.y0<0){const sh=Math.min(560,-vb.y0);
       /* v1737 live battle hall: mirrored top doubled the north wall
          into a horizontal seam/orange strip above the arena; stretch
          the first floor rows instead, like the bottom edge */
-      x.drawImage(im,ix0*kx,0,(ix1-ix0)*kx,26*ky,ix0,-sh,ix1-ix0,sh)}
+      x.drawImage(im,ix0*kx,92*ky,(ix1-ix0)*kx,26*ky,ix0,-sh,ix1-ix0,sh)}
     if(vb.x0<0){const sw=Math.min(560,-vb.x0);
       x.save();x.translate(0,0);x.scale(-1,1);
       x.drawImage(im,0,iy0*ky,sw*kx,(iy1-iy0)*ky,0,iy0,sw,iy1-iy0); /* v1515 left mirror dest -sw flipped onto plate 0..sw = repeated seam strip; dest 0 flips to -sw..0 */

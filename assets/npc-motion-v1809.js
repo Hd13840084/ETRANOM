@@ -1,4 +1,4 @@
-/* v1808 live faults fix: uniform scale108/116 labels, ground-only routes (Liora off stable roof, Sena off clinic dome, Ella clear of Aria), view-culled video decode FPS, nearest talk/entry both accessible. v1807: door-front visible routes all six, correct scale, no video pause thrash FPS, door priority, inside talk radius. v1806 Amon Mira Ella Liora exact 4 motion clips like Bram/Sena,
+/* v1809 live faults fix: uniform scale108/116 labels, ground-only routes (Liora off stable roof, Sena off clinic dome, Ella clear of Aria), view-culled video decode FPS, nearest talk/entry both accessible. v1807: door-front visible routes all six, correct scale, no video pause thrash FPS, door priority, inside talk radius. v1806 Amon Mira Ella Liora exact 4 motion clips like Bram/Sena,
    plus continuous-cycle fix for all six applied NPCs.
    v1805 live root: hero-near hold froze Sena outside >60s and
    inside >45s depending on hero position; label sat far above
@@ -128,15 +128,15 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1808=dist(n.x,n.y,hero.x,hero.y)>980;
-  if(_far1808){const _r1808=VIDS[def.npc+':'+state];if(_r1808&&!_r1808.v.paused)_r1808.v.pause()}
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>760;
+  if(_far1809){const _r1809=VIDS[def.npc+':'+state];if(_r1809&&!_r1809.v.paused)_r1809.v.pause()}
   else if(!drawClip(def.npc,state,n.x,n.y,108,n.dir))
    staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
    label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown */
-  if(state==='talk'&&!_far1808)talkBubble(n.x,n.y-154)}}
+  if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
 function syncKeeper(def,st){try{
   try{const z=indoorSize();if(z&&z.keeper){z.keeper[0]=st.x;z.keeper[1]=st.y}}catch(e){}
@@ -167,15 +167,15 @@ if(typeof findNear==='function'){const prevFind=findNear;
  findNear=function(){try{
    if(scene==='in'&&typeof curB!=='undefined'&&curB&&DEFS[curB.id]){
     const st=insideState(DEFS[curB.id]);
-    if(dist(hero.x,hero.y,st.x,st.y)<380)
+    if(dist(hero.x,hero.y,st.x,st.y)<300)
      return{type:'keeper',tx:st.x,ty:st.y+64,label:'✋ صحبت با '+curB.npc}}
   }catch(e){}
    try{if(scene==='city'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey-90&&d<bd){bd=d;best=b}}
     let talk=null,td=1e9;for(const b of placeBuildings()){const def=DEFS[b.id];if(!def)continue;const st=outsideAt(def,nowS()),d=dist(hero.x,hero.y,st.x,st.y);if(d<td){td=d;talk={b,st}}}
-    if(talk&&td<250&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,label:'✋ صحبت با '+talk.b.npc};
-    if(best&&bd<260)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
+    if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,label:'✋ صحبت با '+talk.b.npc};
+    if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
    return prevFind()}}
-window.__npcMotion1808={version:'v1808',clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1809',clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,
