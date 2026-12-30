@@ -1,9 +1,9 @@
 import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1832.json','utf8'));
-ok(idx.includes('v1832')&&main.includes("BUILD='2026-12-30-etranom-v1832'")&&sw.includes('v1832'),'version stamps');
-ok(man.version==='v1832'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1833.json','utf8'));
+ok(idx.includes('v1833')&&main.includes("BUILD='2026-12-31-etranom-v1833'")&&sw.includes('v1833'),'version stamps');
+ok(man.version==='v1833'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 ok(src.includes('650, 1960')&&src.includes('2750, 780')&&src.includes('1650, 1660'),'ground routes liora sena ella');
 ok(src.includes('drawClip(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
@@ -21,5 +21,5 @@ ok(ash.includes('object-fit:contain')&&ash.includes('labels clamped'),'map overl
 ok(api.defs.pvp&&api.defs.pvp.npc==='kai'&&api.clips.kai,'kai def+clips');
 for(const st of ['idle','walk','talk','work']){const c=api.clips.kai[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'kai clip '+st)}
 ok(fs.statSync(api.clips.kai.idle.src).size===148016&&fs.statSync(api.clips.kai.walk.src).size===147305&&fs.statSync(api.clips.kai.talk.src).size===131715&&fs.statSync(api.clips.kai.work.src).size===146578,'kai exact clip sizes total 573614');
-ok(src.includes('[1260, 610], [1510, 610]')&&src.includes('[282, 1081]')&&src.includes('[704, 560]')&&src.includes('_front1831'),'kai ground route counter arena talk-across');
+ok(src.includes('[1260, 720], [1510, 720]')&&src.includes('[470, 1210]')&&src.includes('[704, 560]')&&src.includes('_front1831'),'kai ground route counter arena talk-across');
 console.log(total-fail+'/'+total);process.exit(fail?1:0);

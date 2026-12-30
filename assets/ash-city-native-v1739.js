@@ -207,8 +207,8 @@ window.__cityBody993=function(){return null};
 const _solidFootOrig=window.__solidFoot1396;
 window.__solidFoot1396=function(px,py){
  if(scene!=='city')return _solidFootOrig(px,py);
- return solidAt(px,py)||solidAt(px-6,py)||solidAt(px+6,py)|| /* v1731 narrower feet: every photo place passable */
-  solidAt(px,py-3)||solidAt(px,py+3)};
+ return solidAt(px,py)||solidAt(px-14,py)||solidAt(px+14,py)|| /* v1833 feet width probes: feet never overlap barrels/crates/fence/roof edge; gate/door/bridge channels wider */
+  solidAt(px,py-8)||solidAt(px,py+8)};
 /* v1708 city depen: nearest exit, small alignment bonus only, so a
    thin visible body (wall band/river) can never be jumped by the
    exit search; non-city scenes keep main __depen1393 exactly */
@@ -236,9 +236,9 @@ function segDist(px,py,a,b){const vx=b[0]-a[0],vy=b[1]-a[1];
  return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))}
 const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240,110],[1500,120],[1720,180],[1820,300],[1860,500],[1840,750],[1800,1000],[1720,1180],[1680,1240],[1625,1285],[1450,1330],[1100,1330],[800,1340],[560,1280],[428,1120],[300,1020],[180,850],[90,650],[70,450],[140,288]];
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
- if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
+ if(px<Math.min(a[0],b[0])-72||px>Math.max(a[0],b[0])+72||py<Math.min(a[1],b[1])-72||py>Math.max(a[1],b[1])+72)continue; /* v1833 turret/arch endpoint within band60 was bbox-rejected at 30, manual onto turret */
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<27)return true}return false} /* v1832 gate corridor = visible opening only, cap beside gate solid */ /* v1805 gate corridor = visible opening only, wall beside gate solid */
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<22)return true /* v1833 gate arch stones beside opening solid, passage centre open */}return false} /* v1832 gate corridor = visible opening only, cap beside gate solid */ /* v1805 gate corridor = visible opening only, wall beside gate solid */
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -256,15 +256,15 @@ solidAt=function(x0,y0){
      outside the bbox stay open, no invisible wall. */
   if(o&&py>o[2]+4&&py<d.base+3){ /* v1832 live v1831 hero on market/stable/smithy roofs: solid band started base-h+36, roof top rows of the visible SAM bbox were open; full visible bbox solid, roads outside bbox open */
    if(py>d.base-54&&Math.abs(px-d.door[0])<36)continue;
-   const inset1805=Math.min(64,6+Math.max(0,(d.base-py))/97*30); /* v1832 roof taper capped, centre roof solid */
+   const inset1805=Math.min(18,4+Math.max(0,(d.base-py))/97*8); /* v1833 live v1832 manual onto battle-hall roof/turret/stable fence edges: taper64 left visible roof edges open; full visible bbox solid, roads outside bbox open */
    if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}
  /* v1805 visible bench bases only (photo-measured centres) */
  const BENCH1805=[[365,518],[445,455],[600,458],[665,506],[480,410],[588,347],[841,275],[1162,441],[1670,620],[1371,1066],[1129,1310],[1727,1291],[481,977],[709,495],[317,394]];
  for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/25,by1805=(py-b1805[1])/11;
   if(bx1805*bx1805+by1805*by1805<1)return true}
- const fx=(px-520)/74,fy=(py-552)/44; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+ const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1472)/84)**2+((py-590)/19)**2<1||((px-1496)/84)**2+((py-832)/19)**2<1; /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ const onBridge=((px-1472)/96)**2+((py-590)/30)**2<1||((px-1496)/96)**2+((py-832)/30)**2<1; /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
@@ -292,7 +292,7 @@ solidAt=function(x0,y0){
    if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))_in1829=!_in1829}
   if(_in1829)return true;
   for(let i=0;i<BARREL1829.length;i++)
-   if(segDist(px,py,BARREL1829[i],BARREL1829[(i+1)%BARREL1829.length])<12)return true} /* v1832 barrel/fire edge margin, feet never on barrel rim */
+   if(segDist(px,py,BARREL1829[i],BARREL1829[(i+1)%BARREL1829.length])<16)return true} /* v1833 feet never overlap barrel/crate rim */ /* v1832 barrel/fire edge margin, feet never on barrel rim */
  if((px>470&&px<1590&&py>1130&&py<1370)||(px>1480&&px<1750&&py>1070&&py<1260)||(px>1570&&px<1830&&py>330&&py<1170)){ /* v1830 SE bbox: arch-top/turret cap x1590-1710 y1100-1226 fell between the south and east bboxes, never tested */
   for(const poly1829 of CAP1829){let _in1829=false;
    for(let i=0,j=poly1829.length-1;i<poly1829.length;j=i++){
@@ -365,7 +365,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     hero.x=ox;hero.y=oy;hero.vx*=.18;hero.vy*=.18}}
   if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
-if(scene==='city'&&solidAt(hero.x,hero.y)){hero.x=X(700);hero.y=X(700)}
+if(scene==='city'&&solidAt(hero.x,hero.y)){let _bf1833=null;for(let r=16;r<=320&&!_bf1833;r+=16)for(let a=0;a<16;a++){const qx=hero.x+Math.cos(a*Math.PI/8)*r,qy=hero.y+Math.sin(a*Math.PI/8)*r;if(!solidAt(qx,qy)){_bf1833=[qx,qy];break}}if(_bf1833){hero.x=_bf1833[0];hero.y=_bf1833[1]}else{hero.x=X(700);hero.y=X(700)}} /* v1833 reload on bridge/edge nudges to nearest free deck, never fountain teleport */
 const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
 function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
 window.__gameHour1681=hour1703;
