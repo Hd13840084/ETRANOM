@@ -53,7 +53,7 @@ function drawClip(npc,state,px,py,bodyH,dir){
  const rec=videoFor(npc,state),c=CLIPS[npc][state],key=npc+':'+state;
  activeKey=key; /* v1807 FPS root: pauseOthers per NPC made six videos pause/play thrash every frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
- if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
+ if(rec.v.paused&&performance.now()>(window.__transFreeze1827||0)){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1828 clip decode resume never on transition/freeze frames, static body meanwhile */
  const _cs1820=Math.min(1,bodyH/c.body*1.25); /* v1821 FPS live v1820 inside10-11 outside5-16: frame cache 1.25x display height, still above display size, no visible detail cut */
  if(!rec.fc||rec.cs!==_cs1820){rec.cs=_cs1820;rec.fc=document.createElement('canvas');
   rec.fc.width=Math.max(2,Math.round(c.w*_cs1820));
