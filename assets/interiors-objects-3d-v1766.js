@@ -85,13 +85,26 @@
      north crystal clusters had no layer at all. Plate-measured exact
      visible silhouettes now; misplaced layer polys removed. */
   const OBJECT1814={"smith":[[[855,665],[930,605],[1075,605],[1145,675],[1130,800],[1050,835],[1015,775],[955,815],[935,865],[845,850],[860,760],[845,705]],[[1290,700],[1310,600],[1350,555],[1395,580],[1408,650],[1408,725],[1340,730]],[[835,520],[850,430],[900,380],[950,410],[965,500],[930,545],[860,545]],[[425,565],[440,480],[485,455],[520,500],[515,570],[460,585]],[[770,1485],[785,1400],[825,1368],[865,1400],[880,1485]],[[1260,1479],[1280,1360],[1330,1294],[1385,1340],[1407,1479]]]};
-  function object1814Solid(bid,px,py){
-    for(const poly of (OBJECT1814[bid]||[])){
+  /* v1815 live v1814: hero crossed the weapon rack (sword/spear rack
+     and armour stands had foot bands only, body above walkable and
+     reachable around the ends). Exact visible silhouettes from the
+     smith plate layers; work/talk/exit lanes stay open. */
+  const OBJECT1815={"smith":[[[1008,330],[1040,292],[1150,292],[1188,340],[1188,600],[1140,610],[1020,600],[1004,520]],[[1150,350],[1185,318],[1300,318],[1322,380],[1322,655],[1270,665],[1160,650],[1146,520]],[[1248,770],[1280,752],[1345,760],[1372,820],[1368,985],[1300,992],[1252,970],[1244,860]],[[1148,965],[1180,948],[1240,955],[1258,1010],[1252,1185],[1190,1192],[1150,1170],[1142,1060]]]};
+  const _objectBbox1814={};
+  function objectPolys1814(bid){
+    if(_objectBbox1814[bid])return _objectBbox1814[bid];
+    const out=[];
+    for(const poly of [...(OBJECT1814[bid]||[]),...(OBJECT1815[bid]||[])]){
       let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
       for(const q of poly){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);
         x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
-      if(px>=x0&&px<=x1&&py>=y0&&py<=y1&&inPoly1766(px,py,poly))
-        return true}
+      out.push([x0,y0,x1,y1,poly])}
+    return _objectBbox1814[bid]=out;
+  }
+  function object1814Solid(bid,px,py){ /* v1815 FPS: bbox precomputed once, was recomputed per probe */
+    for(const b of objectPolys1814(bid))
+      if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=b[3]&&inPoly1766(px,py,b[4]))
+        return true;
     return false}
   const _objectBbox1813={};
   function objectPolys1813(bid){

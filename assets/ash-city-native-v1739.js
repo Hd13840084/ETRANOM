@@ -197,8 +197,8 @@ for(const c of CATS)if(c.scene==='city'){c.home=[X(700),X(680)];
  c.tx=c.x;c.ty=c.y}
 window.__worldProps1393=[];
 const prevEntranceX=entranceX,prevEntranceY=window.entranceY;
-entranceX=function(b){return b&&b.door1694?b.door1694[0]:prevEntranceX(b)};
-window.entranceY=function(b){return b&&b.door1694?b.door1694[1]+14:
+entranceX=function(b){const _lb1815=b&&!b.door1694?B.find(v=>v.id===b.id):null;const _d1815=(b&&b.door1694)||(_lb1815&&_lb1815.door1694);return _d1815?_d1815[0]:prevEntranceX(b)}; /* v1815 restored-interior building copy has no door1694: resolve live door by id, first exit lands front of same door never fountain */
+window.entranceY=function(b){const _lb1815=b&&!b.door1694?B.find(v=>v.id===b.id):null;const _d1815=(b&&b.door1694)||(_lb1815&&_lb1815.door1694);return _d1815?_d1815[1]+14:
  (prevEntranceY?prevEntranceY(b):b.y+34)};
 window.__cityBody993=function(){return null};
 /* v1702 hero wedging root: main footprint probes +-24px sealed
