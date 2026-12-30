@@ -1,0 +1,177 @@
+/* v1806 Amon Mira Ella Liora exact 4 motion clips like Bram/Sena,
+   plus continuous-cycle fix for all six applied NPCs.
+   v1805 live root: hero-near hold froze Sena outside >60s and
+   inside >45s depending on hero position; label sat far above
+   head; double-draw + contrast filter left semi-transparent
+   black edge artifacts. Fix: cycle is a pure function of wall
+   clock, never held/frozen by hero proximity (hero-near only
+   turns idle/talk to face hero, walk avoids hero), label glued
+   just above crown, colour baked once in 15fps frame cache by
+   double-draw inside cache, single clean display draw.
+   Clips transparent VP9 alpha WebM lazy/cache, not preload,
+   static fallback. Watermarks were on green only and removed
+   with chromakey; none on bodies. */
+(function(){
+'use strict';
+const CLIPS={"amon": {"idle": {"src": "assets/amon-motion-v1806/amon-idle.webm", "w": 188, "h": 320, "cx": 94.0, "foot": 313, "body": 307}, "walk": {"src": "assets/amon-motion-v1806/amon-walk.webm", "w": 236, "h": 320, "cx": 118.0, "foot": 314, "body": 308}, "talk": {"src": "assets/amon-motion-v1806/amon-talk.webm", "w": 232, "h": 320, "cx": 116.0, "foot": 312, "body": 303}, "work": {"src": "assets/amon-motion-v1806/amon-work-inside.webm", "w": 234, "h": 320, "cx": 117.0, "foot": 312, "body": 303}}, "mira": {"idle": {"src": "assets/mira-motion-v1806/mira-idle.webm", "w": 200, "h": 320, "cx": 100.0, "foot": 311, "body": 303}, "walk": {"src": "assets/mira-motion-v1806/mira-walk.webm", "w": 216, "h": 320, "cx": 108.0, "foot": 312, "body": 303}, "talk": {"src": "assets/mira-motion-v1806/mira-talk.webm", "w": 210, "h": 320, "cx": 105.0, "foot": 312, "body": 303}, "work": {"src": "assets/mira-motion-v1806/mira-work-inside.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 312, "body": 303}}, "ella": {"idle": {"src": "assets/ella-motion-v1806/ella-idle.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 314, "body": 308}, "walk": {"src": "assets/ella-motion-v1806/ella-walk.webm", "w": 180, "h": 320, "cx": 90.0, "foot": 312, "body": 305}, "talk": {"src": "assets/ella-motion-v1806/ella-talk.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}, "work": {"src": "assets/ella-motion-v1806/ella-work-inside.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}}, "liora": {"idle": {"src": "assets/liora-motion-v1806/liora-idle.webm", "w": 178, "h": 320, "cx": 89.0, "foot": 309, "body": 297}, "walk": {"src": "assets/liora-motion-v1806/liora-walk.webm", "w": 206, "h": 320, "cx": 103.0, "foot": 314, "body": 308}, "talk": {"src": "assets/liora-motion-v1806/liora-talk.webm", "w": 192, "h": 320, "cx": 96.0, "foot": 310, "body": 300}, "work": {"src": "assets/liora-motion-v1806/liora-work-inside.webm", "w": 252, "h": 320, "cx": 126.0, "foot": 308, "body": 297}}, "bram": {"idle": {"src": "assets/bram-motion-v1801/bram-idle.webm", "w": 236, "h": 320, "cx": 108.5, "foot": 317, "body": 312}, "walk": {"src": "assets/bram-motion-v1801/bram-walk.webm", "w": 234, "h": 320, "cx": 109.5, "foot": 318, "body": 309}, "talk": {"src": "assets/bram-motion-v1801/bram-talk.webm", "w": 252, "h": 320, "cx": 113.5, "foot": 317, "body": 314}, "work": {"src": "assets/bram-motion-v1801/bram-work-inside.webm", "w": 242, "h": 320, "cx": 103.5, "foot": 269, "body": 195}}, "sena": {"idle": {"src": "assets/sena-motion-v1803/sena-idle.webm", "w": 176, "h": 320, "cx": 83, "foot": 319, "body": 290}, "walk": {"src": "assets/sena-motion-v1803/sena-walk.webm", "w": 176, "h": 320, "cx": 80.5, "foot": 319, "body": 302}, "talk": {"src": "assets/sena-motion-v1803/sena-talk.webm", "w": 176, "h": 320, "cx": 83.5, "foot": 319, "body": 290}, "work": {"src": "assets/sena-motion-v1803/sena-work-inside.webm", "w": 238, "h": 320, "cx": 116, "foot": 309, "body": 287}}};
+const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2250, 760], [2550, 760]], "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1250, 1900], [1550, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1750, 1420], [2050, 1420]], "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[900, 1680], [1200, 1680]], "counter": [1080, 420], "work": [820, 680], "path": [[1080, 420], [1080, 680], [820, 680]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[660, 1472], [960, 1472]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2750, 640], [3050, 640]], "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}};
+const CACHE='etranom-npc-motion-v1806';
+let supported=null;
+function vp9Ok(){if(supported!==null)return supported;
+ try{const v=document.createElement('video');
+  supported=!!(v.canPlayType&&v.canPlayType('video/webm; codecs="vp9"'))}
+ catch(e){supported=false}return supported}
+const VIDS={};
+function videoFor(npc,state){const key=npc+':'+state;let rec=VIDS[key];
+ if(rec)return rec;const c=CLIPS[npc][state];
+ const v=document.createElement('video');
+ v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
+ v.setAttribute('muted','');v.setAttribute('playsinline','');
+ rec=VIDS[key]={v,ready:false,failed:false};
+ v.addEventListener('canplay',()=>{rec.ready=true});
+ v.addEventListener('error',()=>{rec.failed=true;rec.ready=false});
+ (async()=>{try{let res=null;
+  if(window.caches){const cache=await caches.open(CACHE);
+   res=await cache.match(c.src);
+   if(!res){res=await fetch(c.src);
+    if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
+  else res=await fetch(c.src);
+  if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
+  const blob=await res.blob();
+  if(!blob||blob.size<1000)throw new Error('clip empty');
+  v.src=URL.createObjectURL(blob)}catch(e){rec.failed=true}})();
+ return rec}
+let activeKey=null;
+function pauseOthers(key){for(const k of Object.keys(VIDS))
+ if(k!==key&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause()}
+function drawClip(npc,state,px,py,bodyH,dir){
+ if(!vp9Ok())return false;
+ const rec=videoFor(npc,state),c=CLIPS[npc][state],key=npc+':'+state;
+ if(activeKey!==key){pauseOthers(key);activeKey=key}
+ if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
+ if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
+ if(!rec.fc){rec.fc=document.createElement('canvas');
+  rec.fc.width=c.w;rec.fc.height=c.h;rec.ft=-1}
+ if(Math.abs(rec.v.currentTime-rec.ft)>0.03){
+  rec.ft=rec.v.currentTime;const g=rec.fc.getContext('2d');
+  g.clearRect(0,0,c.w,c.h);g.globalAlpha=1;
+  g.globalCompositeOperation='source-over';
+  /* opaque clean edges: alpha lifted inside cache only,
+     no contrast filter, single display draw = no black fringe */
+  g.drawImage(rec.v,0,0,c.w,c.h);
+  g.drawImage(rec.v,0,0,c.w,c.h)}
+ const s=bodyH/c.body,W=c.w*s,H=c.h*s;
+ x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
+ x.ellipse(px,py+2,bodyH*.23,bodyH*.07,0,0,7);x.fill();
+ x.translate(px,py);x.scale(dir<0?-1:1,1);
+ x.drawImage(rec.fc,-c.cx*s,-c.foot*s,W,H);
+ x.restore();return true}
+function staticNpc(role,name,px,py,H,dir){
+ const st=window.__npcStatic1798;
+ if(st&&st.drawWhole)return st.drawWhole(x,st.designFor(role,name),px,py,H,dir);
+ return false}
+function nowS(){return performance.now()/1000} /* wall clock: cycle never freezes with game T or hero */
+const OUT_SPEED=115,IN_SPEED=140;
+function outsideAt(def,t){
+ const A=def.out[0],B=def.out[1];
+ const walk=Math.abs(B[0]-A[0])/OUT_SPEED,cycle=4+walk+4+walk;
+ let c=(((t+def.phase)%cycle)+cycle)%cycle;
+ if(c<4)return{mode:'idle',x:A[0],y:A[1],dir:1};
+ c-=4;if(c<walk)return{mode:'walk',x:A[0]+c*OUT_SPEED,y:A[1],dir:1,phase:c*OUT_SPEED/132};
+ c-=walk;if(c<4)return{mode:'talk',x:B[0],y:B[1],dir:-1};
+ c-=4;return{mode:'walk',x:B[0]-c*OUT_SPEED,y:B[1],dir:-1,phase:c*OUT_SPEED/132}}
+function pathLen(pts){let L=0;for(let i=1;i<pts.length;i++)
+ L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L}
+function alongPath(pts,d){for(let i=1;i<pts.length;i++){
+  const a=pts[i-1],b=pts[i],seg=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(d<=seg){const q=seg?d/seg:0;
+   return{x:a[0]+(b[0]-a[0])*q,y:a[1]+(b[1]-a[1])*q,dir:b[0]>=a[0]?1:-1}}
+  d-=seg}const e=pts[pts.length-1];return{x:e[0],y:e[1],dir:1}}
+function insideAt(def,t){
+ const walk=pathLen(def.path)/IN_SPEED,cycle=5+walk+8+walk;
+ let c=(((t+def.phase)%cycle)+cycle)%cycle;
+ if(c<5)return{mode:'idle',x:def.counter[0],y:def.counter[1],dir:1};
+ c-=5;if(c<walk){const p=alongPath(def.path,c*IN_SPEED);
+  return{mode:'walk',x:p.x,y:p.y,dir:p.dir,phase:c*IN_SPEED/132}}
+ c-=walk;if(c<8)return{mode:'work',x:def.work[0],y:def.work[1],dir:1};
+ c-=8;const p=alongPath([...def.path].reverse(),c*IN_SPEED);
+ return{mode:'walk',x:p.x,y:p.y,dir:p.dir,phase:c*IN_SPEED/132}}
+function heroNear(px,py,r){try{return typeof hero!=='undefined'&&hero&&
+ dist(px,py,hero.x,hero.y)<r}catch(e){return false}}
+function faceHero(st){if(st.mode!=='walk'&&heroNear(st.x,st.y,230))
+ try{st.dir=hero.x>=st.x?1:-1}catch(e){}return st}
+function avoidHero(st,axis){if(st.mode!=='walk')return st;
+ try{const d=dist(st.x,st.y,hero.x,hero.y);
+  if(d<150){const m=(150-d)/150*58;
+   if(axis==='y')st.y+=(st.y>=hero.y?1:-1)*m;
+   else st.x+=(st.x>=hero.x?1:-1)*m}}catch(e){}return st}
+if(typeof npcState==='function'){const prev=npcState;
+ npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
+  if(!def||n.scene!=='city')return prev(n);
+  const st=avoidHero(outsideAt(def,nowS()),'y');
+  if(!heroNear(st.x,st.y,1050))pauseOthers(null);
+  return faceHero(st)}}
+function talkBubble(px,py){x.save();x.globalAlpha=1;
+ const dots='●'.repeat(1+Math.floor(nowS()*2)%3);
+ x.font='800 18px Vazirmatn,Tahoma';
+ const w=x.measureText(dots).width+30;
+ x.fillStyle='rgba(255,248,230,.96)';x.strokeStyle='rgba(217,168,78,.95)';
+ x.lineWidth=2;x.beginPath();
+ if(x.roundRect)x.roundRect(px-w/2,py-16,w,32,16);else x.rect(px-w/2,py-16,w,32);
+ x.fill();x.stroke();x.beginPath();x.moveTo(px-7,py+15);
+ x.lineTo(px+7,py+15);x.lineTo(px,py+25);x.closePath();x.fill();
+ x.fillStyle='#7a4a12';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(dots,px,py+1);x.restore()}
+if(typeof drawNpc==='function'){const prevDraw=drawNpc;
+ drawNpc=function(n){const def=n&&n.b&&DEFS[n.b.id];
+  if(!def)return prevDraw(n);
+  const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
+  const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
+  if(!drawClip(def.npc,state,n.x,n.y,110,n.dir))
+   staticNpc(n.b.id,def.name,n.x,n.y,110,n.dir);
+  const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
+  const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
+  if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
+   label(n.x,n.y-124,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* glued just above crown */
+  if(state==='talk')talkBubble(n.x,n.y-158)}}
+function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
+function syncKeeper(def,st){try{
+  try{const z=indoorSize();if(z&&z.keeper){z.keeper[0]=st.x;z.keeper[1]=st.y}}catch(e){}
+  const ci=window.__cityInteriors862;
+  if(ci&&ci.layout&&typeof curB!=='undefined'&&curB){
+   const L=ci.layout(curB);L.keeper[0]=st.x;L.keeper[1]=st.y}
+  for(const w of [window.__interiorsRemaining1739,window.__interiors5v1739]){
+   const cfg=w&&w.cfg&&w.cfg[curB.id];
+   if(cfg){cfg.keeper[0]=st.x;cfg.keeper[1]=st.y}}
+ }catch(e){}}
+function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
+ const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
+  st.mode==='talk'?'talk':'idle';
+ if(!drawClip(def.npc,clip,st.x,st.y,116,st.dir))
+  staticNpc(curB.id,def.name,st.x,st.y,116,st.dir);
+ if(name)label(st.x,st.y-130,name,'#ffe9a8',20,true);
+ if(st.mode==='talk')talkBubble(st.x,st.y-164);
+ return st}
+const origMature=window.__drawMatureInteriorNpc1297;
+window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
+ const def=DEFS[role];if(!def)return origMature?origMature(nx,ny,role,name,dir):false;
+ drawInside(def,name);return true};
+const origEarly=window.__drawInteriorNpcEarly1400;
+window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
+ const def=DEFS[role];if(!def)return origEarly?origEarly(nx,ny,role,dir):0;
+ drawInside(def,'');return 116};
+if(typeof findNear==='function'){const prevFind=findNear;
+ findNear=function(){try{
+   if(scene==='in'&&typeof curB!=='undefined'&&curB&&DEFS[curB.id]){
+    const st=insideState(DEFS[curB.id]);
+    if(dist(hero.x,hero.y,st.x,st.y)<285)
+     return{type:'keeper',tx:st.x,ty:st.y+64,label:'✋ صحبت با '+curB.npc}}
+  }catch(e){}return prevFind()}}
+window.__npcMotion1806={version:'v1806',clips:CLIPS,defs:DEFS,
+ npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
+ lazy:true,cached:true,inPreload:false,staticFallback:true,
+ continuousWallClock:true,heroHold:false,labelGlued:true,
+ opaqueCleanEdges:true,outsideAt,insideAt,supported:vp9Ok,
+ extraButton:false,newSql:false};
+})();

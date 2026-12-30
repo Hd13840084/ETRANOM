@@ -238,7 +238,7 @@ const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
  if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<50)return true}return false} /* v1805 gate corridor = visible opening only, wall beside gate solid */
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<42)return true}return false} /* v1805 gate corridor = visible opening only, wall beside gate solid */
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -246,7 +246,7 @@ solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- if(!inGate1750(px,py)&&wallDist1750(px,py)<20)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<34)return true; /* v1806 live: hero stood on east wall parapet, visible wall band is wider than 20 photo px; full parapet solid, gate opening only */
  if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
  for(let bi1805=0;bi1805<BIDS.length;bi1805++){const id=BIDS[bi1805],d=BLD[id],o=OBJ1725[bi1805];
   /* v1805 live root: solid band was only base-62, hero entered
@@ -273,10 +273,10 @@ solidAt=function(x0,y0){
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
- return !inGate1750(px,py)&&wallDist1750(px,py)<18}
+ return !inGate1750(px,py)&&wallDist1750(px,py)<32}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  if(inGate1750(px,py))return'gate';
- if(!inGate1750(px,py)&&wallDist1750(px,py)<18)return'band';
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<32)return'band';
  return inWall1750(px,py)?'in':'out'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
