@@ -275,6 +275,7 @@ const _solidCity1835=function(x0,y0){
  const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=(px>1370&&px<1570&&py>548&&py<572)||(px>1400&&px<1600&&py>820&&py<844); /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ if(!onBridge&&((px>1330&&px<1620&&py>520&&py<600)||(px>1360&&px<1650&&py>790&&py<875))&&segDist(px,py,[1470,480],[1500,600])<52)return true; /* v1850 hero in north bridge ditch: bank beside deck ends was open water/ditch, deck surface only passable */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
@@ -350,7 +351,7 @@ function _rescue1847(){
  for(let r=16;r<=960;r+=16)for(let a=0;a<24;a++){
   const qx=hero.x+Math.cos(a*Math.PI/12)*r,qy=hero.y+Math.sin(a*Math.PI/12)*r;
   if(qx<120||qx>WORLD.w-120||qy<120||qy>WORLD.h-120)continue;
-  if(solidAt(qx,qy)||window.__solidFoot1396(qx,qy))continue;
+  if(solidAt(qx,qy)||window.__solidFoot1396(qx,qy)||wallBand1710(qx,qy))continue; /* v1850 rescue landed hero on wall/tower/market roof edge where centre read free; wall band never a rescue ground */
   let esc=0;for(let e=0;e<8;e++)
    if(!solidAt(qx+Math.cos(e*Math.PI/4)*44,qy+Math.sin(e*Math.PI/4)*44))esc++;
   if(esc<6)continue;
@@ -386,8 +387,8 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    if(!_ix1832&&!_iy1832&&typeof moveTarget!=='undefined'&&moveTarget){_ix1832=moveTarget.x-ox;_iy1832=moveTarget.y-oy;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}
    const _jm1730=Math.hypot(_ix1832,_iy1832);
-   if(_jm1730>.12){const _ba1730=Math.atan2(_iy1832,_ix1832);
-    const _st1730=Math.min(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)?16:9,Math.max(340*dt*_jm1730,solidAt(ox,oy)?10:0)); /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
+   if(_jm1730>.05){ /* v1850 joystick left of clinic no move: small push in river/clinic pocket never reached unstick threshold */const _ba1730=Math.atan2(_iy1832,_ix1832);
+    const _st1730=Math.min(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)?18:12,Math.max(340*dt*_jm1730,(solidAt(ox,oy)||window.__solidFoot1396(ox,oy))?12:0)); /* v1850 pocket escape step visible at low FPS */ /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
     for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
@@ -606,7 +607,7 @@ drawCity=function(cam){
   if(!drawCity._cache||_builtBase1830!==_base1830)key=_base1830+'|'+_cs1823;
   else if(_cs1823>=(drawCity._cs1823||0)+.25){
    if(drawCity._csStable1830!==_cs1823){drawCity._csStable1830=_cs1823;drawCity._csStableAt1830=performance.now()}
-   else if(performance.now()-drawCity._csStableAt1830>=4000)key=_base1830+'|'+_cs1823}
+   else if(performance.now()-drawCity._csStableAt1830>=4000&&performance.now()-(drawCity._csUpAt1850||0)>=30000){key=_base1830+'|'+_cs1823;if(drawCity._key!==key&&drawCity._tileIdle1829!==key)drawCity._csUpAt1850=performance.now()}} /* v1850 idle centre FPS3: perfScale oscillation restarted 128-tile cache rebuild every few seconds; clarity upgrade at most every 30s, old cache blits meanwhile */
   else drawCity._csStable1830=null;
   /* v1826: one source-rect strip/frame while old cache blits;
      first build (no old cache) completes synchronously. */
@@ -625,8 +626,8 @@ drawCity=function(cam){
      if(drawCity._tileIdle1829!==key||drawCity._key===key){if(drawCity._tileIdle1829===key)drawCity._tileIdle1829=null;return}
      if((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0)){setTimeout(()=>_buildIdle1829(null),120);return}
      const _tI1829=performance.now();let _done1829=false;
-     while(performance.now()-_tI1829<2&&(!deadline||deadline.timeRemaining()>10)){ /* v1830 2ms slices with real idle headroom only */
-      if(_buildCityStrip1826(key,_csI1829,_plateI1829,_dnI1829,8)){_done1829=true;break}}
+     while(performance.now()-_tI1829<1&&(!deadline||deadline.timeRemaining()>16)){ /* v1850 idle tile slice 1ms with real idle headroom only */ /* v1830 2ms slices with real idle headroom only */
+      if(_buildCityStrip1826(key,_csI1829,_plateI1829,_dnI1829,4)){_done1829=true;break}}
      if(_done1829||drawCity._key===key)drawCity._tileIdle1829=null;
      else setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});else _buildIdle1829(null)},90)}; /* v1830 slices spaced 90ms, raster never queues back-to-back into frame gaps */
     if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});
@@ -691,7 +692,7 @@ drawCity=function(cam){
    const _bd1756=oi1756<11?BLD[BIDS[oi1756]]:null;
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue;
    if(_bd1756){const _fr1847=FOOT1724[BIDS[oi1756]],_row1847=_fr1847&&_fr1847[Math.max(0,Math.min(29,Math.floor((py-(_bd1756.base-168))/6)))];
-    if(py>_bd1756.base-18||(_row1847&&(px<_row1847[0]-24||px>_row1847[1]+24)))continue} /* v1847 hero east temple wall covered to a tiny ring: SAM bbox overlaps river/clinic east of the temple FOOT span, depth cover now only truly behind the visible body span and north of its base, beside a building nothing falls over the hero */ /* v1756 beside a building nothing falls over hero */
+    if(py>_bd1756.base-18||(_row1847&&(px<_row1847[0]-8||px>_row1847[1]+8)))continue} /* v1850 NW behind tower disappeared: cover only inside visible FOOT span, beside tower nothing falls over hero */ /* v1847 hero east temple wall covered to a tiny ring: SAM bbox overlaps river/clinic east of the temple FOOT span, depth cover now only truly behind the visible body span and north of its base, beside a building nothing falls over the hero */ /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
    const cx0=Math.max(o[1],px-96),cy0=Math.max(o[2],py-192); /* v1844 hero yellow/brown rectangles on stable/clinic roofs + temple seam + whole disappearance behind Arden/guild/inn/temple/crystal: entity-box clip cut the band alpha feather into a hard rectangle; clip wider than the feather, silhouette covers only the body behind it, partial natural occlusion */ /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */
@@ -702,7 +703,7 @@ drawCity=function(cam){
     c[2]=Math.max(c[2],cx1);c[3]=Math.max(c[3],cy1)}
    else clips1725[o[0]]=[cx0,cy0,cx1,cy1]}
   x.globalAlpha=1; /* v1730 opaque cover behind building: alpha .92 left fragmented body pieces visible */ /* v1728 one alpha set, no save/restore per band */
-  for(const b in clips1725){window.__heroBehind1805=true;const c=clips1725[b];
+  for(const b in clips1725){const c=clips1725[b];if(px>c[0]&&px<c[2]&&py>c[1]&&py<c[3])window.__heroBehind1805=true; /* v1850 behind flag only when clip truly covers hero centre */
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],

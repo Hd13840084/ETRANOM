@@ -16265,16 +16265,34 @@ window.rtManual1268=function(){if(calm1255())return;
   if(window.__autoFx1257)window.__autoFx1257(p)}
  else{fx1255((hero.x+p.x)/2,(hero.y+p.y)/2-40,'slash','#ffffff',110);damageFoe1255(f,1,null)}
  updateBar1255()}; /* v1268 manual golden-sword attack, works with auto off */
-window.rtRoll1255=function(){if(window.__rescue1847)window.__rescue1847(); /* v1847 roll from a saved solid spawn rescued to free ground first, never blocked in the pocket */const t=nowS();if(t<RT.rollCd||RT.stamina<20)return;
-  const dx=(typeof joyVec!=='undefined'&&joyVec.x)||hero.dir||1,dy=(typeof joyVec!=='undefined'&&joyVec.y)||0;
+window.rtRoll1255=function(){if(window.__rescue1847)window.__rescue1847();const t=nowS();if(t<RT.rollCd)return;if(RT.stamina<20)return toast('استقامت برای غلت کم است.');
+  /* v1850 roll twice blocked on open market: direction ignored
+     keys/face (hero.dir only), 7 angles, foot probes at every
+     sample sealed gaps between canopy/barrels. Direction from
+     joystick/keys/moveTarget/face, 16 angles, centre samples,
+     destination foot-free ground only, nearest-free fallback. */
+  let dx=(typeof joyVec!=='undefined'&&joyVec.x)||0,dy=(typeof joyVec!=='undefined'&&joyVec.y)||0;
+  if(!dx&&!dy&&typeof keys!=='undefined'){if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1}
+  if(!dx&&!dy&&typeof moveTarget!=='undefined'&&moveTarget){dx=moveTarget.x-hero.x;dy=moveTarget.y-hero.y}
+  if(!dx&&!dy){dx=hero.face==='w'?-1:hero.face==='e'?1:0;dy=hero.face==='n'?-1:hero.face==='s'?1:0}
+  if(!dx&&!dy)dx=hero.dir||1;
   const m=Math.hypot(dx,dy)||1;let _rx=hero.x,_ry=hero.y,_moved1536=0;
-  for(const _ra1843 of[0,.5,-.5,1,-1,1.57,-1.57]){ /* v1843 roll blocked at pines/walls/clinic seam: tangent roll along the visible body, sampled, never through it */
-   const _ca1843=Math.cos(_ra1843),_sa1843=Math.sin(_ra1843),_ux1843=(dx*_ca1843-dy*_sa1843)/m,_uy1843=(dx*_sa1843+dy*_ca1843)/m;
+  const _free1850=(qx,qy)=>!(typeof solidAt==='function'&&solidAt(qx,qy))&&!(window.__solidFoot1396&&window.__solidFoot1396(qx,qy));
+  for(let _ai1850=0;_ai1850<16;_ai1850++){
+   const _ang1850=Math.atan2(dy,dx)+(_ai1850===0?0:(_ai1850%2?1:-1)*Math.ceil(_ai1850/2)*Math.PI/8);
+   const _ux1843=Math.cos(_ang1850),_uy1843=Math.sin(_ang1850);
    let _tx1843=hero.x,_ty1843=hero.y,_tm1843=0;
    for(let i=1;i<=16;i++){const nx=hero.x+_ux1843*130*i/16,ny=hero.y+_uy1843*130*i/16;
-     if(typeof solidAt==='function'&&solidAt(nx,ny))break;if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny)&&!(typeof solidAt==='function'&&solidAt(hero.x,hero.y)))break; /* v1847 foot probes seal roll only from free ground; escaping a solid start needs centre-free samples */ /* v1844 roll never onto roof/water/wall centre, tangential beside visible bodies only */_tx1843=nx;_ty1843=ny;_tm1843=130*i/16}
-   if(_tm1843>_moved1536){_rx=_tx1843;_ry=_ty1843;_moved1536=_tm1843}
-   if(_moved1536>=90)break}
+     if(typeof solidAt==='function'&&solidAt(nx,ny))break;
+     if(_free1850(nx,ny)){_tx1843=nx;_ty1843=ny;_tm1843=130*i/16}}
+   const _score1850=_tm1843-Math.abs(_ang1850-Math.atan2(dy,dx))*18;
+   if(_tm1843>=24&&_score1850>_moved1536){_rx=_tx1843;_ry=_ty1843;_moved1536=_score1850}
+   if(_ai1850===0&&_tm1843>=90)break}
+  if(_moved1536<12){let _best1850=null,_bs1850=1e18;
+   for(let r=32;r<=260;r+=16)for(let a=0;a<24;a++){const qx=hero.x+Math.cos(a*Math.PI/12)*r,qy=hero.y+Math.sin(a*Math.PI/12)*r;
+    if(!_free1850(qx,qy))continue;const sc=r-Math.abs(Math.atan2(qy-hero.y,qx-hero.x)-Math.atan2(dy,dx))*40;
+    if(sc<_bs1850){_bs1850=sc;_best1850=[qx,qy]}}
+   if(_best1850){_rx=_best1850[0];_ry=_best1850[1];_moved1536=24}}
   if(_moved1536<12)return toast('راه غلت بسته است.');
   RT.stamina-=20;RT.rollCd=t+4;RT.rollUntil=t+.45;hero.actionT=.45;
   hero.x=_rx;hero.y=_ry;hero.vx=dx/m*420;hero.vy=dy/m*420;

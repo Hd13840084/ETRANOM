@@ -145,7 +145,7 @@ function drawWhole(c,d,px,py,H,dir){
     if(a>=40){if(a<255){const k=255/a;px[i]=Math.min(255,px[i]*k);
       px[i+1]=Math.min(255,px[i+1]*k);px[i+2]=Math.min(255,px[i+2]*k)}
      px[i+3]=255}
-    else if(a>0)px[i+3]=Math.min(255,a*2.6)}
+    else px[i+3]=0} /* v1850 dark knight rectangular matte: soft alpha edge lifted into a visible rectangle; edge below body threshold fully transparent, body opaque exact */
    g.putImageData(id,0,0)}catch(e){
    g.drawImage(im,0,0,sc.width,sc.height);
    g.drawImage(im,0,0,sc.width,sc.height)}
@@ -184,7 +184,7 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
 };
 window.__drawMatureNpc1296=function(nx,ny,name){
  const _b1818=drawWhole(x,designFor('',name),nx,ny,108,1);
- if(_b1818&&dist(hero.x,hero.y,nx,ny)<860)
+ if(_b1818) /* v1850 every drawn body keeps its glued label, no distance cull */
   label(nx,ny-120,name,'#ffe9a8',20,true);
  return _b1818;
 };
