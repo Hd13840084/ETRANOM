@@ -257,7 +257,7 @@ const _solidCity1835=function(x0,y0){
      tapered at back), door corridor open, roads beside/behind
      outside the bbox stay open, no invisible wall. */
   if(o&&py>o[2]+4&&py<d.base+3){
-   if(py>d.base-54&&Math.abs(px-d.door[0])<36)continue;
+   if(py>d.base-40&&Math.abs(px-d.door[0])<24 /* v1843 hero on roofs/turret: door corridor was a climb shaft north onto the roof; corridor is the door step only */)continue;
    /* v1837 live v1835 temple entry on clinic green roof, hero roof/
       tree beside walls, body behind temple wall: rectangular SAM
       bboxes overlap diagonal neighbours (temple/clinic) creating
@@ -356,8 +356,8 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}
    const _jm1730=Math.hypot(_ix1832,_iy1832);
    if(_jm1730>.12){const _ba1730=Math.atan2(_iy1832,_ix1832);
-    const _st1730=Math.min(6,292*dt*_jm1730);
-    for(const _da1730 of[0,.45,-.45,.9,-.9,1.35,-1.35,1.57,-1.57]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
+    const _st1730=Math.min(9,340*dt*_jm1730); /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
+    for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
      if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(!window.__solidFoot1396(_nx1730,_ny1730)||window.__solidFoot1396(ox,oy))){
@@ -631,8 +631,8 @@ drawCity=function(cam){
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
-   const cx0=o[1],cy0=o[2]; /* v1841 live v1839 temple facade rectangular vertical/horizontal seam: hero-box clip rectangle edge cut depth band; whole exact object bbox, band alpha silhouette only, no rectangle seam */
-   const cx1=o[3],cy1=o[4];
+   const cx0=Math.max(o[1],px-64),cy0=Math.max(o[2],py-185); /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */
+   const cx1=Math.min(o[3],px+64),cy1=Math.min(o[4],py+12);
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);

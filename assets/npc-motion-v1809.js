@@ -62,7 +62,8 @@ function drawClip(npc,state,px,py,bodyH,dir){
   rec.fc.width=Math.max(2,Math.round(c.w*_cs1820));
   rec.fc.height=Math.max(2,Math.round(c.h*_cs1820));rec.ft=-1}
  const _fi1818=Math.floor(rec.v.currentTime*15);
- if(_fi1818!==rec.ft){ /* v1818 FPS: redraw cache only on a real 15fps clip frame, was every >30ms double full-size blit */
+ if(rec.frames1843&&rec.frames1843[_fi1818]){rec.fc=rec.frames1843[_fi1818];rec.ft=_fi1818}
+ else if(_fi1818!==rec.ft){ /* v1843 FPS Ash7-22 worst4-6 near guild/temple/clinic: getImageData alpha pass re-ran every clip frame for every near NPC; each loop frame is processed once and reused, identical pixels */
   rec.ft=_fi1818;const g=rec.fc.getContext('2d');
   g.clearRect(0,0,rec.fc.width,rec.fc.height);g.globalAlpha=1;
   g.globalCompositeOperation='source-over';
@@ -71,10 +72,12 @@ function drawClip(npc,state,px,py,bodyH,dir){
   g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height);
   try{const _id1841=g.getImageData(0,0,rec.fc.width,rec.fc.height),_d1841=_id1841.data;
    for(let _i1841=0;_i1841<_d1841.length;_i1841+=4){const _a1841=_d1841[_i1841+3];
-    if(_a1841<170)_d1841[_i1841+3]=0;else{_d1841[_i1841+3]=255;
-     const _m1841=Math.max(_d1841[_i1841],_d1841[_i1841+2]);
-     if(_d1841[_i1841+1]>_m1841+30)_d1841[_i1841+1]=_m1841}}
-   g.putImageData(_id1841,0,0)}catch(e){}} /* v1841 live v1839 Sena/Nara semi-transparent ghost + rectangular sprite edge + turquoise remnants: triple-draw lifted semi alpha body AND semi green background rectangle; cache alpha threshold exact body opaque, background/fringe transparent, despill, display single */
+    const _m1841=Math.max(_d1841[_i1841],_d1841[_i1841+2]);
+    if(_a1841<36||_d1841[_i1841+1]>_m1841+42)_d1841[_i1841+3]=0;
+    else{_d1841[_i1841+3]=255;
+     if(_d1841[_i1841+1]>_m1841+18)_d1841[_i1841+1]=_m1841}}
+   g.putImageData(_id1841,0,0)}catch(e){}
+  try{rec.frames1843=rec.frames1843||{};if(Object.keys(rec.frames1843).length<90){const _cp1843=document.createElement('canvas');_cp1843.width=rec.fc.width;_cp1843.height=rec.fc.height;_cp1843.getContext('2d').drawImage(rec.fc,0,0);rec.frames1843[_fi1818]=_cp1843}}catch(e){}} /* v1843 live v1841 Sena/Nara still pale semi-transparent: alpha<170 threshold erased their semi-alpha bodies; green-dominant fringe/background transparent, every body pixel opaque, despill */
  const s=bodyH/c.body,W=c.w*s,H=c.h*s;
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath(); /* v1820 clear contact shadow under moving Bram */
@@ -116,14 +119,18 @@ function heroNear(px,py,r){try{return typeof hero!=='undefined'&&hero&&
  dist(px,py,hero.x,hero.y)<r}catch(e){return false}}
 function faceHero(st){if(st.mode!=='walk'&&heroNear(st.x,st.y,230))
  try{st.dir=hero.x>=st.x?1:-1}catch(e){}return st}
-function avoidHero(st,axis){ /* v1820 live v1819: Bram walked through/over the hero, no separation. NPC sidesteps along the away vector to a real body gap in every mode, cycle clock untouched. */
+function avoidHero(st,axis,def){ /* v1843 live v1841 Sena on water Nara on bridge: radial hero-avoid pushed NPCs off their ground route into stream/bridge/roof; outside sidestep stays on the route segment at route y, inside stays in the front rect */
  try{const dx=st.x-hero.x,dy=st.y-hero.y,d=Math.hypot(dx,dy),min=st.mode==='walk'?86:76;
-  if(d<min){if(d<.01){st.x+=min}else{st.x=hero.x+dx/d*min;st.y=hero.y+dy/d*min}}}catch(e){}return st}
+  if(d<min){if(axis==='y'&&def){const lo=Math.min(def.out[0][0],def.out[1][0]),hi=Math.max(def.out[0][0],def.out[1][0]);
+    st.x=Math.max(lo,Math.min(hi,hero.x+(dx>=0?min:-min)));st.y=def.out[0][1]}
+   else if(def&&def.front){st.x=Math.max(def.front[0],Math.min(def.front[2],hero.x+(dx>=0?min:-min)));
+    st.y=Math.max(def.front[1],Math.min(def.front[3],st.y))}
+   else if(d<.01){st.x+=min}else{st.x=hero.x+dx/d*min;st.y=hero.y+dy/d*min}}}catch(e){}return st}
 function foot1820(key,px,py){try{if(window.__gait1775)window.__gait1775.before(key,px,py,false)}catch(e){}} /* v1820 gait wrapper was replaced by npc-static drawNpc assignment in v1798, NPC footprints never planted; motion draw plants them under the body */
 if(typeof npcState==='function'){const prev=npcState;
  npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
   if(!def||n.scene!==(def.scene||'city'))return prev(n); /* v1842 settlement motion NPCs keep their own scene, city ten unchanged */
-  const st=avoidHero(outsideAt(def,nowS()),'y');
+  const st=avoidHero(outsideAt(def,nowS()),'y',def);
   if(!heroNear(st.x,st.y,900)){const r=VIDS[def.npc+':'+st.mode];if(r&&!r.v.paused)r.v.pause()}
   return faceHero(st)}}
 function talkBubble(px,py){x.save();x.globalAlpha=1;
@@ -139,8 +146,7 @@ function talkBubble(px,py){x.save();x.globalAlpha=1;
  x.fillText(dots,px,py+1);x.restore()}
 if(typeof drawNpc==='function'){const prevDraw=drawNpc;
  drawNpc=function(n){const def=n&&n.b&&DEFS[n.b.id];
-  const _dup1839='out:'+(n&&n.b&&n.b.id)+':'+Math.floor(performance.now()/16);
-  if(window.__npcDup1839===_dup1839)return;window.__npcDup1839=_dup1839; /* v1839 live v1837 Nara duplicate outside: two draw passes same frame, one body+label per NPC per frame */
+  /* v1843 live v1841 Arden absent on second guardhouse entry: same-frame dup guard let the early pass draw under depth/interior layers and suppressed the visible pass; identical opaque body redraw is harmless, suppression is not */
   /* v1819 live v1818: city NPC label/shadow leaked inside smithy
      (Sara/Bram plates + green ellipses, no bodies). City drawNpc
      is city-scene only; interior keeper/guest draw in drawInside. */
@@ -150,7 +156,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(n&&n.scene&&n.scene!==_want1842)return;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>430; /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>380; /* v1843 FPS: clip decode near only, static body+label beyond */ /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   let _body1818=false;
@@ -164,7 +170,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(_body1818) /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
    label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown, only over a visible body */
   if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
-function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
+function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x',def))}
 function syncKeeper(def,st){try{
   try{const z=indoorSize();if(z&&z.keeper){z.keeper[0]=st.x;z.keeper[1]=st.y}}catch(e){}
   const ci=window.__cityInteriors862;
@@ -179,9 +185,7 @@ function syncKeeper(def,st){try{
    if(si.layout){const L=si.layout(curB);if(L&&L.keeper){L.keeper[0]=st.x;L.keeper[1]=st.y}}}
  }catch(e){}}
 function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
- const _dupIn1839='in:'+def.npc+':'+Math.floor(performance.now()/16);
- if(window.__npcDupIn1839===_dupIn1839){if(name)label(st.x,st.y-128,name,'#ffe9a8',24,true);return st}
- window.__npcDupIn1839=_dupIn1839; /* v1839 live v1837 Nara duplicate inside: early+mature+interior passes drew keeper twice same frame; body once, label still allowed */
+ /* v1843 Arden second-entry absence root: early+mature passes both draw the same opaque body at the same place; never suppress the mature visible pass */
  /* v1819 FPS live v1818 inside 6-7: the other five city clips kept
     decoding offscreen inside. Only the keeper clip plays indoors. */
  for(const k of Object.keys(VIDS))if(!k.startsWith(def.npc+':')&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
@@ -226,14 +230,14 @@ if(typeof findNear==='function'){const prevFind=findNear;
       return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name}}catch(e){}
     return null}
   }catch(e){}
-   try{if(scene==='city'||scene==='grainfield'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey-90&&d<bd){bd=d;best=b}}
+   try{if(scene==='city'||scene==='grainfield'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey+24&&Math.abs(hero.x-ex)<170&&d<bd){bd=d;best=b}} /* v1843 temple/Amon/clinic entry buttons behind clinic roof/east wall far from door: entrance only on the door-front ground south of the door */
     let talk=null,td=1e9;for(const b of placeBuildings()){const def=DEFS[b.id];if(!def||(def.scene||'city')!==scene)continue; /* v1842 talk target only in its own scene */const st=outsideAt(def,nowS()),d=dist(hero.x,hero.y,st.x,st.y);if(d<td){td=d;talk={b,st}}}
     if(talk&&td<230&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:230,label:'✋ صحبت با '+talk.b.npc}; /* v1841 talk button disappeared at body distance */
-    if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
+    if(best&&bd<170)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
    const _pf1841=prevFind();
    if(_pf1841&&(scene==='city'||scene==='grainfield')&&(_pf1841.type==='entrance'||_pf1841.type==='gate'||_pf1841.type==='keeper')){
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
-    if(_pd1841>230)return null} /* v1841 temple entry button far east wall: prevFind far entrance/gate/keeper never surfaces, near only */
+    if(_pd1841>(_pf1841.type==='entrance'?170:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
 window.__npcMotion1809={version:'v1835',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],

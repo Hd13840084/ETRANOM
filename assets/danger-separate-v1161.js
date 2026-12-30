@@ -16268,8 +16268,13 @@ window.rtManual1268=function(){if(calm1255())return;
 window.rtRoll1255=function(){const t=nowS();if(t<RT.rollCd||RT.stamina<20)return;
   const dx=(typeof joyVec!=='undefined'&&joyVec.x)||hero.dir||1,dy=(typeof joyVec!=='undefined'&&joyVec.y)||0;
   const m=Math.hypot(dx,dy)||1;let _rx=hero.x,_ry=hero.y,_moved1536=0;
-  for(let i=1;i<=16;i++){const nx=hero.x+dx/m*130*i/16,ny=hero.y+dy/m*130*i/16; /* v1536 roll collision: sampled path, never through wall/counter/water into solid */
-    if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny))break;_rx=nx;_ry=ny;_moved1536=130*i/16}
+  for(const _ra1843 of[0,.5,-.5,1,-1,1.57,-1.57]){ /* v1843 roll blocked at pines/walls/clinic seam: tangent roll along the visible body, sampled, never through it */
+   const _ca1843=Math.cos(_ra1843),_sa1843=Math.sin(_ra1843),_ux1843=(dx*_ca1843-dy*_sa1843)/m,_uy1843=(dx*_sa1843+dy*_ca1843)/m;
+   let _tx1843=hero.x,_ty1843=hero.y,_tm1843=0;
+   for(let i=1;i<=16;i++){const nx=hero.x+_ux1843*130*i/16,ny=hero.y+_uy1843*130*i/16;
+     if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny))break;_tx1843=nx;_ty1843=ny;_tm1843=130*i/16}
+   if(_tm1843>_moved1536){_rx=_tx1843;_ry=_ty1843;_moved1536=_tm1843}
+   if(_moved1536>=90)break}
   if(_moved1536<12)return toast('راه غلت بسته است.');
   RT.stamina-=20;RT.rollCd=t+4;RT.rollUntil=t+.45;hero.actionT=.45;
   hero.x=_rx;hero.y=_ry;hero.vx=dx/m*420;hero.vy=dy/m*420;

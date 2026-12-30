@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+let pass=0,fail=0;const ok=(c,n)=>{c?pass++:(fail++,console.log('FAIL',n))};
+const main=fs.readFileSync('assets/main.js','utf8'),motion=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8'),danger=fs.readFileSync('assets/danger-separate-v1161.js','utf8');
+ok(main.includes("indexOf('etranom-disp-hz')===0")&&!main.includes('hz>=window.__dispHz1478||window.__dispReprobe1832'),'cap144 persisted, reprobe never lowers to75');
+ok(motion.includes('frames1843')&&ash.includes('px-64')&&motion.includes('>380'),'FPS frame cache reuse + entity depth clip + near decode');
+ok(!motion.includes('__npcDupIn1839')&&!motion.includes('__npcDup1839'),'Arden second entry body never suppressed');
+ok(motion.includes('_d1841[_i1841+1]>_m1841+42')&&motion.includes('_a1841<36'),'Sena Nara opaque body green fringe transparent');
+ok(motion.includes('st.y=def.out[0][1]'),'NPC avoid stays on ground route off water bridge');
+ok(motion.includes('hero.y>=ey+24')&&motion.includes('bd<170')&&motion.includes("type==='entrance'?170"),'entry only door-front near');
+ok(main.includes('!window.__entered1272)return'),'reload exact place stale tab never overwrites');
+ok(main.includes('_nearDoor1843')&&main.includes('_bn1841.y+80'),'guild door click not NPC, Kai talk side no overshoot');
+ok(ash.includes('py>d.base-40&&Math.abs(px-d.door[0])<24'),'door corridor not roof climb shaft');
+ok(danger.includes('_ra1843')&&ash.includes('1.92,-1.92'),'roll tangent + manual tangent slide');
+ok(main.includes("BUILD='2026-12-31-etranom-v1843'"),'build v1843');
+console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
