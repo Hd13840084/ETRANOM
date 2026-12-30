@@ -98,12 +98,20 @@ function drawWhole(c,d,px,py,H,dir){
   const g=sc.getContext('2d');g.globalAlpha=1;
   g.globalCompositeOperation='source-over';
   g.drawImage(im,0,0,sc.width,sc.height);
-  g.drawImage(im,0,0,sc.width,sc.height);
-  g.drawImage(im,0,0,sc.width,sc.height);
+  /* v1820 live v1819: Sara guest still semi-transparent, floor/carpet
+     through the body. Triple-draw only lifts alpha 175->247; exact
+     alpha lift once in the cache: body pixels fully opaque, soft
+     edge kept below the body threshold, same design/detail. */
+  try{const id=g.getImageData(0,0,sc.width,sc.height),px=id.data;
+   for(let i=3;i<px.length;i+=4){const a=px[i];
+    if(a>=100)px[i]=255;else if(a>0)px[i]=Math.min(255,a*2.2)}
+   g.putImageData(id,0,0)}catch(e){
+   g.drawImage(im,0,0,sc.width,sc.height);
+   g.drawImage(im,0,0,sc.width,sc.height)}
   SCALED1818[key]=sc}
  c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
- c.fillStyle='rgba(0,0,0,.30)';c.beginPath();
- c.ellipse(px,py+2,H*.22,H*.065,0,0,7);c.fill();
+ c.fillStyle='rgba(0,0,0,.42)';c.beginPath(); /* v1820 clear contact shadow, feet grounded */
+ c.ellipse(px,py+2,H*.25,H*.075,0,0,7);c.fill();
  c.translate(px,py);
  c.scale(dir<0?-1:1,1);
  c.drawImage(sc,-W/2,-H,W,H);

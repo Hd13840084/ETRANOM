@@ -54,21 +54,23 @@ function drawClip(npc,state,px,py,bodyH,dir){
  activeKey=key; /* v1807 FPS root: pauseOthers per NPC made six videos pause/play thrash every frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
- if(!rec.fc){rec.fc=document.createElement('canvas');
-  rec.fc.width=c.w;rec.fc.height=c.h;rec.ft=-1}
+ const _cs1820=Math.min(1,bodyH/c.body*1.6); /* v1820 FPS: frame cache at 1.6x display height, not native 320 (3x fewer pixels double-drawn + blitted, still above display size, no visible detail cut) */
+ if(!rec.fc||rec.cs!==_cs1820){rec.cs=_cs1820;rec.fc=document.createElement('canvas');
+  rec.fc.width=Math.max(2,Math.round(c.w*_cs1820));
+  rec.fc.height=Math.max(2,Math.round(c.h*_cs1820));rec.ft=-1}
  const _fi1818=Math.floor(rec.v.currentTime*15);
  if(_fi1818!==rec.ft){ /* v1818 FPS: redraw cache only on a real 15fps clip frame, was every >30ms double full-size blit */
   rec.ft=_fi1818;const g=rec.fc.getContext('2d');
-  g.clearRect(0,0,c.w,c.h);g.globalAlpha=1;
+  g.clearRect(0,0,rec.fc.width,rec.fc.height);g.globalAlpha=1;
   g.globalCompositeOperation='source-over';
   /* opaque clean edges: alpha lifted inside cache only,
      no contrast filter, single display draw = no black fringe */
-  g.drawImage(rec.v,0,0,c.w,c.h);
-  g.drawImage(rec.v,0,0,c.w,c.h)}
+  g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height);
+  g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height)}
  const s=bodyH/c.body,W=c.w*s,H=c.h*s;
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
- x.fillStyle='rgba(0,0,0,.28)';x.beginPath();
- x.ellipse(px,py+2,bodyH*.23,bodyH*.07,0,0,7);x.fill();
+ x.fillStyle='rgba(0,0,0,.42)';x.beginPath(); /* v1820 clear contact shadow under moving Bram */
+ x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill();
  x.translate(px,py);x.scale(dir<0?-1:1,1);
  x.drawImage(rec.fc,-c.cx*s,-c.foot*s,W,H);
  x.restore();return true}
@@ -106,11 +108,10 @@ function heroNear(px,py,r){try{return typeof hero!=='undefined'&&hero&&
  dist(px,py,hero.x,hero.y)<r}catch(e){return false}}
 function faceHero(st){if(st.mode!=='walk'&&heroNear(st.x,st.y,230))
  try{st.dir=hero.x>=st.x?1:-1}catch(e){}return st}
-function avoidHero(st,axis){if(st.mode!=='walk')return st;
- try{const d=dist(st.x,st.y,hero.x,hero.y);
-  if(d<150){const m=(150-d)/150*58;
-   if(axis==='y')st.y+=(st.y>=hero.y?1:-1)*m;
-   else st.x+=(st.x>=hero.x?1:-1)*m}}catch(e){}return st}
+function avoidHero(st,axis){ /* v1820 live v1819: Bram walked through/over the hero, no separation. NPC sidesteps along the away vector to a real body gap in every mode, cycle clock untouched. */
+ try{const dx=st.x-hero.x,dy=st.y-hero.y,d=Math.hypot(dx,dy),min=st.mode==='walk'?86:76;
+  if(d<min){if(d<.01){st.x+=min}else{st.x=hero.x+dx/d*min;st.y=hero.y+dy/d*min}}}catch(e){}return st}
+function foot1820(key,px,py){try{if(window.__gait1775)window.__gait1775.before(key,px,py,false)}catch(e){}} /* v1820 gait wrapper was replaced by npc-static drawNpc assignment in v1798, NPC footprints never planted; motion draw plants them under the body */
 if(typeof npcState==='function'){const prev=npcState;
  npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
   if(!def||n.scene!=='city')return prev(n);
@@ -138,7 +139,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>760;
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>620; /* v1820 FPS: clip decode only near, static whole body beyond, body never vanishes */
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   let _body1818=false;
@@ -146,9 +147,9 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
    /* v1818 live v1817: far body culled but ready-quest label still
       painted = floating Bram/Sara label with no body. Far ready
       NPC now draws the cheap static whole body under its label. */
-   if(qm===' ?')_body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
-  else _body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
-   staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir);
+   _body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
+  else{foot1820('npc:'+n.b.id,n.x,n.y);_body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
+   staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
   if(_body1818&&(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?'))
    label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown, only over a visible body */
   if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
@@ -168,6 +169,7 @@ function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
  for(const k of Object.keys(VIDS))if(!k.startsWith(def.npc+':')&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
  const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
   st.mode==='talk'?'talk':'idle';
+ foot1820('keeper:'+curB.id,st.x,st.y);
  const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir)||
   staticNpc(curB.id,def.name,st.x,st.y,116,st.dir);
  if(name&&_body1818)label(st.x,st.y-128,name,'#ffe9a8',24,true); /* v1818 no floating keeper label */
@@ -184,16 +186,31 @@ window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
 if(typeof findNear==='function'){const prevFind=findNear;
  findNear=function(){try{
    if(scene==='in'&&typeof curB!=='undefined'&&curB&&DEFS[curB.id]){
+    /* v1820 live v1819: talk button stayed far from Bram/door via
+       300 radius + interiors-5 talk rect d<560 underneath. Inside a
+       motion building findNear is authoritative near-only: keeper
+       talk <=215, guest <=200, act-exit only at the door (the
+       separate exit button stays always available inside). */
     const st=insideState(DEFS[curB.id]);
-    if(dist(hero.x,hero.y,st.x,st.y)<300)
-     return{type:'keeper',tx:st.x,ty:st.y+64,label:'✋ صحبت با '+curB.npc}}
+    const dk=dist(hero.x,hero.y,st.x,st.y);
+    let g=null,dg=1e9;
+    try{const ci=window.__cityInteriors862;
+     if(ci&&ci.guestPos){g=ci.guestPos(curB);dg=dist(hero.x,hero.y,g.x,g.y)}}catch(e){}
+    if(dk<=215&&dk<=dg)
+     return{type:'keeper',tx:st.x,ty:st.y+64,x:st.x,y:st.y,nearRange976:215,label:'✋ صحبت با '+curB.npc};
+    if(g&&dg<=200)
+     return{type:'guest721',tx:g.x,ty:g.y+56,x:g.x,y:g.y,nearRange976:200,label:'✋ صحبت با '+guestOf721(curB).name};
+    try{const ci=window.__cityInteriors862,L=ci&&ci.layout(curB);
+     if(L&&(hero.y>1580||dist(hero.x,hero.y,L.exit[0],1660)<210))
+      return{type:'exit',tx:L.exit[0],ty:1628,label:'⬇️ خروج از '+curB.name}}catch(e){}
+    return null}
   }catch(e){}
    try{if(scene==='city'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey-90&&d<bd){bd=d;best=b}}
     let talk=null,td=1e9;for(const b of placeBuildings()){const def=DEFS[b.id];if(!def)continue;const st=outsideAt(def,nowS()),d=dist(hero.x,hero.y,st.x,st.y);if(d<td){td=d;talk={b,st}}}
-    if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,label:'✋ صحبت با '+talk.b.npc};
+    if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:195,label:'✋ صحبت با '+talk.b.npc};
     if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
    return prevFind()}}
-window.__npcMotion1809={version:'v1809',clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1820',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,

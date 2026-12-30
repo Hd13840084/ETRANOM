@@ -86,9 +86,9 @@
   /* v1286 live market vanished ~8s + FPS1-4 root: all 11 interior plates (3MB+) decoded at once at 8s, stalling/evicting the live scene. Only the entered/approached building warms (warmNear), temple included. */
   function guestPos862(b){
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
-    const cyc=(T*.16+idx*.19)%1; /* v1377 guest ~44px/s, not 23px/s slide */
+    const cyc=(T*.21+idx*.19)%1; /* v1820 live v1819: Sara read static (48px ease over 6.25s); wider/faster alive errand walk on the same open floor */
     const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*48, /* v1382 route short, stays centre open floor */ /* v1380 guest route shortened, stays off crate and clear of keeper */y:L.guest[1]+Math.sin(travel*Math.PI)*(10+idx*2), /* v1377 guest arc distinct per building */
+    return{x:L.guest[0]+(travel-.5)*88,y:L.guest[1]+Math.sin(travel*Math.PI)*(14+idx*2), /* v1377 guest arc distinct per building */
       dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx,phase:(travel*110)/132};
   }
   function solid862(px,py,b,furn1510){ /* v1510 furn1510 = furniture/props/bands only, keeper/guest bodies stay the drawn r34 in v1440 */
@@ -261,8 +261,10 @@
       /* v1401 npc1401 old fallback deleted: label only with real body */}});
     ents.push({y:gp.y,f:()=>{ /* v1332 guest detailed body1332: Darya mature detailed body, attached shadow, label glued */
       const st=guestErrandState729(b);
-      guestBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y,'guest','',gp.dir,gp.walking));
-      if(!guestBody1398&&window.__drawInteriorNpcEarly1400)guestBody1398=!!window.__drawInteriorNpcEarly1400(gp.x,gp.y,'guest',gp.dir,gp.walking,gp.phase);
+      try{if(window.__gait1775)window.__gait1775.before('guest:'+b.id,gp.x,gp.y,false)}catch(e){} /* v1820 guest footprints under body */
+      const _bob1820=gp.walking?-Math.abs(Math.sin(gp.phase*6.28))*3:Math.sin(T*2.2+gp.idx)*1.6; /* v1820 alive walk bob / breathing, feet shadow stays planted */
+      guestBody1398=!!(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(gp.x,gp.y+_bob1820,'guest','',gp.dir,gp.walking));
+      if(!guestBody1398&&window.__drawInteriorNpcEarly1400)guestBody1398=!!window.__drawInteriorNpcEarly1400(gp.x,gp.y+_bob1820,'guest',gp.dir,gp.walking,gp.phase);
       /* v1401 npc1401 old fallback deleted */}});
     window.__heroDepth1373=L.g.solids.some(r=>hero.x>px862(r[0])-40&&hero.x<px862(r[2])+40&&hero.y>py862(r[1])&&hero.y<py862(r[3])+64); /* v1389 crate1389 live v1386 hero over crate: depth-sort before front piece until feet clear south edge+64 */ /* v1363 depth1373 live v1360 hero over stall: behind-stall hero depth-sorts before stall front piece, index repaint never over fruit box */
     ents.push({y:hero.y,f:()=>{x.save();
@@ -318,9 +320,9 @@
       const dk=dist(hero.x,hero.y,L.keeper[0],L.keeper[1]+92);
       const dg=dist(hero.x,hero.y,g.x,g.y);
       const de=dist(hero.x,hero.y,L.exit[0],1660);
-      if(dk<230&&dk<=dg)return{type:'keeper',tx:L.keeper[0],
+      if(dk<215&&dk<=dg)return{type:'keeper',tx:L.keeper[0], /* v1820 talk near only */
         ty:L.keeper[1]+92,label:'✋ صحبت با '+curB.npc};
-      if(dg<230)return{type:'guest721',tx:g.x,ty:g.y+56,
+      if(dg<200)return{type:'guest721',tx:g.x,ty:g.y+56,
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
