@@ -1,0 +1,17 @@
+import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
+let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
+const src=fs.readFileSync('assets/npc-motion-v1808.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1808.json','utf8'));
+ok(idx.includes('v1808')&&main.includes("BUILD='2026-12-30-etranom-v1808'")&&sw.includes('v1808'),'version stamps');
+ok(man.version==='v1808'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
+ok(src.includes('650, 1960')&&src.includes('2750, 780')&&src.includes('1650, 1520'),'ground routes liora sena ella');
+ok(src.includes('drawClip(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
+ok(src.includes('>980')&&src.includes('td<bd+30'),'view cull + nearest talk');
+ok(ash.includes('py>d.base-d.h+36')&&ash.includes('wallDist1750(px,py)<52')&&ash.includes('segDist(px,py,RIVER[i],RIVER[i+1])<35'),'collision body wall water');
+ok(main.includes('x1=3560;y1=2660'),'click grid full city');
+let clock=0;const ctx={console,performance:{now:()=>clock*1000},document:{createElement:()=>({canPlayType:()=>'',getContext:()=>({})})},x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(){},measureText:()=>({width:10}),roundRect(){},rect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillText(){}},hero:{x:2750,y:780},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),label:()=>true,npcState:n=>({mode:'idle',x:0,y:0,dir:1}),drawNpc:()=>{},findNear:()=>null,scene:'city',curB:{id:'temple',npc:'سنا'},S:{quests:{}}};
+ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
+const api=ctx.__npcMotion1808;ok(api&&api.npcs.length===6,'six npcs');
+for(const[role,def]of Object.entries(api.defs)){const modes=new Set();for(let t=0;t<40;t+=.25)modes.add(api.outsideAt(def,t).mode);ok(modes.has('idle')&&modes.has('walk')&&modes.has('talk'),'outside '+role);const im=new Set();for(let t=0;t<40;t+=.25)im.add(api.insideAt(def,t).mode);ok(im.has('idle')&&im.has('walk')&&im.has('work'),'inside '+role)}
+console.log(total-fail+'/'+total);process.exit(fail?1:0);
