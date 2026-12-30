@@ -284,7 +284,12 @@
       const _stamp1369=window.__npcLabelStamp1369||(window.__npcLabelStamp1369={});if(_stamp1369[nt]===T)continue;_stamp1369[nt]=T; /* v1369 npc-label1369 single frame stamp same as hero, never double plate */
       x.save();const _z1458=(typeof camera==='function'?camera().z:1)||1,_fs1458=Math.round((innerWidth<innerHeight?12:11)/_z1458*10)/10 /* v1461 proportional keeper/guest plate */; /* v1458 root: this direct keeper/guest plate was 11 world px, never reached by v1457 main-label counter-scale: 16 CSS/8.3 backing landscape, 7.3 CSS portrait, tiny live v1457. Counter-scale to 20 CSS px like hero plate. */ x.font='900 '+_fs1458+'px Vazirmatn,Tahoma';const _nwKey1396=nt+'|'+_fs1458+'|'+((document.fonts&&document.fonts.check&&document.fonts.check('900 '+_fs1458+'px Vazirmatn','رن'))?'F':'f');const _nw=(window.__npcLabelW1380||(window.__npcLabelW1380={}))[_nwKey1396]||(window.__npcLabelW1380[_nwKey1396]=Math.max(_fs1458*3,x.measureText(nt).width+_fs1458*1.05)); /* v1396 label1396 Ren plate showed only one letter: width cached pre-font/too narrow; font-state key + minimum plate width, full name always fits */ /* v1365 npc-label1365 FPS: plate width cached, no measureText per frame at FPS3-5 */
       x.fillStyle='rgba(26,18,48,.9)';x.strokeStyle=b.acc||'#d4af37';x.lineWidth=2;
-      const _cx=viewBox?Math.max(viewBox.x0+_nw/2+8,Math.min(viewBox.x1-_nw/2-8,nx)):nx,_cy=viewBox?Math.max(viewBox.y0+48,Math.min(viewBox.y1-31,ny)):ny; /* v1368 darya-label1368 live v1367 label top-left covering FPS: NPC plates clamped below HUD band, centred on head */ /* v1367 ren-frame1367 label top margin 23->31 */ /* v1365 label-clamp1365 live v1364 Darya label clipped top-left, central label clipped: plates clamped inside viewBox, never cut */
+      /* v1819 live v1818: keeper/guest plate clamped to view top
+         while the body was north of the view = floating Sara/Bram
+         label + shadow ellipse, no body. Plate is glued to the
+         body or hidden this frame, never clamp-displaced. */
+      if(viewBox&&(ny<viewBox.y0-4||ny+118>viewBox.y1+160||nx<viewBox.x0-_nw/2||nx>viewBox.x1+_nw/2))continue;
+      const _cx=nx,_cy=ny;
       x.beginPath();x.roundRect(_cx-_nw/2,_cy-_fs1458*.75,_nw,_fs1458*1.5,_fs1458*.4);x.fill();x.stroke(); /* v1458 plate scales with counter-scaled font */
       x.fillStyle='#ffe9a8';x.textAlign='center';x.textBaseline='middle';x.fillText(nt,_cx,_cy+1);x.restore()} /* v1286 market interior persists: keeper/guest/companion fault never erases the room */
     const pulse=5+Math.sin(T*5)*3;

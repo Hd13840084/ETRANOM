@@ -130,6 +130,11 @@ function talkBubble(px,py){x.save();x.globalAlpha=1;
  x.fillText(dots,px,py+1);x.restore()}
 if(typeof drawNpc==='function'){const prevDraw=drawNpc;
  drawNpc=function(n){const def=n&&n.b&&DEFS[n.b.id];
+  /* v1819 live v1818: city NPC label/shadow leaked inside smithy
+     (Sara/Bram plates + green ellipses, no bodies). City drawNpc
+     is city-scene only; interior keeper/guest draw in drawInside. */
+  if(typeof scene!=='undefined'&&scene!=='city')return;
+  if(n&&n.scene&&n.scene!=='city')return;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
@@ -158,6 +163,9 @@ function syncKeeper(def,st){try{
    if(cfg){cfg.keeper[0]=st.x;cfg.keeper[1]=st.y}}
  }catch(e){}}
 function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
+ /* v1819 FPS live v1818 inside 6-7: the other five city clips kept
+    decoding offscreen inside. Only the keeper clip plays indoors. */
+ for(const k of Object.keys(VIDS))if(!k.startsWith(def.npc+':')&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
  const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
   st.mode==='talk'?'talk':'idle';
  const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir)||

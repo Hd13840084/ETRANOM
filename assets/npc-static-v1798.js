@@ -113,6 +113,9 @@ function drawWhole(c,d,px,py,H,dir){
 if(typeof drawNpc==='function'){
  drawNpc=function(n){
   if(!n||!n.b)return;
+  /* v1819 scene separation: a city/settlement NPC never paints its
+     label/shadow inside a building (live v1818 floating plates). */
+  if(n.scene&&typeof scene!=='undefined'&&n.scene!==scene)return;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const _body1818=drawWhole(x,designFor(n.b.id,n.b.npc),n.x,n.y,108,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
@@ -232,6 +235,10 @@ if(typeof drawHero==='function'){
    S.heroName||'قهرمان','#ffd75e',20,true);
  };
 }
+/* v1819: guest + city keeper bodies pre-decoded at idle so Sara/Bram
+   are visible opaque on first interior frame, not label/shadow only */
+try{const _warm1819=()=>{for(const id of['guest','guild','pvp','stable','smith','inn','alch','clinic','ench','temple','guard','market']){const im=imgFor(BY_ID[id]);if(im.decode)im.decode().catch(()=>{})}};
+ if(window.requestIdleCallback)requestIdleCallback(_warm1819,{timeout:4000});else setTimeout(_warm1819,1500)}catch(e){}
 window.__npcStatic1798={version:'v1798',designs:D.length,
  designFor,drawWhole,designsList:D,wholeSprite:true,static:true,
  heroTemp:true,extraButton:false,newSql:false};
