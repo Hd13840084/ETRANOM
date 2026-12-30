@@ -265,7 +265,7 @@ const _solidCity1835=function(x0,y0){
       measured FOOT1724 row span for base-168..base, bbox only above
       that (roof top), door corridor open, roads beside open. */
    if(py>=d.base-168){const _fr1837=FOOT1724[id],_row1837=_fr1837&&_fr1837[Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)))];
-    if(_row1837&&px>_row1837[0]-4&&px<_row1837[1]+4)return true /* v1839 live v1837 hero on clinic green roof/chimney/wizard tower: FOOT span shrunk 2px each side left roof edge open */}
+    if(_row1837&&px>_row1837[0]-10&&px<_row1837[1]+10)return true /* v1841 hero green roof/tower edge: FOOT span margin exact visible edge */ /* v1839 live v1837 hero on clinic green roof/chimney/wizard tower: FOOT span shrunk 2px each side left roof edge open */}
    else{const inset1805=Math.min(6,2+Math.max(0,(d.base-py))/97*4); /* v1839 roof top bbox inset18 left roof edges walkable */
     if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}}
  /* v1805 visible bench bases only (photo-measured centres) */
@@ -351,12 +351,13 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    if(!_ix1832&&!_iy1832&&typeof keys!=='undefined'){ /* v1832 keyboard/click unstick same as joystick */
     if(keys.KeyA||keys.ArrowLeft)_ix1832-=1;if(keys.KeyD||keys.ArrowRight)_ix1832+=1;
     if(keys.KeyW||keys.ArrowUp)_iy1832-=1;if(keys.KeyS||keys.ArrowDown)_iy1832+=1}
+   if(!_ix1832&&!_iy1832&&(hero.vx||hero.vy)){_ix1832=hero.vx;_iy1832=hero.vy} /* v1841 roll blocked at pines/walls: roll velocity feeds unstick slide */
    if(!_ix1832&&!_iy1832&&typeof moveTarget!=='undefined'&&moveTarget){_ix1832=moveTarget.x-ox;_iy1832=moveTarget.y-oy;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}
    const _jm1730=Math.hypot(_ix1832,_iy1832);
    if(_jm1730>.12){const _ba1730=Math.atan2(_iy1832,_ix1832);
     const _st1730=Math.min(6,292*dt*_jm1730);
-    for(const _da1730 of[0,.45,-.45,.9,-.9,1.35,-1.35]){ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
+    for(const _da1730 of[0,.45,-.45,.9,-.9,1.35,-1.35,1.57,-1.57]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
      if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(!window.__solidFoot1396(_nx1730,_ny1730)||window.__solidFoot1396(ox,oy))){
@@ -611,7 +612,7 @@ drawCity=function(cam){
   x.save();x.translate(ex,ey);x.scale(ds,ds);x.translate(-ex,-ey);
   if(r.kind===2)drawNpc(r.n);else if(r.kind===3)drawCat(r.c);
   else if(r.kind===4)drawRemotePlayer(r.rp);
-  else if(r.kind===5){drawHeroRing();drawHero(heroAlpha)}
+  else if(r.kind===5){if(!solidAt(hero.x,hero.y))drawHeroRing();drawHero(heroAlpha)} /* v1841 floating ellipse on roof/tower/gate/wall: ring never paints over a visible solid body */
   else drawCompanion();
   x.restore()};
  while(si<ents.length||di<dyn.length){
@@ -630,8 +631,8 @@ drawCity=function(cam){
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
-   const cx0=Math.max(px-(_low1732?58:96),o[1]),cy0=Math.max(py-170,o[2]); /* v1839 live v1837 depth vertical seams + temple head slice: clip px+-58 cut body/label at band edge; wider clip, seam away from body, perf-low keeps tight clip FPS */ /* v1805 cover whole body+label width behind building */ /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
-   const cx1=Math.min(px+(_low1732?58:96),o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
+   const cx0=o[1],cy0=o[2]; /* v1841 live v1839 temple facade rectangular vertical/horizontal seam: hero-box clip rectangle edge cut depth band; whole exact object bbox, band alpha silhouette only, no rectangle seam */
+   const cx1=o[3],cy1=o[4];
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
@@ -654,12 +655,12 @@ drawCity=function(cam){
   if(_deck1835&&plate.complete&&plate.naturalWidth){
    const _cx0=Math.max(_hpx-58,_deck1835[0]),_cx1=Math.min(_hpx+58,_deck1835[2]);
    const _cy0=Math.max(_hpy-4,_deck1835[1]),_cy1=Math.min(_hpy+8,_deck1835[3]);
-   if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}
+   if(_cx1>_cx0&&_cy1>_cy0){x.save();x.beginPath();x.moveTo(_deck1835[0]*K,_deck1835[3]*K);x.lineTo(_deck1835[0]*K,(_deck1835[1]+18)*K);x.quadraticCurveTo((_deck1835[0]+_deck1835[2])/2*K,(_deck1835[1]-14)*K,_deck1835[2]*K,(_deck1835[1]+18)*K);x.lineTo(_deck1835[2]*K,_deck1835[3]*K);x.closePath();x.clip();plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K);x.restore()}} /* v1841 bridge parapet exact arch clip, no rectangular seam/ring over deck */
   if(plate.complete&&plate.naturalWidth)for(const tr1835 of TREES1835){
    if(_hpy>=tr1835[1]||Math.abs(_hpx-tr1835[0])>tr1835[2]+24)continue;
    const _cx0=Math.max(_hpx-96,tr1835[0]-tr1835[2]),_cx1=Math.min(_hpx+96,tr1835[0]+tr1835[2]); /* v1839 tree canopy depth seam beside body */
    const _cy0=Math.max(_hpy-170,tr1835[3]),_cy1=Math.min(_hpy+6,tr1835[1]);
-   if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}}
+   if(_cx1>_cx0&&_cy1>_cy0){x.save();x.beginPath();x.ellipse(tr1835[0]*K,((tr1835[3]+tr1835[1])/2)*K,tr1835[2]*K,((tr1835[1]-tr1835[3])/2)*K,0,0,7);x.clip();plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K);x.restore()}}} /* v1841 pine canopy exact ellipse clip, no rectangular seam/floating ring */
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=spr1823(img('sprite-smoke.png'),64);

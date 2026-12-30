@@ -68,8 +68,12 @@ function drawClip(npc,state,px,py,bodyH,dir){
   /* opaque clean edges: alpha lifted inside cache only,
      no contrast filter, single display draw = no black fringe */
   g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height);
-  g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height);
-  g.drawImage(rec.v,0,0,rec.fc.width,rec.fc.height)} /* v1839 live v1837 Sena/Nara transparent: double-draw alpha lift left semi body; triple in cache only, display single opaque */
+  try{const _id1841=g.getImageData(0,0,rec.fc.width,rec.fc.height),_d1841=_id1841.data;
+   for(let _i1841=0;_i1841<_d1841.length;_i1841+=4){const _a1841=_d1841[_i1841+3];
+    if(_a1841<170)_d1841[_i1841+3]=0;else{_d1841[_i1841+3]=255;
+     const _m1841=Math.max(_d1841[_i1841],_d1841[_i1841+2]);
+     if(_d1841[_i1841+1]>_m1841+30)_d1841[_i1841+1]=_m1841}}
+   g.putImageData(_id1841,0,0)}catch(e){}} /* v1841 live v1839 Sena/Nara semi-transparent ghost + rectangular sprite edge + turquoise remnants: triple-draw lifted semi alpha body AND semi green background rectangle; cache alpha threshold exact body opaque, background/fringe transparent, despill, display single */
  const s=bodyH/c.body,W=c.w*s,H=c.h*s;
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath(); /* v1820 clear contact shadow under moving Bram */
@@ -144,7 +148,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>520; /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>430; /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   let _body1818=false;
@@ -218,9 +222,13 @@ if(typeof findNear==='function'){const prevFind=findNear;
   }catch(e){}
    try{if(scene==='city'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey-90&&d<bd){bd=d;best=b}}
     let talk=null,td=1e9;for(const b of placeBuildings()){const def=DEFS[b.id];if(!def)continue;const st=outsideAt(def,nowS()),d=dist(hero.x,hero.y,st.x,st.y);if(d<td){td=d;talk={b,st}}}
-    if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:195,label:'✋ صحبت با '+talk.b.npc};
+    if(talk&&td<230&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:230,label:'✋ صحبت با '+talk.b.npc}; /* v1841 talk button disappeared at body distance */
     if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
-   return prevFind()}}
+   const _pf1841=prevFind();
+   if(_pf1841&&scene==='city'&&(_pf1841.type==='entrance'||_pf1841.type==='gate'||_pf1841.type==='keeper')){
+    const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
+    if(_pd1841>230)return null} /* v1841 temple entry button far east wall: prevFind far entrance/gate/keeper never surfaces, near only */
+   return _pf1841}}
 window.__npcMotion1809={version:'v1835',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,

@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+let pass=0,fail=0;const ok=(c,n)=>{c?pass++:(fail++,console.log('FAIL',n))};
+const main=fs.readFileSync('assets/main.js','utf8'),motion=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+ok(motion.includes('_a1841<170')&&motion.includes('_d1841[_i1841+3]=255'),'clip alpha threshold opaque body transparent fringe');
+ok(ash.includes('const cx0=o[1],cy0=o[2]'),'depth whole object bbox no rectangle seam');
+ok(ash.includes('x.ellipse(tr1835[0]*K'),'pine canopy ellipse clip');
+ok(motion.includes('_pd1841>230')&&motion.includes('td<230'),'near only entry talk');
+ok(main.includes('__pendingTalk1841'),'click NPC walks to talk side');
+ok(main.includes("scene==='city')?70000"),'city step12 path grid allowed');
+ok(main.includes('hero.y>=0&&hero.y<=1760')&&main.includes('S.py>=0&&S.py<=1760'),'interior north persistence');
+ok(ash.includes('roll velocity feeds unstick')&&ash.includes('1.57,-1.57'),'roll wall tangent slide');
+ok(ash.includes('if(!solidAt(hero.x,hero.y))drawHeroRing()'),'ring not over solid roof gate wall');
+ok(motion.includes('>430'),'clip decode near FPS');
+ok(main.includes("BUILD='2026-12-31-etranom-v1841'"),'build v1841');
+console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
