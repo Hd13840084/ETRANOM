@@ -1,4 +1,4 @@
-/* v1803 Sena complete one-piece motion-video animation.
+/* v1804 Sena fix complete one-piece motion-video animation.
    Eron approved Sena's exact 4 clips and ordered them applied:
    outside Elements Temple connected idle -> walk -> talk, inside temple
    alternating counter idle and altar work.
@@ -59,6 +59,9 @@ function videoFor(state){
  return rec;
 }
 let activeState=null;
+function pauseAll(){for(const k of Object.keys(VIDS))
+ if(VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
+ activeState=null}
 function drawClip(state,px,py,bodyH,dir){
  if(!vp9AlphaOk())return false;
  const rec=videoFor(state),c=CLIPS[state];
@@ -70,13 +73,26 @@ function drawClip(state,px,py,bodyH,dir){
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)
   return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
+ /* v1804 FPS: cache each 15fps video frame once on an offscreen
+    canvas; between video frames blit the cache instead of
+    resampling the decoding video every display frame. */
+ if(!rec.fc){rec.fc=document.createElement('canvas');
+  rec.fc.width=c.w;rec.fc.height=c.h;rec.ft=-1}
+ if(Math.abs(rec.v.currentTime-rec.ft)>0.03){
+  rec.ft=rec.v.currentTime;
+  const g=rec.fc.getContext('2d');
+  g.clearRect(0,0,c.w,c.h);g.drawImage(rec.v,0,0,c.w,c.h)}
  const s=bodyH/c.body,W=c.w*s,H=c.h*s;
  x.save();
+ /* v1804 opaque body: never inherit a leftover alpha/composite
+    from depth/glow overlays (washed transparent Sena live). */
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ try{x.filter='contrast(1.07) saturate(1.14)'}catch(e){}
+ x.fillStyle='rgba(0,0,0,.30)';x.beginPath();
+ x.ellipse(px,py+2,bodyH*.24,bodyH*.075,0,0,7);x.fill();
  x.translate(px,py);
  x.scale(dir<0?-1:1,1);
- /* Feet anchored at py, body centre on px: per-clip cx/foot from
-    measured alpha bounds, work clip body is smaller in frame. */
- x.drawImage(rec.v,-c.cx*s,-c.foot*s,W,H);
+ x.drawImage(rec.fc,-c.cx*s,-c.foot*s,W,H);
  x.restore();
  return true;
 }
@@ -159,13 +175,29 @@ if(typeof npcState==='function'){
   if(!n||!n.b||n.b.id!=='temple'||n.scene!=='city')
    return prevNpcState(n);
   const probe=outsideAt(nowS()-outHold.offset);
+  if(!heroNear(probe.x,probe.y,1050))pauseAll(); /* v1804 no offscreen decode */
   const near=heroNear(probe.x,probe.y,190);
   const st=outsideAt(heldTime(outHold,near));
   if(near)return{mode:'talk',x:st.x,y:st.y,
-   dir:hero.x>=st.x?1:-1,q:0,held1803:true};
+   dir:hero.x>=st.x?1:-1,q:0,held1804:true};
   return st;
  };
 }
+function talkBubble(px,py){
+ x.save();x.globalAlpha=1;
+ const dots='●'.repeat(1+Math.floor(nowS()*2)%3);
+ x.font='800 15px Vazirmatn,Tahoma';
+ const w=x.measureText(dots).width+22;
+ x.fillStyle='rgba(255,248,230,.96)';
+ x.strokeStyle='rgba(217,168,78,.95)';x.lineWidth=2;
+ x.beginPath();
+ if(x.roundRect)x.roundRect(px-w/2,py-13,w,26,13);
+ else x.rect(px-w/2,py-13,w,26);
+ x.fill();x.stroke();
+ x.beginPath();x.moveTo(px-6,py+12);x.lineTo(px+6,py+12);
+ x.lineTo(px,py+21);x.closePath();x.fill();
+ x.fillStyle='#7a4a12';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(dots,px,py+1);x.restore()}
 if(typeof drawNpc==='function'){
  const origDrawNpc=drawNpc;
  drawNpc=function(n){
@@ -173,13 +205,14 @@ if(typeof drawNpc==='function'){
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':
    st.mode==='talk'?'talk':'idle';
-  if(!drawClip(state,n.x,n.y,108,n.dir))
-   staticSena(n.x,n.y,108,n.dir);
+  if(!drawClip(state,n.x,n.y,110,n.dir))
+   staticSena(n.x,n.y,110,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':
    q.state==='ready'?' ?':'';
   if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true);
+   label(n.x,n.y-114,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true);
+  if(state==='talk')talkBubble(n.x,n.y-146);
  };
 }
 /* Inside temple: alternating counter idle / altar work with
@@ -191,7 +224,7 @@ function insideState(){
  const near=heroNear(probe.x,probe.y,190);
  const st=insideAt(heldTime(inHold,near));
  if(near&&st.mode!=='work')
-  return{mode:'talk',x:st.x,y:st.y,dir:hero.x>=st.x?1:-1,held1803:true};
+  return{mode:'talk',x:st.x,y:st.y,dir:hero.x>=st.x?1:-1,held1804:true};
  return st;
 }
 function syncKeeper(st){
@@ -199,8 +232,11 @@ function syncKeeper(st){
   const ci=window.__cityInteriors862;
   if(ci&&ci.layout&&typeof curB!=='undefined'&&curB&&curB.id==='temple'){
    const L=ci.layout(curB);L.keeper[0]=st.x;L.keeper[1]=st.y}
-  const cfg=window.__interiorsRemaining1739||window.__interiors5v1739&&
-   window.__interiorsRemaining1739||window.__interiors5v1739.cfg.temple;
+  const cfg=(window.__interiorsRemaining1739&&
+   window.__interiorsRemaining1739.cfg&&
+   window.__interiorsRemaining1739.cfg.temple)||
+   (window.__interiors5v1739&&window.__interiors5v1739.cfg&&
+   window.__interiors5v1739.cfg.temple); /* v1804 root: cfg was the wrapper object, keeper never synced, talk target stayed at old counter */
   if(cfg){cfg.keeper[0]=st.x;cfg.keeper[1]=st.y;
    cfg.talk=[420,900,760,1300,620]}
  }catch(e){}
@@ -211,7 +247,8 @@ function drawInside(name){
   st.mode==='talk'?'talk':'idle';
  if(!drawClip(clip,st.x,st.y,116,st.dir))
   staticSena(st.x,st.y,116,st.dir);
- if(name)label(st.x,st.y-128,name,'#ffe9a8',20,true);
+ if(name)label(st.x,st.y-122,name,'#ffe9a8',20,true);
+ if(st.mode==='talk')talkBubble(st.x,st.y-154);
  return st;
 }
 const origMature=window.__drawMatureInteriorNpc1297;
@@ -228,7 +265,26 @@ window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
  drawInside('');
  return 116;
 };
-window.__senaMotion1803={version:'v1803',clips:CLIPS,
+if(typeof findNear==='function'){
+ const prevFindNear=findNear;
+ findNear=function(){
+  try{
+   if(scene==='city'&&typeof B!=='undefined'){
+    const b=B.find(v=>v.id==='temple');
+    if(b&&typeof entranceX==='function'){
+     const ex=entranceX(b),ey=entranceY(b);
+     const st=outsideAt(nowS()-outHold.offset);
+     if(hero.y>ey-60&&dist(hero.x,hero.y,ex,ey)<300&&
+        dist(hero.x,hero.y,st.x,st.y)>110)
+      return{type:'entrance',b,label:'⬆️ ورود به '+b.name}}}
+   if(scene==='in'&&typeof curB!=='undefined'&&curB&&curB.id==='temple'){
+    const st=insideState();
+    if(dist(hero.x,hero.y,st.x,st.y)<250)
+     return{type:'keeper',tx:st.x,ty:st.y+64,
+      label:'✋ صحبت با '+curB.npc}}
+  }catch(e){}
+  return prevFindNear()}}
+window.__senaMotion1804={version:'v1804',clips:CLIPS,
  states:['idle','walk','talk','work'],lazy:true,cached:true,
  inPreload:false,staticFallback:true,onlySena:true,
  outsideAt,insideAt,outCycle:OUT_CYCLE,inCycle:IN_CYCLE,

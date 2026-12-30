@@ -1,4 +1,4 @@
-/* v1803 Sena motion-video application: exact 4 approved clips,
+/* v1804 Sena motion-video application: exact 4 approved clips,
    lazy + cached, never in unified preload, static fallback,
    only Sena changes. Synthetic harness only. */
 import fs from 'node:fs';
@@ -7,26 +7,26 @@ import crypto from 'node:crypto';
 let fail = 0, total = 0;
 const ok = (c, m) => { total++; if (!c) { fail++; console.log('FAIL ' + m); } };
 
-const src = fs.readFileSync('assets/sena-motion-v1803.js', 'utf8');
+const src = fs.readFileSync('assets/sena-motion-v1804.js', 'utf8');
 const idx = fs.readFileSync('index.html', 'utf8');
 const main = fs.readFileSync('assets/main.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const man = JSON.parse(fs.readFileSync(
-  'assets/preload-manifest-v1803.json', 'utf8'));
+  'assets/preload-manifest-v1804.json', 'utf8'));
 
-ok(idx.includes('content="2026-12-30-etranom-v1803"'), 'index meta v1803');
-ok(main.includes("BUILD='2026-12-30-etranom-v1803'"), 'main BUILD v1803');
-ok(sw.includes("CACHE='etranom-assets-v1803'"), 'sw cache v1803');
-ok(idx.includes('preload-manifest-v1803.json?v=1803'), 'manifest fetch v1803');
-ok(idx.includes("version!=='v1803'"), 'manifest version check v1803');
-ok(idx.indexOf('sena-motion-v1803.js?v=1803') >
+ok(idx.includes('content="2026-12-30-etranom-v1804"'), 'index meta v1804');
+ok(main.includes("BUILD='2026-12-30-etranom-v1804'"), 'main BUILD v1804');
+ok(sw.includes("CACHE='etranom-assets-v1804'"), 'sw cache v1804');
+ok(idx.includes('preload-manifest-v1804.json?v=1804'), 'manifest fetch v1804');
+ok(idx.includes("version!=='v1804'"), 'manifest version check v1804');
+ok(idx.indexOf('sena-motion-v1804.js?v=1804') >
    idx.indexOf('bond-ledger-v1800.js?v=1800'),
   'sena module loads after npc-static chain');
-ok(man.version === 'v1803' && man.count === man.files.length,
-  'manifest v1803 count exact');
+ok(man.version === 'v1804' && man.count === man.files.length,
+  'manifest v1804 count exact');
 ok(!man.files.some(f => f.u.endsWith('.webm')),
   'no webm clip in unified preload');
-ok(man.files.some(f => f.u === 'assets/sena-motion-v1803.js'),
+ok(man.files.some(f => f.u === 'assets/sena-motion-v1804.js'),
   'sena module in manifest');
 for (const f of man.files) {
   const d = fs.readFileSync(f.u);
@@ -49,6 +49,12 @@ for (const [name, size] of Object.entries(CLIPS)) {
   clipTotal += size;
 }
 ok(clipTotal === 1036420, 'four clips total 1,036,420B');
+ok(src.includes('x.globalAlpha=1'), 'v1804 opaque body');
+ok(src.includes('talkBubble'), 'v1804 talk bubble');
+ok(src.includes('pauseAll'), 'v1804 offscreen decode paused');
+ok(src.includes('rec.fc'), 'v1804 video frame cache');
+ok(src.includes('__interiorsRemaining1739.cfg.temple'), 'v1804 keeper cfg root fixed');
+ok(src.includes("type:'entrance'"), 'v1804 temple entrance priority');
 ok(!src.includes('.mp4'), 'no raw mp4 in module');
 ok(src.includes("canPlayType('video/webm; codecs=\"vp9\"')"),
   'vp9 support gate');
@@ -94,8 +100,8 @@ function makeCtx(supported) {
 }
 {
   const ctx = makeCtx(false);
-  const api = ctx.window.__senaMotion1803;
-  ok(api && api.version === 'v1803' && api.lazy && api.cached &&
+  const api = ctx.window.__senaMotion1804;
+  ok(api && api.version === 'v1804' && api.lazy && api.cached &&
      api.inPreload === false && api.staticFallback && api.onlySena &&
      api.extraButton === false && api.newSql === false,
     'api flags exact');
@@ -115,11 +121,11 @@ function makeCtx(supported) {
   ok(ctx.origDraws === 2, 'other interior NPC untouched');
 }
 {
-  /* v1803 movement proof: position really changes in walk,
+  /* v1804 movement proof: position really changes in walk,
      stops in idle/talk/work, direction flips, inside alternates
      counter idle -> walk -> altar work -> walk back. */
   const ctx = makeCtx(false);
-  const api = ctx.window.__senaMotion1803;
+  const api = ctx.window.__senaMotion1804;
   const o0 = api.outsideAt(3), o1 = api.outsideAt(7),
         o2 = api.outsideAt(8), o3 = api.outsideAt(11),
         o4 = api.outsideAt(14.5);
@@ -151,5 +157,5 @@ function makeCtx(supported) {
     x: 5, y: 6, mode: 'idle' });
   ok(other.x === 5 && other.y === 6, 'other NPC state untouched');
 }
-console.log('sena-motion-v1803: ' + (total - fail) + '/' + total);
+console.log('sena-motion-v1804: ' + (total - fail) + '/' + total);
 if (fail) process.exit(1);

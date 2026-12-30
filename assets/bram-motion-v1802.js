@@ -60,6 +60,9 @@ function videoFor(state){
  return rec;
 }
 let activeState=null;
+function pauseAll(){for(const k of Object.keys(VIDS))
+ if(VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
+ activeState=null}
 function drawClip(state,px,py,bodyH,dir){
  if(!vp9AlphaOk())return false;
  const rec=videoFor(state),c=CLIPS[state];
@@ -71,13 +74,19 @@ function drawClip(state,px,py,bodyH,dir){
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)
   return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
+ /* v1804 FPS: cache each 15fps video frame once; blit cache
+    between video frames, no per-display-frame video resample. */
+ if(!rec.fc){rec.fc=document.createElement('canvas');
+  rec.fc.width=c.w;rec.fc.height=c.h;rec.ft=-1}
+ if(Math.abs(rec.v.currentTime-rec.ft)>0.03){
+  rec.ft=rec.v.currentTime;
+  const g=rec.fc.getContext('2d');
+  g.clearRect(0,0,c.w,c.h);g.drawImage(rec.v,0,0,c.w,c.h)}
  const s=bodyH/c.body,W=c.w*s,H=c.h*s;
- x.save();
+ x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
  x.translate(px,py);
  x.scale(dir<0?-1:1,1);
- /* Feet anchored at py, body centre on px: per-clip cx/foot from
-    measured alpha bounds, work clip body is smaller in frame. */
- x.drawImage(rec.v,-c.cx*s,-c.foot*s,W,H);
+ x.drawImage(rec.fc,-c.cx*s,-c.foot*s,W,H);
  x.restore();
  return true;
 }
@@ -160,6 +169,7 @@ if(typeof npcState==='function'){
   if(!n||!n.b||n.b.id!=='smith'||n.scene!=='city')
    return prevNpcState(n);
   const probe=outsideAt(nowS()-outHold.offset);
+  if(!heroNear(probe.x,probe.y,1050))pauseAll(); /* v1804 no offscreen decode */
   const near=heroNear(probe.x,probe.y,190);
   const st=outsideAt(heldTime(outHold,near));
   if(near)return{mode:'talk',x:st.x,y:st.y,
