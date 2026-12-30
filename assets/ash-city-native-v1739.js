@@ -238,7 +238,7 @@ const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
  if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<96)return true}return false}
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<50)return true}return false} /* v1805 gate corridor = visible opening only, wall beside gate solid */
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -246,20 +246,29 @@ solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- if(!inGate1750(px,py)&&wallDist1750(px,py)<18)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<20)return true; /* v1750 irregular visible wall stone band only, 4 gate corridors open */
  if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
- for(const id of BIDS){const d=BLD[id];
-  /* v1724 collision from SAM2.1 base-plus mask spans every 6px,
-     inset to visible ground body; roads around stay open */
-  if(py>d.base-62&&py<d.base+3&&Math.abs(px-d.c)<d.hw+8){ /* v1756 live faults: FOOT spans were offset from BLD on the completely-new map, so hero entered roofs/arches and hit invisible walls beside buildings; collision is now the visible ground body aligned to each building centre/base, roads beside/behind stay open */
-   if(py>d.base-52&&Math.abs(px-d.door[0])<38)continue; /* door corridor open, never wedged */
-   const taper=0.78+0.22*Math.max(0,Math.min(1,(py-(d.base-62))/65));
-   if(Math.abs(px-d.c)<d.hw*taper)return true}}
+ for(let bi1805=0;bi1805<BIDS.length;bi1805++){const id=BIDS[bi1805],d=BLD[id],o=OBJ1725[bi1805];
+  /* v1805 live root: solid band was only base-62, hero entered
+     side walls/roof footprint from east/west. Solid is now the
+     visible ground footprint (SAM bbox x-range, base-94..base,
+     tapered at back), door corridor open, roads beside/behind
+     outside the bbox stay open, no invisible wall. */
+  if(o&&py>d.base-94&&py<d.base+3){
+   if(py>d.base-54&&Math.abs(px-d.door[0])<36)continue;
+   const inset1805=10+Math.max(0,(d.base-py))/97*36;
+   if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}
+ /* v1805 visible bench bases only (photo-measured centres) */
+ const BENCH1805=[[365,518],[445,455],[600,458],[665,506],[480,410],[588,347],[841,275],[1162,441],[1670,620],[1371,1066],[1129,1310],[1727,1291],[481,977],[709,495],[317,394]];
+ for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/25,by1805=(py-b1805[1])/11;
+  if(bx1805*bx1805+by1805*by1805<1)return true}
  const fx=(px-520)/74,fy=(py-552)/44; /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=((px-1472)/138)**2+((py-588)/70)**2<1||((px-1496)/138)**2+((py-832)/70)**2<1; /* v1750 two arched bridges over river */
+ const onBridge=((px-1472)/98)**2+((py-590)/25)**2<1||((px-1496)/98)**2+((py-832)/25)**2<1; /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<15)return true; /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<27)return true; /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
+ if(!onBridge){const pdx1805=(px-1535)/155,pdy1805=(py-990)/112;
+  if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */
  return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
@@ -460,6 +469,7 @@ drawCity=function(cam){
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
  const _low1732=document.body&&document.body.classList.contains('perf-low1422');
+ window.__heroBehind1805=false;
  for(const e of dyn0){if(e!==hero)continue; /* v1756 FPS: depth alpha cover for hero only, NPCs sorted by depth */ /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(let oi1756=0;oi1756<OBJ1725.length;oi1756++){const o=OBJ1725[oi1756];if(py>=o[5])continue;
@@ -467,15 +477,15 @@ drawCity=function(cam){
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
-   const cx0=Math.max(px-40,o[1]),cy0=Math.max(py-128,o[2]); /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
-   const cx1=Math.min(px+40,o[3]),cy1=Math.min(py+4,o[4]); /* v1727 ground/road below feet never over hero */
+   const cx0=Math.max(px-58,o[1]),cy0=Math.max(py-152,o[2]); /* v1805 cover whole body+label width behind building */ /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
+   const cx1=Math.min(px+58,o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
     c[2]=Math.max(c[2],cx1);c[3]=Math.max(c[3],cy1)}
    else clips1725[o[0]]=[cx0,cy0,cx1,cy1]}
   x.globalAlpha=1; /* v1730 opaque cover behind building: alpha .92 left fragmented body pieces visible */ /* v1728 one alpha set, no save/restore per band */
-  for(const b in clips1725){const c=clips1725[b];
+  for(const b in clips1725){window.__heroBehind1805=true;const c=clips1725[b];
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],
