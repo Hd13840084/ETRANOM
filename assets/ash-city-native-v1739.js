@@ -516,13 +516,13 @@ drawCity=function(cam){
   x.fill();x.restore()}
  const glow=img('light_sharp.png');
  if(glow.complete&&glow.naturalWidth){x.save();
-  x.globalCompositeOperation='lighter';
+  x.globalCompositeOperation='source-over'; /* v1822 FPS: same glow sprite/alpha, standard blend not lighter read-modify-write */
   /* fountain + enchanter crystal pulse (palette #6c00ab) */
   x.globalAlpha=Math.min(.78,(.26+.11*Math.sin(T*2.4))*(1+night*1.5)); /* v1754 crystal contained natural glow */
   const bobY=Math.sin(T*1.7)*6;
-  x.drawImage(glow,X(520)-100,X(448)+bobY-100,200,200); /* v1754 contained */
+  if(X(520)>vx0-220&&X(520)<vx1+220&&X(448)>vy0-220&&X(448)<vy1+220)x.drawImage(glow,X(520)-100,X(448)+bobY-100,200,200); /* v1822 off-view fountain glow culled, was 40k dest px every frame anywhere */
   x.globalAlpha=Math.min(.85,(.21+.105*Math.sin(T*2.9+1))*(1+night*1.9));
-  x.drawImage(glow,X(1168)-82,X(60)-82,164,164);
+  if(X(1168)>vx0-180&&X(1168)<vx1+180&&X(60)>vy0-180&&X(60)<vy1+180)x.drawImage(glow,X(1168)-82,X(60)-82,164,164); /* v1822 off-view crystal glow culled */
   if(night>.03)for(const l of LAMPS){
    if(X(l[0])<vx0-160||X(l[0])>vx1+160||X(l[1])<vy0-200||X(l[1])>vy1+160)continue;
    x.globalAlpha=Math.min(.42,night*(.38+Math.sin(T*7+l[0])*.04)); /* v1754 lamp flicker natural, plate carries light */
@@ -566,7 +566,7 @@ drawCity=function(cam){
    ey=cam.y-cam.viewH/2+((i*173)%Math.max(200,cam.viewH-120))+Math.sin(T+i)*16;
   x.save();x.globalAlpha=.85;x.translate(ex,ey);x.rotate(T*1.4+i);
   x.drawImage(leaf,-7,-7,14,14);x.restore()}
- if(night>.25){x.save();x.globalCompositeOperation='lighter';
+ if(night>.25){x.save();x.globalCompositeOperation='source-over'; /* v1822 fireflies standard blend */
   for(let i=0;i<26;i++){const ex=X(960)+Math.sin(T*.23+i*2.39)*620+Math.sin(T*1.3+i)*24,
     ey=X(700)+Math.cos(T*.19+i*1.71)*360+Math.sin(T*2.1+i*3)*14;
    if(ex<vx0-20||ex>vx1+20||ey<vy0-20||ey>vy1+20)continue;

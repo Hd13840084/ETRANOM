@@ -57,11 +57,14 @@
     const[col,kind]=ID[curB.id],t=(typeof T!=='undefined'?T:0);
     const sp=lightSprite();
     x.save();
-    x.globalCompositeOperation='lighter';
+    x.globalCompositeOperation='source-over'; /* v1822 FPS: profile1821 interior glow 773k dest px/frame in 'lighter' read-modify-write; same sprite/alpha/radius, standard blend */
     LIGHTS.forEach(([lx,ly],i)=>{
       const pulse=.84+.16*Math.sin(t*3.1+i*1.7),r=300*pulse;
+      if(typeof viewBox!=='undefined'&&viewBox&&(lx+r<viewBox.x0||lx-r>viewBox.x1||ly+r<viewBox.y0||ly-r>viewBox.y1))return; /* v1822 off-view light never rastered */
       x.globalAlpha=.30*pulse;
-      x.drawImage(sp,lx-r,ly-r,r*2,r*2);
+      if(typeof viewBox!=='undefined'&&viewBox){const gx0=Math.max(lx-r,viewBox.x0),gy0=Math.max(ly-r,viewBox.y0),gx1=Math.min(lx+r,viewBox.x1),gy1=Math.min(ly+r,viewBox.y1);
+        x.drawImage(sp,(gx0-(lx-r))/(2*r)*256,(gy0-(ly-r))/(2*r)*256,(gx1-gx0)/(2*r)*256,(gy1-gy0)/(2*r)*256,gx0,gy0,gx1-gx0,gy1-gy0)}
+      else x.drawImage(sp,lx-r,ly-r,r*2,r*2);
       x.globalAlpha=.85;
       x.fillStyle='#fff3d0';x.beginPath();x.arc(lx,ly-120,7,0,7);x.fill();
     });

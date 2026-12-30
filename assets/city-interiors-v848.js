@@ -70,7 +70,7 @@
         gr.addColorStop(0,'rgba(255,205,110,1)');
         gr.addColorStop(1,'rgba(255,205,110,0)');
         g.fillStyle=gr;g.fillRect(0,0,128,128)}
-      x.save();x.globalCompositeOperation='lighter';
+      x.save();x.globalCompositeOperation='source-over'; /* v1822 lantern glow standard blend, same sprite/alpha */
       x.globalAlpha=.16+.06*Math.sin(T*11+pr[1]);
       x.drawImage(glow1397,pr[1]-74,pr[2]-86-74,148,148);x.restore()}}
   window.__interiorProps1397=PROPS1397;
