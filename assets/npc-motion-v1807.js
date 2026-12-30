@@ -1,4 +1,4 @@
-/* v1806 Amon Mira Ella Liora exact 4 motion clips like Bram/Sena,
+/* v1807 live faults fix: door-front visible routes all six, correct scale, no video pause thrash FPS, door priority, inside talk radius. v1806 Amon Mira Ella Liora exact 4 motion clips like Bram/Sena,
    plus continuous-cycle fix for all six applied NPCs.
    v1805 live root: hero-near hold froze Sena outside >60s and
    inside >45s depending on hero position; label sat far above
@@ -14,7 +14,7 @@
 (function(){
 'use strict';
 const CLIPS={"amon": {"idle": {"src": "assets/amon-motion-v1806/amon-idle.webm", "w": 188, "h": 320, "cx": 94.0, "foot": 313, "body": 307}, "walk": {"src": "assets/amon-motion-v1806/amon-walk.webm", "w": 236, "h": 320, "cx": 118.0, "foot": 314, "body": 308}, "talk": {"src": "assets/amon-motion-v1806/amon-talk.webm", "w": 232, "h": 320, "cx": 116.0, "foot": 312, "body": 303}, "work": {"src": "assets/amon-motion-v1806/amon-work-inside.webm", "w": 234, "h": 320, "cx": 117.0, "foot": 312, "body": 303}}, "mira": {"idle": {"src": "assets/mira-motion-v1806/mira-idle.webm", "w": 200, "h": 320, "cx": 100.0, "foot": 311, "body": 303}, "walk": {"src": "assets/mira-motion-v1806/mira-walk.webm", "w": 216, "h": 320, "cx": 108.0, "foot": 312, "body": 303}, "talk": {"src": "assets/mira-motion-v1806/mira-talk.webm", "w": 210, "h": 320, "cx": 105.0, "foot": 312, "body": 303}, "work": {"src": "assets/mira-motion-v1806/mira-work-inside.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 312, "body": 303}}, "ella": {"idle": {"src": "assets/ella-motion-v1806/ella-idle.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 314, "body": 308}, "walk": {"src": "assets/ella-motion-v1806/ella-walk.webm", "w": 180, "h": 320, "cx": 90.0, "foot": 312, "body": 305}, "talk": {"src": "assets/ella-motion-v1806/ella-talk.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}, "work": {"src": "assets/ella-motion-v1806/ella-work-inside.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}}, "liora": {"idle": {"src": "assets/liora-motion-v1806/liora-idle.webm", "w": 178, "h": 320, "cx": 89.0, "foot": 309, "body": 297}, "walk": {"src": "assets/liora-motion-v1806/liora-walk.webm", "w": 206, "h": 320, "cx": 103.0, "foot": 314, "body": 308}, "talk": {"src": "assets/liora-motion-v1806/liora-talk.webm", "w": 192, "h": 320, "cx": 96.0, "foot": 310, "body": 300}, "work": {"src": "assets/liora-motion-v1806/liora-work-inside.webm", "w": 252, "h": 320, "cx": 126.0, "foot": 308, "body": 297}}, "bram": {"idle": {"src": "assets/bram-motion-v1801/bram-idle.webm", "w": 236, "h": 320, "cx": 108.5, "foot": 317, "body": 312}, "walk": {"src": "assets/bram-motion-v1801/bram-walk.webm", "w": 234, "h": 320, "cx": 109.5, "foot": 318, "body": 309}, "talk": {"src": "assets/bram-motion-v1801/bram-talk.webm", "w": 252, "h": 320, "cx": 113.5, "foot": 317, "body": 314}, "work": {"src": "assets/bram-motion-v1801/bram-work-inside.webm", "w": 242, "h": 320, "cx": 103.5, "foot": 269, "body": 195}}, "sena": {"idle": {"src": "assets/sena-motion-v1803/sena-idle.webm", "w": 176, "h": 320, "cx": 83, "foot": 319, "body": 290}, "walk": {"src": "assets/sena-motion-v1803/sena-walk.webm", "w": 176, "h": 320, "cx": 80.5, "foot": 319, "body": 302}, "talk": {"src": "assets/sena-motion-v1803/sena-talk.webm", "w": 176, "h": 320, "cx": 83.5, "foot": 319, "body": 290}, "work": {"src": "assets/sena-motion-v1803/sena-work-inside.webm", "w": 238, "h": 320, "cx": 116, "foot": 309, "body": 287}}};
-const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2250, 760], [2550, 760]], "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1250, 1900], [1550, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1750, 1420], [2050, 1420]], "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[900, 1680], [1200, 1680]], "counter": [1080, 420], "work": [820, 680], "path": [[1080, 420], [1080, 680], [820, 680]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[660, 1472], [960, 1472]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2750, 640], [3050, 640]], "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}};
+const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2050, 760], [2300, 760]], "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1200, 1900], [1450, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1710, 1400], [1960, 1400]], "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[860, 1680], [1110, 1680]], "counter": [1080, 420], "work": [820, 680], "path": [[1080, 420], [1080, 680], [820, 680]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[600, 1470], [850, 1470]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2890, 640], [2640, 640]], "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}};
 const CACHE='etranom-npc-motion-v1806';
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
@@ -47,7 +47,7 @@ function pauseOthers(key){for(const k of Object.keys(VIDS))
 function drawClip(npc,state,px,py,bodyH,dir){
  if(!vp9Ok())return false;
  const rec=videoFor(npc,state),c=CLIPS[npc][state],key=npc+':'+state;
- if(activeKey!==key){pauseOthers(key);activeKey=key}
+ activeKey=key; /* v1807 FPS root: pauseOthers per NPC made six videos pause/play thrash every frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
  if(!rec.fc){rec.fc=document.createElement('canvas');
@@ -75,12 +75,12 @@ function nowS(){return performance.now()/1000} /* wall clock: cycle never freeze
 const OUT_SPEED=115,IN_SPEED=140;
 function outsideAt(def,t){
  const A=def.out[0],B=def.out[1];
- const walk=Math.abs(B[0]-A[0])/OUT_SPEED,cycle=4+walk+4+walk;
+ const walk=Math.abs(B[0]-A[0])/OUT_SPEED,sgn=B[0]>=A[0]?1:-1,cycle=4+walk+4+walk;
  let c=(((t+def.phase)%cycle)+cycle)%cycle;
- if(c<4)return{mode:'idle',x:A[0],y:A[1],dir:1};
- c-=4;if(c<walk)return{mode:'walk',x:A[0]+c*OUT_SPEED,y:A[1],dir:1,phase:c*OUT_SPEED/132};
- c-=walk;if(c<4)return{mode:'talk',x:B[0],y:B[1],dir:-1};
- c-=4;return{mode:'walk',x:B[0]-c*OUT_SPEED,y:B[1],dir:-1,phase:c*OUT_SPEED/132}}
+ if(c<4)return{mode:'idle',x:A[0],y:A[1],dir:sgn};
+ c-=4;if(c<walk)return{mode:'walk',x:A[0]+sgn*c*OUT_SPEED,y:A[1],dir:sgn,phase:c*OUT_SPEED/132};
+ c-=walk;if(c<4)return{mode:'talk',x:B[0],y:B[1],dir:-sgn};
+ c-=4;return{mode:'walk',x:B[0]-sgn*c*OUT_SPEED,y:B[1],dir:-sgn,phase:c*OUT_SPEED/132}}
 function pathLen(pts){let L=0;for(let i=1;i<pts.length;i++)
  L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L}
 function alongPath(pts,d){for(let i=1;i<pts.length;i++){
@@ -110,7 +110,7 @@ if(typeof npcState==='function'){const prev=npcState;
  npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
   if(!def||n.scene!=='city')return prev(n);
   const st=avoidHero(outsideAt(def,nowS()),'y');
-  if(!heroNear(st.x,st.y,1050))pauseOthers(null);
+  if(!heroNear(st.x,st.y,900)){const r=VIDS[def.npc+':'+st.mode];if(r&&!r.v.paused)r.v.pause()}
   return faceHero(st)}}
 function talkBubble(px,py){x.save();x.globalAlpha=1;
  const dots='●'.repeat(1+Math.floor(nowS()*2)%3);
@@ -128,13 +128,13 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  if(!drawClip(def.npc,state,n.x,n.y,110,n.dir))
-   staticNpc(n.b.id,def.name,n.x,n.y,110,n.dir);
+  if(!drawClip(def.npc,state,n.x,n.y,96,n.dir))
+   staticNpc(n.b.id,def.name,n.x,n.y,96,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-   label(n.x,n.y-124,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* glued just above crown */
-  if(state==='talk')talkBubble(n.x,n.y-158)}}
+   label(n.x,n.y-108,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* glued just above crown */
+  if(state==='talk')talkBubble(n.x,n.y-142)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
 function syncKeeper(def,st){try{
   try{const z=indoorSize();if(z&&z.keeper){z.keeper[0]=st.x;z.keeper[1]=st.y}}catch(e){}
@@ -148,10 +148,10 @@ function syncKeeper(def,st){try{
 function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
  const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
   st.mode==='talk'?'talk':'idle';
- if(!drawClip(def.npc,clip,st.x,st.y,116,st.dir))
-  staticNpc(curB.id,def.name,st.x,st.y,116,st.dir);
- if(name)label(st.x,st.y-130,name,'#ffe9a8',20,true);
- if(st.mode==='talk')talkBubble(st.x,st.y-164);
+ if(!drawClip(def.npc,clip,st.x,st.y,104,st.dir))
+  staticNpc(curB.id,def.name,st.x,st.y,104,st.dir);
+ if(name)label(st.x,st.y-116,name,'#ffe9a8',20,true);
+ if(st.mode==='talk')talkBubble(st.x,st.y-150);
  return st}
 const origMature=window.__drawMatureInteriorNpc1297;
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
@@ -160,15 +160,17 @@ window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
 const origEarly=window.__drawInteriorNpcEarly1400;
 window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
  const def=DEFS[role];if(!def)return origEarly?origEarly(nx,ny,role,dir):0;
- drawInside(def,'');return 116};
+ drawInside(def,'');return 104};
 if(typeof findNear==='function'){const prevFind=findNear;
  findNear=function(){try{
    if(scene==='in'&&typeof curB!=='undefined'&&curB&&DEFS[curB.id]){
     const st=insideState(DEFS[curB.id]);
-    if(dist(hero.x,hero.y,st.x,st.y)<285)
+    if(dist(hero.x,hero.y,st.x,st.y)<380)
      return{type:'keeper',tx:st.x,ty:st.y+64,label:'✋ صحبت با '+curB.npc}}
-  }catch(e){}return prevFind()}}
-window.__npcMotion1806={version:'v1806',clips:CLIPS,defs:DEFS,
+  }catch(e){}
+   try{if(scene==='city'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey-90&&d<bd){bd=d;best=b}}if(best&&bd<260)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
+   return prevFind()}}
+window.__npcMotion1807={version:'v1807',clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,

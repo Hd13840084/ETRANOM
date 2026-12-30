@@ -238,7 +238,7 @@ const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
  if(px<Math.min(a[0],b[0])-30||px>Math.max(a[0],b[0])+30||py<Math.min(a[1],b[1])-30||py>Math.max(a[1],b[1])+30)continue;
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<42)return true}return false} /* v1805 gate corridor = visible opening only, wall beside gate solid */
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<36)return true}return false} /* v1805 gate corridor = visible opening only, wall beside gate solid */
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -246,7 +246,7 @@ solidAt=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- if(!inGate1750(px,py)&&wallDist1750(px,py)<34)return true; /* v1806 live: hero stood on east wall parapet, visible wall band is wider than 20 photo px; full parapet solid, gate opening only */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<44)return true; /* v1806 live: hero stood on east wall parapet, visible wall band is wider than 20 photo px; full parapet solid, gate opening only */
  if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
  for(let bi1805=0;bi1805<BIDS.length;bi1805++){const id=BIDS[bi1805],d=BLD[id],o=OBJ1725[bi1805];
   /* v1805 live root: solid band was only base-62, hero entered
@@ -273,10 +273,10 @@ solidAt=function(x0,y0){
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
- return !inGate1750(px,py)&&wallDist1750(px,py)<32}
+ return !inGate1750(px,py)&&wallDist1750(px,py)<44}
 function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  if(inGate1750(px,py))return'gate';
- if(!inGate1750(px,py)&&wallDist1750(px,py)<32)return'band';
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<44)return'band';
  return inWall1750(px,py)?'in':'out'}
 let _lastFreeSide1710=null;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
@@ -640,10 +640,10 @@ drawMini=function(){
   g.fillStyle='#16241c';g.fillRect(0,0,300,232);
   if(plate.complete&&plate.naturalWidth)g.drawImage(plate,8,34,284,190);
   g.strokeStyle='rgba(255,233,168,.8)';g.lineWidth=2;g.strokeRect(8,34,284,190);
-  g.font='900 19px Vazirmatn,Tahoma'; /* v1730 small minimap labels unreadable on phone: 11px in 300px map shown ~86px = 3px */g.textAlign='center';g.direction='rtl';
+  g.font='900 12px Vazirmatn,Tahoma'; /* v1807 map labels readable not huge opaque overlapping */ /* v1730 small minimap labels unreadable on phone: 11px in 300px map shown ~86px = 3px */g.textAlign='center';g.direction='rtl';
   const lab=(px,py,t,col)=>{const w=g.measureText(t).width+10;
-   g.fillStyle='rgba(13,10,24,.78)';g.fillRect(MX(px)-w/2,MY(py)-13,w,24);
-   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+6)};
+   g.fillStyle='rgba(13,10,24,.45)';g.fillRect(MX(px)-w/2,MY(py)-8,w,16);
+   g.fillStyle=col||'#ffe9a8';g.fillText(t,MX(px),MY(py)+4)};
   for(const gid in GATEP){const gp=GATEP[gid];
    g.fillStyle='#ffd75e';g.beginPath();g.arc(MX(gp[0]),MY(gp[1]),4,0,7);g.fill()}
   lab(140,220,'شمال');lab(1328,1330,'جنوب');lab(428,1200,'غرب');lab(1688,220,'شرق');
@@ -652,11 +652,11 @@ drawMini=function(){
    alch:'کیمیاگری',smith:'آهنگری'};
   for(const id of BIDS){const d=BLD[id];
    g.fillStyle='#ffd75e';g.save();g.translate(MX(d.c),MY(d.base));g.rotate(Math.PI/4);
-   g.fillRect(-3,-3,6,6);g.restore();lab(d.c,d.base-52,short[id])}
+   g.fillRect(-3,-3,6,6);g.restore();lab(d.c,d.base-34-(BIDS.indexOf(id)%2)*22,short[id])}
   lab(520,650,'فواره');
   g.fillStyle='rgba(58,74,52,.94)';g.fillRect(4,1,292,30);
-  g.fillStyle='#ffe9a8';g.font='900 19px Vazirmatn,Tahoma';
-  g.fillText('شهر خاکستر ↑',150,23);
+  g.fillStyle='#ffe9a8';g.font='900 14px Vazirmatn,Tahoma';
+  g.fillText('شهر خاکستر ↑',150,21);
   if(plate.complete&&plate.naturalWidth){_miniBg._ready=true;_miniBg._dn=_dn}}
  if(!_big&&_miniBg._ready){if(!drawMini._small1703||drawMini._smallDn1703!==_dn){
    if(!drawMini._small1703){drawMini._small1703=document.createElement('canvas');
