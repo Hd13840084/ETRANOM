@@ -219,7 +219,10 @@
         if(ok&&(ax+ay)>(best[0]+best[1]))best=[ax,ay]}
     routeCache1243[key]=best;return best}
   function keeperPos1243(b){
-    const L=layout721(b),idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
+    const idx=Math.max(0,ALL_B.findIndex(v=>v.id===b.id));
+    const ms1842=window.__npcMotion1809&&window.__npcMotion1809.insideStateFor&&window.__npcMotion1809.insideStateFor(b.id);
+    if(ms1842)return{x:ms1842.x,y:ms1842.y,dir:ms1842.dir,walking:ms1842.mode==='walk',phase:ms1842.phase||0,idx,amp:[0,0]}; /* v1842 Omid exact cycle pos for label/depth/collision/minimap, no displaced old keeper */
+    const L=layout721(b);
     const amp=route1243(b,'keeper',L.keeper,84,36);
     const a=T*.42+idx*.9;
     const vx=-Math.sin(a)*amp[0];
