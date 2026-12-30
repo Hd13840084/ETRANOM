@@ -86,10 +86,10 @@
   /* v1286 live market vanished ~8s + FPS1-4 root: all 11 interior plates (3MB+) decoded at once at 8s, stalling/evicting the live scene. Only the entered/approached building warms (warmNear), temple included. */
   function guestPos862(b){
     const L=layout862(b),idx=Math.max(0,B.indexOf(b));
-    const cyc=(T*.21+idx*.19)%1; /* v1820 live v1819: Sara read static (48px ease over 6.25s); wider/faster alive errand walk on the same open floor */
-    const travel=cyc<.4?ease(cyc/.4):cyc<.58?1:1-ease((cyc-.58)/.42);
-    return{x:L.guest[0]+(travel-.5)*88,y:L.guest[1]+Math.sin(travel*Math.PI)*(14+idx*2), /* v1377 guest arc distinct per building */
-      dir:cyc<.5?1:-1,walking:cyc<.4||cyc>=.58,travel,idx,phase:(travel*110)/132};
+    const cyc=(T*.30+idx*.19)%1; /* v1821 live v1820: Sara still read static 7-10s; errand cycle 3.3s, wider walk, short pause only */
+    const travel=cyc<.42?ease(cyc/.42):cyc<.54?1:1-ease((cyc-.54)/.46);
+    return{x:L.guest[0]+(travel-.5)*124,y:L.guest[1]+Math.sin(travel*Math.PI)*(18+idx*2), /* v1377 guest arc distinct per building */
+      dir:cyc<.5?1:-1,walking:cyc<.42||cyc>=.54,travel,idx,phase:(travel*110)/132};
   }
   function solid862(px,py,b,furn1510){ /* v1510 furn1510 = furniture/props/bands only, keeper/guest bodies stay the drawn r34 in v1440 */
     const L=layout862(b||curB),z=L.z;

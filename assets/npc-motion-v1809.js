@@ -54,7 +54,7 @@ function drawClip(npc,state,px,py,bodyH,dir){
  activeKey=key; /* v1807 FPS root: pauseOthers per NPC made six videos pause/play thrash every frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
- const _cs1820=Math.min(1,bodyH/c.body*1.6); /* v1820 FPS: frame cache at 1.6x display height, not native 320 (3x fewer pixels double-drawn + blitted, still above display size, no visible detail cut) */
+ const _cs1820=Math.min(1,bodyH/c.body*1.25); /* v1821 FPS live v1820 inside10-11 outside5-16: frame cache 1.25x display height, still above display size, no visible detail cut */
  if(!rec.fc||rec.cs!==_cs1820){rec.cs=_cs1820;rec.fc=document.createElement('canvas');
   rec.fc.width=Math.max(2,Math.round(c.w*_cs1820));
   rec.fc.height=Math.max(2,Math.round(c.h*_cs1820));rec.ft=-1}
@@ -139,7 +139,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(!def)return prevDraw(n);
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>620; /* v1820 FPS: clip decode only near, static whole body beyond, body never vanishes */
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>520; /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   let _body1818=false;
@@ -210,7 +210,7 @@ if(typeof findNear==='function'){const prevFind=findNear;
     if(talk&&td<195&&(bd>=260||td<bd+30))return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:195,label:'✋ صحبت با '+talk.b.npc};
     if(best&&bd<205)return{type:'entrance',b:best,label:'⬆️ ورود به '+best.name}}}catch(e){}
    return prevFind()}}
-window.__npcMotion1809={version:'v1820',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1821',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,

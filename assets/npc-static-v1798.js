@@ -103,8 +103,42 @@ function drawWhole(c,d,px,py,H,dir){
      alpha lift once in the cache: body pixels fully opaque, soft
      edge kept below the body threshold, same design/detail. */
   try{const id=g.getImageData(0,0,sc.width,sc.height),px=id.data;
+   /* v1821 live v1820: Sara guest pale semi-transparent, dark fragment
+      merged behind her. Root in the extracted design itself: black
+      neighbour fragments beside the body + transparent holes inside
+      lute/bag read as ghosting/dark double. One-time cache clean:
+      keep only the largest body component, inpaint interior holes
+      from neighbours, lift body alpha fully opaque; same design. */
+   const Wd=sc.width,Hd=sc.height,N=Wd*Hd,seen=new Uint8Array(N),comp=new Int32Array(N).fill(-1);
+   let best=-1,bestN=0;
+   for(let s0=0;s0<N;s0++){if(seen[s0]||px[s0*4+3]<=30)continue;
+    const q=[s0];seen[s0]=1;let n=0;
+    for(let qi=0;qi<q.length;qi++){const c=q[qi];comp[c]=s0;n++;
+     const cx=c%Wd,cy=(c/Wd)|0;
+     for(const d of[1,-1,Wd,-Wd]){const m=c+d;
+      if(m<0||m>=N||seen[m]||px[m*4+3]<=30)continue;
+      if(d===1&&cx===Wd-1||d===-1&&cx===0)continue;
+      seen[m]=1;q.push(m)}}
+    if(n>bestN){bestN=n;best=s0}}
+   for(let i=0;i<N;i++)if(comp[i]!==best&&px[i*4+3]>30)px[i*4+3]=0;
+   const outside=new Uint8Array(N),bq=[];
+   for(let i=0;i<N;i++)if((i%Wd===0||i%Wd===Wd-1||i<Wd||i>=N-Wd)&&px[i*4+3]<=30&&!outside[i]){outside[i]=1;bq.push(i)}
+   for(let qi=0;qi<bq.length;qi++){const c=bq[qi],cx=c%Wd;
+    for(const d of[1,-1,Wd,-Wd]){const m=c+d;
+     if(m<0||m>=N||outside[m]||px[m*4+3]>30)continue;
+     if(d===1&&cx===Wd-1||d===-1&&cx===0)continue;
+     outside[m]=1;bq.push(m)}}
+   for(let pass=0;pass<24;pass++){let filled=0;
+    for(let i=0;i<N;i++){if(outside[i]||px[i*4+3]>30)continue;
+     let r=0,gg=0,b=0,n=0;const cx=i%Wd;
+     for(const d of[1,-1,Wd,-Wd]){const m=i+d;
+      if(m<0||m>=N||px[m*4+3]<=30)continue;
+      if(d===1&&cx===Wd-1||d===-1&&cx===0)continue;
+      r+=px[m*4];gg+=px[m*4+1];b+=px[m*4+2];n++}
+     if(n){px[i*4]=r/n;px[i*4+1]=gg/n;px[i*4+2]=b/n;px[i*4+3]=255;filled++}}
+    if(!filled)break}
    for(let i=3;i<px.length;i+=4){const a=px[i];
-    if(a>=100)px[i]=255;else if(a>0)px[i]=Math.min(255,a*2.2)}
+    if(a>=40)px[i]=255;else if(a>0)px[i]=Math.min(255,a*2.6)}
    g.putImageData(id,0,0)}catch(e){
    g.drawImage(im,0,0,sc.width,sc.height);
    g.drawImage(im,0,0,sc.width,sc.height)}
