@@ -39,7 +39,7 @@
   const ci=window.__cityInteriors862;
   if(ci&&ci.geo11&&ci.geo11.guild){
     ci.geo11.guild.keeper=[.87,.537];  /* v1766 Toren feet behind L counter (was .45: big body stood ON counter over painted extra person, both removed/fixed) */
-    ci.geo11.guild.guest=[.26,.66];   /* guest by mission board */
+    ci.geo11.guild.guest=[.42,.80]; /* v1837 guest off quest-board painted figures, open carpet floor labelled */   /* guest by mission board */
     ci.geo11.guild.solids=SOLIDS1733;
   }
   if(window.__interiorProps1397)window.__interiorProps1397.guild=[];

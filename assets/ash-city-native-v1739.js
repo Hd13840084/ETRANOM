@@ -147,7 +147,7 @@ const BLD={
  alch:{c:432,base:864,door:[460,824],hw:64,h:160},
  smith:{c:280,base:760,door:[320,720],hw:88,h:208}};
 const GATEP={north:[140,288],west:[428,1120],south:[1625,1285] /* v1765 Eron: Grainfield gate place was not exact and its entrance was wall; actual SE gate opening centre */,east:[1688,284]}; /* v1750 gates flush in irregular wall NW/SW/SE/E */
-const NPC_AT1716={stable:[770,1010],guard:[1330,905]}; /* v1750 Mira east of stable yard, Arden east of guardhouse, visible road */
+const NPC_AT1716={stable:[770,1010],guard:[1330,905],guild:[545,430],market:[1280,1260]}; /* v1837 live v1835 Toren home door+105 stood on guild east roof, Ren home inside market FOOT span; both on open front cobble */ /* v1750 Mira east of stable yard, Arden east of guardhouse, visible road */
 const NPC_BOX1716={stable:[740,830,980,1050],guard:[1300,1390,870,940]};
 const RIVER=[[1580,0],[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960],[1620,1080]];
 const LAMPS=[[140,288],[300,360],[420,430],[420,470],[620,470],[420,610],[620,610],[700,330],[820,400],[1050,430],[1150,430],[1450,340],[1600,340],[1500,520],[1400,588],[1550,588],[1420,832],[1570,832],[850,700],[1000,760],[350,800],[500,900],[560,1030],[720,1060],[1200,940],[1330,905],[1050,1180],[1280,1180],[1160,1280],[428,1120],[1625,1285],[1688,284],[760,880],[900,980],[1020,1080],[220,520],[180,760],[300,980],[1700,520],[1680,760],[1660,960],[560,180],[820,220],[1040,300],[520,640],[960,560]]; /* v1754 night redesigned from scratch like Eron reference: city lit by own lamps, no white wash */
@@ -248,7 +248,7 @@ const _solidCity1835=function(x0,y0){
  if(scene!=='city')return prevSolid(x0,y0);
  const px=x0/K,py=y0/K;
  /* visible bodies only — no invisible walls anywhere */
- if(!inGate1750(px,py)&&wallDist1750(px,py)<(inWall1750(px,py)?60:98))return true; /* v1834 live v1833 hero on city wall top path: outside-wall cap/walkway solid to visible outer face, inside band60 roads open, gate opening only */ /* v1832 live v1831 hero walks/lands city wall: visible parapet+face wider than 52 photo px beside gates */ /* v1808 full parapet+face solid, east wall top not standable; v1806 live: hero stood on east wall parapet, visible wall band is wider than 20 photo px; full parapet solid, gate opening only */
+ if(!inGate1750(px,py)&&wallDist1750(px,py)<(inWall1750(px,py)?66:98) /* v1837 live v1835 hero on wall cap beside trees/walls: inside cap band66, gate opening only */)return true; /* v1834 live v1833 hero on city wall top path: outside-wall cap/walkway solid to visible outer face, inside band60 roads open, gate opening only */ /* v1832 live v1831 hero walks/lands city wall: visible parapet+face wider than 52 photo px beside gates */ /* v1808 full parapet+face solid, east wall top not standable; v1806 live: hero stood on east wall parapet, visible wall band is wider than 20 photo px; full parapet solid, gate opening only */
  if(px<14||px>1906||py<14||py>1426)return true; /* map edge terrain */
  for(let bi1805=0;bi1805<BIDS.length;bi1805++){const id=BIDS[bi1805],d=BLD[id],o=OBJ1725[bi1805];
   /* v1805 live root: solid band was only base-62, hero entered
@@ -256,17 +256,25 @@ const _solidCity1835=function(x0,y0){
      visible ground footprint (SAM bbox x-range, base-94..base,
      tapered at back), door corridor open, roads beside/behind
      outside the bbox stay open, no invisible wall. */
-  if(o&&py>o[2]+4&&py<d.base+3){ /* v1832 live v1831 hero on market/stable/smithy roofs: solid band started base-h+36, roof top rows of the visible SAM bbox were open; full visible bbox solid, roads outside bbox open */
+  if(o&&py>o[2]+4&&py<d.base+3){
    if(py>d.base-54&&Math.abs(px-d.door[0])<36)continue;
-   const inset1805=Math.min(18,4+Math.max(0,(d.base-py))/97*8); /* v1833 live v1832 manual onto battle-hall roof/turret/stable fence edges: taper64 left visible roof edges open; full visible bbox solid, roads outside bbox open */
-   if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}
+   /* v1837 live v1835 temple entry on clinic green roof, hero roof/
+      tree beside walls, body behind temple wall: rectangular SAM
+      bboxes overlap diagonal neighbours (temple/clinic) creating
+      false solid on plaza/steps and false open roof edges. Solid =
+      measured FOOT1724 row span for base-168..base, bbox only above
+      that (roof top), door corridor open, roads beside open. */
+   if(py>=d.base-168){const _fr1837=FOOT1724[id],_row1837=_fr1837&&_fr1837[Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)))];
+    if(_row1837&&px>_row1837[0]+2&&px<_row1837[1]-2)return true}
+   else{const inset1805=Math.min(18,4+Math.max(0,(d.base-py))/97*8);
+    if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}}
  /* v1805 visible bench bases only (photo-measured centres) */
  const BENCH1805=[[365,518],[445,455],[600,458],[665,506],[480,410],[588,347],[841,275],[1162,441],[1670,620],[1371,1066],[1129,1310],[1727,1291],[481,977],[709,495],[317,394]];
  for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/25,by1805=(py-b1805[1])/11;
   if(bx1805*bx1805+by1805*by1805<1)return true}
  const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=(px>1355&&px<1590&&py>538&&py<580)||(px>1380&&px<1615&&py>806&&py<854); /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ const onBridge=(px>1330&&px<1610&&py>540&&py<582)||(px>1360&&px<1640&&py>804&&py<856); /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
@@ -308,7 +316,7 @@ const _solidCity1835=function(x0,y0){
   for(const seg1827 of LOWWALL1827)
    for(let i=0;i<seg1827.length-1;i++)
     if(segDist(px,py,seg1827[i],seg1827[i+1])<16)return true; /* v1828 live v1827: joystick onto short stone wall east cap beside turret (east terrace end + guard-east stones + south wall cap east of market were open, cap width >13); exact visible cap segments, stair/road gaps open */
- for(const tr1835 of TREES1835){if(px<tr1835[0]-46||px>tr1835[0]+46||py<tr1835[1]-34||py>tr1835[1]+24)continue;const tx1835=(px-tr1835[0])/Math.min(38,tr1835[2]*.5),ty1835=(py-(tr1835[1]-10))/18;if(tx1835*tx1835+ty1835*ty1835<1)return true} /* v1835 live v1834 hero stood on tree canopy: v1834 ellipses sat on grass/roof/wall, not trees; real photo-measured trunk/canopy-base footprint solid, grass/roads around open, canopy occluder below covers hero behind */
+ for(const tr1835 of TREES1835){if(px<tr1835[0]-46||px>tr1835[0]+46||py<tr1835[1]-34||py>tr1835[1]+24)continue;const tx1835=(px-tr1835[0])/Math.min(20,tr1835[2]*.35),ty1835=(py-(tr1835[1]-6))/14; /* v1837 trunk base only solid, canopy occluder covers behind, grass beside trunk open */if(tx1835*tx1835+ty1835*ty1835<1)return true} /* v1835 live v1834 hero stood on tree canopy: v1834 ellipses sat on grass/roof/wall, not trees; real photo-measured trunk/canopy-base footprint solid, grass/roads around open, canopy occluder below covers hero behind */
  return false};
 const TREES1835=[[95,645,55,540],[155,1090,105,905],[545,1310,70,1190],[1335,1300,60,1200],[1785,545,75,430],[1245,525,55,430],[1135,625,42,555],[565,735,55,650],[722,625,26,520],[765,480,45,420],[300,780,50,690],[210,950,60,860],[900,300,55,215],[1050,360,45,290],[1700,800,50,715],[1750,1080,55,990]]; /* v1835 [cx,baseY,canopyRx,canopyTopY] photo-measured real trees */
 const CANOPY1827=[[[1012,1108],[1096,1092],[1112,1148],[1030,1182],[1008,1150]],[[1082,1096],[1188,1088],[1212,1168],[1120,1198],[1088,1150]],[[1206,1104],[1328,1096],[1342,1162],[1240,1206],[1212,1158]],[[1010,1160],[1120,1160],[1120,1242],[1010,1242]],[[1200,1160],[1345,1160],[1345,1246],[1200,1246]]]; /* v1827 west/centre/east striped canopies + south crates either side of door corridor, photo-measured */
@@ -331,6 +339,9 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
   if(!startBand){const sd=wallSide1710(ox,oy);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
   _prevMove1710(dt);
+  {const _bpx1837=hero.x/K,_bpy1837=hero.y/K; /* v1837 east manual rail stuck: feet probes hit water beside deck edge and slide died; rail guides feet to deck centre band while between banks, ends/roads free */
+   const _deck1837=(_bpx1837>1370&&_bpx1837<1570&&Math.abs(_bpy1837-560)<30)?560:(_bpx1837>1400&&_bpx1837<1600&&Math.abs(_bpy1837-832)<30)?832:0;
+   if(_deck1837)hero.y=Math.max((_deck1837-15)*K,Math.min((_deck1837+15)*K,hero.y))}
   /* v1730 phone shots: hero wedged at building/fountain/river corners
      everywhere and could not pass. If input is pushed but the body
      barely moved, slide around the corner at full step, foot+midpoint
@@ -687,8 +698,8 @@ drawCity=function(cam){
    x.drawImage(spr1823(glow,64),X(l[0])-26,X(l[1])-54,52,52)} /* v1754 small natural halo, no blob */
   x.restore()}
  /* river shimmer + waterfall streaks */
- const water=img('sheet-water-8f.webp');
- if(water.complete&&water.naturalWidth){const fw=water.naturalWidth/8;
+ const water=_low1732?null:img('sheet-water-8f.webp');
+ if(water&&water.complete&&water.naturalWidth){const fw=water.naturalWidth/8;
   const fr=Math.floor(T*8)%8;
   for(const p of[[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960]])
    if(X(p[0])>vx0-90&&X(p[0])<vx1+90&&X(p[1])>vy0-90&&X(p[1])<vy1+90)
@@ -706,13 +717,13 @@ drawCity=function(cam){
   const q=(T*.006+i/3)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+420)-210,
    ey=cam.y-cam.viewH/2+34+i*40;
   x.drawImage(smoke,ex,ey,170,58)}x.restore()}
- const bird=spr1823(img('sprite-bird.png'),64),bfly=img('sheet-butterfly-8f.png'),
+ const bird=_low1732?null:spr1823(img('sprite-bird.png'),64),bfly=_low1732?null:img('sheet-butterfly-8f.png'), /* v1837 FPS5-57: perf-low skips bird/butterfly/water drift blits, plate detail untouched */
   leaf=spr1823(img('sprite-leaf.png'),32);
- if(bird.complete&&bird.naturalWidth)for(let i=0;i<4;i++){
+ if(bird&&bird.complete&&bird.naturalWidth)for(let i=0;i<4;i++){
   const q=(T*.014+i/4)%1,ex=cam.x-cam.viewW/2+q*(cam.viewW+180)-90,
    ey=cam.y-cam.viewH/2+58+i*42+Math.sin(T*2+i*1.7)*9;
   x.drawImage(bird,ex,ey,27,20)}
- if(bfly.complete&&bfly.naturalWidth){const fw=bfly.naturalWidth/8;
+ if(bfly&&bfly.complete&&bfly.naturalWidth){const fw=bfly.naturalWidth/8;
   const fr=Math.floor(T*10)%8;
   for(let i=0;i<7;i++){const ex=X(700)+Math.sin(T*.55+i*1.7)*340+windAt(T+i)*26,
     ey=X(620)+Math.cos(T*.75+i*2.1)*190+44+Math.sin(T*6+i)*6;
