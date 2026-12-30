@@ -424,16 +424,32 @@ drawCity=function(cam){
      on bucket/day-night/layer-ready change. */
   const _cs1823=Math.max(.5,Math.min(1,Math.ceil(cam.z*DPR*8)/8));
   const key=dn+'|'+(ready1703>=6?'full':'plate')+'|'+_cs1823;
-  if(!drawCity._cache||drawCity._key!==key){
-   drawCity._key=key;drawCity._cs1823=_cs1823;drawCity._builds1703=(drawCity._builds1703||0)+1;
-   if(!drawCity._cache)drawCity._cache=document.createElement('canvas');
-   const cv1703=drawCity._cache;cv1703.width=Math.round(WORLD.w*_cs1823);cv1703.height=Math.round(WORLD.h*_cs1823);
-   const g=cv1703.getContext('2d');
-   g.fillStyle='#22331f';g.fillRect(0,0,cv1703.width,cv1703.height);
-   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-   g.drawImage(plate,0,0,cv1703.width,cv1703.height);
-   for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
-    if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,cv1703.width,cv1703.height)}}
+  /* v1824 exit-transition FPS3 root: bucket/day-night key change rebuilt
+     the whole 2250x1688 cache (plate+5 layers, high smoothing) in ONE
+     frame on the scene-switch frame. Now the new cache builds in 8
+     horizontal strips over 8 frames while the old cache keeps blitting
+     (its own scale), then swaps; identical final pixels/detail, no
+     one-frame spike. First build (no old cache) stays synchronous. */
+  if(drawCity._key!==key){
+   let pend=drawCity._pend1824;
+   if(!pend||pend.key!==key){
+    const cvP=document.createElement('canvas');
+    cvP.width=Math.round(WORLD.w*_cs1823);cvP.height=Math.round(WORLD.h*_cs1823);
+    pend=drawCity._pend1824={key,cs:_cs1823,cv:cvP,row:0,plate,dn};
+    drawCity._builds1703=(drawCity._builds1703||0)+1}
+   const strips=drawCity._cache?1:8,sh=Math.ceil(pend.cv.height/8);
+   const g=pend.cv.getContext('2d');
+   for(let i=0;i<strips&&pend.row<8;i++,pend.row++){
+    const y0=pend.row*sh;
+    g.save();g.beginPath();g.rect(0,y0,pend.cv.width,sh);g.clip();
+    g.fillStyle='#22331f';g.fillRect(0,y0,pend.cv.width,sh);
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(pend.plate,0,0,pend.cv.width,pend.cv.height);
+    for(let j=0;j<5;j++){const li=img('photo-depth-'+pend.dn+'-'+j+'.webp');
+     if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,pend.cv.width,pend.cv.height)}
+    g.restore()}
+   if(pend.row>=8){drawCity._cache=pend.cv;drawCity._key=key;
+    drawCity._cs1823=pend.cs;drawCity._pend1824=null}}
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,
      cache blit resample medium (same source pixels/detail) */
