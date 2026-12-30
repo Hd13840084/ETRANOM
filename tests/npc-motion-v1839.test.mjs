@@ -1,0 +1,33 @@
+import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
+let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
+const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1839.json','utf8'));
+ok(idx.includes('v1839')&&main.includes("BUILD='2026-12-31-etranom-v1839'")&&sw.includes('v1839'),'version stamps');
+ok(man.version==='v1839'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
+ok(src.includes('650, 1960')&&src.includes('2420, 640')&&src.includes('1650, 1660'),'ground routes liora sena ella');
+ok(src.includes('drawClip(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
+ok(src.includes('>520')&&src.includes('td<bd+30'),'view cull + nearest talk');
+ok(ash.includes('py>o[2]+4')&&ash.includes('wallDist1750(px,py)<60')&&ash.includes('segDist(px,py,RIVER[i],RIVER[i+1])<43'),'collision body wall water');
+ok(main.includes('x1=3560;y1=2660'),'click grid full city');
+let clock=0;const ctx={console,performance:{now:()=>clock*1000},document:{createElement:()=>({canPlayType:()=>'',getContext:()=>({})})},x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(){},measureText:()=>({width:10}),roundRect(){},rect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillText(){}},hero:{x:2750,y:780},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),label:()=>true,npcState:n=>({mode:'idle',x:0,y:0,dir:1}),drawNpc:()=>{},findNear:()=>null,scene:'city',curB:{id:'temple',npc:'سنا'},S:{quests:{}}};
+ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
+const api=ctx.__npcMotion1809;ok(api&&api.npcs.length===9,'nine npcs');
+for(const[role,def]of Object.entries(api.defs)){const modes=new Set();for(let t=0;t<40;t+=.25)modes.add(api.outsideAt(def,t).mode);ok(modes.has('idle')&&modes.has('walk')&&modes.has('talk'),'outside '+role);const im=new Set();for(let t=0;t<40;t+=.25)im.add(api.insideAt(def,t).mode);ok(im.has('idle')&&im.has('walk')&&im.has('work'),'inside '+role)}
+ok(main.includes('no auto-entry')&&main.includes('exit front of same door')&&main.includes('talk/go only near'),'no auto entry, exit door, near only');
+ok(main.includes('body label once per identity')&&main.includes('up to three slots'),'label identity attached');
+ok(!idx.includes('sena-motion-v1805'),'old duplicate Sena module removed');
+ok(ash.includes('object-fit:contain')&&ash.includes('labels clamped'),'map overlay/labels');
+ok(api.defs.pvp&&api.defs.pvp.npc==='kai'&&api.clips.kai,'kai def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.kai[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'kai clip '+st)}
+ok(fs.statSync(api.clips.kai.idle.src).size===148016&&fs.statSync(api.clips.kai.walk.src).size===147305&&fs.statSync(api.clips.kai.talk.src).size===131715&&fs.statSync(api.clips.kai.work.src).size===146578,'kai exact clip sizes total 573614');
+ok(src.includes('[1260, 720], [1510, 720]')&&src.includes('[620, 1280]')&&src.includes('[704, 560]')&&src.includes('_front1831'),'kai ground route counter arena talk-across');
+ok(api.defs.clinic&&api.defs.clinic.npc==='nara'&&api.clips.nara,'nara def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.nara[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'nara clip '+st)}
+ok(fs.statSync(api.clips.nara.idle.src).size===133719&&fs.statSync(api.clips.nara.walk.src).size===195249&&fs.statSync(api.clips.nara.talk.src).size===169341&&fs.statSync(api.clips.nara.work.src).size===129170,'nara exact clip sizes total 627479');
+ok(src.includes('[2850, 1120], [3094, 1120]')&&src.includes('[860, 780]'),'nara ground route clinic healing work');
+ok(api.defs.guard&&api.defs.guard.npc==='arden'&&api.clips.arden,'arden def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.arden[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'arden clip '+st)}
+ok(fs.statSync(api.clips.arden.idle.src).size===69032&&fs.statSync(api.clips.arden.walk.src).size===85924&&fs.statSync(api.clips.arden.talk.src).size===81646&&fs.statSync(api.clips.arden.work.src).size===101977,'arden exact clip sizes total 338579');
+ok(src.includes('[2220, 1800], [2470, 1800]')&&src.includes('[1150, 1000]'),'arden ground route guardhouse patrol work');
+console.log(total-fail+'/'+total);process.exit(fail?1:0);

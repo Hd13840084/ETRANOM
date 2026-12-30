@@ -265,16 +265,16 @@ const _solidCity1835=function(x0,y0){
       measured FOOT1724 row span for base-168..base, bbox only above
       that (roof top), door corridor open, roads beside open. */
    if(py>=d.base-168){const _fr1837=FOOT1724[id],_row1837=_fr1837&&_fr1837[Math.max(0,Math.min(29,Math.floor((py-(d.base-168))/6)))];
-    if(_row1837&&px>_row1837[0]+2&&px<_row1837[1]-2)return true}
-   else{const inset1805=Math.min(18,4+Math.max(0,(d.base-py))/97*8);
+    if(_row1837&&px>_row1837[0]-4&&px<_row1837[1]+4)return true /* v1839 live v1837 hero on clinic green roof/chimney/wizard tower: FOOT span shrunk 2px each side left roof edge open */}
+   else{const inset1805=Math.min(6,2+Math.max(0,(d.base-py))/97*4); /* v1839 roof top bbox inset18 left roof edges walkable */
     if(px>o[1]+inset1805&&px<o[3]-inset1805)return true}}}
  /* v1805 visible bench bases only (photo-measured centres) */
  const BENCH1805=[[365,518],[445,455],[600,458],[665,506],[480,410],[588,347],[841,275],[1162,441],[1670,620],[1371,1066],[1129,1310],[1727,1291],[481,977],[709,495],[317,394]];
- for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/25,by1805=(py-b1805[1])/11;
+ for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/34,by1805=(py-b1805[1])/14; /* v1839 live v1837 hero on bench: visible bench body wider than 25x11 ellipse */
   if(bx1805*bx1805+by1805*by1805<1)return true}
  const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=(px>1330&&px<1610&&py>540&&py<582)||(px>1360&&px<1640&&py>804&&py<856); /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ const onBridge=(px>1370&&px<1570&&py>548&&py<572)||(px>1400&&px<1600&&py>820&&py<844); /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
@@ -630,8 +630,8 @@ drawCity=function(cam){
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
-   const cx0=Math.max(px-58,o[1]),cy0=Math.max(py-152,o[2]); /* v1805 cover whole body+label width behind building */ /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
-   const cx1=Math.min(px+58,o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
+   const cx0=Math.max(px-(_low1732?58:96),o[1]),cy0=Math.max(py-170,o[2]); /* v1839 live v1837 depth vertical seams + temple head slice: clip px+-58 cut body/label at band edge; wider clip, seam away from body, perf-low keeps tight clip FPS */ /* v1805 cover whole body+label width behind building */ /* v1730 full body clip: head/legs fragments over market/stable in phone shots */ /* v1726 movement lag: depth clip tight to body (was 150x173 photo px per band, overlapping bands alpha-blended over hero every frame); now 72x128, ~64% less alpha area, same cover over body */
+   const cx1=Math.min(px+(_low1732?58:96),o[3]),cy1=Math.min(py+6,o[4]); /* v1727 ground/road below feet never over hero */
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
@@ -657,8 +657,8 @@ drawCity=function(cam){
    if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}
   if(plate.complete&&plate.naturalWidth)for(const tr1835 of TREES1835){
    if(_hpy>=tr1835[1]||Math.abs(_hpx-tr1835[0])>tr1835[2]+24)continue;
-   const _cx0=Math.max(_hpx-58,tr1835[0]-tr1835[2]),_cx1=Math.min(_hpx+58,tr1835[0]+tr1835[2]);
-   const _cy0=Math.max(_hpy-152,tr1835[3]),_cy1=Math.min(_hpy+6,tr1835[1]);
+   const _cx0=Math.max(_hpx-96,tr1835[0]-tr1835[2]),_cx1=Math.min(_hpx+96,tr1835[0]+tr1835[2]); /* v1839 tree canopy depth seam beside body */
+   const _cy0=Math.max(_hpy-170,tr1835[3]),_cy1=Math.min(_hpy+6,tr1835[1]);
    if(_cx1>_cx0&&_cy1>_cy0)plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K)}}
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */

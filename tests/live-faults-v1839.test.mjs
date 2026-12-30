@@ -1,0 +1,17 @@
+import fs from 'node:fs';
+let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
+const motion=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8'),main=fs.readFileSync('assets/main.js','utf8'),ci=fs.readFileSync('assets/city-interiors-v848.js','utf8');
+ok(motion.includes('[2420, 640], [2664, 640]'),'sena route west of stream');
+ok(motion.includes('[2850, 1120], [3094, 1120]'),'nara route off bridge east of river');
+ok(motion.includes('__npcDup1839')&&motion.includes('__npcDupIn1839'),'duplicate body once per frame outside+inside');
+ok((motion.match(/g\.drawImage\(rec\.v/g)||[]).length>=3,'clip alpha triple-draw cache opaque');
+ok(ash.includes('py>548&&py<572')&&ash.includes('py>820&&py<844'),'bridge deck only water solid beside');
+ok(ash.includes('_low1732?58:96')&&ash.includes('py-170'),'depth clip wider no vertical seam/head slice');
+ok(ash.includes('_row1837[0]-4')&&ash.includes('/34')&&ash.includes('/14'),'roof/bench visible body solid');
+ok(main.includes('_tr1839')&&ci.includes('_tr1839'),'labels unflipped readable');
+ok(main.includes('13*Math.sqrt')&&ci.includes('?16:15'),'labels larger');
+ok(main.includes("best.type==='gate'?140:215")&&main.includes("if(!solidAt(hero.x,hero.y))consider({type:'gate'"),'gate only open ground opening');
+ok(main.includes('hero.y<=1760')&&main.includes('S.py<=1760'),'reload interior only interior coords');
+ok(main.includes('solidAt(px-16,py)'),'guild exit exact door front');
+ok(main.includes("BUILD='2026-12-31-etranom-v1839'"),'build v1839');
+console.log(total-fail+'/'+total);process.exit(fail?1:0);
