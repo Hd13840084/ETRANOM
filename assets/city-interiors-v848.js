@@ -186,13 +186,13 @@
        backdrop+margins resample. Overscan cache like plate:
        paint view+48 backing px margin, blit shifted by exact
        delta, rebuild only past 32px drift. Identical pixels. */
-    const PAD1420=96; /* v1564 overscan 96: smaller cache, cheaper strip rebuilds, identical pixels */
+    const PAD1420=192; /* v1814 FPS: overscan 192 like city plate, backdrop strip rebuilds half as often while walking, identical pixels */
     const scx1420=cv.width/Math.max(1,vb.x1-vb.x0);
     const scy1420=cv.height/Math.max(1,vb.y1-vb.y0);
     const dx1420=_backVb1420?(vb.x0-_backVb1420.x0)*scx1420:0;
     const dy1420=_backVb1420?(vb.y0-_backVb1420.y0)*scy1420:0;
     const key=b.id+'|'+Math.round(vb.x1-vb.x0)+'|'+Math.round(vb.y1-vb.y0)+'|'+cv.width+'x'+cv.height;
-    if(key!==_backKey1414||Math.abs(dx1420)>80||Math.abs(dy1420)>80){ /* v1564 drift threshold inside overscan */
+    if(key!==_backKey1414||Math.abs(dx1420)>176||Math.abs(dy1420)>176){ /* v1564 drift threshold inside overscan */
       const _same1562=key===_backKey1414&&_backCache1414&&_backVb1420;
       _backKey1414=key;_backVb1420={x0:vb.x0,y0:vb.y0};
       if(!_backCache1414)_backCache1414=document.createElement('canvas');
@@ -319,14 +319,9 @@
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
-      const far=dk<=dg&&dk<=de
-        ?{type:'keeper',tx:L.keeper[0],ty:L.keeper[1]+92,
-          label:'🚶 رفتن پیش '+curB.npc}
-        :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
-          label:'🚶 رفتن پیش '+guestOf721(curB).name}
-        :{type:'exit',tx:L.exit[0],ty:1628,
-          label:'🚶 رفتن به خروج '+curB.name};
-      far.far=true;return far;
+      return null; /* v1814 live v1813: far go-to Sara/Bram replaced the
+         exit button deep inside; talk near only, exit is its own
+         always-available separate button */
     }
     return prevFindNear862();
   };

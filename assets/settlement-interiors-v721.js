@@ -324,7 +324,7 @@
         vb.x1-vb.x0+16,vb.y1-vb.y0+16);
       const sx=Math.max(0,vb.x0),sy=Math.max(0,vb.y0);
       const sw=Math.min(z.w,vb.x1)-sx,sh=Math.min(1760,vb.y1)-sy;
-      x.imageSmoothingQuality='high';
+      x.imageSmoothingQuality=(window.__fpsNow1373||60)>=47?'high':'medium'; /* v1814 FPS: plate resample capped under collapse, same detail */
       if(sw>0&&sh>0)x.drawImage(im,sx/z.w*im.naturalWidth,
         sy/1760*im.naturalHeight,sw/z.w*im.naturalWidth,
         sh/1760*im.naturalHeight,sx,sy,sw,sh);
@@ -421,7 +421,7 @@
     ents.sort((a,b2)=>a.y-b2.y).forEach(e=>window.__safeEnt1286?window.__safeEnt1286(e):e.f());
     const pulse=5+Math.sin(T*5)*3;
     x.save();x.strokeStyle=near&&near.type==='exit'?'#ffe27a':'rgba(255,215,94,.62)';
-    x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=18;
+    x.lineWidth=5;x.shadowColor=b.acc;x.shadowBlur=(window.__fpsNow1373||60)>=25?18:0; /* v1814 FPS: exit-ring blur gated under collapse, same ring */
     x.beginPath();x.ellipse(L.exit[0],1668,76+pulse,23+pulse*.3,0,0,7);x.stroke();
     x.restore();
     if(inY(1612))label(L.exit[0],1612,'⬇️ خروج',b.acc,20,true);
@@ -447,12 +447,8 @@
         label:'✋ صحبت با '+guestOf721(curB).name};
       if(de<300)return{type:'exit',tx:L.exit[0],ty:1628,
         label:'⬇️ خروج از '+curB.name};
-      const far=dk<=dg&&dk<=de?{type:'keeper',tx:kp.x,ty:kp.y+92,
-          label:'🚶 رفتن پیش '+curB.npc}
-        :dg<=de?{type:'guest721',tx:g.x,ty:g.y+56,
-          label:'🚶 رفتن پیش '+guestOf721(curB).name}
-        :{type:'exit',tx:L.exit[0],ty:1628,label:'🚶 رفتن به خروج '+curB.name};
-      far.far=true;return far;
+      return null; /* v1814 far go-to removed: talk near only, exit
+         separate always-available button */
     }
     return _findNear721();
   };
