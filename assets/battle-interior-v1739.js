@@ -54,7 +54,7 @@
     ci.geo11.pvp.solids=SOLIDS1739;
   }
   if(window.__interiorProps1397)window.__interiorProps1397.pvp=[];
-  let glow1739=null;
+  let glow1739=null;const _glowTint1817={}; /* v1817 FPS: hue-rotate canvas filter per glow per frame forced offscreen pass; tinted sprite cached once per hue, same pixels */
   function glowAt1739(gx,gy,r,alpha,hue){
     if(viewBox&&(gx<viewBox.x0-r||gx>viewBox.x1+r||gy<viewBox.y0-r||gy>viewBox.y1+r))return;
     if(!glow1739){glow1739=document.createElement('canvas');
@@ -67,8 +67,15 @@
       g.fillStyle=gr;g.fillRect(0,0,128,128)}
     x.save();x.globalCompositeOperation='lighter';
     x.globalAlpha=alpha;
-    if(hue)x.filter='hue-rotate('+hue+'deg)';
-    x.drawImage(glow1739,gx-r,gy-r,r*2,r*2);x.restore();
+    let _gs1817=glow1739;
+    if(hue){_gs1817=_glowTint1817[hue];
+      if(!_gs1817){_gs1817=document.createElement('canvas');
+        _gs1817.width=_gs1817.height=128;
+        const _gg1817=_gs1817.getContext('2d');
+        _gg1817.filter='hue-rotate('+hue+'deg)';
+        _gg1817.drawImage(glow1739,0,0);
+        _glowTint1817[hue]=_gs1817}}
+    x.drawImage(_gs1817,gx-r,gy-r,r*2,r*2);x.restore();
   }
   function living1739(){
     const fl=.10+.035*Math.sin(T*11)+.02*Math.sin(T*23+1.7);

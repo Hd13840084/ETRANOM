@@ -161,11 +161,13 @@
       _sv1812=staticSolid1812((px>>2)*4+2,(py>>2)*4+2)?2:1;
       _solidCache1812.grid[_ck1812]=_sv1812}
     if(_sv1812===2)return true;
+    if(window.__gridStatic1817)return false; /* v1817 path grid = static solids only; moving keeper/guest ghost sealed channels and forced 30s grid rebuild hitch */
     const _now1766=performance.now();
     if(_kgCache1766.bid!==curB.id||_now1766-_kgCache1766.at>16)
       _kgCache1766={at:_now1766,bid:curB.id,v:keeperGuest1766()};
     for(const p of _kgCache1766.v)
-      if(p&&Math.hypot(px-p.x,py-p.y)<30)return true;
+      if(p&&Math.abs(px-p.x)<30&&Math.abs(py-p.y)<30&&
+         Math.hypot(px-p.x,py-p.y)<30)return true;
     return false;
   }
   const prevSolid1766=(typeof solidAt==='function')?solidAt:null;
@@ -192,22 +194,26 @@
         c.width=im.naturalWidth;c.height=im.naturalHeight;
         const g=c.getContext('2d',{willReadFrequently:true});
         g.drawImage(im,0,0);
-        m=_alpha1816[key]={w:c.width,h:c.height,
-          d:g.getImageData(0,0,c.width,c.height).data};
+        const _px1817=g.getImageData(0,0,c.width,c.height).data;
+        const _al1817=new Uint8Array(c.width*c.height);
+        for(let q=0;q<_al1817.length;q++)_al1817[q]=_px1817[q*4+3];
+        m=_alpha1816[key]={w:c.width,h:c.height,d:_al1817}; /* v1817 FPS: alpha-only mask, quarter memory */
       }catch(e){m=_alpha1816[key]=null}
     }
     if(!m)return false;
     const ix=Math.floor((px-l[1])/l[3]*m.w),iy=Math.floor((py-l[2])/l[4]*m.h);
     if(ix<0||iy<0||ix>=m.w||iy>=m.h)return false;
-    return m.d[(iy*m.w+ix)*4+3]>24;
+    return m.d[iy*m.w+ix]>24;
   }
   function behind1816(bid,ex,ey){
     const d=DATA1766[bid];if(!d)return false;
     for(let i=0;i<d.layers.length;i++){
       const l=d.layers[i];
       if(ey>=l[5]-2||ex<l[1]||ex>l[1]+l[3])continue;
-      if(alphaAt1816(bid,i,l,ex,ey-8)||alphaAt1816(bid,i,l,ex,ey-45)||
-         alphaAt1816(bid,i,l,ex,ey-85))return true;
+      for(const _dx1817 of[-24,-12,0,12,24])
+        if(alphaAt1816(bid,i,l,ex+_dx1817,ey-8)||
+           alphaAt1816(bid,i,l,ex+_dx1817,ey-45)||
+           alphaAt1816(bid,i,l,ex+_dx1817,ey-85))return true; /* v1817 beside-object shoulder overlap covers exact silhouette, centre-only gate cut body rectangularly at crop edge */
     }
     return false;
   }
@@ -218,24 +224,21 @@
       const l=d.layers[i];
       if(ey>=l[5]-2)continue;
       if(ex<l[1]||ex>l[1]+l[3])continue;
-      if(!alphaAt1816(bid,i,l,ex,ey-8)&&!alphaAt1816(bid,i,l,ex,ey-45)&&
-         !alphaAt1816(bid,i,l,ex,ey-85))continue;
-      /* v1812 FPS: depth cover only for layers overlapping the hero
-         body box; same pixels over the hero, no full-layer redraws
-         for objects far from him, no detail deleted */
+      let _hit1817=false;
+      for(const _dx1817 of[-24,-12,0,12,24])
+        if(alphaAt1816(bid,i,l,ex+_dx1817,ey-8)||
+           alphaAt1816(bid,i,l,ex+_dx1817,ey-45)||
+           alphaAt1816(bid,i,l,ex+_dx1817,ey-85)){_hit1817=true;break}
+      if(!_hit1817)continue;
       if(l[1]>ex+72||l[1]+l[3]<ex-72||l[2]>ey+12||l[5]<ey-152)continue;
       const im=imgs1766[bid][i];
       if(!im.complete||!im.naturalWidth)continue;
-      /* v1812 FPS: depth cover cropped to the hero body box (was the
-         whole visible view): identical pixels over the hero, a
-         fraction of the raster, no detail deleted */
-      const ix0=Math.max(l[1],ex-72),iy0=Math.max(l[2],ey-152);
-      const ix1=Math.min(l[1]+l[3],ex+72),iy1=Math.min(l[2]+l[4],ey+12);
-      if(ix1<=ix0||iy1<=iy0)continue;
-      x.drawImage(im,(ix0-l[1])/l[3]*im.naturalWidth,
-        (iy0-l[2])/l[4]*im.naturalHeight,
-        (ix1-ix0)/l[3]*im.naturalWidth,(iy1-iy0)/l[4]*im.naturalHeight,
-        ix0,iy0,ix1-ix0,iy1-iy0);
+      /* v1817 live v1816: hero-box crop (ex+-72, ey+12) cut legs at a
+         straight carpet edge and half the body vertically behind the
+         east crystal, ring arc detached south. Cover is now the whole
+         layer at its own rect: only its exact alpha silhouette pixels
+         paint, no rectangular boundary anywhere, no detail deleted. */
+      x.drawImage(im,l[1],l[2],l[3],l[4]);
       any=true;
     }
     return any;
@@ -255,6 +258,7 @@
         else{drawHeroRing();drawHero(1)}
       }catch(e){}
       cover1766(bid,hero.x,hero.y);
+      try{drawHeroRing()}catch(e){} /* v1817 ring always on top of cover, attached at feet, never detached south arc */
       window.__heroDepth1373=true;
     }else window.__heroDepth1373=false;
   };
