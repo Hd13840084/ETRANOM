@@ -16272,7 +16272,7 @@ window.rtRoll1255=function(){const t=nowS();if(t<RT.rollCd||RT.stamina<20)return
    const _ca1843=Math.cos(_ra1843),_sa1843=Math.sin(_ra1843),_ux1843=(dx*_ca1843-dy*_sa1843)/m,_uy1843=(dx*_sa1843+dy*_ca1843)/m;
    let _tx1843=hero.x,_ty1843=hero.y,_tm1843=0;
    for(let i=1;i<=16;i++){const nx=hero.x+_ux1843*130*i/16,ny=hero.y+_uy1843*130*i/16;
-     if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny))break;_tx1843=nx;_ty1843=ny;_tm1843=130*i/16}
+     if(window.__solidFoot1396&&window.__solidFoot1396(nx,ny))break;if(typeof solidAt==='function'&&solidAt(nx,ny))break; /* v1844 roll never onto roof/water/wall centre, tangential beside visible bodies only */_tx1843=nx;_ty1843=ny;_tm1843=130*i/16}
    if(_tm1843>_moved1536){_rx=_tx1843;_ry=_ty1843;_moved1536=_tm1843}
    if(_moved1536>=90)break}
   if(_moved1536<12)return toast('راه غلت بسته است.');

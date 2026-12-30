@@ -17,7 +17,7 @@
   const SCALE862=152;
   /* plate-normalized [u,v]; solids [u0,v0,u1,v1] visible furniture */
   const GEO11={
-    guild:{keeper:[.50,.34],guest:[.50,.74],solids:[[.16,.10,.84,.27],[.04,.30,.30,.72],[.70,.30,.96,.72],[.04,.78,.34,.96],[.66,.78,.96,.96]]},
+    guild:{keeper:[.50,.34],guest:[.70,.74] /* v1844 Kian guest on open east floor, visible in entry view, separate from Toren keeper and Kai outside */,solids:[[.16,.10,.84,.27],[.04,.30,.30,.72],[.70,.30,.96,.72],[.04,.78,.34,.96],[.66,.78,.96,.96],[.40,.50,.60,.63] /* v1844 guild round table exact visible body solid, hero never stands on it, west/east aisles open */]},
     pvp:{keeper:[.50,.32],guest:[.40,.80],solids:[[.28,.06,.72,.24],[.02,.24,.24,.76],[.76,.24,.98,.76],[.04,.80,.36,.94],[.64,.80,.96,.94]]},
     stable:{keeper:[.50,.48],guest:[.50,.82],solids:[[.34,.02,.66,.15],[0,.18,.35,.86],[.65,.18,1,.86]]},
     smith:{keeper:[.38,.60],guest:[.52,.84],solids:[[.30,.03,.58,.30],[0,.30,.27,.78],[.66,.34,.98,.72],[.66,.78,.92,.96]]},

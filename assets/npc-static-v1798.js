@@ -137,8 +137,15 @@ function drawWhole(c,d,px,py,H,dir){
       r+=px[m*4];gg+=px[m*4+1];b+=px[m*4+2];n++}
      if(n){px[i*4]=r/n;px[i*4+1]=gg/n;px[i*4+2]=b/n;px[i*4+3]=255;filled++}}
     if(!filled)break}
-   for(let i=3;i<px.length;i+=4){const a=px[i];
-    if(a>=40)px[i]=255;else if(a>0)px[i]=Math.min(255,a*2.6)}
+   for(let i=0;i<px.length;i+=4){const a=px[i+3];
+    /* v1844 purple/black matte unlabeled figures + Toren black
+       rectangle: alpha was lifted to 255 on premultiplied RGB, so
+       every semi-alpha body pixel darkened toward black. Un-
+       premultiply while lifting: exact design colours, opaque. */
+    if(a>=40){if(a<255){const k=255/a;px[i]=Math.min(255,px[i]*k);
+      px[i+1]=Math.min(255,px[i+1]*k);px[i+2]=Math.min(255,px[i+2]*k)}
+     px[i+3]=255}
+    else if(a>0)px[i+3]=Math.min(255,a*2.6)}
    g.putImageData(id,0,0)}catch(e){
    g.drawImage(im,0,0,sc.width,sc.height);
    g.drawImage(im,0,0,sc.width,sc.height)}

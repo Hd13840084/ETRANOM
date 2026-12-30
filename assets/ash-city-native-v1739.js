@@ -238,7 +238,7 @@ const WALLP1750=[[140,288],[220,200],[360,140],[560,95],[800,70],[1040,75],[1240
 function wallDist1750(px,py){let best=1e9;for(let i=0;i<WALLP1750.length-1;i++){const a=WALLP1750[i],b=WALLP1750[i+1];
  if(px<Math.min(a[0],b[0])-72||px>Math.max(a[0],b[0])+72||py<Math.min(a[1],b[1])-72||py>Math.max(a[1],b[1])+72)continue; /* v1833 turret/arch endpoint within band60 was bbox-rejected at 30, manual onto turret */
  const d=segDist(px,py,a,b);if(d<best)best=d}return best}
-function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<34)return true /* v1834 gate arch passage full visible opening, stones beside solid */ /* v1833 gate arch stones beside opening solid, passage centre open */}return false} /* v1832 gate corridor = visible opening only, cap beside gate solid */ /* v1805 gate corridor = visible opening only, wall beside gate solid */
+function inGate1750(px,py){for(const gid in GATEP){const g=GATEP[gid];if(Math.hypot(px-g[0],py-g[1])<27)return true /* v1844 hero stood on east wooden gate: corridor was wider than the visible opening, gate door/towers solid, passage centre open */ /* v1834 gate arch passage full visible opening, stones beside solid */ /* v1833 gate arch stones beside opening solid, passage centre open */}return false} /* v1832 gate corridor = visible opening only, cap beside gate solid */ /* v1805 gate corridor = visible opening only, wall beside gate solid */
 function inWall1750(px,py){let inside=false;for(let i=0,j=WALLP1750.length-1;i<WALLP1750.length;j=i++){const a=WALLP1750[i],b=WALLP1750[j];
  if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside=!inside}return inside}
 const prevSolid=solidAt;
@@ -360,7 +360,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
-     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(!window.__solidFoot1396(_nx1730,_ny1730)||window.__solidFoot1396(ox,oy))){
+     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&!window.__solidFoot1396(_nx1730,_ny1730)){ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
       hero.x=_nx1730;hero.y=_ny1730;break}}}}
   if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
@@ -379,6 +379,28 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    const sd=wallSide1710(hero.x,hero.y);
    if((sd==='in'||sd==='out')&&sd!==_lastFreeSide1710){
     hero.x=ox;hero.y=oy;hero.vx*=.18;hero.vy*=.18}}
+  /* v1844 hero stood/got stuck on river/water/city wall/east gate/
+     stable roof/clinic tower-roof, feet in bush/tree crown, drawn
+     front of crown/roof or hidden whole behind bodies: movement
+     layers below (depen/teleport/slide) could jump the centre into
+     a visible solid in one dt and only the wall band was swept.
+     Sweep the actual segment against solidAt centre: stop at the
+     last free sample, never enter roof/wall/water/tree body. A
+     start already solid (saved bad place) may only move to a free
+     centre, else one depen step toward the nearest free ground. */
+  if(!(typeof entranceAnim!=='undefined'&&entranceAnim)){
+   if(!solidAt(ox,oy)){
+    const _d1844=Math.hypot(hero.x-ox,hero.y-oy);
+    if(_d1844>0){const _n1844=Math.max(1,Math.ceil(_d1844/8));let _lx1844=ox,_ly1844=oy;
+     for(let _i1844=1;_i1844<=_n1844;_i1844++){
+      const _px1844=ox+(hero.x-ox)*_i1844/_n1844,_py1844=oy+(hero.y-oy)*_i1844/_n1844;
+      if(solidAt(_px1844,_py1844)){hero.x=_lx1844;hero.y=_ly1844;
+       hero.vx*=.18;hero.vy*=.18;break}
+      _lx1844=_px1844;_ly1844=_py1844}}}
+   else if(solidAt(hero.x,hero.y)){
+    const _dp1844=window.__depen1393&&window.__depen1393(ox,oy,hero.x-ox,hero.y-oy,(qx,qy)=>solidAt(qx,qy));
+    if(_dp1844){hero.x=_dp1844[0];hero.y=_dp1844[1]}
+    else{hero.x=ox;hero.y=oy}}}
   if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
 if(scene==='city'&&solidAt(hero.x,hero.y)){let _bf1833=null;for(let r=16;r<=320&&!_bf1833;r+=16)for(let a=0;a<16;a++){const qx=hero.x+Math.cos(a*Math.PI/8)*r,qy=hero.y+Math.sin(a*Math.PI/8)*r;if(!solidAt(qx,qy)){_bf1833=[qx,qy];break}}if(_bf1833){hero.x=_bf1833[0];hero.y=_bf1833[1]}else{hero.x=X(700);hero.y=X(700)}} /* v1833 reload on bridge/edge nudges to nearest free deck, never fountain teleport */
@@ -414,9 +436,17 @@ function _nearDist1732(n){if(!n)return 1e9;
  return 1e9}
 if(_findNear1732)findNear=function(){const n=_findNear1732();
  if(scene!=='city'||!n){_nearSticky1732=n;return n}
+ /* v1844 Arden second entry + alchemy dome flicker: sticky talk
+    kept replacing the entrance in the door zone. Entrance/exit/
+    gate always wins over a sticky keeper/guest; a sticky entrance
+    in its zone is never replaced by talk. */
+ if(n.type==='entrance'||n.type==='exit'||n.type==='gate'){
+  _nearSticky1732=n;return n}
+ if(_nearSticky1732&&_nearSticky1732.type==='entrance'&&
+    _nearDist1732(_nearSticky1732)<170)return _nearSticky1732;
  if(_nearSticky1732&&_nearKey1732(_nearSticky1732)!==_nearKey1732(n)){
   const dOld=_nearDist1732(_nearSticky1732),dNew=_nearDist1732(n);
-  if(dOld<190&&dNew>dOld-30)return _nearSticky1732 /* v1809 no far/hidden sticky talk/go, gate identity nearest */}
+  if(dOld<190&&dNew>dOld-30)return _nearSticky1732}
  _nearSticky1732=n;return n};
 const prevInteract=interact;
 interact=function(){const n=(typeof findNear==='function')?findNear():near;
@@ -472,7 +502,7 @@ function _buildCityStrip1826(key,cs,plate,dn,maxStrips){
   const _col1828=pend.tile%_cityCols1828,_row1828=Math.floor(pend.tile/_cityCols1828);
   const x0=_col1828*sw,x1=Math.min(pend.cv.width,x0+sw);
   const y0=_row1828*sh,y1=Math.min(pend.cv.height,y0+sh);
-  g.save();g.beginPath();g.rect(x0,y0,x1-x0,y1-y0);g.clip();
+  g.save();g.beginPath();g.rect(x0-3,y0-3,x1-x0+6,y1-y0+6);g.clip(); /* v1844 temple facade vertical seam: tile clip edge resampled against transparency, dark seam column; 3px overlap, next tile overdraws opaque plate */
   g.fillStyle='#22331f';g.fillRect(x0,y0,x1-x0,y1-y0);
   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
   const drawStrip1826=im=>{if(!(im.complete&&im.naturalWidth))return;
@@ -631,8 +661,8 @@ drawCity=function(cam){
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
-   const cx0=Math.max(o[1],px-64),cy0=Math.max(o[2],py-185); /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */
-   const cx1=Math.min(o[3],px+64),cy1=Math.min(o[4],py+12);
+   const cx0=Math.max(o[1],px-96),cy0=Math.max(o[2],py-192); /* v1844 hero yellow/brown rectangles on stable/clinic roofs + temple seam + whole disappearance behind Arden/guild/inn/temple/crystal: entity-box clip cut the band alpha feather into a hard rectangle; clip wider than the feather, silhouette covers only the body behind it, partial natural occlusion */ /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */
+   const cx1=Math.min(o[3],px+96),cy1=Math.min(o[4],py+12);
    if(cx1<=cx0||cy1<=cy0)continue;
    const c=clips1725[o[0]];
    if(c){c[0]=Math.min(c[0],cx0);c[1]=Math.min(c[1],cy0);
@@ -664,7 +694,7 @@ drawCity=function(cam){
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=spr1823(img('sprite-smoke.png'),64);
- if(smoke.complete&&smoke.naturalWidth)
+ if(!_low1732&&smoke.complete&&smoke.naturalWidth) /* v1844 FPS centre/fountain/smithy: perf-low skips smoke/spark/spray/glow drift blits, plate detail untouched */
   for(const ch of[[225,575],[905,590],[560,210],[1180,1050]])
    if(X(ch[0])>vx0-120&&X(ch[0])<vx1+120&&X(ch[1])>vy0-200&&X(ch[1])<vy1+80)
    {x.save();for(let i=0;i<4;i++){const q=(T*.11+i/4)%1;
@@ -672,13 +702,13 @@ drawCity=function(cam){
     x.drawImage(smoke,X(ch[0])+q*46+windAt(T+q*8)*22-12,
      X(ch[1])-q*104-12,22+q*40,22+q*40)}x.restore()}
  const spark=spr1823(img('sprite-spark.png'),32);
- if(spark.complete&&spark.naturalWidth&&X(285)>vx0-120&&X(285)<vx1+120&&
+ if(!_low1732&&spark.complete&&spark.naturalWidth&&X(285)>vx0-120&&X(285)<vx1+120&&
   X(735)>vy0-160&&X(735)<vy1+80)
   {x.save();for(let i=0;i<12;i++){const q=(T*1.3+i/12)%1;
    x.globalAlpha=1-q;
    x.drawImage(spark,X(285)+Math.sin(i*7+T)*30*q,X(735)-q*66,8,8)}x.restore()}
  /* fountain spray + crystal pulse glow */
- if(X(520)>vx0-220&&X(520)<vx1+220&&X(540)>vy0-260&&X(540)<vy1+220){
+ if(!_low1732&&X(520)>vx0-220&&X(520)<vx1+220&&X(540)>vy0-260&&X(540)<vy1+220){
   x.save();x.fillStyle='rgba(205,240,255,.92)';x.beginPath();
   for(let i=0;i<20;i++){const q=(T*.8+i/20)%1;
    const ax=X(520)+Math.sin(i*2.4)*58*q,ay=X(478)-q*64+q*q*84;

@@ -817,8 +817,7 @@
       (b.noStack?1:0)-(a.noStack?1:0)||
       (b.size>=24)-(a.size>=24)||a.d-b.d); /* v1118 hero, then body plates nearest-first exact-or-hide, then signs shift/hide; a sign never claims a body plate's row (v945 order let signs hide bodies) */
     const items=labelQueue;
-    items.length=Math.min(items.length,
-      (typeof perfScale!=='undefined'&&perfScale<.62)?8:16);
+    items.length=Math.min(items.length,24); /* v1844 labels disappeared centre/fountain: perf-low cap 8 hid body plates; label sprites are cached blits, cap 24 */
     for(const l of items){
       const isHero=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1332 hero name+level plate is hero plate in flush, never clamped/hidden/double */
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
@@ -858,8 +857,8 @@
       if(!isHero&&((l.noStack?
         (Math.abs(cx945-sx)>2||Math.abs(cy945-sy)>2):
         (Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44))||
-        placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
-          Math.abs(p.sy-cy945)<(p.h+h)/2+3))){
+        (!l.noStack&&placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
+          Math.abs(p.sy-cy945)<(p.h+h)/2+3)))){ /* v1844 body labels disappeared/overlapped sprite: a glued body plate is never overlap-hidden, only signs yield */
         x.restore();continue}
       sx=cx945;sy=cy945;
       const _snap944=1/Math.max(DPR,.5); /* v944 plate on the device-pixel grid, no half-pixel smear */

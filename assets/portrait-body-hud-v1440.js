@@ -33,7 +33,7 @@
         const isHero=!!window.__heroLabelScreen1332||
           (heroName&&String(text).startsWith(heroName));
         let r=labelRect(px,py,text,size),guard=0;
-        while(!isHero&&guard++<4&&rects.some(o=>overlaps(r,o))){
+        while(!isHero&&!noStack&&guard++<4&&rects.some(o=>overlaps(r,o))){ /* v1844 body plate shifted rows off its head then flush hid it; glued plates never shift, signs only */
           py-=(r.h+4); r=labelRect(px,py,text,size);
         }
         const ok=prevLabel(px,py,text,acc,size,noStack);
