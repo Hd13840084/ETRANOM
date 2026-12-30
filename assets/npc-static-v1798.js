@@ -171,7 +171,7 @@ if(typeof drawNpc==='function'){
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':
    q.state==='ready'?' ?':'';
   if(_body1818) /* v1835 label glued to every drawn body, no distance disappearance */
-   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* v1818 no floating label without visible body */
+   label(n.x,n.y-(108*(typeof scene!=='undefined'&&scene==='city'?0.94+Math.max(0,Math.min(1,n.y/2700))*0.08:1)+12),n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* v1847 glued label follows city depth scale, matte body always named */ /* v1818 no floating label without visible body */
  };
 }
 window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
@@ -279,7 +279,7 @@ if(typeof drawHero==='function'){
   const H=(typeof scene!=='undefined'&&scene==='in')?116:112;
   drawHeroTemp(hero.x,hero.y,H,hero.dir,hero.phase,
    hero.moving&&!hero.blocked1389);
-  label(hero.x,hero.y-122,
+  label(hero.x,hero.y-(H*(typeof scene!=='undefined'&&scene==='city'?0.94+Math.max(0,Math.min(1,hero.y/2700))*0.08:1)+10), /* v1847 hero label glued to crown at consistent scale */
    (typeof profileName!=='undefined'&&profileName)||
    S.heroName||'قهرمان','#ffd75e',20,true);
  };

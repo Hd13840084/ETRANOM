@@ -223,7 +223,7 @@ window.__depen1393=function(px,py,dx,dy,solidFn){
     repeated per frame, never a jump. */
  if(!solidAt(px,py))return null;
  let best=null,bs=1e18;const m=Math.hypot(dx,dy),ux=m?dx/m:0,uy=m?dy/m:0;
- for(let r=8;r<=96;r+=8)for(let a=0;a<16;a++){
+ for(let r=8;r<=384;r+=8)for(let a=0;a<16;a++){ /* v1847 live v1844 hero trapped east temple wall: exit search 96u never found free centre inside wall/river/temple solid, depen null and every input reset; search to 384u, still one 5u step, never a jump through a body */
   const ex=px+Math.cos(a*Math.PI/8)*r,ey=py+Math.sin(a*Math.PI/8)*r;
   if(solidFn(ex,ey))continue;
   const score=r-(m?10*((ex-px)*ux+(ey-py)*uy)/r:0)+(ey>py?0:2);
@@ -333,8 +333,39 @@ function wallSide1710(x0,y0){const px=x0/K,py=y0/K;
  if(!inGate1750(px,py)&&wallDist1750(px,py)<60)return'band';
  return inWall1750(px,py)?'in':'out'}
 let _lastFreeSide1710=null;
+/* v1847 live v1844 initial/reload hero stuck east temple wall between
+   lamp and purple crystal, tiny ring only, joystick/click/A/ArrowDown
+   no movement, roll blocked. Roots: spawn rescue ran once at module
+   load before the saved place restored, searched only 320u for a
+   centre-free point (foot/pocket still trapped), and movement from a
+   solid centre reset whenever depen found no exit within 96u.
+   Rescue now runs in moveHero whenever the centre is truly solid
+   (never during entranceAnim, never on a mere foot touch): nearest
+   truly free ground = centre+foot free with escape probes free in
+   at least 6 of 8 directions, searched to 960u, south preferred. */
+function _rescue1847(){
+ if(scene!=='city'||(typeof entranceAnim!=='undefined'&&entranceAnim))return false;
+ if(!solidAt(hero.x,hero.y))return false;
+ let best=null,bs=1e18;
+ for(let r=16;r<=960;r+=16)for(let a=0;a<24;a++){
+  const qx=hero.x+Math.cos(a*Math.PI/12)*r,qy=hero.y+Math.sin(a*Math.PI/12)*r;
+  if(qx<120||qx>WORLD.w-120||qy<120||qy>WORLD.h-120)continue;
+  if(solidAt(qx,qy)||window.__solidFoot1396(qx,qy))continue;
+  let esc=0;for(let e=0;e<8;e++)
+   if(!solidAt(qx+Math.cos(e*Math.PI/4)*44,qy+Math.sin(e*Math.PI/4)*44))esc++;
+  if(esc<6)continue;
+  const sc=r-(qy>hero.y?24:0)-esc*2;
+  if(sc<bs){bs=sc;best=[qx,qy]}}
+ if(!best){hero.x=X(700);hero.y=X(700)}
+ else{hero.x=best[0];hero.y=best[1]}
+ hero.vx=0;hero.vy=0;hero.moving=false;
+ if(typeof moveTarget!=='undefined')moveTarget=null;
+ if(typeof holdTarget!=='undefined')holdTarget=null;
+ return true}
+window.__rescue1847=_rescue1847;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
  moveHero=function(dt){if(scene!=='city')return _prevMove1710(dt);
+  _rescue1847(); /* v1847 saved/bad spawn rescued before any input, every entry/reload */
   const ox=hero.x,oy=hero.y,startBand=wallBand1710(ox,oy);
   if(!startBand){const sd=wallSide1710(ox,oy);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
@@ -356,11 +387,11 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}
    const _jm1730=Math.hypot(_ix1832,_iy1832);
    if(_jm1730>.12){const _ba1730=Math.atan2(_iy1832,_ix1832);
-    const _st1730=Math.min(9,340*dt*_jm1730); /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
+    const _st1730=Math.min(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)?16:9,Math.max(340*dt*_jm1730,solidAt(ox,oy)?10:0)); /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
     for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92]){ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
-     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&!window.__solidFoot1396(_nx1730,_ny1730)){ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
+     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730))){ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
       hero.x=_nx1730;hero.y=_ny1730;break}}}}
   if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
@@ -403,7 +434,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     else{hero.x=ox;hero.y=oy}}}
   if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
-if(scene==='city'&&solidAt(hero.x,hero.y)){let _bf1833=null;for(let r=16;r<=320&&!_bf1833;r+=16)for(let a=0;a<16;a++){const qx=hero.x+Math.cos(a*Math.PI/8)*r,qy=hero.y+Math.sin(a*Math.PI/8)*r;if(!solidAt(qx,qy)){_bf1833=[qx,qy];break}}if(_bf1833){hero.x=_bf1833[0];hero.y=_bf1833[1]}else{hero.x=X(700);hero.y=X(700)}} /* v1833 reload on bridge/edge nudges to nearest free deck, never fountain teleport */
+_rescue1847(); /* v1847 module-load rescue kept, moveHero rescue above is the entry/reload guarantee */
 const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
 function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
 window.__gameHour1681=hour1703;
@@ -638,7 +669,7 @@ drawCity=function(cam){
  ents.sort((a,b)=>a.depth-b.depth);
  let si=0,di=0;
  const drawDyn=r=>{const ex=r.kind===2?r.n.x:r.kind===3?r.c.x:r.kind===4?r.rp.x:hero.x;
-  const ey=r.depth,ds=0.84+Math.max(0,Math.min(1,ey/WORLD.h))*0.30;
+  const ey=r.depth,ds=0.94+Math.max(0,Math.min(1,ey/WORLD.h))*0.08; /* v1847 hero tiny north / huge south scale inconsistent live v1844: depth scale narrowed .94-1.02, hero112/NPC108 stay coordinated everywhere */
   x.save();x.translate(ex,ey);x.scale(ds,ds);x.translate(-ex,-ey);
   if(r.kind===2)drawNpc(r.n);else if(r.kind===3)drawCat(r.c);
   else if(r.kind===4)drawRemotePlayer(r.rp);
@@ -658,7 +689,9 @@ drawCity=function(cam){
   const clips1725={};
   for(let oi1756=0;oi1756<OBJ1725.length;oi1756++){const o=OBJ1725[oi1756];if(py>=o[5])continue;
    const _bd1756=oi1756<11?BLD[BIDS[oi1756]]:null;
-   if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue; /* v1756 beside a building nothing falls over hero */
+   if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue;
+   if(_bd1756){const _fr1847=FOOT1724[BIDS[oi1756]],_row1847=_fr1847&&_fr1847[Math.max(0,Math.min(29,Math.floor((py-(_bd1756.base-168))/6)))];
+    if(py>_bd1756.base-18||(_row1847&&(px<_row1847[0]-24||px>_row1847[1]+24)))continue} /* v1847 hero east temple wall covered to a tiny ring: SAM bbox overlaps river/clinic east of the temple FOOT span, depth cover now only truly behind the visible body span and north of its base, beside a building nothing falls over the hero */ /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
    const cx0=Math.max(o[1],px-96),cy0=Math.max(o[2],py-192); /* v1844 hero yellow/brown rectangles on stable/clinic roofs + temple seam + whole disappearance behind Arden/guild/inn/temple/crystal: entity-box clip cut the band alpha feather into a hard rectangle; clip wider than the feather, silhouette covers only the body behind it, partial natural occlusion */ /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */

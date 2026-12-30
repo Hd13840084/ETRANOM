@@ -809,7 +809,7 @@
       const _heroPlate1332=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1332 single hero label1332: world-anchor plate and screen-space final plate queued same frame with different coords, seen-key differed and both painted double; hero plate dedupes by identity, first world anchor wins */
       const k=_heroPlate1332?'heroPlate1332':l.text+'|'+Math.round(l.px/4)+'|'+Math.round(l.py/4);
       if(seen929.has(k))continue;seen929.add(k);
-      if(!((l.d<620||_heroPlate1332)&&
+      if(!((l.d<620||l.noStack||_heroPlate1332)&& /* v1847 unlabeled matte body SW of Sena live v1844: body visible on screen beyond 620u but its glued plate was distance-culled; body plates (noStack) always paint on screen, signs keep the cull */
         (!['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'].includes(l.text)||l===nearestCat)))continue;
       labelQueue[write1041++]=l}
     labelQueue.length=write1041;
