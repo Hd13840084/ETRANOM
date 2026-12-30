@@ -1,29 +1,11 @@
-/* v1778 NPC + companion reactions.
-   Root before: npcState was a pure time cycle (rest/talk/work/walk
-   by clock alone), so an NPC walked away mid-conversation, never
-   stopped or turned for the hero, and never reacted to a skill cast,
-   the hero being hurt or the hero dying beside them. The companion
-   only trailed the hero: its battle assist was just an fx burst on
-   the foe with no body movement, and it showed nothing when the hero
-   was hurt, fell dead (v1777) or woke again.
-   This final module wraps existing functions only:
-   - npcState: hero within 165px -> NPC stops where it stands, turns
-     to face the hero and talks (existing interact animation); hero
-     leaves past 215px -> 650ms blend back onto its route, never a
-     teleport snap. Greeting bow + sparkle on first approach.
-   - skill cast / hero hurt near an NPC -> startle flinch away from
-     the hero with an exclamation mark; hero dying nearby -> slow
-     grief bow with a rising wisp while the hero lies (v1777 state).
-   - companion: assist fx triggers a real lunge toward the foe and
-     back with a strike arc; hero hurt -> worried hop; hero down ->
-     mourning droop; hero wakes -> happy double hop with sparkles.
-   The companion has no HP anywhere in the code, so it cannot be
-   hurt; no fake hurt reaction is invented. No new loop (draw and
-   state driven), no button, no SQL, no gradients/shadowBlur (FPS).
-   Any fault falls back to the previous behaviour untouched. */
+/* v1778 NPC hold state + companion reactions.
+   v1798: NPC body reaction overlays deleted with the rejected NPC
+   animation. NPCs only stop/face the hero for interaction; their
+   approved sprite is drawn whole and static by npc-static-v1798.
+   Companion lunge/worry/mourn/happy behaviour is preserved. */
 (function(){
 'use strict';
-const GREET_IN=165,GREET_OUT=215,BLEND_MS=650,STARTLE_MS=420,
+const GREET_IN=165,GREET_OUT=215,BLEND_MS=650,
  LUNGE_MS=420,WORRY_MS=520,HAPPY_MS=760;
 function nowMs(){try{return performance.now()}catch(e){return Date.now()}}
 function heroPos(){
@@ -36,21 +18,6 @@ function heroDown(){
   window.__heroDeath1777.state())}catch(e){return false}
 }
 /* ---- pure poses (also the proof-render source) ---- */
-function greetPose(ms){ /* bow toward hero, ease in-out, 900ms */
- const k=Math.min(1,Math.max(0,ms/900)),s=Math.sin(k*Math.PI);
- return{phase:k>=1?'greeted':'bow',lean:.10*s,squashY:1-.05*s,
-  sparkle:s};
-}
-function startlePose(ms){ /* flinch away, fast out slow back */
- const k=Math.min(1,Math.max(0,ms/STARTLE_MS));
- const s=k<.25?k/.25:1-(k-.25)/.75;
- return{phase:k>=1?'calm':'startle',lean:-.13*s,squashY:1-.09*s,
-  hop:6*s,mark:s};
-}
-function griefPose(now){ /* slow repeated bow while hero lies */
- const s=.5+.5*Math.sin(now/640);
- return{phase:'grief',lean:.07+.05*s,squashY:.96-.02*s,wisp:s};
-}
 function lungePose(ms){ /* dart toward foe and back */
  const k=Math.min(1,Math.max(0,ms/LUNGE_MS)),s=Math.sin(k*Math.PI);
  return{phase:k>=1?'back':'lunge',reach:s,stretchY:1+.10*s,
@@ -119,22 +86,6 @@ if(typeof npcState==='function'){
   return st;
  };
 }
-/* ---- startle triggers: cast + hero hurt near NPCs ---- */
-const startles=new Map(); /* npcKey -> start ms */
-function startleNear(radius){
- try{
-  const h=heroPos();if(!h||typeof npcs==='undefined')return 0;
-  const now=nowMs();let hit=0;
-  for(const n of npcs){
-   if(typeof scene!=='undefined'&&n.scene!==scene)continue;
-   if(!isFinite(n.x)||!isFinite(n.y))continue;
-   if(Math.hypot(n.x-h.x,n.y-h.y)<radius){
-    startles.set(npcKey(n),now);hit++;
-   }
-  }
-  return hit;
- }catch(e){return 0}
-}
 let worryAt=0,happyAt=0,wasDown=false;
 let lunge=null; /* {start,tx,ty} */
 if(typeof window!=='undefined'&&
@@ -142,7 +93,7 @@ if(typeof window!=='undefined'&&
  const prevCast=window.rtCast1255;
  window.rtCast1255=function(key){
   const r=prevCast.apply(this,arguments);
-  startleNear(300);
+  
   return r;
  };
 }
@@ -150,7 +101,7 @@ if(typeof damageHero1255==='function'){
  const prevDamage=damageHero1255;
  damageHero1255=function(f,mult){
   const r=prevDamage.apply(this,arguments);
-  worryAt=nowMs();startleNear(260);
+  worryAt=nowMs();
   return r;
  };
 }
@@ -185,40 +136,6 @@ function drawMark(cx,cy,kind,k,now){
   x.beginPath();x.arc(cx+7,cy-24*k,2.4,0,7);x.fill();
  }
  x.restore();
-}
-if(typeof drawNpc==='function'){
- const prevNpc=drawNpc;
- drawNpc=function(n){
-  let pose=null,mark=null,markK=0;
-  try{
-   const now=nowMs(),h=heroPos();
-   const key=npcKey(n),hold=holds.get(key);
-   const stAt=startles.get(key);
-   if(stAt&&now-stAt<STARTLE_MS){
-    pose=startlePose(now-stAt);mark='!';markK=pose.mark;
-   }else if(h&&heroDown()&&isFinite(n.x)&&
-     Math.hypot(n.x-h.x,n.y-h.y)<320){
-    pose=griefPose(now);mark='wisp';markK=pose.wisp;
-   }else if(hold&&!hold.blendFrom&&now-hold.greetAt<900){
-    pose=greetPose(now-hold.greetAt);
-    mark='sparkle';markK=pose.sparkle;
-   }
-   if(pose&&isFinite(n.x)&&isFinite(n.y)){
-    const dir=h&&h.x<n.x?-1:1;
-    x.save();
-    x.translate(n.x,n.y-(pose.hop||0));
-    x.rotate((pose.lean||0)*dir);
-    x.scale(1,pose.squashY||1);
-    x.translate(-n.x,-n.y);
-    try{return prevNpc.apply(this,arguments)}
-    finally{
-     x.restore();
-     if(mark)drawMark(n.x+38*dir,n.y-128,mark,markK,now);
-    }
-   }
-  }catch(e){}
-  return prevNpc.apply(this,arguments);
- };
 }
 if(typeof drawCompanion==='function'){
  const prevComp=drawCompanion;
@@ -272,13 +189,12 @@ if(typeof drawCompanion==='function'){
  };
 }
 window.__npcCompanion1778={version:'v1778',
- greetPose,startlePose,griefPose,lungePose,worryPose,mournPose,
- happyPose,startleNear,
+ lungePose,worryPose,mournPose,happyPose,
  holds(){return holds.size},
- state(){return{holds:holds.size,startles:startles.size,
+ state(){return{holds:holds.size,
   lunge:!!lunge,wasDown}},
  greetIn:GREET_IN,greetOut:GREET_OUT,blendMs:BLEND_MS,
- npcStopsAndTalks:true,npcStartle:true,npcGrief:true,
+ npcStopsAndTalks:true,npcBodyReaction:false,
  companionLunge:true,companionWorryMournHappy:true,
  companionHasNoHp:true,extraButton:false,newSql:false};
 })();
