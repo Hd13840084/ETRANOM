@@ -269,7 +269,24 @@ solidAt=function(x0,y0){
   if(segDist(px,py,RIVER[i],RIVER[i+1])<35)return true; /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/168,pdy1805=(py-990)/122;
   if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */
- return false}; /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
+ /* v1827 live v1826: hero walked/stood on the market striped canopies
+    (tapered bbox inset left canopy east/west edges + south crates open)
+    and on the short stone terrace walls (no collision at all). Exact
+    photo-measured canopy/crate polygons + low-wall segments with stair
+    gaps; door corridor and roads stay open, no invisible wall. */
+ if(px>990&&px<1360&&py>1070&&py<1260&&!(py>1140&&Math.abs(px-1160)<34)){
+  for(const poly1827 of CANOPY1827){let inside1827=false;
+   for(let i=0,j=poly1827.length-1;i<poly1827.length;j=i++){
+    const a=poly1827[i],b=poly1827[j];
+    if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside1827=!inside1827}
+   if(inside1827)return true}}
+ if(px>640&&px<1340&&py>380&&py<920)
+  for(const seg1827 of LOWWALL1827)
+   for(let i=0;i<seg1827.length-1;i++)
+    if(segDist(px,py,seg1827[i],seg1827[i+1])<13)return true;
+ return false};
+const CANOPY1827=[[[1012,1108],[1096,1092],[1112,1148],[1030,1182],[1008,1150]],[[1082,1096],[1188,1088],[1212,1168],[1120,1198],[1088,1150]],[[1206,1104],[1328,1096],[1342,1162],[1240,1206],[1212,1158]],[[1010,1160],[1120,1160],[1120,1242],[1010,1242]],[[1200,1160],[1345,1160],[1345,1246],[1200,1246]]]; /* v1827 west/centre/east striped canopies + south crates either side of door corridor, photo-measured */
+const LOWWALL1827=[[[830,435],[920,470],[1000,525],[1050,600],[1075,680]],[[700,700],[760,748],[798,788]],[[862,798],[980,838],[1100,858],[1150,815]],[[1245,735],[1285,650]]]; /* v1827 short terrace walls, west/east stair gaps open */ /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
@@ -387,7 +404,7 @@ function spr1823(im,px){ /* v1823 FPS: 256px sprites drawn at 8-62px every frame
    strips halve per-frame raster again, and strips pre-build one
    per frame during the 0.36s exit fade (warmCityCache1826) so the
    switch frame itself builds nothing. Same final pixels/detail. */
-const _cityStrips1826=16;
+const _cityStrips1826=32; /* v1827 exit FPS1: 16 high-smoothing strips still spiked the fade/switch frames in software raster; 32 medium strips, time-budgeted warm, no build on switch/leave frames, same final pixels at display */
 function _cityCacheKey1826(cs,dn){let ready=1;
  for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
   if(li.complete&&li.naturalWidth)ready++}
@@ -401,12 +418,13 @@ function _buildCityStrip1826(key,cs,plate,dn,maxStrips){
   pend=drawCity._pend1824={key,cs,cv:cvP,row:0,plate,dn};
   drawCity._builds1703=(drawCity._builds1703||0)+1}
  const sh=Math.ceil(pend.cv.height/_cityStrips1826);
- const g=pend.cv.getContext('2d');
+ const g=pend.cv.getContext('2d');const _t1827=performance.now();
  for(let i=0;i<maxStrips&&pend.row<_cityStrips1826;i++,pend.row++){
+  if(i>0&&performance.now()-_t1827>3)break; /* v1827 warm strips time-budgeted per fade frame */
   const y0=pend.row*sh,y1=Math.min(pend.cv.height,y0+sh);
   g.save();g.beginPath();g.rect(0,y0,pend.cv.width,y1-y0);g.clip();
   g.fillStyle='#22331f';g.fillRect(0,y0,pend.cv.width,y1-y0);
-  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium'; /* v1827 cache blit is low-smoothing at display; high build smoothing was the strip spike, detail identical on screen */
   const drawStrip1826=im=>{if(!(im.complete&&im.naturalWidth))return;
    const sy0=Math.max(0,(y0-2)/pend.cv.height*im.naturalHeight);
    const sy1=Math.min(im.naturalHeight,(y1+2)/pend.cv.height*im.naturalHeight);
@@ -430,7 +448,7 @@ window.__warmCityCache1826=function(){
   const base=W<H?Math.max(450,Math.min(760,W/.85)):1240;
   const z=W/(base/((typeof S!=='undefined'&&S.zoom)||1));
   const cs=Math.max(.5,Math.min(1,Math.ceil(z*DPR*8)/8));
-  _buildCityStrip1826(_cityCacheKey1826(cs,dn),cs,plate,dn,1)}catch(_){}};
+  _buildCityStrip1826(_cityCacheKey1826(cs,dn),cs,plate,dn,_cityStrips1826)}catch(_){}}; /* v1827 budget loop caps per-frame work, fade finishes all strips */
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
@@ -470,8 +488,8 @@ drawCity=function(cam){
   const key=_cityCacheKey1826(_cs1823,dn);
   /* v1826: one source-rect strip/frame while old cache blits;
      first build (no old cache) completes synchronously. */
-  if(drawCity._key!==key)
-   _buildCityStrip1826(key,_cs1823,plate,dn,drawCity._cache?1:_cityStrips1826);
+  if(drawCity._key!==key&&!(typeof entranceAnim!=='undefined'&&entranceAnim&&drawCity._cache))
+   _buildCityStrip1826(key,_cs1823,plate,dn,drawCity._cache?1:_cityStrips1826); /* v1827 switch/leave frames build nothing, old cache blits, strips resume after */
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,
      cache blit resample medium (same source pixels/detail) */

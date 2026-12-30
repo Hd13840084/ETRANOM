@@ -1,0 +1,46 @@
+import fs from 'node:fs';
+let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
+const ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+const main=fs.readFileSync('assets/main.js','utf8');
+const inter=fs.readFileSync('assets/city-interiors-v848.js','utf8');
+const motion=fs.readFileSync('assets/npc-motion-v1809.js','utf8');
+// transition spike
+ok(ash.includes('_cityStrips1826=32'),'32 strips');
+ok(ash.includes("g.imageSmoothingQuality='medium'"),'medium strip smoothing');
+ok(ash.includes('performance.now()-_t1827>3'),'warm time budget');
+ok(ash.includes("entranceAnim&&drawCity._cache"),'no strip build on switch/leave');
+ok(main.includes('__transFreeze1827'),'perf freeze stamp');
+ok(main.includes("now>(window.__transFreeze1827||0)&&perfAdapt1121"),'perfAdapt frozen across transition');
+ok(main.includes('setTimeout(()=>drawMini(),450)'),'minimap deferred 450');
+// interior stretch strip gone, natural mirror
+ok(!inter.includes('26*ky'),'no 26-row stretch interior');
+ok(inter.includes('x.translate(0,3520);x.scale(1,-1)'),'bottom floor natural mirror');
+ok(!main.includes('3*kx0,photo.naturalHeight'),'no 3px edge stretch plate');
+ok(main.includes('v1827 live v1826 lower-edge'),'plate margin mirror');
+// canopy + low wall geometry from source
+const grab=n=>JSON.parse(ash.match(new RegExp('const '+n+'=(\\[.*?\\]);'))[1].replace(/(\d+),/g,'$1,'));
+const CANOPY=grab('CANOPY1827'),LOW=grab('LOWWALL1827');
+const inPoly=(px,py,poly)=>{let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))ins=!ins}return ins};
+const canopySolid=(px,py)=>!(py>1140&&Math.abs(px-1160)<34)&&CANOPY.some(p=>inPoly(px,py,p));
+ok(canopySolid(1055,1140),'west canopy solid');
+ok(canopySolid(1150,1140),'centre canopy solid');
+ok(canopySolid(1270,1150),'east canopy solid');
+ok(canopySolid(1335,1150),'east canopy edge solid');
+ok(canopySolid(1060,1200),'west crates solid');
+ok(canopySolid(1270,1200),'east crates solid');
+ok(!canopySolid(1160,1200),'door corridor open');
+ok(!canopySolid(1160,1250),'exit landing open');
+ok(!canopySolid(1400,1150),'road east open');
+const segDist=(px,py,a,b)=>{const vx=b[0]-a[0],vy=b[1]-a[1];const t=Math.max(0,Math.min(1,((px-a[0])*vx+(py-a[1])*vy)/(vx*vx+vy*vy)));return Math.hypot(px-(a[0]+vx*t),py-(a[1]+vy*t))};
+const lowSolid=(px,py)=>LOW.some(s=>s.some((a,i)=>i<s.length-1&&segDist(px,py,a,s[i+1])<13));
+ok(lowSolid(960,500),'north terrace wall solid');
+ok(lowSolid(740,730),'inn west wall solid');
+ok(lowSolid(980,840),'inn south wall solid');
+ok(lowSolid(1265,690),'inn east wall solid');
+ok(!lowSolid(825,800),'west stairs gap open');
+ok(!lowSolid(1200,800),'east stairs gap open');
+ok(!lowSolid(880,885),'Ella route south open');
+ok(!lowSolid(912,700),'inn door approach open');
+ok(motion.includes('[1650, 1660], [1900, 1660]'),'Ella route south of wall');
+console.log(`live-faults-v1827 ${total-fail}/${total}`);
+process.exit(fail?1:0);
