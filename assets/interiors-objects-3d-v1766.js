@@ -36,12 +36,38 @@
     }catch(e){}
     return[];
   }
+  const _bbox1766={};
+  function polys1766(bid){
+    if(_bbox1766[bid])return _bbox1766[bid];
+    const d=DATA1766[bid],out=[];
+    for(const poly of [...(d.walls||[]),...(d.foot||[])]){
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      for(const q of poly){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);
+        x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+      out.push([x0,y0,x1,y1,poly])}
+    return _bbox1766[bid]=out;
+  }
+  let _kgCache1766={at:0,bid:'',v:[]};
   function solid1766(px,py){
     if(px<64||px>1344||py<250||py>1748)return true;
     const d=DATA1766[curB.id];if(!d)return false;
-    for(const w of d.walls)if(inPoly1766(px,py,w))return true;
-    for(const f of d.foot)if(inPoly1766(px,py,f))return true;
-    for(const p of keeperGuest1766())
+    /* v1811 FPS: bbox reject before polygon tests (was every wall/foot
+       polygon on every footprint probe); same exact solids */
+    for(const b of polys1766(curB.id))
+      if(px>=b[0]&&px<=b[2]&&py>=b[1]&&py<=b[3]&&inPoly1766(px,py,b[4]))
+        return true;
+    /* v1811 counter/crystal body solid, not only bottom-contour band:
+       hero entered counter edge and purple crystals live. Lower body
+       of the drawn counter/crystal layer is solid; talk side and exit
+       lane stay open, no invisible wall beyond the visible body. */
+    for(const l of d.layers){
+      if(!/counter|crystal/.test(l[6]))continue;
+      if(px>l[1]+6&&px<l[1]+l[3]-6&&py>l[2]+l[4]*.42&&py<l[5])return true;
+    }
+    const _now1766=performance.now();
+    if(_kgCache1766.bid!==curB.id||_now1766-_kgCache1766.at>16)
+      _kgCache1766={at:_now1766,bid:curB.id,v:keeperGuest1766()};
+    for(const p of _kgCache1766.v)
       if(p&&Math.hypot(px-p.x,py-p.y)<30)return true;
     return false;
   }
@@ -60,7 +86,17 @@
       if(ex<l[1]||ex>l[1]+l[3])continue;
       const im=imgs1766[bid][i];
       if(!im.complete||!im.naturalWidth)continue;
-      x.drawImage(im,l[1],l[2],l[3],l[4]);
+      /* v1811 FPS: crop depth redraw to the visible view, same pixels */
+      const vb=(typeof viewBox!=='undefined'&&viewBox)?viewBox:null;
+      if(vb){
+        const ix0=Math.max(l[1],vb.x0),iy0=Math.max(l[2],vb.y0);
+        const ix1=Math.min(l[1]+l[3],vb.x1),iy1=Math.min(l[2]+l[4],vb.y1);
+        if(ix1<=ix0||iy1<=iy0)continue;
+        x.drawImage(im,(ix0-l[1])/l[3]*im.naturalWidth,
+          (iy0-l[2])/l[4]*im.naturalHeight,
+          (ix1-ix0)/l[3]*im.naturalWidth,(iy1-iy0)/l[4]*im.naturalHeight,
+          ix0,iy0,ix1-ix0,iy1-iy0);
+      }else x.drawImage(im,l[1],l[2],l[3],l[4]);
       any=true;
     }
     return any;
