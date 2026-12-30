@@ -377,6 +377,60 @@ function spr1823(im,px){ /* v1823 FPS: 256px sprites drawn at 8-62px every frame
  if(!c){c=document.createElement('canvas');c.width=px;c.height=Math.max(1,Math.round(px*im.naturalHeight/im.naturalWidth));
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);_spr1823[k]=c}
  return c}
+
+/* v1826 exit-transition FPS3 root: the v1824 strip build still drew
+   the FULL plate + 5 depth layers per strip under a clip, so one
+   strip rastered 6 full-image scaled blits (2250x1688 dest) on the
+   scene-switch frame whenever the bucket key had changed indoors
+   (perfScale recovery / city-vs-interior cam.z). Now each strip
+   draws only its own source rows (+2px overlap, clipped), 16
+   strips halve per-frame raster again, and strips pre-build one
+   per frame during the 0.36s exit fade (warmCityCache1826) so the
+   switch frame itself builds nothing. Same final pixels/detail. */
+const _cityStrips1826=16;
+function _cityCacheKey1826(cs,dn){let ready=1;
+ for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
+  if(li.complete&&li.naturalWidth)ready++}
+ return dn+'|'+(ready>=6?'full':'plate')+'|'+cs}
+function _buildCityStrip1826(key,cs,plate,dn,maxStrips){
+ if(drawCity._key===key)return true;
+ let pend=drawCity._pend1824;
+ if(!pend||pend.key!==key){
+  const cvP=document.createElement('canvas');
+  cvP.width=Math.round(WORLD.w*cs);cvP.height=Math.round(WORLD.h*cs);
+  pend=drawCity._pend1824={key,cs,cv:cvP,row:0,plate,dn};
+  drawCity._builds1703=(drawCity._builds1703||0)+1}
+ const sh=Math.ceil(pend.cv.height/_cityStrips1826);
+ const g=pend.cv.getContext('2d');
+ for(let i=0;i<maxStrips&&pend.row<_cityStrips1826;i++,pend.row++){
+  const y0=pend.row*sh,y1=Math.min(pend.cv.height,y0+sh);
+  g.save();g.beginPath();g.rect(0,y0,pend.cv.width,y1-y0);g.clip();
+  g.fillStyle='#22331f';g.fillRect(0,y0,pend.cv.width,y1-y0);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  const drawStrip1826=im=>{if(!(im.complete&&im.naturalWidth))return;
+   const sy0=Math.max(0,(y0-2)/pend.cv.height*im.naturalHeight);
+   const sy1=Math.min(im.naturalHeight,(y1+2)/pend.cv.height*im.naturalHeight);
+   const dy0=sy0/im.naturalHeight*pend.cv.height;
+   const dy1=sy1/im.naturalHeight*pend.cv.height;
+   g.drawImage(im,0,sy0,im.naturalWidth,sy1-sy0,0,dy0,pend.cv.width,dy1-dy0)};
+  drawStrip1826(pend.plate);
+  for(let j=0;j<5;j++)drawStrip1826(img('photo-depth-'+pend.dn+'-'+j+'.webp'));
+  g.restore()}
+ if(pend.row>=_cityStrips1826){drawCity._cache=pend.cv;drawCity._key=key;
+  drawCity._cs1823=pend.cs;drawCity._pend1824=null;return true}
+ return false}
+window.__warmCityCache1826=function(){
+ const now=performance.now();
+ if(now-(window.__warmCityAt1826||0)<8)return;
+ window.__warmCityAt1826=now;
+ try{const dn=nightAmt(hour1703())>.5?'night':'day';
+  if(dn==='night')loadNight();
+  const plate=img('photo-city-'+dn+'.webp');
+  if(!(plate.complete&&plate.naturalWidth))return;
+  const base=W<H?Math.max(450,Math.min(760,W/.85)):1240;
+  const z=W/(base/((typeof S!=='undefined'&&S.zoom)||1));
+  const cs=Math.max(.5,Math.min(1,Math.ceil(z*DPR*8)/8));
+  _buildCityStrip1826(_cityCacheKey1826(cs,dn),cs,plate,dn,1)}catch(_){}};
 drawCity=function(cam){
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
@@ -412,44 +466,12 @@ drawCity=function(cam){
      viewport+768 canvas. Whole-city cache built ONCE per day/night at
      world resolution (plate+5 layers baked), per frame ONE blit of the
      visible rect, zero rebuild while walking, no detail deleted. */
-  let ready1703=1;for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
-   if(li.complete&&li.naturalWidth)ready1703++}
-  /* v1823 FPS profile1823 desktop: JS1.17ms, draw area901k world
-     units, whole-city cache 3600x2700 blit source766k/frame into
-     295-373k backing px = 2.1-2.6x downsample every frame in
-     software raster. Cache now backing-matched: scale bucket =
-     ceil(cam.z*DPR*8)/8 clamp .5..1 (desktop collapse .625,
-     source301k~dest295k 1:1; phone backing scale>1 keeps 1.0
-     full world cache, resolution/detail preserved). Rebuild only
-     on bucket/day-night/layer-ready change. */
   const _cs1823=Math.max(.5,Math.min(1,Math.ceil(cam.z*DPR*8)/8));
-  const key=dn+'|'+(ready1703>=6?'full':'plate')+'|'+_cs1823;
-  /* v1824 exit-transition FPS3 root: bucket/day-night key change rebuilt
-     the whole 2250x1688 cache (plate+5 layers, high smoothing) in ONE
-     frame on the scene-switch frame. Now the new cache builds in 8
-     horizontal strips over 8 frames while the old cache keeps blitting
-     (its own scale), then swaps; identical final pixels/detail, no
-     one-frame spike. First build (no old cache) stays synchronous. */
-  if(drawCity._key!==key){
-   let pend=drawCity._pend1824;
-   if(!pend||pend.key!==key){
-    const cvP=document.createElement('canvas');
-    cvP.width=Math.round(WORLD.w*_cs1823);cvP.height=Math.round(WORLD.h*_cs1823);
-    pend=drawCity._pend1824={key,cs:_cs1823,cv:cvP,row:0,plate,dn};
-    drawCity._builds1703=(drawCity._builds1703||0)+1}
-   const strips=drawCity._cache?1:8,sh=Math.ceil(pend.cv.height/8);
-   const g=pend.cv.getContext('2d');
-   for(let i=0;i<strips&&pend.row<8;i++,pend.row++){
-    const y0=pend.row*sh;
-    g.save();g.beginPath();g.rect(0,y0,pend.cv.width,sh);g.clip();
-    g.fillStyle='#22331f';g.fillRect(0,y0,pend.cv.width,sh);
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(pend.plate,0,0,pend.cv.width,pend.cv.height);
-    for(let j=0;j<5;j++){const li=img('photo-depth-'+pend.dn+'-'+j+'.webp');
-     if(li.complete&&li.naturalWidth)g.drawImage(li,0,0,pend.cv.width,pend.cv.height)}
-    g.restore()}
-   if(pend.row>=8){drawCity._cache=pend.cv;drawCity._key=key;
-    drawCity._cs1823=pend.cs;drawCity._pend1824=null}}
+  const key=_cityCacheKey1826(_cs1823,dn);
+  /* v1826: one source-rect strip/frame while old cache blits;
+     first build (no old cache) completes synchronously. */
+  if(drawCity._key!==key)
+   _buildCityStrip1826(key,_cs1823,plate,dn,drawCity._cache?1:_cityStrips1826);
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,
      cache blit resample medium (same source pixels/detail) */
