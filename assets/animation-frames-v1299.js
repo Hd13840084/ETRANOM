@@ -15,13 +15,13 @@ const C=root.__animCombos1270||null,E=root.__animFrames1298||null;
 const RACES=C?C.RACES:['human'],CLASSES=C?C.CLASSES:['gunner'],
  DIRS=C?C.DIRS:['e'],ANIMS=C?C.ANIMS:[];
 const SHEETS=[
- {file:'assets/races-approved-a-v1299.webp',cols:11,rows:10,states:[0,1,2,4,6,7]},
- {file:'assets/races-approved-b-v1299.webp',cols:14,rows:10,states:[0,2,3,5,8,10]},
- {file:'assets/races-approved-c-v1299.webp',cols:18,rows:10,states:[0,2,4,8,11,13]}];
+ {file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:11,rows:10,states:[0,1,2,4,6,7]},
+ {file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:14,rows:10,states:[0,2,3,5,8,10]},
+ {file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:18,rows:10,states:[0,2,4,8,11,13]}];
 const CUSTOM_SHEETS={
- body:{file:'assets/custom-approved-body-v1299.webp',cols:14,rows:10,yScale:.82},
- face:{file:'assets/custom-approved-face-v1299.webp',cols:10,rows:7},
- details:{file:'assets/custom-approved-details-v1299.webp',cols:8,rows:6}};
+ body:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:14,rows:10,yScale:.82},
+ face:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:10,rows:7},
+ details:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:8,rows:6}};
 /* race -> [sheet,row,customBodyRow(-1 none),feature] all 30 exact rows */
 const RACE_CELL={
  human:[0,0,0,'human'],highelf:[0,1,1,'longEars'],darkelf:[0,9,1,'darkSkin'],

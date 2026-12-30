@@ -101,7 +101,7 @@ if(typeof document==='undefined')return;
 let trigger=null,lastHp=null,hitUntil=0,comboStep=0,lastAttackAt=0,wasAction=false;
 const master=new Image();let masterWanted=false;
 function wantMaster(){if(masterWanted)return;masterWanted=true;
- const load=()=>{master.src='assets/animations-master-v1270.webp'};
+ const load=()=>{master.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='};
  if(root.requestIdleCallback)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1500)}
 root.playAnim1270=function(id,seconds){if(!BY_ID[id])return false;wantMaster();
  trigger={id,start:performance.now(),until:performance.now()+(seconds||BY_ID[id].dur)*1000};return true};
@@ -163,7 +163,7 @@ if(typeof drawMonsterFull==='function'){const _mon=drawMonsterFull;
 /* hook existing actions without extra buttons */
 for(const [name,anim] of[['rtRoll1255','dodgeRoll'],['rtMount1255','mount'],['gather1257','gather']]){
  const old=root[name];if(typeof old==='function')root[name]=function(){root.playAnim1270(anim);return old.apply(this,arguments)}}
-root.__anim1270={animations:ANIMS.length,core:34,sheet:'assets/animations-master-v1270.webp',
+root.__anim1270={animations:ANIMS.length,core:34,sheet:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
  audit:()=>audit({itemCount:(root.__itemArt1261&&root.__itemArt1261.usedPieces)||1181}),
  play:root.playAnim1270,resolve,pose,noSql:true,extraButton:false};
 })(typeof window!=='undefined'?window:globalThis);

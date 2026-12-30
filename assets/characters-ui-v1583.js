@@ -7,7 +7,7 @@
    attack, readable states, joystick knob returns to centre, minimap
    click enlarges. No extra button, no new SQL. */
 (function(){
- const chars=new Image();chars.src='assets/characters-v1583.webp?v=1583';
+ const chars=new Image();chars.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
  const mons=new Image(); /* v1767 boss monster photo deleted completely, never loaded */
  window.__characters1583={hero:1,npcs:11,monsters:10,fullBody:true,
   buttons:'circular-separate',extraButton:false,newSql:false};

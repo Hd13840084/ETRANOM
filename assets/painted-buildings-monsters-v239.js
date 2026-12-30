@@ -13,9 +13,9 @@
 
 /* ---------- Warrior painted sheet (only selected class loads) ---------- */
 const paintedWarrior=loadPlate(new Image(),
-  'assets/hero-warrior-painted-v239.webp','high');
+  'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high');
 const oldHeroAnim=loadPlate(new Image(),
-  'assets/movement-grounded-v207.webp');
+  'data:image/gif;base64,R0lGODlhAQABAAAAACw=');
 function paintedWarriorActive(){
   return S.cls==='warrior'&&plateReady(paintedWarrior)}
 const _heroFrame239=heroFrame;

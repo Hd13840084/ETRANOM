@@ -63,11 +63,11 @@ function customBodyFor(race,cls,cu,state){cu=cu||{};
  const heightScale=(base?base.heightScale:1)*p.height*p.classHeight;
  const widthScale=(base?base.widthScale:1)*p.width;
  return{race,cls,gender:female?'female':'male',profile:p,
-  sheet:'body',file:'assets/custom-approved-body-v1299.webp',
+  sheet:'body',file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
   cols:14,rows:10,yScale:.82,row:p.customRow,col,bodyVariant,
-  faceSheet:'assets/custom-approved-face-v1299.webp',faceCols:10,
+  faceSheet:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',faceCols:10,
   faceRows:7,faceCol,faceRow,
-  detailsSheet:'assets/custom-approved-details-v1299.webp',
+  detailsSheet:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
   detailsCols:8,detailsRows:6,detailsCol:detCol,detailsRow:detRow,
   heightScale:+heightScale.toFixed(4),widthScale:+widthScale.toFixed(4),
   tint:base?base.tint:{},features:base?base.features:{},

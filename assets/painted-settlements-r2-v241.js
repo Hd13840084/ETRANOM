@@ -6,8 +6,8 @@
 
 /* ---------- painted hero sheets: only selected class sheet is used ---------- */
 const paintedSheets={warrior:paintedWarrior,
-  wizard:loadPlate(new Image(),'assets/hero-wizard-painted-v241.webp'),
-  ranger:loadPlate(new Image(),'assets/hero-ranger-painted-v241.webp')};
+  wizard:loadPlate(new Image(),'data:image/gif;base64,R0lGODlhAQABAAAAACw='),
+  ranger:loadPlate(new Image(),'data:image/gif;base64,R0lGODlhAQABAAAAACw=')};
 paintedWarriorActive=function(){
   const sh=paintedSheets[S.cls];return !!(sh&&plateReady(sh))};
 /* v314: painted-sheet selection unified in hero-painted-unified-v314.js */

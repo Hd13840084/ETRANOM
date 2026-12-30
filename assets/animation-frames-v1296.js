@@ -33,12 +33,12 @@ function variantFor(race,cls){const r=RACE_BODY[race]?race:'human',c=CLASS_BODY[
 /* v1296 approved transformation sheets, exact pieces code-combined.
    Every catalogue item resolves: equippable -> whole-character design
    cell for its race; non-equippable -> exact icon/use effect. */
-const TRANSFORM_SHEETS={weapons:{file:'assets/transform-weapons-v1296.webp',cols:9,rows:6},
- armor:{file:'assets/transform-armor-v1296.webp',cols:8,rows:6},
- rare:{file:'assets/transform-rare-v1296.webp',cols:3,rows:7},
- accessories:{file:'assets/transform-accessories-v1296.webp',cols:5,rows:6},
- classWeapons:{file:'assets/transform-class-weapons-v1296.webp',cols:5,rows:9},
- regionSets:{file:'assets/transform-region-sets-v1296.webp',cols:3,rows:4}};
+const TRANSFORM_SHEETS={weapons:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:9,rows:6},
+ armor:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:8,rows:6},
+ rare:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:3,rows:7},
+ accessories:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:5,rows:6},
+ classWeapons:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:5,rows:9},
+ regionSets:{file:'data:image/gif;base64,R0lGODlhAQABAAAAACw=',cols:3,rows:4}};
 const RACE_ROW6={human:0,orc:1,troll:1,minotaur:1,bear:1,highelf:2,darkelf:2,fairy:2,dryad:2,kitsune:2,cat:2,rabbit:2,fox:2,deer:2,eagle:2,angel:2,
  archdemon:3,vampire:3,dragonkin:3,oni:3,lava:3,dwarf:4,goblin:4,shadow:5,ice:5,star:5,naga:5,lizard:5,wolf:5,mushroom:0};
 const WEAPON_COL={gun:0,sword:1,axe:2,bow:3,staff:4,dagger:5,hammer:6,spear:7,crossbow:8};

@@ -1,14 +1,14 @@
 /* v1412 balanced races approved Eron 18:17: exact sheet sprite-cut atlas 6x5, brute identity preserved, dragonborn/elegant mostly human. Creation/world/combat same bodies. */
 (function(){'use strict';
-const img=new Image();img.src='assets/races-balanced-v1412.webp?v=1412';
+const img=new Image();img.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const ids=['human','highelf','darkelf','dwarf','orc','goblin','troll','vampire','dragonkin','archdemon','angel','fairy','dryad','naga','kitsune','oni','minotaur','lizard','eagle','cat','rabbit','bear','wolf','fox','deer','mushroom','ice','shadow','star','lava'];
 window.__racesBalanced1412={ids,img,applied:true,brute:['orc','goblin','troll','oni','minotaur','lizard','bear','wolf']};
-if(typeof raceBg1257==='function'){const prevBg=raceBg1257;raceBg1257=function(r){const i=Math.max(0,ids.indexOf(r[0]));return 'background-image:url(assets/races-balanced-v1412.webp?v=1412);background-size:600% 500%;background-position:'+(i%6)*20+'% '+Math.floor(i/6)*25+'%';}}
+if(typeof raceBg1257==='function'){const prevBg=raceBg1257;raceBg1257=function(r){const i=Math.max(0,ids.indexOf(r[0]));return 'background-image:url(data:image/gif;base64,R0lGODlhAQABAAAAACw=);background-size:600% 500%;background-position:'+(i%6)*20+'% '+Math.floor(i/6)*25+'%';}}
 try{const _pv1442=function(raceId,cu,cls){const i=Math.max(0,ids.indexOf(raceId));
  /* v1442 creation preview = same balanced cell + whole-design grade from
     every customization field and class, matching world/battle draw */
  const d=window.__anim1429&&window.__anim1429.design1442?window.__anim1429.design1442(cu||{},cls||'warrior',raceId):null;
- return 'background-image:url(assets/races-balanced-v1412.webp?v=1412);background-size:600% 500%;background-position:'+(i%6)*20+'% '+Math.floor(i/6)*25+'%'+(d?';filter:'+d.filter+';width:'+Math.round(100*d.wScale)+'%':'')};
+ return 'background-image:url(data:image/gif;base64,R0lGODlhAQABAAAAACw=);background-size:600% 500%;background-position:'+(i%6)*20+'% '+Math.floor(i/6)*25+'%'+(d?';filter:'+d.filter+';width:'+Math.round(100*d.wScale)+'%':'')};
  if(window.__animFrames1373)window.__animFrames1373.previewStyle31=_pv1442;
  if(window.__animFrames1301)window.__animFrames1301.previewStyle31=_pv1442; /* v1442 buildCustom1257 reads 1301 preview: balanced cell, not old custom sheet */
  window.__racePreview1442=_pv1442}catch(_){}

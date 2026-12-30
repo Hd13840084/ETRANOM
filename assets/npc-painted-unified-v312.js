@@ -39,7 +39,7 @@
       return img;
     }
     img=loadPlate(new Image(),
-      'assets/npc-painted-v'+version+'.webp','high' /* v707 immutable filename */);
+      'data:image/gif;base64,R0lGODlhAQABAAAAACw=','high' /* v707 immutable filename */);
     atlases.set(version,img);
     while(atlases.size>3)atlases.delete(atlases.keys().next().value);
     return img;

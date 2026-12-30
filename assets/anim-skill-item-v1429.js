@@ -2,12 +2,12 @@
 /* v1429 anim1429 roots: balanced-race final draw was one static cell + rectangle gun and bypassed customization/equipped items; skill cast stored no identity so body animation was generic; NPC idle/work/talk bands disabled. This final module: 120-frame walk/run/attack/idle deformation of the exact approved balanced cell (legs halves, coat strip, torso counter-sway, head), customization scale/tint/aura, equipped pieces composed behind/front at exact anchors via the existing atlas piece path, gunner detailed precut rifle (never rectangle/shield/bow), and per-skill signature animation (id/shape/color/class/heal/aoe -> anticipation, weapon path, release, recovery) driven by hero.skillAnim1429 set at cast start. */
 (function(){
 const RACES=['human','highelf','darkelf','dwarf','orc','goblin','troll','vampire','dragonkin','archdemon','angel','fairy','dryad','naga','kitsune','oni','minotaur','lizard','eagle','cat','rabbit','bear','wolf','fox','deer','mushroom','ice','shadow','star','lava'];
-const img=new Image();img.decoding='async';img.src='assets/races-balanced-v1412.webp?v=1412';
+const img=new Image();img.decoding='async';img.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 /* v1464 approved mature class bodies = hero base for every race */
-const mature1464=new Image();mature1464.decoding='async';mature1464.src='assets/hero-mature-v1373.webp?v=1378';
-const gunner1464=new Image();gunner1464.decoding='async';gunner1464.src='assets/hero-gunner-unified-v1373.webp?v=1378';
-const rifle1464=new Image();rifle1464.decoding='async';rifle1464.src='assets/gun-rifle-horizontal-v1375.webp?v=1378';
-const brute1469=window.__heroBrute1471||(window.__heroBrute1471=new Image());brute1469.decoding='async';let _bruteRetry1471=0;brute1469.onerror=()=>{if(_bruteRetry1471++<6)setTimeout(()=>{brute1469.src='assets/hero-gunner-brute-v1471.webp?v=1471&cb='+Date.now()},400*_bruteRetry1471)};if(!brute1469.src)brute1469.src='assets/hero-gunner-brute-v1471.webp?v=1471'; /* v1470 shared preloaded full-plate brute gunner, retry deploy race */
+const mature1464=new Image();mature1464.decoding='async';mature1464.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const gunner1464=new Image();gunner1464.decoding='async';gunner1464.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const rifle1464=new Image();rifle1464.decoding='async';rifle1464.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const brute1469=window.__heroBrute1471||(window.__heroBrute1471=new Image());brute1469.decoding='async';let _bruteRetry1471=0;brute1469.onerror=()=>{if(_bruteRetry1471++<6)setTimeout(()=>{brute1469.src='data:image/gif;base64,R0lGODlhAQABAAAAACw=&cb='+Date.now()},400*_bruteRetry1471)};if(!brute1469.src)brute1469.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='; /* v1470 shared preloaded full-plate brute gunner, retry deploy race */
 function row1464(race,cu){const female=cu&&cu.gender==='زن';
  return /^(orc|goblin|troll|oni|minotaur|lizard|bear|wolf)$/.test(race)?1
  :/^(archdemon|vampire|shadow|lava)$/.test(race)?3
