@@ -90,11 +90,20 @@
      reachable around the ends). Exact visible silhouettes from the
      smith plate layers; work/talk/exit lanes stay open. */
   const OBJECT1815={"smith":[[[1008,330],[1040,292],[1150,292],[1188,340],[1188,600],[1140,610],[1020,600],[1004,520]],[[1150,350],[1185,318],[1300,318],[1322,380],[1322,655],[1270,665],[1160,650],[1146,520]],[[1248,770],[1280,752],[1345,760],[1372,820],[1368,985],[1300,992],[1252,970],[1244,860]],[[1148,965],[1180,948],[1240,955],[1258,1010],[1252,1185],[1190,1192],[1150,1170],[1142,1060]]]};
+   /* v1816 live v1815: hero from the south stood on the wooden base
+      between the two armour stands, feet overlapping armour feet.
+      Roots: lower armour poly south edge sat ~25u north of the painted
+      base front, and the east crates/lantern-post/barrel structure
+      beside the armours had no solid at all, so the gap east of the
+      lower armour was open floor over painted wood. Plate-measured
+      exact visible silhouettes: lower base front + east structure;
+      work/talk/exit lanes stay open, no invisible wall. */
+   const OBJECT1816={"smith":[[[1140,1115],[1255,1095],[1298,1138],[1292,1218],[1198,1232],[1142,1202]],[[1282,998],[1408,975],[1408,1332],[1308,1332],[1272,1205],[1276,1085]]]};
   const _objectBbox1814={};
   function objectPolys1814(bid){
     if(_objectBbox1814[bid])return _objectBbox1814[bid];
     const out=[];
-    for(const poly of [...(OBJECT1814[bid]||[]),...(OBJECT1815[bid]||[])]){
+    for(const poly of [...(OBJECT1814[bid]||[]),...(OBJECT1815[bid]||[]),...(OBJECT1816[bid]||[])]){
       let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
       for(const q of poly){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);
         x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
@@ -165,13 +174,52 @@
       return solid1766(px,py);
     return prevSolid1766(px,py);
   };
+  /* v1816 live v1815: hero body hidden under crystal/counter layers,
+     only feet seen at the counter corner. Root: cover fired on bbox +
+     feet-north-of-base alone, so standing in FRONT of (south of) the
+     counter corner or BESIDE a crystal still redrew the layer over
+     his whole body. Cover now requires the hero body point to sit
+     inside the layer's own alpha mask (built once per layer, sampled
+     O(1)): behind the object = covered exactly where its pixels are,
+     in front/beside = body fully visible. Same pixels, no detail cut. */
+  const _alpha1816={};
+  function alphaAt1816(bid,i,l,px,py){
+    const key=bid+'/'+i;let m=_alpha1816[key];
+    if(m===undefined){
+      const im=imgs1766[bid][i];
+      if(!im.complete||!im.naturalWidth)return false;
+      try{const c=document.createElement('canvas');
+        c.width=im.naturalWidth;c.height=im.naturalHeight;
+        const g=c.getContext('2d',{willReadFrequently:true});
+        g.drawImage(im,0,0);
+        m=_alpha1816[key]={w:c.width,h:c.height,
+          d:g.getImageData(0,0,c.width,c.height).data};
+      }catch(e){m=_alpha1816[key]=null}
+    }
+    if(!m)return false;
+    const ix=Math.floor((px-l[1])/l[3]*m.w),iy=Math.floor((py-l[2])/l[4]*m.h);
+    if(ix<0||iy<0||ix>=m.w||iy>=m.h)return false;
+    return m.d[(iy*m.w+ix)*4+3]>24;
+  }
+  function behind1816(bid,ex,ey){
+    const d=DATA1766[bid];if(!d)return false;
+    for(let i=0;i<d.layers.length;i++){
+      const l=d.layers[i];
+      if(ey>=l[5]-2||ex<l[1]||ex>l[1]+l[3])continue;
+      if(alphaAt1816(bid,i,l,ex,ey-8)||alphaAt1816(bid,i,l,ex,ey-45)||
+         alphaAt1816(bid,i,l,ex,ey-85))return true;
+    }
+    return false;
+  }
   function cover1766(bid,ex,ey){
     const d=DATA1766[bid];if(!d)return false;
     let any=false;
-    for(let i=0;i<d.layers.length;i++){
+    for(let i=0;i<d.layers.length;i++) {
       const l=d.layers[i];
       if(ey>=l[5]-2)continue;
       if(ex<l[1]||ex>l[1]+l[3])continue;
+      if(!alphaAt1816(bid,i,l,ex,ey-8)&&!alphaAt1816(bid,i,l,ex,ey-45)&&
+         !alphaAt1816(bid,i,l,ex,ey-85))continue;
       /* v1812 FPS: depth cover only for layers overlapping the hero
          body box; same pixels over the hero, no full-layer redraws
          for objects far from him, no detail deleted */
@@ -198,8 +246,7 @@
     if(scene!=='in'||!curB||!DATA1766[curB.id])return;
     const bid=curB.id;
     /* v1809 keeper/guest body never hidden behind counter/table leaving label only; hero depth cover below kept */
-    const d=DATA1766[bid];
-    const behind=d.layers.some(l=>hero.y<l[5]-2&&hero.x>=l[1]&&hero.x<=l[1]+l[3]);
+    const behind=behind1816(bid,hero.x,hero.y); /* v1816 alpha-exact; no cover = no wasteful double hero draw */
     if(behind){
       try{
         if(curB.settlement){x.save();x.translate(hero.x,hero.y);
