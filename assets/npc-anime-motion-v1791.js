@@ -1,26 +1,17 @@
-/* v1789 NPC articulated animation redo.
-   Eron rejected v1788 (2026-12-30): layered strip-warp was too
-   simple and unrealistic; token tool outputs were not animation.
-   This module replaces it completely. The 49 approved anime
-   sprites stay; each is segmented at runtime into articulated
-   parts (head/hair, torso, upper/lower arms, skirt/cloak,
-   upper/lower legs) with soft polygon masks and real pivots
-   (neck, shoulder, elbow, hip, knee). Parts overlap at joints
-   and a torso/pelvis underlay covers rotation gaps, so no holes,
-   no rectangular layers, no fragmentation.
-   Motion: walk with hip swing, knee bend, ankle roll, planted
-   foot, opposite arm swing with elbow lag, torso counter-
-   rotation, head stabilisation, hair/skirt/cloak secondary lag,
-   start/stop ease; idle breathing, drawn blink, gaze, weight
-   shift, look-around, micro-actions; talk nods, mouth, alternating
-   hand gestures; identity work loops with anticipation, action
-   and follow-through; greet wave+bow, startle, grief, celebrate,
-   point, yawn; identity particles (sparks, bubbles, orbs, coins,
-   petals, glow). v1778 reactions still wrap drawNpc.
+/* v1791 NPC anime motion, whole body.
+   Eron approved the anime motion-video style (2026-12-30) and
+   rejected v1789 segmented parts as fragmented. This module
+   removes the part-cut rig completely. Each approved sprite is
+   drawn as ONE continuous triangulated mesh: smooth control
+   points move breath/chest, shoulders, head, torso lean/twist,
+   hip sway, walk bob/sway/hem flow, hair/cloak flow and the
+   arm/tool gesture region, with no cuts, seams or separated
+   limbs. Identity effect overlays, blink/mouth, contact shadow
+   and footstep dust complete the motion. Honest method: this is
+   continuous mesh anime motion, not painted frame-by-frame.
    Hero temp traveler kept. No button, no SQL, no new loop. */
 (function(){
 'use strict';
-/* [id,name,work,bodyClass,spriteW,widthFactor,fx,fxColor] */
 const D=[
 ['guild','تورن','page','normal',361,1.0,'glow','#ffd75e'],
 ['pvp','کای','sword','armor',411,1.0,'trail','#ff8a6b'],
@@ -265,45 +256,15 @@ function poseFor(action,phase,t,seed,work,cls){
  }
  return p;
 }
-/* ---- articulated part segmentation ---- */
-/* normalized polygons [x,y] in sprite space; generous overlap */
-function partPolys(cls,shift){
- shift=shift||0;
- const dress=cls==='dress',robe=cls==='robe',bulky=cls==='bulky';
- const legSpread=dress?.11:bulky?.17:.145;
- const hipY=dress?.56:.54,kneeY=.76;
- const P={};
- P.cloak=[[.14,.16],[.86,.16],[.98,.98],[.78,1],[.22,1],[.02,.98]];
- P.legLup=[[.5-legSpread-.09,hipY-.06],[.5-.01,hipY-.06],
-  [.5-.02,kneeY+.05],[.5-legSpread-.07,kneeY+.05]];
- P.legRup=[[.51,hipY-.06],[.5+legSpread+.09,hipY-.06],
-  [.5+legSpread+.07,kneeY+.05],[.52,kneeY+.05]];
- P.legLlo=[[.5-legSpread-.07,kneeY-.05],[.5-.02,kneeY-.05],
-  [.5-.03,1.01],[.5-legSpread-.1,1.01]];
- P.legRlo=[[.52,kneeY-.05],[.5+legSpread+.07,kneeY-.05],
-  [.5+legSpread+.1,1.01],[.53,1.01]];
- if(dress||robe)P.skirt=[[.3,.4],[.7,.4],[.9,1.01],[.1,1.01]];
- P.torso=[[.2,.15],[.8,.15],[.76,.6],[.24,.6]];
- P.armLup=[[.0,.18],[.27,.18],[.26,.46],[.02,.46]];
- P.armRup=[[.73,.18],[1.0,.18],[.98,.46],[.74,.46]];
- P.armLlo=[[.0,.4],[.27,.4],[.29,.64],[.02,.64]];
- P.armRlo=[[.73,.4],[1.0,.4],[.98,.64],[.71,.64]];
- P.head=[[.29,-.02],[.71,-.02],[.7,.3],[.3,.3]];
- if(shift)for(const k of Object.keys(P))P[k]=P[k].map(pt=>[pt[0]+shift,pt[1]]);
- return P;
-}
-const PIVOTS={head:[.5,.2],torso:[.5,.55],skirt:[.5,.46],
- cloak:[.5,.2],armLup:[.27,.24],armRup:[.73,.24],
- armLlo:[.2,.44],armRlo:[.8,.44],legLup:[.42,.56],
- legRup:[.58,.56],legLlo:[.42,.76],legRlo:[.58,.76]};
-const IMGS={},PARTS={};
+
+/* ---- continuous whole-body mesh ---- */
+const IMGS={},METRICS={};
 function imgFor(d){
  let im=IMGS[d[0]];
  if(!im){im=new Image();im.src='assets/npc-anime-v1788/'+d[0]+'.webp';
   IMGS[d[0]]=im}
  return im;
 }
-const METRICS={};
 function metricsFor(d,im){
  let m=METRICS[d[0]];if(m)return m;
  m={shift:0,headCx:.5};
@@ -322,39 +283,168 @@ function metricsFor(d,im){
  }catch(e){}
  METRICS[d[0]]=m;return m;
 }
-function partsFor(d,im){
- let set=PARTS[d[0]];
- if(set)return set;
- const met0=metricsFor(d,im),polys=partPolys(d[3],met0.shift);
- polys.head=polys.head.map(pt=>[pt[0]+(met0.headCx-.5-met0.shift),pt[1]]);set={};
- for(const name of Object.keys(polys)){
-  const cv=document.createElement('canvas');
-  cv.width=im.naturalWidth;cv.height=im.naturalHeight;
-  const c=cv.getContext('2d');
-  c.drawImage(im,0,0);
-  c.globalCompositeOperation='destination-in';
-  try{c.filter='blur(3px)'}catch(e){}
-  c.beginPath();
-  polys[name].forEach((pt,i)=>{
-   const X=pt[0]*cv.width,Y=pt[1]*cv.height;
-   if(i===0)c.moveTo(X,Y);else c.lineTo(X,Y)});
-  c.closePath();c.fill();
-  set[name]=cv;
+const gauss=(v,s)=>Math.exp(-(v*v)/(2*s*s));
+/* Smooth displacement field over normalized sprite space.
+   Returns [dx,dy] in sprite units (112 = body height).
+   Every term is continuous in x and y: no cuts anywhere. */
+function displace(nx,ny,p,action,phase,t,seed,work,cls){
+ const cx=.5+(p.shift||0),dx0=nx-cx;
+ let dx=0,dy=0;
+ /* pelvis / weight / walk bob */
+ dx+=p.pelvisX*1.8*(0.35+0.65*ny);
+ dy+=p.pelvisY*1.7*(0.25+0.75*ny);
+ /* breath: chest expands, shoulders rise */
+ const chest=gauss(ny-.32,.16);
+ dx+=dx0*p.breath*2.2*chest;
+ dy-=p.breath*14*gauss(ny-.24,.12);
+ /* torso lean + counter twist: upper body shifts, feet planted */
+ const upper=clamp((.62-ny)/.62,0,1);
+ dx+=(p.torso*44+p.lean*16)*upper*upper;
+ dy+=Math.abs(p.torso)*4*upper;
+ /* head tilt/turn illusion + gaze, smooth neck falloff */
+ const headW=clamp((.30-ny)/.30,0,1);
+ dx+=p.headX*1.8*headW+dx0*p.head*2.4*headW+p.gaze*2*headW;
+ dy+=p.headY*headW+Math.abs(dx0)*p.head*8*headW;
+ /* hair / cloak / skirt flow at edges, lagging breeze */
+ const edge=clamp((Math.abs(dx0)-.18)/.32,0,1);
+ const flowY=clamp((ny-.18)/.82,0,1);
+ dx+=(p.cloak*78*edge*flowY)+(p.skirt*58*edge*clamp((ny-.45)/.55,0,1));
+ dy+=Math.sin(t*2.3+seed*20+ny*5)*edge*flowY*.8;
+ /* walk: alternating lower-body sway, hem wave, side lift */
+ if(action==='walk'){
+  const a=(phase||0)*Math.PI*2;
+  const lower=clamp((ny-.5)/.5,0,1);
+  dx+=Math.sin(a-ny*2.2)*6.2*lower*lower;
+  dx+=Math.sin(a*2-ny*4)*2.0*lower;
+  /* left/right hem lift, continuous across centre */
+  const sideW=clamp(Math.abs(dx0)/.3,0,1);
+  const lift=(dx0<0?Math.max(0,Math.sin(a)):Math.max(0,-Math.sin(a)));
+  dy-=lift*5.4*lower*lower*sideW;
+  dy-=Math.abs(Math.cos(a))*1.2*lower;
  }
- PARTS[d[0]]=set;return set;
+ /* arm/tool gesture regions: smooth bend around shoulders.
+    Right region carries work/talk/greet; left counter-gestures. */
+ const armZone=(sx,sh,el)=>{
+  const ddx=nx-(cx+sx*.27),ddy=ny-.26;
+  const w=gauss(ddx,.27)*gauss(ddy-.22,.38);
+  const ang=clamp((sh+(sx>0?.06:-.06))*.55+el*.18,-.48,.48);
+  return[(-ddy*ang*112)*w*1.05,(Math.abs(ddx)*ang*112)*w*.55];
+ };
+ let g=armZone(1,p.shR,p.elR);dx+=g[0];dy+=g[1];
+ g=armZone(-1,p.shL,p.elL);dx+=g[0];dy+=g[1];
+ /* work strike: whole upper body commits, tool side leads */
+ if(action==='work'||action==='gather'){
+  const commit=p.fx;
+  dx+=commit*4.2*upper;dy+=commit*2.6*clamp((ny-.3)/.7,0,1);
+ }
+ if(action==='greet'){
+  const w=gauss(nx-(cx+.34),.18)*gauss(ny-.16,.22);
+  dx+=Math.sin(t*9+seed*30)*7*w;dy-=5*w;
+ }
+ if(action==='startle'){
+  dx+=dx0*7*clamp((.7-ny)/.7,0,1);dy-=2*upper;
+ }
+ if(action==='celebrate'){
+  dx+=dx0*4*upper;dy-=2.5*upper;
+ }
+ if(action==='grief'){
+  dx+=3*upper*upper;dy+=4*upper;
+ }
+ return[14*Math.tanh(dx/14),10*Math.tanh(dy/10)];
 }
-function rotPt(px,py,cx,cy,a){
- const dx=px-cx,dy=py-cy,co=Math.cos(a),si=Math.sin(a);
- return[cx+dx*co-dy*si,cy+dx*si+dy*co];
-}
-/* draw one part rotated about its pivot; all coords sprite-space
-   normalized, dest rect is (-W/2,-H,W,H) in current transform */
-function drawPart(c,part,W,H,pivot,angle,dx,dy){
- if(!part)return;
- const px=(pivot[0]-.5)*W+dx,py=(pivot[1]-1)*H+dy;
- c.save();c.translate(px,py);c.rotate(angle);
- c.drawImage(part,-pivot[0]*W,-pivot[1]*H,W,H);
+/* affine texture triangle: source tri -> dest tri */
+function tri(c,im,sx,sy,dx,dy){
+ const [x0,y0]=[sx[0],sy[0]],[x1,y1]=[sx[1],sy[1]],[x2,y2]=[sx[2],sy[2]];
+ const [u0,v0]=[dx[0],dy[0]],[u1,v1]=[dx[1],dy[1]],[u2,v2]=[dx[2],dy[2]];
+ const den=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);
+ if(!den)return;
+ const a=((y1-y2)*(u0-u2)+(x2-x1)*(v0-v2))/den;
+ const b=((y2-y0)*(u0-u2)+(x0-x2)*(v0-v2))/den;
+ const cc=((y1-y2)*(v0-v2)+(x2-x1)*(u0-u2))/den;
+ const d=((y2-y0)*(v0-v2)+(x0-x2)*(u0-u2))/den;
+ const e=u0-a*x0-b*y0,f=v0-cc*x0-d*y0;
+ c.save();
+ c.beginPath();c.moveTo(u0,v0);c.lineTo(u1,v1);c.lineTo(u2,v2);
+ c.closePath();c.clip();
+ c.transform(a,cc,b,d,e,f);
+ c.drawImage(im,0,0);
  c.restore();
+}
+const COLS=8,ROWS=12;
+function drawMesh(c,im,d,W,H,p,action,phase,t,seed){
+ const iw=im.naturalWidth,ih=im.naturalHeight,u=H/112;
+ const pts=[];
+ for(let r=0;r<=ROWS;r++){
+  pts.push([]);
+  for(let col=0;col<=COLS;col++){
+   const nx=col/COLS,ny=r/ROWS;
+   const[ddx,ddy]=displace(nx,ny,p,action,phase,t,seed,d[2],d[3]);
+   pts[r].push([(nx-.5)*W+ddx*u,(ny-1)*H+ddy*u]);
+  }
+ }
+ for(let r=0;r<ROWS;r++)for(let col=0;col<COLS;col++){
+  const sx=[col/COLS*iw,(col+1)/COLS*iw,col/COLS*iw,(col+1)/COLS*iw];
+  const sy=[r/ROWS*ih,r/ROWS*ih,(r+1)/ROWS*ih,(r+1)/ROWS*ih];
+  const A=pts[r][col],B=pts[r][col+1],C=pts[r+1][col],Dd=pts[r+1][col+1];
+  tri(c,im,[sx[0],sx[1],sx[2]],[sy[0],sy[1],sy[2]],
+      [A[0],B[0],C[0]],[A[1],B[1],C[1]]);
+  tri(c,im,[sx[1],sx[3],sx[2]],[sy[1],sy[3],sy[2]],
+      [B[0],Dd[0],C[0]],[B[1],Dd[1],C[1]]);
+ }
+}
+function drawSprite(c,d,px,py,H,dir,action,phase,now,seed){
+ const im=imgFor(d),p=poseFor(action,phase,now,seed,d[2],d[3]);
+ const W=H*(d[4]/512)*d[5],u=H/112;
+ c.save();
+ const shK=1-clamp(p.hop/26,0,.4);
+ c.fillStyle='rgba(0,0,0,.36)';c.beginPath();
+ c.ellipse(px,py+2,21*u*shK,4.6*u*shK,0,0,7);c.fill();
+ /* alternating footstep shadows + dust while walking */
+ if(action==='walk'){
+  const a=(phase||0)*Math.PI*2;
+  for(const s of[-1,1]){
+   const lift=Math.max(0,Math.sin(a+(s<0?0:Math.PI)));
+   c.fillStyle='rgba(0,0,0,'+(0.30-lift*.17)+')';
+   c.beginPath();
+   c.ellipse(px+s*9*u+Math.cos(a)*3*u*s,py+2.5*u,
+    (8-lift*2.5)*u,2.6*u,0,0,7);c.fill();
+   if(lift<.18){
+    c.fillStyle='rgba(230,215,190,.20)';
+    c.beginPath();
+    c.ellipse(px+s*11*u,py+1*u,5*u,1.8*u,0,0,7);c.fill();
+   }
+  }
+ }
+ if(!im.complete||!im.naturalWidth){
+  c.fillStyle='rgba(60,50,80,.85)';c.beginPath();
+  c.ellipse(px,py-H*.45,W*.24,H*.45,0,0,7);c.fill();
+  c.restore();return p;
+ }
+ const met=metricsFor(d,im);p.shift=met.shift;
+ c.translate(px,py-p.hop*u);
+ c.scale(dir<0?-1:1,p.squash);
+ drawMesh(c,im,d,W,H,p,action,phase,now,seed);
+ /* face: blink + talk mouth over whole head */
+ const fx=(met.headCx-.5)*W+(p.headX+p.gaze*1.6)*u,fy=-H*.885+p.headY*u;
+ c.save();c.translate(fx,fy);c.rotate(p.head+p.torso*.5);
+ if(p.blink>.25){
+  c.strokeStyle='rgba(40,26,30,.85)';c.lineWidth=1.5*u;
+  c.lineCap='round';
+  for(const s of[-1,1]){
+   c.beginPath();
+   c.moveTo(s*4.6*u-2.4*u,0);
+   c.quadraticCurveTo(s*4.6*u,1.6*u*p.blink,s*4.6*u+2.4*u,0);
+   c.stroke();
+  }
+ }
+ if(p.mouth>.08){
+  c.fillStyle='rgba(120,50,60,.9)';
+  c.beginPath();
+  c.ellipse(0,6.4*u,2.1*u,(1+2.6*p.mouth)*u,0,0,7);c.fill();
+ }
+ c.restore();
+ drawParticles(c,d,p,H,now,seed);
+ c.restore();return p;
 }
 function drawParticles(c,d,p,H,t,seed){
  if(p.fx<=.05)return;
@@ -394,77 +484,6 @@ function drawParticles(c,d,p,H,t,seed){
   }
  }
  c.restore();
-}
-function drawSprite(c,d,px,py,H,dir,action,phase,now,seed){
- const im=imgFor(d),p=poseFor(action,phase,now,seed,d[2],d[3]);
- const W=H*(d[4]/512)*d[5],u=H/112;
- c.save();
- /* contact shadow squashes with hop/bob */
- const shK=1-clamp(p.hop/26,0,.4);
- c.fillStyle='rgba(0,0,0,.36)';c.beginPath();
- c.ellipse(px,py+2,21*u*shK,4.6*u*shK,0,0,7);c.fill();
- if(!im.complete||!im.naturalWidth){
-  c.fillStyle='rgba(60,50,80,.85)';c.beginPath();
-  c.ellipse(px,py-H*.45,W*.24,H*.45,0,0,7);c.fill();
-  c.restore();return p;
- }
- const parts=partsFor(d,im),met=metricsFor(d,im);
- const PV={};for(const k of Object.keys(PIVOTS))PV[k]=[PIVOTS[k][0]+met.shift,PIVOTS[k][1]];
- c.translate(px+p.pelvisX*u,py-p.hop*u+p.pelvisY*u);
- c.scale(dir<0?-1:1,p.squash);
- const dress=d[3]==='dress'||d[3]==='robe';
- /* far leg, near leg (upper then lower with knee pivot) */
- const leg=(side,hip,knee,ank)=>{
-  const up=side<0?'legLup':'legRup',lo=side<0?'legLlo':'legRlo';
-  drawPart(c,parts[up],W,H,PV[up],hip,0,0);
-  const kp=rotPt(PV[lo][0],PV[lo][1],
-   PV[up][0],PV[up][1],hip);
-  const dx=(kp[0]-PV[lo][0])*W,dy=(kp[1]-PV[lo][1])*H;
-  drawPart(c,parts[lo],W,H,PV[lo],hip+knee+ank*.4,dx,dy);
- };
- const arm=(side,sh,el)=>{
-  const up=side<0?'armLup':'armRup',lo=side<0?'armLlo':'armRlo';
-  drawPart(c,parts[up],W,H,PV[up],sh+p.torso*.6,0,0);
-  const ep=rotPt(PV[lo][0],PV[lo][1],
-   PV[up][0],PV[up][1],sh+p.torso*.6);
-  const dx=(ep[0]-PV[lo][0])*W,dy=(ep[1]-PV[lo][1])*H;
-  drawPart(c,parts[lo],W,H,PV[lo],sh+el+p.torso*.6,dx,dy);
- };
- /* cloak/hair secondary via skirt+head lag; no wide cloak chunk (bg fragments) */
- if(!dress)leg(-1,p.hipL,p.kneeL,p.ankL);
- if(dress)drawPart(c,parts.skirt,W,H,PV.skirt,p.skirt,0,0);
- if(!dress)leg(1,p.hipR,p.kneeR,p.ankR);
- /* torso underlay slightly expanded covers joint gaps */
- c.save();c.translate(0,-H*.02);c.scale(1.04+p.breath,1.02);
- c.translate(0,H*.02);
- drawPart(c,parts.torso,W,H,PV.torso,p.torso,0,0);
- c.restore();
- arm(-1,p.shL,p.elL);
- /* head with stabilisation + gaze shift */
- drawPart(c,parts.head,W,H,PV.head,(p.head+p.torso*.5)*.55,
-  (p.headX+p.gaze*.8)*u,p.headY*u);
- arm(1,p.shR,p.elR);
- /* face: drawn blink + talk mouth, matched to head transform */
- const fx=(met.headCx-.5)*W+(p.headX+p.gaze*1.6)*u,fy=-H*.885+p.headY*u;
- c.save();c.translate(fx,fy);c.rotate(p.head+p.torso*.5);
- if(p.blink>.25){
-  c.strokeStyle='rgba(40,26,30,.85)';c.lineWidth=1.5*u;
-  c.lineCap='round';
-  for(const s of[-1,1]){
-   c.beginPath();
-   c.moveTo(s*4.6*u-2.4*u,0);
-   c.quadraticCurveTo(s*4.6*u,1.6*u*p.blink,s*4.6*u+2.4*u,0);
-   c.stroke();
-  }
- }
- if(p.mouth>.08){
-  c.fillStyle='rgba(120,50,60,.9)';
-  c.beginPath();
-  c.ellipse(0,6.4*u,2.1*u,(1+2.6*p.mouth)*u,0,0,7);c.fill();
- }
- c.restore();
- drawParticles(c,d,p,H,now,seed);
- c.restore();return p;
 }
 function nowS(){try{return typeof T!=='undefined'?T:
  performance.now()/1000}catch(e){return Date.now()/1000}}
@@ -536,9 +555,9 @@ if(typeof drawHero==='function'){
    S.heroName||'قهرمان','#ffd75e',20,true);
  };
 }
-window.__npcAnimation1789={version:'v1789',designs:D.length,
- designFor,poseFor,drawSprite,designsList:D,partPolys,PIVOTS,
+window.__npcAnimeMotion1791={version:'v1791',designs:D.length,
+ designFor,poseFor,drawSprite,designsList:D,mesh:true,wholeBody:true,partCuts:false,displace,
  actions:['idle','walk','talk','work','greet','startle','grief',
   'celebrate','point'],
- articulated:true,heroTemp:true,extraButton:false,newSql:false};
+ continuousMesh:true,heroTemp:true,extraButton:false,newSql:false};
 })();
