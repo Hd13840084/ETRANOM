@@ -1,10 +1,10 @@
 import fs from 'node:fs';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),obj=fs.readFileSync('assets/interiors-objects-3d-v1766.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1817.json','utf8'));
-ok(idx.includes('content="2026-12-30-etranom-v1817"')&&main.includes("BUILD='2026-12-30-etranom-v1817'")&&sw.includes("CACHE='etranom-assets-v1817'"),'version stamps v1817');
-ok(idx.includes("fetch('assets/preload-manifest-v1817.json?v=1817")&&idx.includes("_j1657.version!=='v1817'")&&!idx.includes('preload-manifest-v1815'),'manifest fetch/expected v1817 no stale stamp');
-ok(man.version==='v1817'&&man.count===man.files.length&&man.count===1174&&man.totalBytes===man.files.reduce((a,f)=>a+f.s,0),'manifest v1817 count/total');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1818.json','utf8'));
+ok(idx.includes('content="2026-12-30-etranom-v1818"')&&main.includes("BUILD='2026-12-30-etranom-v1818'")&&sw.includes("CACHE='etranom-assets-v1818'"),'version stamps v1818');
+ok(idx.includes("fetch('assets/preload-manifest-v1818.json?v=1818")&&idx.includes("_j1657.version!=='v1818'")&&!idx.includes('preload-manifest-v1815'),'manifest fetch/expected v1818 no stale stamp');
+ok(man.version==='v1818'&&man.count===man.files.length&&man.count===1174&&man.totalBytes===man.files.reduce((a,f)=>a+f.s,0),'manifest v1818 count/total');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 /* armour base + east structure exact solid; furnace/ingot solid with
    accessible approach path (BFS footprint-free from exit) */
@@ -39,7 +39,7 @@ for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto
 /* v1817 depth: whole-layer exact silhouette, no hero-box crop rectangle, ring on top */
 ok(obj.includes('x.drawImage(im,l[1],l[2],l[3],l[4]);'),'full-layer cover exact silhouette');
 ok(!obj.includes('const ix0=Math.max(l[1],ex-72)'),'hero-box crop rectangle deleted (legs/half-body straight cut root)');
-ok(obj.indexOf('cover1766(bid,hero.x,hero.y);')<obj.indexOf('drawHeroRing()}catch(e){} /* v1817 ring'),'ring redrawn after cover attached');
+ok(!obj.includes('drawHeroRing()}catch(e){} /* v1817 ring'),'v1818 ring not redrawn over ingot top edge');
 ok(obj.includes('for(const _dx1817 of[-24,-12,0,12,24])'),'body-width alpha gate beside object');
 ok(obj.includes('const _al1817=new Uint8Array'),'alpha-only mask FPS');
 /* v1817 click paths: interior direct exact channel first, snap verification no clearance seal */
@@ -51,4 +51,16 @@ ok(main.includes("scene==='in'||performance.now()-_gc1508.at<30000"),'interior g
 for(const f of ['assets/interiors-5-v1739.js','assets/interiors-remaining-v1739.js','assets/guild-interior-v1739.js','assets/battle-interior-v1739.js']){
  const t=fs.readFileSync(f,'utf8');
  ok(t.includes('_glowTint1817')&&!t.includes("if(hue)x.filter='hue-rotate'"),'glow tint cached '+f)}
+
+/* v1818 live v1817 faults */
+{const stat=fs.readFileSync('assets/npc-static-v1798.js','utf8'),
+ mot=fs.readFileSync('assets/npc-motion-v1809.js','utf8');
+ ok(stat.includes('SCALED1818')&&stat.includes("c.ellipse(px,py+2,H*.22"),'Sara guest pre-scaled opaque body + contact shadow, feet grounded');
+ ok(stat.includes('if(_body1818&&')&&stat.includes('return _b1818;'),'static labels gated on visible body, honest return');
+ ok(mot.includes('"out": [[600, 1470], [360, 1470]]')&&!mot.includes('[850, 1470]'),'Bram route west on smithy front road, off alchemy dome');
+ ok(mot.includes("if(qm===' ?')_body1818=staticNpc")&&mot.includes('if(_body1818&&'),'far ready label has static body under it, no floating label');
+ ok(mot.includes('if(name&&_body1818)label'),'inside keeper label gated on body');
+ ok(mot.includes('Math.floor(rec.v.currentTime*15)'),'clip cache redraw only on real 15fps frame FPS');
+ ok(main.includes("scene==='in'?Math.max(0,py-qy)*1.2-Math.max(0,qy-py)*1.2:0"),'interior click on solid resolves front/south edge, not behind ingots');
+ ok(obj.includes('Ring now stays')&&!obj.includes('ring always on top of cover'),'ring under exact silhouette cover depth');}
 console.log(total-fail+'/'+total);process.exit(fail?1:0);

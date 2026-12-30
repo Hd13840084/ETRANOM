@@ -81,13 +81,32 @@ function imgFor(d){
   IMGS[d[0]]=im}
  return im;
 }
+const SCALED1818={};
 function drawWhole(c,d,px,py,H,dir){
  const im=imgFor(d),W=H*(d[2]/512)*d[3];
  if(!im.complete||!im.naturalWidth)return false;
+ /* v1818 live v1817: Sara guest semi-transparent silhouette, feet
+    fading. Root: 512px sprite resampled to 116px every frame with
+    its soft alpha edge (guest alpha mean 245) read as ghosting.
+    Body is now pre-scaled once per design/height with alpha lifted
+    inside the cache (double draw there), blitted 1:1 opaque with a
+    contact shadow grounding the feet; same design, no detail cut,
+    and no per-frame full-size resample (FPS). */
+ const key=d[0]+'/'+H;let sc=SCALED1818[key];
+ if(!sc){sc=document.createElement('canvas');
+  sc.width=Math.max(2,Math.round(W));sc.height=Math.max(2,Math.round(H));
+  const g=sc.getContext('2d');g.globalAlpha=1;
+  g.globalCompositeOperation='source-over';
+  g.drawImage(im,0,0,sc.width,sc.height);
+  g.drawImage(im,0,0,sc.width,sc.height);
+  g.drawImage(im,0,0,sc.width,sc.height);
+  SCALED1818[key]=sc}
  c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
+ c.fillStyle='rgba(0,0,0,.30)';c.beginPath();
+ c.ellipse(px,py+2,H*.22,H*.065,0,0,7);c.fill();
  c.translate(px,py);
  c.scale(dir<0?-1:1,1);
- c.drawImage(im,-W/2,-H,W,H);c.drawImage(im,-W/2,-H,W,H); /* v1809 opaque uniform body, Sara/Kian never semi-transparent */
+ c.drawImage(sc,-W/2,-H,W,H);
  c.restore();
  return true;
 }
@@ -95,27 +114,27 @@ if(typeof drawNpc==='function'){
  drawNpc=function(n){
   if(!n||!n.b)return;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
-  drawWhole(x,designFor(n.b.id,n.b.npc),n.x,n.y,108,n.dir);
+  const _body1818=drawWhole(x,designFor(n.b.id,n.b.npc),n.x,n.y,108,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':
    q.state==='ready'?' ?':'';
-  if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true);
+  if(_body1818&&(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?'))
+   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true); /* v1818 no floating label without visible body */
  };
 }
 window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
- drawWhole(x,designFor(role,''),nx,ny,116,dir||1);return 116;
+ return drawWhole(x,designFor(role,''),nx,ny,116,dir||1)?116:0; /* v1818 honest body result, label gates on it */
 };
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
- drawWhole(x,designFor(role,name),nx,ny,116,dir||1);
- if(name)label(nx,ny-128,name,'#ffe9a8',20,true);
- return true;
+ const _b1818=drawWhole(x,designFor(role,name),nx,ny,116,dir||1);
+ if(name&&_b1818)label(nx,ny-128,name,'#ffe9a8',20,true);
+ return _b1818;
 };
 window.__drawMatureNpc1296=function(nx,ny,name){
- drawWhole(x,designFor('',name),nx,ny,108,1);
- if(dist(hero.x,hero.y,nx,ny)<860)
+ const _b1818=drawWhole(x,designFor('',name),nx,ny,108,1);
+ if(_b1818&&dist(hero.x,hero.y,nx,ny)<860)
   label(nx,ny-120,name,'#ffe9a8',20,true);
- return true;
+ return _b1818;
 };
 /* Hero redesign not ordered yet: honest temporary traveler. */
 function drawHeroTemp(px,py,H,dir,phase,moving){

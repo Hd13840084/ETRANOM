@@ -14,7 +14,11 @@
 (function(){
 'use strict';
 const CLIPS={"amon": {"idle": {"src": "assets/amon-motion-v1806/amon-idle.webm", "w": 188, "h": 320, "cx": 94.0, "foot": 313, "body": 307}, "walk": {"src": "assets/amon-motion-v1806/amon-walk.webm", "w": 236, "h": 320, "cx": 118.0, "foot": 314, "body": 308}, "talk": {"src": "assets/amon-motion-v1806/amon-talk.webm", "w": 232, "h": 320, "cx": 116.0, "foot": 312, "body": 303}, "work": {"src": "assets/amon-motion-v1806/amon-work-inside.webm", "w": 234, "h": 320, "cx": 117.0, "foot": 312, "body": 303}}, "mira": {"idle": {"src": "assets/mira-motion-v1806/mira-idle.webm", "w": 200, "h": 320, "cx": 100.0, "foot": 311, "body": 303}, "walk": {"src": "assets/mira-motion-v1806/mira-walk.webm", "w": 216, "h": 320, "cx": 108.0, "foot": 312, "body": 303}, "talk": {"src": "assets/mira-motion-v1806/mira-talk.webm", "w": 210, "h": 320, "cx": 105.0, "foot": 312, "body": 303}, "work": {"src": "assets/mira-motion-v1806/mira-work-inside.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 312, "body": 303}}, "ella": {"idle": {"src": "assets/ella-motion-v1806/ella-idle.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 314, "body": 308}, "walk": {"src": "assets/ella-motion-v1806/ella-walk.webm", "w": 180, "h": 320, "cx": 90.0, "foot": 312, "body": 305}, "talk": {"src": "assets/ella-motion-v1806/ella-talk.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}, "work": {"src": "assets/ella-motion-v1806/ella-work-inside.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}}, "liora": {"idle": {"src": "assets/liora-motion-v1806/liora-idle.webm", "w": 178, "h": 320, "cx": 89.0, "foot": 309, "body": 297}, "walk": {"src": "assets/liora-motion-v1806/liora-walk.webm", "w": 206, "h": 320, "cx": 103.0, "foot": 314, "body": 308}, "talk": {"src": "assets/liora-motion-v1806/liora-talk.webm", "w": 192, "h": 320, "cx": 96.0, "foot": 310, "body": 300}, "work": {"src": "assets/liora-motion-v1806/liora-work-inside.webm", "w": 252, "h": 320, "cx": 126.0, "foot": 308, "body": 297}}, "bram": {"idle": {"src": "assets/bram-motion-v1801/bram-idle.webm", "w": 236, "h": 320, "cx": 108.5, "foot": 317, "body": 312}, "walk": {"src": "assets/bram-motion-v1801/bram-walk.webm", "w": 234, "h": 320, "cx": 109.5, "foot": 318, "body": 309}, "talk": {"src": "assets/bram-motion-v1801/bram-talk.webm", "w": 252, "h": 320, "cx": 113.5, "foot": 317, "body": 314}, "work": {"src": "assets/bram-motion-v1801/bram-work-inside.webm", "w": 242, "h": 320, "cx": 103.5, "foot": 269, "body": 195}}, "sena": {"idle": {"src": "assets/sena-motion-v1803/sena-idle.webm", "w": 176, "h": 320, "cx": 83, "foot": 319, "body": 290}, "walk": {"src": "assets/sena-motion-v1803/sena-walk.webm", "w": 176, "h": 320, "cx": 80.5, "foot": 319, "body": 302}, "talk": {"src": "assets/sena-motion-v1803/sena-talk.webm", "w": 176, "h": 320, "cx": 83.5, "foot": 319, "body": 290}, "work": {"src": "assets/sena-motion-v1803/sena-work-inside.webm", "w": 238, "h": 320, "cx": 116, "foot": 309, "body": 287}}};
-const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2050, 760], [2300, 760]], "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1200, 1900], [1450, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1650, 1520], [1900, 1520]], "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[650, 1960], [900, 1960]], "counter": [1040, 760], "work": [760, 980], "path": [[1040, 760], [1040, 980], [760, 980]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[600, 1470], [850, 1470]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2750, 780], [2500, 780]], "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}};
+const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2050, 760], [2300, 760]], "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1200, 1900], [1450, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1650, 1520], [1900, 1520]], "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[650, 1960], [900, 1960]], "counter": [1040, 760], "work": [760, 980], "path": [[1040, 760], [1040, 980], [760, 980]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[600, 1470], [360, 1470]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2750, 780], [2500, 780]], "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}};
+/* v1818 live v1817: Bram east route [600,1470]->[850,1470] crossed
+   the alchemy glass dome front (alch footprint x690-930, base1620)
+   and he read as standing on the dome. Route now west along the
+   smithy front road [600,1470]->[360,1470], ground only. */
 const CACHE='etranom-npc-motion-v1806';
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
@@ -52,8 +56,9 @@ function drawClip(npc,state,px,py,bodyH,dir){
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}
  if(!rec.fc){rec.fc=document.createElement('canvas');
   rec.fc.width=c.w;rec.fc.height=c.h;rec.ft=-1}
- if(Math.abs(rec.v.currentTime-rec.ft)>0.03){
-  rec.ft=rec.v.currentTime;const g=rec.fc.getContext('2d');
+ const _fi1818=Math.floor(rec.v.currentTime*15);
+ if(_fi1818!==rec.ft){ /* v1818 FPS: redraw cache only on a real 15fps clip frame, was every >30ms double full-size blit */
+  rec.ft=_fi1818;const g=rec.fc.getContext('2d');
   g.clearRect(0,0,c.w,c.h);g.globalAlpha=1;
   g.globalCompositeOperation='source-over';
   /* opaque clean edges: alpha lifted inside cache only,
@@ -129,13 +134,18 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
   const _far1809=dist(n.x,n.y,hero.x,hero.y)>760;
-  if(_far1809){const _r1809=VIDS[def.npc+':'+state];if(_r1809&&!_r1809.v.paused)_r1809.v.pause()}
-  else if(!drawClip(def.npc,state,n.x,n.y,108,n.dir))
-   staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir);
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
-  if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown */
+  let _body1818=false;
+  if(_far1809){const _r1809=VIDS[def.npc+':'+state];if(_r1809&&!_r1809.v.paused)_r1809.v.pause();
+   /* v1818 live v1817: far body culled but ready-quest label still
+      painted = floating Bram/Sara label with no body. Far ready
+      NPC now draws the cheap static whole body under its label. */
+   if(qm===' ?')_body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
+  else _body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
+   staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir);
+  if(_body1818&&(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?'))
+   label(n.x,n.y-120,n.b.icon+' '+n.b.npc+qm,n.b.acc,16,true); /* glued just above crown, only over a visible body */
   if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x'))}
 function syncKeeper(def,st){try{
@@ -150,9 +160,9 @@ function syncKeeper(def,st){try{
 function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
  const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
   st.mode==='talk'?'talk':'idle';
- if(!drawClip(def.npc,clip,st.x,st.y,116,st.dir))
+ const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir)||
   staticNpc(curB.id,def.name,st.x,st.y,116,st.dir);
- if(name)label(st.x,st.y-128,name,'#ffe9a8',24,true);
+ if(name&&_body1818)label(st.x,st.y-128,name,'#ffe9a8',24,true); /* v1818 no floating keeper label */
  if(st.mode==='talk')talkBubble(st.x,st.y-164);
  return st}
 const origMature=window.__drawMatureInteriorNpc1297;

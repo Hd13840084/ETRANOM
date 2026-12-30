@@ -258,7 +258,10 @@
         else{drawHeroRing();drawHero(1)}
       }catch(e){}
       cover1766(bid,hero.x,hero.y);
-      try{drawHeroRing()}catch(e){} /* v1817 ring always on top of cover, attached at feet, never detached south arc */
+      /* v1818 live v1817: ring redrawn after cover sat on the ingot
+         pile top edge while hero stood behind it. Ring now stays
+         under the exact-silhouette cover: behind an object its
+         pixels cover the ring, in front nothing covers it. */
       window.__heroDepth1373=true;
     }else window.__heroDepth1373=false;
   };
