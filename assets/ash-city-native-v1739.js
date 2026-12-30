@@ -280,14 +280,37 @@ solidAt=function(x0,y0){
     const a=poly1827[i],b=poly1827[j];
     if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))inside1827=!inside1827}
    if(inside1827)return true}}
- if((px>640&&px<1460&&py>380&&py<920)||(px>1240&&px<1480&&py>1200&&py<1330))
+ /* v1829 live v1828: market exit feet on barrel, east blocked by
+    stall props; barrel/fire body south of door is exact solid, and
+    the curved south/east perimeter cap was walkable because the
+    straight WALLP line sits south/west of the real inner cap edge
+    (hero slid along cap stones to turret/tree). Exact visible cap
+    polygons + inner-edge margin, gate openings and roads open. */
+ if(px>1090&&px<1270&&py>1140&&py<1250){let _in1829=false;
+  for(let i=0,j=BARREL1829.length-1;i<BARREL1829.length;j=i++){
+   const a=BARREL1829[i],b=BARREL1829[j];
+   if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))_in1829=!_in1829}
+  if(_in1829)return true}
+ if((px>470&&px<1590&&py>1130&&py<1370)||(px>1570&&px<1830&&py>330&&py<1170)){
+  for(const poly1829 of CAP1829){let _in1829=false;
+   for(let i=0,j=poly1829.length-1;i<poly1829.length;j=i++){
+    const a=poly1829[i],b=poly1829[j];
+    if(((a[1]>py)!==(b[1]>py))&&(px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0]))_in1829=!_in1829}
+   if(_in1829)return true}
+  for(const seg1829 of CAPEDGE1829)
+   for(let i=0;i<seg1829.length-1;i++)
+    if(segDist(px,py,seg1829[i],seg1829[i+1])<14)return true}
+ if((px>640&&px<1460&&py>380&&py<920))
   for(const seg1827 of LOWWALL1827)
    for(let i=0;i<seg1827.length-1;i++)
     if(segDist(px,py,seg1827[i],seg1827[i+1])<16)return true; /* v1828 live v1827: joystick onto short stone wall east cap beside turret (east terrace end + guard-east stones + south wall cap east of market were open, cap width >13); exact visible cap segments, stair/road gaps open */
  return false};
 const CANOPY1827=[[[1012,1108],[1096,1092],[1112,1148],[1030,1182],[1008,1150]],[[1082,1096],[1188,1088],[1212,1168],[1120,1198],[1088,1150]],[[1206,1104],[1328,1096],[1342,1162],[1240,1206],[1212,1158]],[[1010,1160],[1120,1160],[1120,1242],[1010,1242]],[[1200,1160],[1345,1160],[1345,1246],[1200,1246]]]; /* v1827 west/centre/east striped canopies + south crates either side of door corridor, photo-measured */
-const LOWWALL1827=[[[830,435],[920,470],[1000,525],[1050,600],[1075,680]],[[700,700],[760,748],[798,788]],[[862,798],[980,838],[1100,858],[1150,815]],[[1245,735],[1285,650],[1342,606]],[[1306,818],[1350,752],[1398,702]],[[1286,1252],[1368,1270],[1446,1290]]]; /* v1828 east terrace end, guard-east stone cap, south wall cap east of market beside turret */ /* v1827 short terrace walls, west/east stair gaps open */ /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
+const LOWWALL1827=[[[830,435],[920,470],[1000,525],[1050,600],[1075,680]],[[700,700],[760,748],[798,788]],[[862,798],[980,838],[1100,858],[1150,815]],[[1245,735],[1285,650],[1342,606]],[[1306,818],[1350,752],[1398,702]]]; /* v1828 east terrace end, guard-east stone cap; v1829 south cap segment removed (sat on open cobble, cap polygon below replaces it) */ /* v1827 short terrace walls, west/east stair gaps open */ /* v1726 NPCs on roads/path are passable (Eron: everything in player path passable); also removes placeNpcs() from solidAt hot path = movement lag */
 
+const BARREL1829=[[1112,1158],[1238,1158],[1252,1208],[1215,1232],[1145,1232],[1110,1200]]; /* v1829 market barrels/fire exact visible body south of door, photo-measured */
+const CAPEDGE1829=[[[500,1165],[610,1225],[730,1270],[870,1300],[1020,1308],[1160,1292],[1280,1262],[1380,1228],[1470,1195],[1525,1160]],[[1605,1095],[1660,1010],[1700,920],[1735,820],[1760,700],[1775,580],[1765,460],[1730,360]]]; /* v1829 curved south+east cap inner edge photo-measured, SE/SW/east gate gaps open */
+const CAP1829=[[[500,1165],[610,1225],[730,1270],[870,1300],[1020,1308],[1160,1292],[1280,1262],[1380,1228],[1470,1195],[1525,1160],[1560,1210],[1480,1260],[1380,1300],[1250,1330],[1100,1345],[900,1350],[700,1320],[560,1240],[505,1195]],[[1605,1095],[1660,1010],[1700,920],[1735,820],[1760,700],[1775,580],[1765,460],[1730,360],[1790,380],[1800,600],[1790,850],[1740,1050],[1660,1140]]]; /* v1829 exact visible cap surface polygons, no invisible wall on roads/grass inside */
 /* v1710 swept wall guard: no movement layer can jump the band */
 function wallBand1710(x0,y0){const px=x0/K,py=y0/K;
  return !inGate1750(px,py)&&wallDist1750(px,py)<52}
@@ -404,7 +427,7 @@ function spr1823(im,px){ /* v1823 FPS: 256px sprites drawn at 8-62px every frame
    strips halve per-frame raster again, and strips pre-build one
    per frame during the 0.36s exit fade (warmCityCache1826) so the
    switch frame itself builds nothing. Same final pixels/detail. */
-const _cityStrips1826=32,_cityCols1828=4; /* v1828 live v1827 exit FPS3/guard1/market worst0-2: one full-width strip (6 images x2880 wide) still spiked software raster; cache now builds in 32x4 tiles, 2ms budget, never during transition/freeze, old cache blits meanwhile, same final pixels/detail */
+const _cityStrips1826=64,_cityCols1828=8; /* v1829 idle FPS3-5: cache rebuild tiles quarter area, built in idle time below, never on a frame */ /* v1828 live v1827 exit FPS3/guard1/market worst0-2: one full-width strip (6 images x2880 wide) still spiked software raster; cache now builds in 32x4 tiles, 2ms budget, never during transition/freeze, old cache blits meanwhile, same final pixels/detail */
 function _cityCacheKey1826(cs,dn){let ready=1;
  for(let i=0;i<5;i++){const li=img('photo-depth-'+dn+'-'+i+'.webp');
   if(li.complete&&li.naturalWidth)ready++}
@@ -421,7 +444,7 @@ function _buildCityStrip1826(key,cs,plate,dn,maxStrips){
  const g=pend.cv.getContext('2d');const _t1827=performance.now();
  const _tiles1828=_cityStrips1826*_cityCols1828;
  for(let i=0;i<maxStrips&&pend.tile<_tiles1828;i++,pend.tile++){
-  if(i>0&&drawCity._cache&&performance.now()-_t1827>2)break; /* v1828 tile budget per frame when old cache can blit; first build completes */
+  if(i>0&&drawCity._cache&&performance.now()-_t1827>1.5)break; /* v1829 tile slice budget in idle time; first build completes */
   const _col1828=pend.tile%_cityCols1828,_row1828=Math.floor(pend.tile/_cityCols1828);
   const x0=_col1828*sw,x1=Math.min(pend.cv.width,x0+sw);
   const y0=_row1828*sh,y1=Math.min(pend.cv.height,y0+sh);
@@ -495,8 +518,28 @@ drawCity=function(cam){
   const key=_cityCacheKey1826(_cs1823,dn);
   /* v1826: one source-rect strip/frame while old cache blits;
      first build (no old cache) completes synchronously. */
-  if(drawCity._key!==key&&!(drawCity._cache&&((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0))))
-   _buildCityStrip1826(key,_cs1823,plate,dn,drawCity._cache?128:128); /* v1828 no tile build on switch/leave/freeze frames, old cache blits, 2ms tiles resume after; first build completes in budget loop only when no cache to show */
+  if(drawCity._key!==key){
+   if(!drawCity._cache){if(!((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0)))
+    _buildCityStrip1826(key,_cs1823,plate,dn,512)} /* first build completes, nothing to show yet */
+   else if(!((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0))&&drawCity._tileIdle1829!==key){
+    /* v1829 live v1828 idle FPS3-5 between readings: rebuild after
+       exit/day-night/perfScale landed tile raster on idle frames.
+       Old cache blits at its own scale while tiles build only in
+       requestIdleCallback slices (4ms), same final pixels/detail,
+       cap144/phone preserved. */
+    drawCity._tileIdle1829=key;
+    const _csI1829=_cs1823,_plateI1829=plate,_dnI1829=dn;
+    const _buildIdle1829=deadline=>{
+     if(drawCity._tileIdle1829!==key||drawCity._key===key){if(drawCity._tileIdle1829===key)drawCity._tileIdle1829=null;return}
+     if((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0)){setTimeout(()=>_buildIdle1829(null),120);return}
+     const _tI1829=performance.now();let _done1829=false;
+     while(performance.now()-_tI1829<4&&(!deadline||deadline.timeRemaining()>2)){
+      if(_buildCityStrip1826(key,_csI1829,_plateI1829,_dnI1829,8)){_done1829=true;break}}
+     if(_done1829||drawCity._key===key)drawCity._tileIdle1829=null;
+     else if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});
+     else setTimeout(()=>_buildIdle1829(null),50)};
+    if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});
+    else setTimeout(()=>_buildIdle1829(null),50)}}
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,
      cache blit resample medium (same source pixels/detail) */
