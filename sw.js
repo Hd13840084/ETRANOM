@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1886'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
+const CACHE='etranom-assets-v1887'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -31,7 +31,8 @@ self.addEventListener('fetch',e=>{
     e.respondWith(fetch(e.request.url,{cache:'no-store'}).catch(()=>fetch(e.request)).catch(()=>new Response('<!doctype html><meta charset=utf-8><title>ETRANOM</title><body style="background:#1d1433;color:#ffe9b8;font:700 20px system-ui;text-align:center;padding:40px">اتصال قطع شد؛ برای تلاش دوباره صفحه را تازه کن.</body>',{status:504,headers:{'content-type':'text/html; charset=utf-8'}})));return} /* v1666 SW never rejects respondWith (ERR_FAILED root) */
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('preload-manifest'))return; /* v1657 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
-  if(u.search.includes('h='))return; /* v1588 fresh-file download goes to network; the page stores it under its content hash */
+  if(u.search.includes('h='))return;
+  if(/\/city-(day|night)\.mp4$/.test(u.pathname))return; /* v1887 night=1 bright-day root: stored-copy SW could serve stale/wrong city video; exact day/night videos always direct network range stream */ /* v1588 fresh-file download goes to network; the page stores it under its content hash */
     if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
   if((u.pathname.includes('/assets/')||u.pathname.includes('/assets/ash-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
     /* v1588 serve the one-time stored game from the phone; exact versioned
@@ -46,7 +47,7 @@ self.addEventListener('fetch',e=>{
           const mr=await c.match('etranom-content-map-v1');
           self.__map1590=mr?await mr.json().catch(()=>null):null;
           self.__mapAt1590=now}
-        const rel1660=u.pathname.replace(/^.*?(\/(?:assets)\/)/,'$1');const hk=self.__map1590&&((u.search.includes('v=')&&(self.__map1590[u.pathname+u.search]||self.__map1590[rel1660+u.search]))||self.__map1590[rel1660]||self.__map1590[u.pathname]); /* v1660 stored-copy lookup also under project subpath; exact hash key only, never stale */ /* v1654 BOOT-ASSET-CHECK: six hero images requested with old ?v= stamps missed the stored copy (manifest key is plain path) and were reported missing; image content is hash-keyed, plain stored copy is exact. Versioned JS still never falls back. */
+        const rel1660=u.pathname.replace(/^.*?(\/(?:assets)\/)/,'$1');const hk=self.__map1590&&(u.search.includes('v=')?(self.__map1590[u.pathname+u.search]||self.__map1590[rel1660+u.search]):(self.__map1590[rel1660]||self.__map1590[u.pathname])); /* v1887 versioned module/video never falls back to plain stored copy (stale dn/camera code root) */ /* v1660 stored-copy lookup also under project subpath; exact hash key only, never stale */ /* v1654 BOOT-ASSET-CHECK: six hero images requested with old ?v= stamps missed the stored copy (manifest key is plain path) and were reported missing; image content is hash-keyed, plain stored copy is exact. Versioned JS still never falls back. */
         if(hk)hit=await c.match(hk);
       }catch(_){}
       if(!hit)hit=await c.match(e.request);
