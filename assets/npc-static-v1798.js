@@ -238,6 +238,22 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
  x.fillStyle='#8e2f3c';x.beginPath();
  x.moveTo(-15,-88);x.lineTo(15,-88);x.lineTo(10,-78);
  x.lineTo(-10,-78);x.closePath();x.fill();
+ /* v1867 live v1866 hero still flat blue/grey blocks: temporary
+    traveler gets segmented plate, dark seams, gold trim, scarf
+    tail and boot shine so the body reads shaded, not blocks,
+    until the approved hero redesign lands. */
+ x.strokeStyle='rgba(10,14,24,.85)';x.lineWidth=1.7;
+ x.beginPath();x.moveTo(-17,-64);x.lineTo(17,-64);
+ x.moveTo(-18,-54);x.lineTo(18,-54);
+ x.moveTo(-9,-86);x.quadraticCurveTo(-11,-66,-9,-44);
+ x.moveTo(9,-86);x.quadraticCurveTo(11,-66,9,-44);x.stroke();
+ x.fillStyle='#e8c15a';x.beginPath();x.arc(0,-70,3.4,0,7);x.fill();
+ x.strokeStyle='#7a4a12';x.lineWidth=1.2;x.stroke();
+ x.fillStyle='#a83a48';x.beginPath();x.moveTo(8,-84);
+ x.quadraticCurveTo(22,-76,20,-60);x.quadraticCurveTo(14,-68,9,-72);
+ x.closePath();x.fill();x.strokeStyle='rgba(60,10,18,.8)';x.stroke();
+ x.fillStyle='rgba(255,255,255,.35)';
+ x.fillRect(-14,-86,4,20);x.fillRect(11,-86,3,14);
  const cls=(typeof S!=='undefined'&&S.cls)||'';
  x.save();x.translate(22+s*8,-48);x.rotate(.5);
  if(cls==='wizard'||cls==='priest'||cls==='shaman'||cls==='summoner'){

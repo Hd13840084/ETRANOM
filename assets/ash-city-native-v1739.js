@@ -348,6 +348,7 @@ let _lastFreeSide1710=null;
    truly free ground = centre+foot free with escape probes free in
    at least 6 of 8 directions, searched to 960u, south preferred. */
 function _rescue1847(){
+ const _hyb1867=!!window.__ashHybrid1864; /* v1867 hybrid city active: old wall band/bridge/door geometry below must never govern movement (invisible stops, click dead, hero reset across old wall line) */
  if(scene!=='city'||(typeof entranceAnim!=='undefined'&&entranceAnim))return false;
  if(!solidAt(hero.x,hero.y)){ /* v1863 live v1862 saved hero centre-free at px1408,py832 with every axis step footprint-solid (west too): centre-only rescue never fired and reload kept the trap; a foot-solid point with no 12u escape in any of 8 directions is a trapped pocket and rescues to nearest dry foot-free ground, a mere wall touch with an escape never teleports */
   if(!window.__solidFoot1396(hero.x,hero.y))return false;
@@ -357,7 +358,7 @@ function _rescue1847(){
  for(let r=16;r<=960;r+=16)for(let a=0;a<24;a++){
   const qx=hero.x+Math.cos(a*Math.PI/12)*r,qy=hero.y+Math.sin(a*Math.PI/12)*r;
   if(qx<120||qx>WORLD.w-120||qy<120||qy>WORLD.h-120)continue;
-  if(solidAt(qx,qy)||window.__solidFoot1396(qx,qy)||wallBand1710(qx,qy))continue; /* v1850 rescue landed hero on wall/tower/market roof edge where centre read free; wall band never a rescue ground */
+  if(solidAt(qx,qy)||window.__solidFoot1396(qx,qy)||(!_hyb1867&&wallBand1710(qx,qy)))continue; /* v1850 rescue landed hero on wall/tower/market roof edge where centre read free; wall band never a rescue ground */
   let esc=0;for(let e=0;e<8;e++)
    if(!solidAt(qx+Math.cos(e*Math.PI/4)*44,qy+Math.sin(e*Math.PI/4)*44))esc++;
   if(esc<6)continue;
@@ -371,14 +372,14 @@ function _rescue1847(){
  return true}
 window.__rescue1847=_rescue1847;
 if(typeof moveHero==='function'){const _prevMove1710=moveHero;
- moveHero=function(dt){if(scene!=='city')return _prevMove1710(dt);
+ moveHero=function(dt){if(scene!=='city')return _prevMove1710(dt);const _hyb1867=!!window.__ashHybrid1864;
   _rescue1847(); /* v1847 saved/bad spawn rescued before any input, every entry/reload */
-  const ox=hero.x,oy=hero.y,startBand=wallBand1710(ox,oy);
-  if(!startBand){const sd=wallSide1710(ox,oy);
+  const ox=hero.x,oy=hero.y,startBand=_hyb1867?false:wallBand1710(ox,oy);
+  if(!_hyb1867&&!startBand){const sd=wallSide1710(ox,oy);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
-  let _hint1863=false;{const _hint1862=(typeof keys!=='undefined'&&(keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight))||(typeof joyVec!=='undefined'&&Math.abs(joyVec.x)>.2)||(typeof moveTarget!=='undefined'&&moveTarget&&Math.abs(moveTarget.x-hero.x)>40);const _bpx1862=hero.x/K,_bpy1862=hero.y/K;const _deck1862=(_bpx1862>1340&&_bpx1862<1612&&Math.abs(_bpy1862-560)<30)?560:(_bpx1862>1370&&_bpx1862<1642&&Math.abs(_bpy1862-832)<30)?832:0;_hint1863=_hint1862;if(_deck1862&&_hint1862)hero.y=Math.max((_deck1862-3)*K,Math.min((_deck1862+3)*K,hero.y))} /* v1862 guide only with east/west intent: north-south crossing at the bridge mouth never sticks to the centreline */ /* v1862 live v1861 joystick east/SE bridge west/mid stuck, D alone stuck S+D needed: rail guide ran only after movement, so an off-centre hero pushed east into river solid before the clamp; guide now centres feet before the step and on the west approach */
+  let _hint1863=false;if(!_hyb1867){const _hint1862=(typeof keys!=='undefined'&&(keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight))||(typeof joyVec!=='undefined'&&Math.abs(joyVec.x)>.2)||(typeof moveTarget!=='undefined'&&moveTarget&&Math.abs(moveTarget.x-hero.x)>40);const _bpx1862=hero.x/K,_bpy1862=hero.y/K;const _deck1862=(_bpx1862>1340&&_bpx1862<1612&&Math.abs(_bpy1862-560)<30)?560:(_bpx1862>1370&&_bpx1862<1642&&Math.abs(_bpy1862-832)<30)?832:0;_hint1863=_hint1862;if(_deck1862&&_hint1862)hero.y=Math.max((_deck1862-3)*K,Math.min((_deck1862+3)*K,hero.y))} /* v1862 guide only with east/west intent: north-south crossing at the bridge mouth never sticks to the centreline */ /* v1862 live v1861 joystick east/SE bridge west/mid stuck, D alone stuck S+D needed: rail guide ran only after movement, so an off-centre hero pushed east into river solid before the clamp; guide now centres feet before the step and on the west approach */
   _prevMove1710(dt);
-  {const _bpx1837=hero.x/K,_bpy1837=hero.y/K; /* v1837 east manual rail stuck: feet probes hit water beside deck edge and slide died; rail guides feet to deck centre band while between banks, ends/roads free */
+  if(!_hyb1867){const _bpx1837=hero.x/K,_bpy1837=hero.y/K; /* v1837 east manual rail stuck: feet probes hit water beside deck edge and slide died; rail guides feet to deck centre band while between banks, ends/roads free */
    const _deck1837=(_bpx1837>1370&&_bpx1837<1612&&Math.abs(_bpy1837-560)<30)?560:(_bpx1837>1400&&_bpx1837<1642&&Math.abs(_bpy1837-832)<30)?832:0;
    if(_deck1837&&_hint1863)hero.y=Math.max((_deck1837-3)*K,Math.min((_deck1837+3)*K,hero.y))} /* v1863 live v1862 south/SW return from west mouth dead: post-step guide clamped unconditionally, capping south escape at deck centre+3 while px in guide zone; guide now east/west intent only, north-south exit at either mouth free */ /* v1861 rail clamp was +-15 photo px, wider than the +-8 deck exemption: foot probes left the channel and every input wedged on the bridge; feet guided inside the foot-free centre band */
   /* v1730 phone shots: hero wedged at building/fountain/river corners
@@ -400,15 +401,16 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     _unstick1856:for(const _rr1856 of[_st1730,28,40,56])for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1856 live v1855 stuck wall/crystals/lamp/rail: escape search widens to 56u for nearest foot-free ground, destination still centre+foot free, never through a body */ /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_rr1856,_ny1730=oy+Math.sin(_a1730)*_rr1856;
-     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730)||(Math.abs(_ny1730/K-560)<10&&_nx1730/K>1340&&_nx1730/K<1612)||(Math.abs(_ny1730/K-832)<10&&_nx1730/K>1370&&_nx1730/K<1642))) /* v1862 bridge unstick: a centre-free step into the deck channel is accepted even while a foot probe still grazes the rail */{ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
+     if(!solidAt(_nx1730,_ny1730)&&(_hyb1867||!wallBand1710(_nx1730,_ny1730))&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730)||(Math.abs(_ny1730/K-560)<10&&_nx1730/K>1340&&_nx1730/K<1612)||(Math.abs(_ny1730/K-832)<10&&_nx1730/K>1370&&_nx1730/K<1642))) /* v1862 bridge unstick: a centre-free step into the deck channel is accepted even while a foot probe still grazes the rail */{ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
       hero.x=_nx1730;hero.y=_ny1730;break _unstick1856}}}}
-  if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
+  if(!_hyb1867&&typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
    if(Math.abs(_px1724-_d1724.door[0])>30||_py1724>_d1724.base+8)entranceAnim=null} /* v1724 walking north beside guard auto-entered live v1721: enter only inside the door corridor */
   if(hero.x===ox&&hero.y===oy)return;
   const dist1710=Math.hypot(hero.x-ox,hero.y-oy);
   const steps1710=Math.max(1,Math.ceil(dist1710/8));
-  if(!startBand){let lx=ox,ly=oy;
+  if(_hyb1867){/* v1867 hybrid: solidAt sweep below is the only wall */}
+  else if(!startBand){let lx=ox,ly=oy;
    for(let i=1;i<=steps1710;i++){
     const px=ox+(hero.x-ox)*i/steps1710;
     const py=oy+(hero.y-oy)*i/steps1710;
@@ -441,7 +443,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     const _dp1844=window.__depen1393&&window.__depen1393(ox,oy,hero.x-ox,hero.y-oy,(qx,qy)=>solidAt(qx,qy));
     if(_dp1844){hero.x=_dp1844[0];hero.y=_dp1844[1]}
     else{hero.x=ox;hero.y=oy}}}
-  {const _md1857=Math.hypot(hero.x-ox,hero.y-oy);if(_md1857>2&&typeof face1124==='function'){const _mf1857=face1124(hero.face,(hero.x-ox)/_md1857,(hero.y-oy)/_md1857);if(_mf1857!==hero.face)hero.face=_mf1857}} /* v1857 live v1856 sprite direction mismatch (south move back view): unstick/slide displacement never updated facing; face follows actual movement */ if(!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
+  {const _md1857=Math.hypot(hero.x-ox,hero.y-oy);if(_md1857>2&&typeof face1124==='function'){const _mf1857=face1124(hero.face,(hero.x-ox)/_md1857,(hero.y-oy)/_md1857);if(_mf1857!==hero.face)hero.face=_mf1857}} /* v1857 live v1856 sprite direction mismatch (south move back view): unstick/slide displacement never updated facing; face follows actual movement */ if(!_hyb1867&&!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
 _rescue1847(); /* v1847 module-load rescue kept, moveHero rescue above is the entry/reload guarantee */
 const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
