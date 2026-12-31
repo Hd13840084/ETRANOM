@@ -153,9 +153,9 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  const mark=()=>{if(v.videoWidth&&v.readyState>=2){r.ready=true;r.failed=false;v.play().catch(()=>{})}};
  v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);v.addEventListener('playing',mark);
  v.addEventListener('error',()=>{if(r.retries<2){r.retries++;r.ready=false;
-   v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1877r'+r.retries;v.load();v.play().catch(()=>{})}
+   v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1878r'+r.retries;v.load();v.play().catch(()=>{})}
   else{r.ready=false;r.failed=true}});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1877';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1878';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)});
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -220,7 +220,7 @@ drawCity=function(cam){
   const _sy1875=Math.max(0,Math.floor(sy/_step1875)*_step1875-_step1875);
   const _ex1875=Math.min(WORLD.w,Math.ceil(ex/_step1875)*_step1875+_step1875);
   const _ey1875=Math.min(WORLD.h,Math.ceil(ey/_step1875)*_step1875+_step1875);
-  const _fc1875=rec.v; /* v1877 draw element directly, no black intermediate frame canvas */
+  const _fc1875=frameFor1875(rec)||rec.v; /* v1878 FPS5-13 + photo/video mixture: presented 15fps frame cached once, base and masked depth draw the SAME frame; in-DOM video stays source, no blob */
   const _vx1877=Math.floor(_sx1875/WORLD.w*rec.v.videoWidth),_vy1877=Math.floor(_sy1875/WORLD.h*rec.v.videoHeight),_vw1877=Math.ceil((_ex1875-_sx1875)/WORLD.w*rec.v.videoWidth),_vh1877=Math.ceil((_ey1875-_sy1875)/WORLD.h*rec.v.videoHeight);x.drawImage(_fc1875,_vx1877,_vy1877,_vw1877,_vh1877, /* v1877 integer source crop, no seam */
    _sx1875,_sy1875,_ex1875-_sx1875,_ey1875-_sy1875);
  }else if(rec.failed&&im.complete&&im.naturalWidth&&ex>sx&&ey>sy){ /* v1874 photo ONLY if video broken; before ready dark loading, never photo flash */
@@ -255,11 +255,27 @@ drawCity=function(cam){
     each layer once (v1873 render cost) */
  for(const id of _layers1873){const L=D.layers[id],lim=layerFor(id);
   if(!(lim.complete&&lim.naturalWidth))continue;
-  x.save();
-  if(d==='night')x.filter='brightness(.55) saturate(.75) hue-rotate(10deg)';
-  const _ls1875=1/Math.max(.01,DPR*cam.z);
-  x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1])); /* v1877 exact layer, overlap expansion seamed */ /* v1875 depth layer snapped/overlapped one backing px, no H/V seam at max zoom */
-  x.restore()}
+  /* v1878 Eron: city read as photo+video mixture, vertical seam bands
+     day/night. Root: still-photo depth layers (semi-alpha bbox edges,
+     night brightness filter) composited over living video. Depth now
+     uses the SAME presented video frame, alpha-masked by the layer
+     shape only (destination-in); photo layer only when video failed
+     and the whole city is the photo fallback. No still layer, no
+     filter, no seam band over video. */
+  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
+   const fr=frameFor1875(rec);if(!fr)continue;
+   const ft=Math.floor(rec.v.currentTime*15),key=id+'|'+d+'|'+ft;
+   if(!rec._mask1878||rec._maskKey1878!==key){rec._mask1878={};rec._maskKey1878=key}
+   let mc=rec._mask1878[id];
+   if(!mc){mc=document.createElement('canvas');mc.width=L[2]-L[0];mc.height=L[3]-L[1];
+    const mg=mc.getContext('2d');mg.imageSmoothingEnabled=false;
+    mg.drawImage(fr,L[0]/PW*rec.v.videoWidth,L[1]/PH*rec.v.videoHeight,(L[2]-L[0])/PW*rec.v.videoWidth,(L[3]-L[1])/PH*rec.v.videoHeight,0,0,mc.width,mc.height);
+    mg.globalCompositeOperation='destination-in';mg.drawImage(lim,0,0,mc.width,mc.height);
+    rec._mask1878[id]=mc}
+   x.drawImage(mc,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
+  }else if(rec.failed){
+   x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
+  }}
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
 };
@@ -270,10 +286,11 @@ let _miniAt1877=0;drawMini=function(){const _now1877=performance.now();if(_now18
  const el=$('miniCv'),big=$('mini').classList.contains('miniBig1583');
  const tw=big?1200:300,th=big?928:232;
  if(el.width!==tw){el.width=tw;el.height=th}
- const m=el.getContext('2d'),d=dn(),im=imgFor(d);
- m.fillStyle='#16241c';m.fillRect(0,0,tw,th);
+ const m=el.getContext('2d'),d=dn(),im=imgFor(d),_mr1878=videoFor(d);
+ m.fillStyle='#141a26';m.fillRect(0,0,tw,th); /* v1878 green frame root: green minimap fill */
  const MX=px=>8+px/PW*(tw-16),MY=py=>34+py/PH*(th-42);
- if(im.complete&&im.naturalWidth)m.drawImage(im,8,34,tw-16,th-42);
+ if(_mr1878.ready&&_mr1878.v.readyState>=2&&_mr1878.v.videoWidth)m.drawImage(_mr1878.v,8,34,tw-16,th-42); /* v1878 minimap same living video, never photo mixture */
+ else if(_mr1878.failed&&im.complete&&im.naturalWidth)m.drawImage(im,8,34,tw-16,th-42);
  m.strokeStyle='rgba(255,233,168,.8)';m.strokeRect(8,34,tw-16,th-42);
  m.fillStyle='#ffd75e';
  for(const id in bmap){const b=bmap[id];m.beginPath();
