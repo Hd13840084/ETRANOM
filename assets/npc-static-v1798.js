@@ -259,16 +259,32 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
   x.beginPath();x.moveTo(-8,-8);x.lineTo(8,-8);x.stroke();
  }
  x.restore();
+ /* v1858 live v1857 direction north/west still facing camera: the
+    temporary hero always drew the front face. Face now follows
+    hero.face: north = back of head + cape over torso, east/west =
+    profile eye, south = front. Same body/detail, direction true. */
+ const _face1858=(typeof hero!=='undefined'&&hero.face)||'s';
+ if(_face1858==='n'){x.fillStyle='#5b2d4d';x.beginPath();
+  x.moveTo(-15,-88);x.quadraticCurveTo(-19,-58,-14,-36);
+  x.lineTo(14,-36);x.quadraticCurveTo(19,-58,15,-88);
+  x.closePath();x.fill();x.strokeStyle='#c9a24d';x.lineWidth=2;
+  x.beginPath();x.moveTo(0,-86);x.lineTo(0,-40);x.stroke()}
  x.fillStyle='#f2c49b';x.strokeStyle='#8a5a34';x.lineWidth=1.6;
  x.beginPath();x.arc(0,-97,13,0,7);x.fill();x.stroke();
  x.fillStyle='#241a2e';x.beginPath();
- x.arc(0,-101,13.6,Math.PI*.95,Math.PI*2.05);
- x.quadraticCurveTo(10,-88,6,-94);x.quadraticCurveTo(0,-88,-6,-94);
- x.quadraticCurveTo(-11,-88,-13,-97);x.closePath();x.fill();
- x.fillStyle='#241a2e';
- x.beginPath();x.arc(-4.6,-96,1.7,0,7);x.arc(4.6,-96,1.7,0,7);x.fill();
- x.strokeStyle='#8a5a34';x.lineWidth=1.5;
- x.beginPath();x.arc(0,-90.5,3.6,.25,Math.PI-.25);x.stroke();
+ if(_face1858==='n'){x.arc(0,-97,13.6,0,7);x.fill();
+  x.beginPath();x.moveTo(-13,-92);x.quadraticCurveTo(0,-82,13,-92);
+  x.lineTo(11,-84);x.quadraticCurveTo(0,-78,-11,-84);
+  x.closePath();x.fill()}
+ else{x.arc(0,-101,13.6,Math.PI*.95,Math.PI*2.05);
+  x.quadraticCurveTo(10,-88,6,-94);x.quadraticCurveTo(0,-88,-6,-94);
+  x.quadraticCurveTo(-11,-88,-13,-97);x.closePath();x.fill();
+  x.fillStyle='#241a2e';x.beginPath();
+  if(_face1858==='e'||_face1858==='w')x.arc(5.2,-96,1.8,0,7);
+  else{x.arc(-4.6,-96,1.7,0,7);x.arc(4.6,-96,1.7,0,7)}
+  x.fill();
+  x.strokeStyle='#8a5a34';x.lineWidth=1.5;
+  x.beginPath();x.arc(_face1858==='s'?0:4,-90.5,3.6,.25,Math.PI-.25);x.stroke()}
  x.restore();
  try{window.__heroPainted1332=performance.now()}catch(e){}
  return true;

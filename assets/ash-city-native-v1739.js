@@ -816,7 +816,7 @@ drawCity=function(cam){
   x.fillRect(vx0,vy0,cam.viewW,cam.viewH);x.restore()}
  if(!_low1732)for(const g of GATES)drawGateGlow(g); /* v1856 FPS perf-low skips gate glow blits, gate detail untouched */
  if(near&&near.type==='entrance')
-  label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,true);
+  label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false); /* v1858 live v1857 building label fell over hero plate: entrance sign was noStack so label stacking never shifted it clear of the hero rect */
  if(auStarted&&(_auFrame=(_auFrame+1)%6)===0){
   const prox=(px,py,r)=>Math.max(0,1-Math.hypot(hero.x-px,hero.y-py)/r);
   const set=(n,v)=>{const a=AU[n];if(a)a.volume=S.sound?Math.min(1,v):0};

@@ -75,7 +75,7 @@ function drawClip(npc,state,px,py,bodyH,dir){
  if(!rec._fc1850||rec._fc1850.width!==Math.round(W)||rec._fc1850.height!==Math.round(H)){
   rec._fc1850=document.createElement('canvas');
   rec._fc1850.width=Math.max(2,Math.round(W));rec._fc1850.height=Math.max(2,Math.round(H));rec._fct1850=-1}
- if(rec._fct1850!==rec.v.currentTime){rec._fct1850=rec.v.currentTime;
+ if(rec._fct1850!==Math.floor(rec.v.currentTime*15)){rec._fct1850=Math.floor(rec.v.currentTime*15); /* v1858 outdoor FPS hot path: clip frame cache refreshed on every paint because video currentTime is continuous, re-rastering each near NPC between its 15fps clip frames; refresh only on a real clip frame, same pixels */
   const _fg1850=rec._fc1850.getContext('2d');_fg1850.clearRect(0,0,rec._fc1850.width,rec._fc1850.height);
   _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
@@ -232,10 +232,10 @@ if(typeof findNear==='function'){const prevFind=findNear;
    try{if(scene==='city'||scene==='grainfield'){let best=null,bd=1e9;for(const b of placeBuildings()){const ex=entranceX(b),ey=entranceY(b),d=dist(hero.x,hero.y,ex,ey);if(hero.y>=ey+10&&hero.y<=ey+280&&Math.abs(hero.x-ex)<170&&d<bd){bd=d;best=b}} /* v1852 live v1851 second temple/clinic entry + guild/market/house entry prompt absent: clearExitSpot landing sits dy166-184 south of entranceY (market base+75), outside the old bd<170/ey+210 zone; door-front zone now covers the exact landing, still south ground only, never dome/roof/side */
     let talk=null,td=1e9,pend=null,pd=1e9;for(const b of placeBuildings()){const def=DEFS[b.id];if(!def||(def.scene||'city')!==scene)continue; /* v1842 talk target only in its own scene */const st=outsideAt(def,nowS()),d=dist(hero.x,hero.y,st.x,st.y);if(d<td){td=d;talk={b,st}}if(window.__pendingTalk1841&&b.id===window.__pendingTalk1841){pd=d;pend={b,st}}}
     const _pend1852=window.__pendingTalk1841; /* v1852 click Toren drank fountain +1 skin: pending talk target wins over entrance/fountain while its keeper is within 380, prompt never switches identity under the tap */
-    if(pend&&pd>=380){window.__pendingTalk1841=null;pend=null} /* v1853 stale pending talk cleared once its keeper is far, Sena prompt never persists over the temple door */
-    if(pend&&pd<380)return{type:'keeper',b:pend.b,tx:pend.st.x,ty:pend.st.y+64,x:pend.st.x,y:pend.st.y,nearRange976:380,label:'✋ صحبت با '+pend.b.npc};
+    if(pend&&pd>=380){window.__pendingTalk1841=null;pend=null} /* v1858 pending talk click still walks from afar, prompt only truly near below */ /* v1853 stale pending talk cleared once its keeper is far, Sena prompt never persists over the temple door */
+    if(pend&&pd<195)return{type:'keeper',b:pend.b,tx:pend.st.x,ty:pend.st.y+64,x:pend.st.x,y:pend.st.y,nearRange976:195, /* v1858 live v1857 talk Sena/Ella/Amon prompt while distant/invisible: pending prompt showed from 380u; prompt only beside the keeper */label:'✋ صحبت با '+pend.b.npc};
     if(best&&bd<245)return{type:'entrance' /* v1853 live v1852 clinic/market second entry opened dialogue/trade and guild exit showed Toren+entry together: door-front zone prompt is entrance alone, talk only by explicit keeper click (pending) or stepping out of the zone */,b:best,label:'⬆️ ورود به '+best.name}; /* v1844 Arden second guardhouse entry blocked: talk replaced entrance repeatedly in the door zone; entrance wins stable in its zone unless keeper is much nearer, talk reachable stepping out of it */
-    if(talk&&td<230)return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:230,label:'✋ صحبت با '+talk.b.npc}}}
+    if(talk&&td<165)return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:165, /* v1858 talk prompt radius 230 -> 165 truly beside the keeper, main findNear 150 honoured by the motion wrapper too */label:'✋ صحبت با '+talk.b.npc}}}
 catch(e){}
    const _pf1841=prevFind();
    if(_pf1841&&_pf1841.type==='fountain'&&window.__pendingTalk1841)return null; /* v1852 fountain prompt never replaces a pending talk click, no accidental drink/skin */
@@ -243,7 +243,7 @@ catch(e){}
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
     if(_pd1841>(_pf1841.type==='entrance'?245:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
-window.__npcMotion1809={version:'v1857',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1858',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
