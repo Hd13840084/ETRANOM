@@ -152,9 +152,7 @@ function hour(){if(_on1886('night'))return 22;if(_on1886('day'))return 11;
  return window.__gameHour1681?window.__gameHour1681():(new Date().getHours()+new Date().getMinutes()/60)}
 let _dnCache=null,_dnAt=0;function dn(){if(_on1886('night'))return'night';if(_on1886('day'))return'day'; /* v1887 night=1 precedence over day/local clock/cache: explicit night always wins */ /* v1886 explicit day/night values + local clock, plain day link never dark by epoch cycle */const now=Date.now();if(_dnCache&&now-_dnAt<1000)return _dnCache;const h=hour();_dnCache=(h>=19.5||h<5)?'night':'day';_dnAt=now;return _dnCache} /* v1877 day/night no change: explicit param wins, cache 1s */ /* v1872 day-night flicker: clock jitter flipped dn per frame, pausing/starting videos */
 const VIDS={}; /* v1880 no city photo object exists in any map path */
-let _lowSince1894=0;function cityHi1894(){const fps=window.__fpsNow1373||60,now=performance.now();
- if(fps<12){if(!_lowSince1894)_lowSince1894=now}else _lowSince1894=0;
- return !!document.getElementById('bigMap1889')||(typeof S!=='undefined'&&S.zoom>=1.18)||fps>=14||!_lowSince1894||now-_lowSince1894<4000} /* v1894 quality-first adaptive: full 2944 at zoom/map/normal FPS, 2208 only after 4s severe FPS<12 */
+function cityHi1894(){return true} /* v1895 root world blur vs sharp map: map always forced hi 2944 canvas drawImage, world adaptive dropped to 2208 after FPS<12 and compositor-scaled huge DOM video; world now always hi, same sharp canvas path as map, no adaptive low */
 function videoFor(d,hi){if(hi===undefined)hi=cityHi1894();const key=d+(hi?'':'-low');let r=VIDS[key];if(r)return r;
  const v=document.createElement('video');
  v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.autoplay=true;
@@ -164,7 +162,7 @@ function videoFor(d,hi){if(hi===undefined)hi=cityHi1894();const key=d+(hi?'':'-l
     black/paused on Android. Keep the approved video in the DOM
     (invisible 1px, never a visible rectangle), stream it directly
     with range requests, and draw the element itself. */
- v.style.cssText='position:fixed;left:0;top:0;width:'+(hi?2944:2208)+'px;height:'+(hi?2304:1728)+'px;opacity:1;pointer-events:none;z-index:0;transform-origin:0 0;contain:strict;display:none'; /* v1894 no will-change huge layer; clip-path limits raster to visible crop */ /* v1892 compositor video layer under transparent canvas, exact frame scaled by GPU/compositor, no canvas copy */
+ v.style.cssText='position:fixed;left:-4px;top:-4px;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0;display:block'; /* v1895 decoder-only element; visible world is bg canvas drawImage like big map (medium/high resample from 2944 source), never compositor transform/clip of huge DOM video */
  const _cv1892=document.getElementById('cv');if(_cv1892){_cv1892.style.position='fixed';_cv1892.style.zIndex='1'}
  if(_cv1892&&_cv1892.parentNode)_cv1892.parentNode.insertBefore(v,_cv1892);else (document.body||document.documentElement).appendChild(v);
  r=VIDS[key]={v,ready:false,failed:false,retries:0,retryAt:0,hi,key,af:hi?[1.6768,-68.2,3.8]:[1.2576,-51.15,2.85]};
@@ -173,13 +171,13 @@ function videoFor(d,hi){if(hi===undefined)hi=cityHi1894();const key=d+(hi?'':'-l
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1894r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1894';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1895r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1895';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
- if(scene!=='city'||window.__cityVidKey1894!==k){if(!v.paused)v.pause();if(v.style.display!=='none')v.style.display='none'}
- else{if(v.style.display==='none')v.style.display='block';if(VIDS[k].ready&&v.paused)v.play().catch(()=>{})}}},1000); /* v1892 only active city video layer composites */
+ if(scene!=='city'||window.__cityVidKey1894!==k){if(!v.paused)v.pause()}
+ else if(VIDS[k].ready&&v.paused)v.play().catch(()=>{})}const _bg1895=document.getElementById('cityBg1895');if(_bg1895)_bg1895.style.display=scene==='city'?'block':'none'},1000); /* v1895 bg canvas city-only, decoder stays alive */
 if(window.addEventListener)window.addEventListener('pointerdown',()=>{const r=VIDS[window.__cityVidKey1894];if(r&&scene==='city'&&r.v.paused)r.v.play().catch(()=>{})},{passive:true});
 /* v1875 live v1874 seams/soft/FPS15-31: drawing the 1840 H264 element
    with high-quality resample on every rAF re-uploaded/resampled the
@@ -275,23 +273,30 @@ drawCity=function(cam){
  const _src1879=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth)?rec.v:null; /* v1892 measured root: JS 1.3ms, raster was full-frame 1472x1152 cache copy 1.70MP/presented frame + full-screen medium resample 0.95MP backing/paint. Video element is now the compositor layer; canvas paints entities only. */
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  const _af1885=rec.af; /* v1893 full 4x guided quality affine, zero margin; exact Raphael shape/motion, original-image detail guide, night derived same enhanced day */
+  const _af1885=rec.af;
   const _sx1885=_af1885[0]*(vx0/K)+_af1885[1],_sy1885=_af1885[0]*(vy0/K)+_af1885[2];
-  const _sc1892=W/(_af1885[0]*cam.viewW/K);
-  const _tx1892=-_sx1885*_sc1892,_ty1892=-_sy1885*_sc1892;
-  if(rec._layerKey1892!==undefined&&Math.abs(rec._layerKey1892[0]-_tx1892)<.5&&Math.abs(rec._layerKey1892[1]-_ty1892)<.5&&Math.abs(rec._layerKey1892[2]-_sc1892)<.0005){}
-  else{rec._layerKey1892=[_tx1892,_ty1892,_sc1892];
-   rec.v.style.width=rec.v.videoWidth+'px';rec.v.style.height=rec.v.videoHeight+'px';
-   rec.v.style.transform='translate3d('+_tx1892.toFixed(2)+'px,'+_ty1892.toFixed(2)+'px,0) scale('+_sc1892.toFixed(5)+')';
-   const _cw1894=W/_sc1892,_ch1894=H/_sc1892;
-   rec.v.style.clipPath='inset('+Math.max(0,_sy1885).toFixed(1)+'px '+Math.max(0,rec.v.videoWidth-_sx1885-_cw1894).toFixed(1)+'px '+Math.max(0,rec.v.videoHeight-_sy1885-_ch1894).toFixed(1)+'px '+Math.max(0,_sx1885).toFixed(1)+'px)'; /* v1894 compositor raster only visible crop of huge video */ /* v1892 exact-frame compositor transform, same crop/centre/zoom, full CSS resolution quality */
-   if(rec.v.style.display==='none')rec.v.style.display='block'}
-  for(const _d1892 in VIDS)if(_d1892!==rec.key&&VIDS[_d1892].v.style.display!=='none')VIDS[_d1892].v.style.display='none';
-  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height); /* v1892 transparent entity canvas over living video layer */
+  const _cw1895=_af1885[0]*cam.viewW/K,_ch1895=_af1885[0]*cam.viewH/K;
+  /* v1895 map sharp path for world: direct canvas drawImage from hi 2944 video, high resample, native backing; identical source/crop math to big map */
+  let _bg1895=document.getElementById('cityBg1895');
+  if(!_bg1895){_bg1895=document.createElement('canvas');_bg1895.id='cityBg1895';
+   _bg1895.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;pointer-events:none;background:#141a26;display:block';
+   const _cv1895=document.getElementById('cv');_cv1895.style.position='fixed';_cv1895.style.zIndex='1';
+   _cv1895.parentNode.insertBefore(_bg1895,_cv1895)}
+  const _bw1895=Math.max(1,Math.round(W*DPR)),_bh1895=Math.max(1,Math.round(H*DPR));
+  if(_bg1895.width!==_bw1895||_bg1895.height!==_bh1895){_bg1895.width=_bw1895;_bg1895.height=_bh1895;rec._bgKey1895=null}
+  if(_bg1895.style.display==='none')_bg1895.style.display='block';
+  const _bk1895=[rec.key,Math.round(_sx1885*2),Math.round(_sy1885*2),Math.round(_cw1895*2),Math.round(_ch1895*2),Math.floor(rec.v.currentTime*15),_bw1895,_bh1895].join('|');
+  if(rec._bgKey1895!==_bk1895){rec._bgKey1895=_bk1895;const _g1895=_bg1895.getContext('2d',{alpha:false});
+   _g1895.imageSmoothingEnabled=true;_g1895.imageSmoothingQuality='high';
+   _g1895.drawImage(rec.v,_sx1885,_sy1885,_cw1895,_ch1895,0,0,_bw1895,_bh1895);
+   if(!window.__cityFirstFrame1895){window.__cityFirstFrame1895=performance.now();
+    const _bc1895=document.getElementById('bootCover1569');if(_bc1895&&window.__entered1272)_bc1895.style.display='none'} /* v1895 no white/empty seconds: dark boot cover stays until first sharp city frame actually painted */ }
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
   x.setTransform(DPR,0,0,DPR,0,0);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
-  window.__perf1892={cityCanvasPx:0,cityLayer:'compositor-video',canvasPx:cv.width*cv.height,videoPx:rec.v.videoWidth*rec.v.videoHeight,jsMs:window.__frameProfile1231&&window.__frameProfile1231.totalMs||0,gapMs:window.__frameProfile1231&&window.__frameProfile1231.gapMs||0};
+  window.__perf1892={cityCanvasPx:_bw1895*_bh1895,cityLayer:'map-sharp-canvas1895',canvasPx:cv.width*cv.height,videoPx:rec.v.videoWidth*rec.v.videoHeight,jsMs:window.__frameProfile1231&&window.__frameProfile1231.totalMs||0,gapMs:window.__frameProfile1231&&window.__frameProfile1231.gapMs||0};
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
   x.setTransform(DPR,0,0,DPR,0,0);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
+  const _bgL1895=document.getElementById('cityBg1895');if(_bgL1895)_bgL1895.style.display='block';document.body.style.background='#141a26'; /* v1895 white flash root: transparent canvas over white body before video ready; dark ground + boot cover until first frame */
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
   x.fillText(rec.failed?'ویدیوی شهر در حال تلاش دوباره است…':'در حال آماده‌سازی ویدیوی شهر…',cam.x,cam.y);
@@ -357,7 +362,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  const scale=big?Math.min(1.25,devicePixelRatio||1):1; /* v1894 map canvas native-ish, no DPR2 resample of 2944 video */
  const tw=Math.round(cssW*scale),th=Math.round(cssH*scale);
  if(el.width!==tw||el.height!==th){el.width=tw;el.height=th}
- const m=el.getContext('2d'),d=dn(),rec=videoFor(d,big?true:undefined);
+ const m=el.getContext('2d'),d=dn(),rec=videoFor(d,true); /* v1895 minimap/world/map one hi source */
  const dt=Math.min(.05,Math.max(0,(now-(_map1889.last||now))/1000));_map1889.last=now;
  const a=1-Math.exp(-dt*10);_map1889.z+=(_map1889.tz-_map1889.z)*a;_map1889.cx+=(_map1889.tcx-_map1889.cx)*a;_map1889.cy+=(_map1889.tcy-_map1889.cy)*a;
  if(Math.abs(_map1889.tz-_map1889.z)<.001)_map1889.z=_map1889.tz;
