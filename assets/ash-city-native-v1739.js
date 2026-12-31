@@ -280,7 +280,7 @@ const _solidCity1835=function(x0,y0){
  if(!onBridge&&px>1360&&px<1740&&py>0&&py<1250) /* v1853 river/waterfall solid full visible length, pond ellipse south */for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<62)return true; /* v1855 live v1854 hero inside waterfall/water: visible water wider than 52, door landings/talk sides verified clear */ /* v1854 live v1853 hero inside waterfall/water edge: visible water wider than 43, deck exemption unchanged */ /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/205,pdy1805=(py-990)/152; /* v1855 pond visible edge solid */ /* v1854 pond visible edge solid */
-  if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */
+  if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */ if(!onBridge)for(const _wf1856 of[[1470,500],[1500,730],[1540,930]]){const _wx1856=(px-_wf1856[0])/72,_wy1856=(py-_wf1856[1])/58;if(_wx1856*_wx1856+_wy1856*_wy1856<1)return true} /* v1856 live v1855 hero stood on waterfall/cliff edge centre-free and stuck: visible waterfall base solid, deck exemption kept */
  /* v1827 live v1826: hero walked/stood on the market striped canopies
     (tapered bbox inset left canopy east/west edges + south crates open)
     and on the short stone terrace walls (no collision at all). Exact
@@ -392,11 +392,11 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    const _jm1730=Math.hypot(_ix1832,_iy1832);
    if(_jm1730>.05){ /* v1850 joystick left of clinic no move: small push in river/clinic pocket never reached unstick threshold */const _ba1730=Math.atan2(_iy1832,_ix1832);
     const _st1730=Math.min(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)?26:16, /* v1855 pocket escape step reaches free ground */Math.max(340*dt*_jm1730,(solidAt(ox,oy)||window.__solidFoot1396(ox,oy))?12:0)); /* v1850 pocket escape step visible at low FPS */ /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
-    for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
+    _unstick1856:for(const _rr1856 of[_st1730,28,40,56])for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1856 live v1855 stuck wall/crystals/lamp/rail: escape search widens to 56u for nearest foot-free ground, destination still centre+foot free, never through a body */ /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
-     const _nx1730=ox+Math.cos(_a1730)*_st1730,_ny1730=oy+Math.sin(_a1730)*_st1730;
+     const _nx1730=ox+Math.cos(_a1730)*_rr1856,_ny1730=oy+Math.sin(_a1730)*_rr1856;
      if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730))){ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
-      hero.x=_nx1730;hero.y=_ny1730;break}}}}
+      hero.x=_nx1730;hero.y=_ny1730;break _unstick1856}}}}
   if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
    if(Math.abs(_px1724-_d1724.door[0])>30||_py1724>_d1724.base+8)entranceAnim=null} /* v1724 walking north beside guard auto-entered live v1721: enter only inside the door corridor */
@@ -752,7 +752,7 @@ drawCity=function(cam){
    x.moveTo(ax+2.6,ay);x.arc(ax,ay,2.6,0,7)}
   x.fill();x.restore()}
  const glow=img('light_sharp.png');
- if(glow.complete&&glow.naturalWidth){x.save();
+ if(!_low1732&&glow.complete&&glow.naturalWidth){ /* v1856 FPS bridge/outdoor 5-8 worst4-6: perf-low skips glow halo blits, plate/lamp light detail untouched */x.save();
   x.globalCompositeOperation='source-over'; /* v1822 FPS: same glow sprite/alpha, standard blend not lighter read-modify-write */
   /* fountain + enchanter crystal pulse (palette #6c00ab) */
   x.globalAlpha=Math.min(.78,(.26+.11*Math.sin(T*2.4))*(1+night*1.5)); /* v1754 crystal contained natural glow */
@@ -803,7 +803,7 @@ drawCity=function(cam){
    ey=cam.y-cam.viewH/2+((i*173)%Math.max(200,cam.viewH-120))+Math.sin(T+i)*16;
   x.save();x.globalAlpha=.85;x.translate(ex,ey);x.rotate(T*1.4+i);
   x.drawImage(leaf,-7,-7,14,14);x.restore()}
- if(night>.25){x.save();x.globalCompositeOperation='source-over'; /* v1822 fireflies standard blend */
+ if(night>.25&&!_low1732){x.save();x.globalCompositeOperation='source-over'; /* v1856 FPS perf-low skips firefly blits, night plate detail untouched */ /* v1822 fireflies standard blend */
   for(let i=0;i<26;i++){const ex=X(960)+Math.sin(T*.23+i*2.39)*620+Math.sin(T*1.3+i)*24,
     ey=X(700)+Math.cos(T*.19+i*1.71)*360+Math.sin(T*2.1+i*3)*14;
    if(ex<vx0-20||ex>vx1+20||ey<vy0-20||ey>vy1+20)continue;
@@ -814,7 +814,7 @@ drawCity=function(cam){
  if(night>0&&night<1){x.save();
   x.fillStyle='rgba(14,12,52,'+(night*.30)+')';
   x.fillRect(vx0,vy0,cam.viewW,cam.viewH);x.restore()}
- for(const g of GATES)drawGateGlow(g);
+ if(!_low1732)for(const g of GATES)drawGateGlow(g); /* v1856 FPS perf-low skips gate glow blits, gate detail untouched */
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,true);
  if(auStarted&&(_auFrame=(_auFrame+1)%6)===0){
