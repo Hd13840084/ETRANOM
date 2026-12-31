@@ -76,11 +76,19 @@ const OPENS=[]; for(const k in D.openings)for(const s of prep(D.openings[k]))OPE
 function inPoly(px,py,poly){let ins=false;const p=poly.p;
  for(let i=0,j=p.length-1;i<p.length;j=i++){const xi=p[i][0],yi=p[i][1],xj=p[j][0],yj=p[j][1];
   if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))ins=!ins}return ins}
+/* v1872 live v1871 FPS movement 13-21: every probe scanned ~200
+   polygons and pathfinding probes thousands; 128px spatial buckets */
+const BUCK={};const bkey=(x,y)=>x+','+y;
+for(const s of SOLIDS)for(let bx=Math.floor(s.x0/128);bx<=Math.floor(s.x1/128);bx++)
+ for(let by=Math.floor(s.y0/128);by<=Math.floor(s.y1/128);by++)(BUCK[bkey(bx,by)]=BUCK[bkey(bx,by)]||[]).push(s);
+const OBUCK={};
+for(const o of OPENS)for(let bx=Math.floor(o.x0/128);bx<=Math.floor(o.x1/128);bx++)
+ for(let by=Math.floor(o.y0/128);by<=Math.floor(o.y1/128);by++)(OBUCK[bkey(bx,by)]=OBUCK[bkey(bx,by)]||[]).push(o);
 function citySolid(px,py){
  if(px<30||py<30||px>WORLD.w-30||py>WORLD.h-30)return true;
- const qx=px/K,qy=py/K;
- for(const o of OPENS)if(qx>=o.x0&&qx<=o.x1&&qy>=o.y0&&qy<=o.y1&&inPoly(qx,qy,o))return false;
- for(const s of SOLIDS)if(qx>=s.x0&&qx<=s.x1&&qy>=s.y0&&qy<=s.y1&&inPoly(qx,qy,s))return true;
+ const qx=px/K,qy=py/K,k=bkey(Math.floor(qx/128),Math.floor(qy/128));
+ for(const o of OBUCK[k]||[])if(qx>=o.x0&&qx<=o.x1&&qy>=o.y0&&qy<=o.y1&&inPoly(qx,qy,o))return false;
+ for(const s of BUCK[k]||[])if(qx>=s.x0&&qx<=s.x1&&qy>=s.y0&&qy<=s.y1&&inPoly(qx,qy,s))return true;
  return false}
 const _prevSolid=solidAt;
 solidAt=function(px,py){
@@ -116,7 +124,7 @@ const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
-window.__cityGeo1867='hybrid1871'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
+window.__cityGeo1867='hybrid1872'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
 try{if(window.__grid1508)for(const k in window.__grid1508)
   if(k.startsWith('city|'))delete window.__grid1508[k];
  for(const b of B)delete b._exitSpot1829}catch(e){} /* v1867 stale city caches: A* grid + door landings built on old geometry never survive the hybrid swap */
@@ -126,7 +134,7 @@ placeNpcs=function(){return _prevPlace()};
 const q=new URLSearchParams(location.search);
 function hour(){if(q.has('night'))return 22;if(q.has('day'))return 11;
  return window.__gameHour1681?window.__gameHour1681():11}
-function dn(){const h=hour();return(h>=19.5||h<5)?'night':'day'}
+let _dnCache=null,_dnAt=0;function dn(){const now=Date.now();if(_dnCache&&now-_dnAt<5000)return _dnCache;const h=hour();_dnCache=(h>=19.5||h<5)?'night':'day';_dnAt=now;return _dnCache} /* v1872 day-night flicker: clock jitter flipped dn per frame, pausing/starting videos */
 const VIDS={},IMGS={};
 function imgFor(d){if(!IMGS[d]){const im=new Image();
  im.src='assets/ash-hybrid-v1864/city-'+d+'.webp';IMGS[d]=im}return IMGS[d]}
@@ -181,27 +189,19 @@ drawCity=function(cam){
     approved video crop. One viewport draw replaces plate+overlay. */
  const im=imgFor(d),rec=videoFor(d);
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
- if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
+ /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
+    video crop covered only part of plate (night x227-1603) over static
+    plate. Videos pre-composited feathered onto full 1840x1376 plate
+    (OpenCV warp+mask, VP9 1152x862 15fps), one seamless exact layer
+    primary opaque; static plate fallback only pre-canplay/failure. */
+ if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&ex>sx&&ey>sy){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  const A=d==='day'?[1.83306695,39.6646429,12.6929723]:[1.43321560,227.204640,172.198040];
-  const px0=sx/K,py0=sy/K,px1=ex/K,py1=ey/K;
-  const vx0=Math.max(0,(px0-A[1])/A[0]),vy0=Math.max(0,(py0-A[2])/A[0]);
-  const vx1=Math.min(rec.v.videoWidth,(px1-A[1])/A[0]);
-  const vy1=Math.min(rec.v.videoHeight,(py1-A[2])/A[0]);
-  if(vx1>vx0&&vy1>vy0){
-   const dx0=X(A[1]+vx0*A[0]),dy0=X(A[2]+vy0*A[0]);
-   const dx1=X(A[1]+vx1*A[0]),dy1=X(A[2]+vy1*A[0]);
-   if(im.complete&&im.naturalWidth&&(dx0>sx||dy0>sy||dx1<ex||dy1<ey))
-    x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
-     (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,
-     sx,sy,ex-sx,ey-sy);
-   x.globalAlpha=1;
-   x.drawImage(rec.v,vx0,vy0,vx1-vx0,vy1-vy0,dx0,dy0,dx1-dx0,dy1-dy0);
-  }
+  x.globalAlpha=1;
+  x.drawImage(rec.v,sx/WORLD.w*rec.v.videoWidth,sy/WORLD.h*rec.v.videoHeight,
+   (ex-sx)/WORLD.w*rec.v.videoWidth,(ey-sy)/WORLD.h*rec.v.videoHeight,sx,sy,ex-sx,ey-sy);
  }else if(im.complete&&im.naturalWidth&&ex>sx&&ey>sy){
   x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
-   (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,
-   sx,sy,ex-sx,ey-sy);
+   (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,sx,sy,ex-sx,ey-sy);
  }
  const npcList=placeNpcs(),dyn=[];
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
@@ -222,8 +222,7 @@ drawCity=function(cam){
    if(qy>=L[3]-55||qy<L[1]-20||qx<L[0]+6||qx>L[2]-6)continue; /* v1866 live v1865 Mira narrow cut + black silhouettes: depth layer only over entities truly behind the building body, never front/side figures */
    const lim=layerFor(id);
    if(!(lim.complete&&lim.naturalWidth))continue;
-   x.save();x.beginPath();
-   x.ellipse(e.x,e.y-46,26,52,0,0,7);x.clip();
+   x.save(); /* v1872 NPC ghost/cut: ellipse clip sliced bodies; exact layer alpha only */
    if(d==='night')x.filter='brightness(.55) saturate(.75) hue-rotate(10deg)';
    x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
    x.restore()}}
