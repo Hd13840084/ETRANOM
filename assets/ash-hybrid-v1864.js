@@ -29,8 +29,19 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
    waterfall-bank polygons added to the one authoritative model. */
 (function(){const wallLine=[[110,486],[150,620],[210,760],[300,900],[420,1010],[600,1110],[800,1185],[890,1210],[950,1210],[1150,1180],[1350,1120],[1500,1020],[1620,880],[1700,720],[1740,585],[1740,492],[1680,380],[1560,270],[1470,210],[1200,120],[1000,80],[950,80],[890,80],[700,90],[500,120],[320,200],[200,320],[130,430],[110,486]];
  const quads=[];for(let i=0;i<wallLine.length-1;i++){const a=wallLine[i],b=wallLine[i+1];
-  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*26,ny=dx/L*26; /* v1869 live v1868 joystick NE put hero on east wall top and south kept him on pond-side wall/turret stuck: centreline band halfwidth 13 plate px was thinner than the visible wall, feet stood on the wall visual; band now matches visible wall thickness, gate openings still subtracted */
-  quads.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]])}
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1;let nx=-dy/L,ny=dx/L;
+  if(((a[0]+b[0])/2-920)*nx+((a[1]+b[1])/2-688)*ny<0){nx=-nx;ny=-ny} /* v1870 live v1869 hero still stood on south/west/east wall walkway: symmetric 26 plate px band sat on the inner face, the visible walkway lies outward of the measured centreline; band now extends 58 outward / 26 inward so inner paths and market landing stay free, gate channels widened below */
+  quads.push([[a[0]+nx*58,a[1]+ny*58],[b[0]+nx*58,b[1]+ny*58],[b[0]-nx*26,b[1]-ny*26],[a[0]-nx*26,a[1]-ny*26]])}
+ D.openings['gate-south'].push([[872,1170],[968,1170],[968,1310],[872,1310]]);
+ D.openings['gate-west'].push([[40,472],[170,472],[170,588],[40,588]]);
+ D.openings['gate-east'].push([[1650,492],[1810,492],[1810,585],[1650,585]]);
+ D.openings['gate-north'].push([[890,20],[950,20],[950,160],[890,160]]);
+ /* v1870 live v1869 lower bridge east-to-west trapped mid-deck and
+    east deck end was pond-solid: deck openings were irregular
+    polygons leaving the east landing inside the pond ellipse;
+    full rectangular deck channels now override water end to end */
+ D.openings['bridge-south'].push([[1230,792],[1475,792],[1475,840],[1230,840]]);
+ D.openings['bridge-north'].push([[1260,560],[1460,560],[1460,605],[1260,605]]);
  D.solid.wall=(D.solid.wall||[]).concat(quads);
  D.solid['tree-trunks']=(D.solid['tree-trunks']||[]).concat([
   [[1252,520],[1278,520],[1282,575],[1250,575]],
@@ -54,7 +65,7 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  const line=(pts,w)=>{const qs=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
    const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w;
    qs.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]])}return qs};
- D.solid.water=D.solid.water.concat([ell(1428,915,112,108),ell(1345,505,72,82)],
+ D.solid.water=D.solid.water.concat([ell(1428,915,130,126),ell(1345,505,72,82) /* v1870 live v1869 joystick entered pond water past the ellipse edge; water now covers the visible pond, bridge deck channel above stays dry */],
   line([[1248,-10],[1240,120],[1262,250],[1275,380],[1295,470]],32),
   line([[1345,600],[1355,700],[1380,810]],36));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -105,7 +116,7 @@ const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
-window.__cityGeo1867='hybrid1869'; /* v1869 gate channels widened through thicker wall band, stable route off SW wall */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
+window.__cityGeo1867='hybrid1870'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
 try{if(window.__grid1508)for(const k in window.__grid1508)
   if(k.startsWith('city|'))delete window.__grid1508[k];
  for(const b of B)delete b._exitSpot1829}catch(e){} /* v1867 stale city caches: A* grid + door landings built on old geometry never survive the hybrid swap */
