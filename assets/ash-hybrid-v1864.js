@@ -116,7 +116,7 @@ const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
-window.__cityGeo1867='hybrid1870'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
+window.__cityGeo1867='hybrid1871'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
 try{if(window.__grid1508)for(const k in window.__grid1508)
   if(k.startsWith('city|'))delete window.__grid1508[k];
  for(const b of B)delete b._exitSpot1829}catch(e){} /* v1867 stale city caches: A* grid + door landings built on old geometry never survive the hybrid swap */
@@ -170,32 +170,39 @@ drawCity=function(cam){
  x.fillStyle='#22331f';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
  const sx=Math.max(0,vx0),sy=Math.max(0,vy0);
  const ex=Math.min(WORLD.w,vx1),ey=Math.min(WORLD.h,vy1);
- /* v1868 live v1867 sharp dark rectangle ~485x430 over blurred
-    enlarged duplicate, day AND night, world-anchored: root was
-    the three gate PATCHES, not rs(). Each patch drew a sharp
-    1840px-plate rectangle at alpha .96 over the blurry 960px
-    video (east patch 240x230 plate px = ~485x450 screen px at
-    1280 wide); at night the day plate was darkened .34 over a
-    night video whose framing is zoomed/cropped versus the plate,
-    so the seam was a dark rectangle. No patches ever again: the
-    exact plate is the base (gates/buildings align with collision
-    and NPC routes), the aligned day video is a translucent living
-    overlay only, and the misaligned night video is never drawn
-    (night plate alone, natural lamp-lit). */
- const im=imgFor(d);
- if(im.complete&&im.naturalWidth&&ex>sx&&ey>sy){
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+ /* v1871 Eron: living city read as only a photo. Root: exact plate
+    was primary, Raphael day video was alpha .38 and FPS-gated, and
+    Leonardo night video was never drawn. Approved videos are now
+    the primary opaque city layer day and night, always playing.
+    SIFT/OpenCV frame->plate alignment (day scale1.833 off39.7,12.7;
+    night scale1.433 off227.2,172.2) keeps visible buildings on the
+    exact collision/depth model. Static plate is fallback only
+    before video canplay/failure and for plate edges outside the
+    approved video crop. One viewport draw replaces plate+overlay. */
+ const im=imgFor(d),rec=videoFor(d);
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+ if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
+  if(rec.v.paused)rec.v.play().catch(()=>{});
+  const A=d==='day'?[1.83306695,39.6646429,12.6929723]:[1.43321560,227.204640,172.198040];
+  const px0=sx/K,py0=sy/K,px1=ex/K,py1=ey/K;
+  const vx0=Math.max(0,(px0-A[1])/A[0]),vy0=Math.max(0,(py0-A[2])/A[0]);
+  const vx1=Math.min(rec.v.videoWidth,(px1-A[1])/A[0]);
+  const vy1=Math.min(rec.v.videoHeight,(py1-A[2])/A[0]);
+  if(vx1>vx0&&vy1>vy0){
+   const dx0=X(A[1]+vx0*A[0]),dy0=X(A[2]+vy0*A[0]);
+   const dx1=X(A[1]+vx1*A[0]),dy1=X(A[2]+vy1*A[0]);
+   if(im.complete&&im.naturalWidth&&(dx0>sx||dy0>sy||dx1<ex||dy1<ey))
+    x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
+     (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,
+     sx,sy,ex-sx,ey-sy);
+   x.globalAlpha=1;
+   x.drawImage(rec.v,vx0,vy0,vx1-vx0,vy1-vy0,dx0,dy0,dx1-dx0,dy1-dy0);
+  }
+ }else if(im.complete&&im.naturalWidth&&ex>sx&&ey>sy){
   x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
    (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,
    sx,sy,ex-sx,ey-sy);
-  if(d==='day'&&!(document.body&&document.body.classList.contains('perf-low1422'))&&(window.__fpsNow1373||60)>=52){ /* v1869 live v1868 outdoor FPS fell to 45-63 avg55-63 worst7-14: translucent day-video overlay is a second full-viewport draw every frame; it now draws only with real FPS headroom (>=52), plate alone below that, detail unchanged */
-   const rec=videoFor('day');
-   if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){x.save();
-    x.globalAlpha=.38;
-    x.drawImage(rec.v,sx/WORLD.w*rec.v.videoWidth,sy/WORLD.h*rec.v.videoHeight,
-     (ex-sx)/WORLD.w*rec.v.videoWidth,(ey-sy)/WORLD.h*rec.v.videoHeight,
-     sx,sy,ex-sx,ey-sy);
-    x.restore()}}}
+ }
  const npcList=placeNpcs(),dyn=[];
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
  for(const c of CATS)if(c.scene==='city')dyn.push({depth:c.y,kind:3,c});

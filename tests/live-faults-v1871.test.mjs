@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1870')&&main.includes("BUILD='2026-12-31-etranom-v1870'"),'version v1870');
+ok(idx.includes('etranom-v1871')&&main.includes("BUILD='2026-12-31-etranom-v1871'"),'version v1871');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864/city-day.webp','assets/ash-city-native-v1739.js']"),'v1866 city pack verifies hybrid plate in manifest');
 ok(motion.includes("version:'v1863'")&&motion.includes('varo-home'),'fifteen npc preserved');
@@ -87,7 +87,7 @@ ok(!hyb.includes('night rectangle stayed day'),'v1869 night patch gone with patc
 /* v1869 root proofs */
 ok(!hyb.includes("if(typeof rs==='function')rs()")&&hyb.includes('never mid-draw')&&hyb.includes('x.setTransform(DPR,0,0,DPR,0,0)'),'v1869 no rs mid-draw, transform reasserted (rectangle root)');
 ok(ash.includes('_hyb1867')&&ash.includes('old wall band/bridge/door geometry'),'v1869 native old geometry guarded under hybrid');
-ok(main.includes("scene==='city'&&!window.__ashHybrid1864")&&main.includes('__cityGeo1867')&&hyb.includes("'hybrid1870'"),'v1869 click old bridge/river routing off, grid geo stamp');
+ok(main.includes("scene==='city'&&!window.__ashHybrid1864")&&main.includes('__cityGeo1867')&&hyb.includes("'hybrid1871'"),'v1869 click old bridge/river routing off, grid geo stamp');
 ok(hyb.includes('"landing":[1070,1160]')&&!hyb.includes('"landing":[1070,1225]'),'v1869 market landing north of south wall');
 ok(stat.includes('segmented plate'),'v1869 hero shaded not flat blocks');
 {
@@ -105,8 +105,8 @@ ok(stat.includes('segmented plate'),'v1869 hero shaded not flat blocks');
 }
 
 /* v1869 root proofs: rectangle patches, boot-stuck, solids, clicks */
-ok(!hyb.includes('const PATCHES')&&hyb.includes('No patches ever again')&&hyb.includes('misaligned night video is never drawn'),'v1869 rectangle root: gate patches removed, plate base, night video not drawn');
-ok(hyb.includes("x.globalAlpha=.38")&&hyb.includes("d==='day'"),'v1869 day video translucent overlay only');
+ok(!hyb.includes('const PATCHES')&&hyb.includes('primary opaque city layer'),'v1871 gate patches removed, approved video primary opaque');
+ok(!hyb.includes('x.globalAlpha=.38')&&hyb.includes('x.globalAlpha=1;')&&hyb.includes("rec=videoFor(d)"),'v1871 day/night video opaque primary, no translucent overlay');
 ok(idx.includes('__bootProgAt1668')&&idx.includes('stuck means no progress'),'v1869 BOOT-STUCK progress-aware, no false panel');
 ok(hyb.includes('Whole building body')&&hyb.includes('ell(1428,915,130,126)'),'v1869 roof/water solids: building body + pond ellipse');
 ok(hyb.includes('Liora on stable roof')&&hyb.includes('alch:[[841,1683],[988,1683]]'),'v1869 Liora route off stable roof');
@@ -126,10 +126,10 @@ ok(main.includes('[0,8,16,24]')&&main.includes('retry after 4s'),'v1869 click ro
    for(let t=0;t<=Math.abs(r[1][0]-r[0][0]);t+=6)if(foot(r[0][0]+t,r[0][1]))bad++;
    if(foot(b.npcAt[0],b.npcAt[1]))bad++}
  ok(bad===0,'v1869 geometry all 11 npc routes+landings foot-free bad='+bad);
- ok(solid(800*K,1225*K)&&solid(105*K,620*K)&&solid(1760*K,650*K),'v1870 geometry wall walkway outward solid south/west/east');
- ok(solid(1428*K,1025*K)&&solid(1308*K,915*K),'v1870 geometry pond visible edge solid');
+ ok(solid(800*K,1225*K)&&solid(105*K,620*K)&&solid(1760*K,650*K),'v1871 geometry wall walkway outward solid south/west/east');
+ ok(solid(1428*K,1025*K)&&solid(1308*K,915*K),'v1871 geometry pond visible edge solid');
  {let badDeck=0;for(let px=1240;px<=1460;px+=4)if(foot(px*K,816*K))badDeck++;
-  ok(badDeck===0,'v1870 geometry south deck foot-free end to end bad='+badDeck)}
+  ok(badDeck===0,'v1871 geometry south deck foot-free end to end bad='+badDeck)}
  /* BFS click-route existence on the game grid step */
  const step=16,x0=40,y0=40,nx=Math.floor((3560-x0)/step)+1,ny=Math.floor((2660-y0)/step)+1;
  const S=new Uint8Array(nx*ny);
@@ -147,8 +147,8 @@ ok(main.includes('[0,8,16,24]')&&main.includes('retry after 4s'),'v1869 click ro
  ok(reach(1385*K,365*K)&&reach(1465*K,490*K)&&reach(640*K,1015*K)&&reach(1070*K,1160*K),'v1869 geometry click routes to temple/clinic/stable/market landings');
 }
 
-ok(hyb.includes('nx*58')&&hyb.includes('visible walkway lies outward'),'v1870 wall band extends outward over walkway');
-ok(hyb.includes("D.openings['bridge-south'].push([[1230,792],[1475,792]")&&hyb.includes('full rectangular deck channels'),'v1870 deck channels override pond at east landing');
+ok(hyb.includes('nx*58')&&hyb.includes('visible walkway lies outward'),'v1871 wall band extends outward over walkway');
+ok(hyb.includes("D.openings['bridge-south'].push([[1230,792],[1475,792]")&&hyb.includes('full rectangular deck channels'),'v1871 deck channels override pond at east landing');
 ok(main.includes('_wd1869')&&main.includes('west clicks dead'),'v1869 dead-click watchdog rebuilds grid and repaths');
-ok(hyb.includes('__fpsNow1373||60)>=52')&&hyb.includes('second full-viewport draw'),'v1869 day video overlay only with FPS headroom');
+ok(!hyb.includes('__fpsNow1373||60)>=52')&&hyb.includes('One viewport draw replaces plate+overlay'),'v1871 living video not FPS-gated');
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
