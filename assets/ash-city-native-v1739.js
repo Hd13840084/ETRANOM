@@ -257,7 +257,7 @@ const _solidCity1835=function(x0,y0){
      tapered at back), door corridor open, roads beside/behind
      outside the bbox stay open, no invisible wall. */
   if(o&&py>o[2]+4&&py<d.base+3){
-   if(py>d.base-40&&Math.abs(px-d.door[0])<24 /* v1843 hero on roofs/turret: door corridor was a climb shaft north onto the roof; corridor is the door step only */)continue;
+   if(py>d.base-24&&Math.abs(px-d.door[0])<24 /* v1853 live v1852 temple roof/wall climbable via door corridor shaft; corridor is the door step only, FOOT body solid north of it */ /* v1843 hero on roofs/turret: door corridor was a climb shaft north onto the roof; corridor is the door step only */)continue;
    /* v1837 live v1835 temple entry on clinic green roof, hero roof/
       tree beside walls, body behind temple wall: rectangular SAM
       bboxes overlap diagonal neighbours (temple/clinic) creating
@@ -273,11 +273,11 @@ const _solidCity1835=function(x0,y0){
  for(const b1805 of BENCH1805){const bx1805=(px-b1805[0])/38,by1805=(py-b1805[1])/16; /* v1852 hero on bench/lamp: visible bench body exact */ /* v1839 live v1837 hero on bench: visible bench body wider than 25x11 ellipse */
   if(bx1805*bx1805+by1805*by1805<1)return true}
  for(const l1852 of LAMPS){const lx1852=(px-l1852[0])/11,ly1852=(py-l1852[1])/7;if(lx1852*lx1852+ly1852*ly1852<1)return true} /* v1852 hero stood on lamp: lamp post base exact solid, road around open */
- const fx=(px-520)/92,fy=(py-552)/56; /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
+ const fx=(px-520)/98,fy=(py-552)/60; /* v1853 live v1852 hero on fountain edge, guild exit on basin rim: visible step/rim solid, ring road around open */ /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=(px>1370&&px<1570&&py>548&&py<572)||(px>1400&&px<1600&&py>820&&py<844); /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
- if(!onBridge&&((px>1330&&px<1620&&py>500&&py<620)||(px>1360&&px<1650&&py>770&&py<895))){for(let i=0;i<RIVER.length-1;i++)if(segDist(px,py,RIVER[i],RIVER[i+1])<58)return true} /* v1852 hero in ditch/waterfall beside both bridges: bank/ditch beside deck ends solid water, deck surface only passable, roads at deck ends open */
- if(!onBridge&&px>1380&&px<1720&&py>0&&py<1150)for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
+ const onBridge=(px>1385&&px<1555&&py>548&&py<572)||(px>1415&&px<1585&&py>820&&py<844); /* v1853 live v1852 hero crossed ditch/waterfall beside decks: exemption was wider than visible deck ends, bank beside deck is solid water/ditch */ /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ if(!onBridge&&((px>1300&&px<1650&&py>470&&py<650)||(px>1330&&px<1680&&py>740&&py<925))) /* v1853 ditch/waterfall beside both bridges solid over the whole visible bank, deck surface only passable */{for(let i=0;i<RIVER.length-1;i++)if(segDist(px,py,RIVER[i],RIVER[i+1])<58)return true} /* v1852 hero in ditch/waterfall beside both bridges: bank/ditch beside deck ends solid water, deck surface only passable, roads at deck ends open */
+ if(!onBridge&&px>1360&&px<1740&&py>0&&py<1250) /* v1853 river/waterfall solid full visible length, pond ellipse south */for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
  if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
   if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */
@@ -318,6 +318,7 @@ const _solidCity1835=function(x0,y0){
   for(const seg1827 of LOWWALL1827)
    for(let i=0;i<seg1827.length-1;i++)
     if(segDist(px,py,seg1827[i],seg1827[i+1])<22)return true; /* v1852 hero on retaining wall cap: visible cap width solid, stair gaps open */ /* v1828 live v1827: joystick onto short stone wall east cap beside turret (east terrace end + guard-east stones + south wall cap east of market were open, cap width >13); exact visible cap segments, stair/road gaps open */
+ if(px>700&&px<1010&&py>800&&py<1080){for(const seg1853 of [[[730,850],[970,850]],[[970,850],[970,1040]],[[730,1040],[850,1040]],[[920,1040],[970,1040]]])for(let i=0;i<seg1853.length-1;i++)if(segDist(px,py,seg1853[i],seg1853[i+1])<7)return true} /* v1853 live v1852 hero stood on stable fence: visible yard fence rails solid, south gate gap open */
  for(const tr1835 of TREES1835){if(px<tr1835[0]-46||px>tr1835[0]+46||py<tr1835[1]-34||py>tr1835[1]+24)continue;const tx1835=(px-tr1835[0])/Math.min(26,tr1835[2]*.45),ty1835=(py-(tr1835[1]-6))/16; /* v1852 hero on stump/trunk: visible trunk base exact */ /* v1837 trunk base only solid, canopy occluder covers behind, grass beside trunk open */if(tx1835*tx1835+ty1835*ty1835<1)return true} /* v1835 live v1834 hero stood on tree canopy: v1834 ellipses sat on grass/roof/wall, not trees; real photo-measured trunk/canopy-base footprint solid, grass/roads around open, canopy occluder below covers hero behind */
  return false};
 const TREES1835=[[95,645,55,540],[155,1090,105,905],[545,1310,70,1190],[1335,1300,60,1200],[1785,545,75,430],[1245,525,55,430],[1135,625,42,555],[565,735,55,650],[722,625,26,520],[765,480,45,420],[300,780,50,690],[210,950,60,860],[900,300,55,215],[1050,360,45,290],[1700,800,50,715],[1750,1080,55,990]]; /* v1835 [cx,baseY,canopyRx,canopyTopY] photo-measured real trees */
@@ -427,7 +428,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     if(_d1844>0){const _n1844=Math.max(1,Math.ceil(_d1844/8));let _lx1844=ox,_ly1844=oy;
      for(let _i1844=1;_i1844<=_n1844;_i1844++){
       const _px1844=ox+(hero.x-ox)*_i1844/_n1844,_py1844=oy+(hero.y-oy)*_i1844/_n1844;
-      if(solidAt(_px1844,_py1844)){hero.x=_lx1844;hero.y=_ly1844;
+      if((window.__solidFoot1396(ox,oy)?solidAt(_px1844,_py1844):window.__solidFoot1396(_px1844,_py1844))){hero.x=_lx1844;hero.y=_ly1844; /* v1853 foot already touching a body at start: centre sweep only, tangential escape never wedged */ /* v1853 live v1852 hero on bench/stump/fountain edge/ditch at low FPS: centre-only sweep let feet clip visible bodies; sweep foot probes along the whole segment, stop last foot-free sample */
        hero.vx*=.18;hero.vy*=.18;break}
       _lx1844=_px1844;_ly1844=_py1844}}}
    else if(solidAt(hero.x,hero.y)){
@@ -692,7 +693,7 @@ drawCity=function(cam){
    const _bd1756=oi1756<11?BLD[BIDS[oi1756]]:null;
    if(_bd1756&&Math.abs(px-_bd1756.c)>_bd1756.hw+16)continue;
    if(_bd1756){const _fr1847=FOOT1724[BIDS[oi1756]],_row1847=_fr1847&&_fr1847[Math.max(0,Math.min(29,Math.floor((py-(_bd1756.base-168))/6)))];
-    if(py>_bd1756.base-18||(_row1847&&(px<_row1847[0]-8||px>_row1847[1]+8)))continue} /* v1850 NW behind tower disappeared: cover only inside visible FOOT span, beside tower nothing falls over hero */ /* v1847 hero east temple wall covered to a tiny ring: SAM bbox overlaps river/clinic east of the temple FOOT span, depth cover now only truly behind the visible body span and north of its base, beside a building nothing falls over the hero */ /* v1756 beside a building nothing falls over hero */
+    if(py>_bd1756.base-42||(_row1847&&(px<_row1847[0]-8||px>_row1847[1]+8)))continue} /* v1853 live v1852 hero flat/headless/white/incomplete in front of temple/guild: cover painted over a hero standing south at the front wall; cover only truly behind (feet north of base-42) */ /* v1850 NW behind tower disappeared: cover only inside visible FOOT span, beside tower nothing falls over hero */ /* v1847 hero east temple wall covered to a tiny ring: SAM bbox overlaps river/clinic east of the temple FOOT span, depth cover now only truly behind the visible body span and north of its base, beside a building nothing falls over the hero */ /* v1756 beside a building nothing falls over hero */
    if(!_bd1756&&Math.abs(px-520)>108)continue;
    if(px<o[1]-24||px>o[3]+24)continue; /* v1730 beside a building nothing of it falls over hero (phone shots) */
    const cx0=Math.max(o[1],px-96),cy0=Math.max(o[2],py-192); /* v1844 hero yellow/brown rectangles on stable/clinic roofs + temple seam + whole disappearance behind Arden/guild/inn/temple/crystal: entity-box clip cut the band alpha feather into a hard rectangle; clip wider than the feather, silhouette covers only the body behind it, partial natural occlusion */ /* v1843 live v1841 FPS4-22 worst4-6 + hero headless/hidden name-only behind roof/wall/gate pillar: whole-bbox depth blit every frame covered far more than the body; clip to the entity box intersect object bbox, band alpha silhouette covers only the body behind it */
@@ -706,7 +707,7 @@ drawCity=function(cam){
   for(const b in clips1725){const c=clips1725[b];if(px>c[0]&&px<c[2]&&py>c[1]&&py<c[3])window.__heroBehind1805=true; /* v1850 behind flag only when clip truly covers hero centre */
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
-   x.save();x.beginPath();x.ellipse(px*K,(py-58)*K,118*K,128*K,0,0,7);x.clip(); /* v1852 bright rectangle under hero in market + vertical seam/two light halves on fountain: rectangular depth clip cut band feather into a hard rect; ellipse clip around the body, silhouette covers only behind, no rectangle/seam */
+   x.save();x.beginPath();x.ellipse(px*K,(py-48)*K,104*K,96*K,0,0,7) /* v1853 depth ellipse body-sized, never whole-body white/headless cut */;x.clip(); /* v1852 bright rectangle under hero in market + vertical seam/two light halves on fountain: rectangular depth clip cut band feather into a hard rect; ellipse clip around the body, silhouette covers only behind, no rectangle/seam */
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],
     c[0]*K,c[1]*K,(c[2]-c[0])*K,(c[3]-c[1])*K);x.restore()}
   x.globalAlpha=1}
@@ -764,13 +765,13 @@ drawCity=function(cam){
    x.drawImage(spr1823(glow,64),X(l[0])-26,X(l[1])-54,52,52)} /* v1754 small natural halo, no blob */
   x.restore()}
  /* river shimmer + waterfall streaks */
- const water=_low1732?null:img('sheet-water-8f.webp');
+ const water=(_low1732||(window.__fpsNow1373&&window.__fpsNow1373<26))?null:img('sheet-water-8f.webp'); /* v1853 FPS bridge 4-7 worst3: water sheet blits skip as soon as measured FPS collapses, plate detail untouched */
  if(water&&water.complete&&water.naturalWidth){const fw=water.naturalWidth/8;
   const fr=Math.floor(T*8)%8;
   for(const p of[[1540,120],[1480,240],[1450,360],[1470,480],[1500,600],[1480,720],[1520,840],[1580,960]])
    if(X(p[0])>vx0-90&&X(p[0])<vx1+90&&X(p[1])>vy0-90&&X(p[1])<vy1+90)
     x.drawImage(water,fr*fw,0,fw,water.naturalHeight,X(p[0])-30,X(p[1])-16,60,32)}
- x.save();if(!_low1732){x.strokeStyle='rgba(195,238,255,.8)';x.lineWidth=2.4; /* v1852 FPS bridge 4-7: perf-low skips waterfall stroke blits, plate detail untouched */
+ x.save();if(!_low1732&&!(window.__fpsNow1373&&window.__fpsNow1373<26)){x.strokeStyle='rgba(195,238,255,.8)' /* v1853 waterfall strokes skip on measured collapse too */;x.lineWidth=2.4; /* v1852 FPS bridge 4-7: perf-low skips waterfall stroke blits, plate detail untouched */
  for(const wf of[[1470,470],[1500,700],[1540,900]])
   if(X(wf[0])>vx0-90&&X(wf[0])<vx1+90&&X(wf[1])>vy0-120&&X(wf[1])<vy1+90)
   for(let i=0;i<6;i++){const q=(T*.55+i/6)%1;
