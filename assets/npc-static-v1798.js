@@ -72,7 +72,8 @@ const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
    until their clips are made and applied. */
 const APPLIED_VIDEO_ONLY=new Set(['guild','pvp','stable','smith','inn',
  'alch','clinic','ench','temple','guard','market','grain-mill',
- 'grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse']);
+ 'grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse',
+ 'outside-carpenter']); /* v1901 Dara video-only, no static photo */
 function designFor(id,name){
  const key=String(id||'');
  if(BY_ID[key])return BY_ID[key];
