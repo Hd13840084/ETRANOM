@@ -627,11 +627,11 @@ drawCity=function(cam){
      if(drawCity._tileIdle1829!==key||drawCity._key===key){if(drawCity._tileIdle1829===key)drawCity._tileIdle1829=null;return}
      if((typeof entranceAnim!=='undefined'&&entranceAnim)||performance.now()<(window.__transFreeze1827||0)){setTimeout(()=>_buildIdle1829(null),120);return}
      const _tI1829=performance.now();let _done1829=false;
-     while(performance.now()-_tI1829<1&&(!deadline||deadline.timeRemaining()>16)){ /* v1850 idle tile slice 1ms with real idle headroom only */ /* v1830 2ms slices with real idle headroom only */
+     while(performance.now()-_tI1829<1&&(!deadline||deadline.timeRemaining()>30)&&!(window.__fpsNow1373&&window.__fpsNow1373<20)){ /* v1859 live v1858 outdoor FPS1-6 start/bridge: idle tile raster with 500ms forced timeout competed with collapsed frames; tiles build only with real headroom/FPS recovery, plate blits meanwhile, same final detail */ /* v1850 idle tile slice 1ms with real idle headroom only */ /* v1830 2ms slices with real idle headroom only */
       if(_buildCityStrip1826(key,_csI1829,_plateI1829,_dnI1829,4)){_done1829=true;break}}
      if(_done1829||drawCity._key===key)drawCity._tileIdle1829=null;
-     else setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});else _buildIdle1829(null)},90)}; /* v1830 slices spaced 90ms, raster never queues back-to-back into frame gaps */
-    if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:500});
+     else setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:2000});else _buildIdle1829(null)},90)}; /* v1830 slices spaced 90ms, raster never queues back-to-back into frame gaps */
+    if(window.requestIdleCallback)requestIdleCallback(_buildIdle1829,{timeout:2000});
     else setTimeout(()=>_buildIdle1829(null),50)}}
   /* v1728 remaining-lag root: full-view fill under the cache blit every
      frame (whole screen rastered twice); fill only exposed edge strips,

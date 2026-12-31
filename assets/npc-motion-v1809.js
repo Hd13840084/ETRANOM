@@ -243,7 +243,7 @@ catch(e){}
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
     if(_pd1841>(_pf1841.type==='entrance'?245:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
-window.__npcMotion1809={version:'v1858',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1859',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
