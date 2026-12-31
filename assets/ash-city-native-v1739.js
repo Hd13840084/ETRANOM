@@ -276,10 +276,10 @@ const _solidCity1835=function(x0,y0){
  const fx=(px-520)/98,fy=(py-552)/60; /* v1853 live v1852 hero on fountain edge, guild exit on basin rim: visible step/rim solid, ring road around open */ /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
  const onBridge=(px>1385&&px<1555&&py>548&&py<572)||(px>1415&&px<1585&&py>820&&py<844); /* v1853 live v1852 hero crossed ditch/waterfall beside decks: exemption was wider than visible deck ends, bank beside deck is solid water/ditch */ /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
- if(!onBridge&&((px>1300&&px<1650&&py>470&&py<650)||(px>1330&&px<1680&&py>740&&py<925))) /* v1853 ditch/waterfall beside both bridges solid over the whole visible bank, deck surface only passable */{for(let i=0;i<RIVER.length-1;i++)if(segDist(px,py,RIVER[i],RIVER[i+1])<58)return true} /* v1852 hero in ditch/waterfall beside both bridges: bank/ditch beside deck ends solid water, deck surface only passable, roads at deck ends open */
+ if(!onBridge&&((px>1300&&px<1650&&py>470&&py<650)||(px>1330&&px<1680&&py>740&&py<925))) /* v1853 ditch/waterfall beside both bridges solid over the whole visible bank, deck surface only passable */{for(let i=0;i<RIVER.length-1;i++)if(segDist(px,py,RIVER[i],RIVER[i+1])<66)return true /* v1854 live v1853 hero on ditch stone/water edge beside decks: visible bank wider than 58 */} /* v1852 hero in ditch/waterfall beside both bridges: bank/ditch beside deck ends solid water, deck surface only passable, roads at deck ends open */
  if(!onBridge&&px>1360&&px<1740&&py>0&&py<1250) /* v1853 river/waterfall solid full visible length, pond ellipse south */for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
-  if(segDist(px,py,RIVER[i],RIVER[i+1])<43)return true; /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
- if(!onBridge){const pdx1805=(px-1535)/178,pdy1805=(py-990)/130;
+  if(segDist(px,py,RIVER[i],RIVER[i+1])<52)return true; /* v1854 live v1853 hero inside waterfall/water edge: visible water wider than 43, deck exemption unchanged */ /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
+ if(!onBridge){const pdx1805=(px-1535)/192,pdy1805=(py-990)/142; /* v1854 pond visible edge solid */
   if(pdx1805*pdx1805+pdy1805*pdy1805<1)return true} /* v1805 pond water body */
  /* v1827 live v1826: hero walked/stood on the market striped canopies
     (tapered bbox inset left canopy east/west edges + south crates open)
@@ -380,11 +380,12 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
      everywhere and could not pass. If input is pushed but the body
      barely moved, slide around the corner at full step, foot+midpoint
      checked, never through a visible body. */
-  if(Math.hypot(hero.x-ox,hero.y-oy)<1.2){
+  if(Math.hypot(hero.x-ox,hero.y-oy)<3.5){ /* v1854 live v1853 joystick stuck bridge lantern/Amon door/crystals, roll no free: small oscillation >1.2u/substep never triggered unstick */
    let _ix1832=typeof joyVec!=='undefined'?joyVec.x:0,_iy1832=typeof joyVec!=='undefined'?joyVec.y:0;
    if(!_ix1832&&!_iy1832&&typeof keys!=='undefined'){ /* v1832 keyboard/click unstick same as joystick */
-    if(keys.KeyA||keys.ArrowLeft)_ix1832-=1;if(keys.KeyD||keys.ArrowRight)_ix1832+=1;
-    if(keys.KeyW||keys.ArrowUp)_iy1832-=1;if(keys.KeyS||keys.ArrowDown)_iy1832+=1}
+    const _kp1854=c=>keys[c]||(typeof keyPulseSteps!=='undefined'&&(keyPulseSteps[c]||0)>0)||(typeof keyPulse!=='undefined'&&performance.now()<(keyPulse[c]||0)); /* v1854 W tap pulse feeds unstick, not only held keys */
+    if(_kp1854('KeyA')||_kp1854('ArrowLeft'))_ix1832-=1;if(_kp1854('KeyD')||_kp1854('ArrowRight'))_ix1832+=1;
+    if(_kp1854('KeyW')||_kp1854('ArrowUp'))_iy1832-=1;if(_kp1854('KeyS')||_kp1854('ArrowDown'))_iy1832+=1}
    if(!_ix1832&&!_iy1832&&(hero.vx||hero.vy)){_ix1832=hero.vx;_iy1832=hero.vy} /* v1841 roll blocked at pines/walls: roll velocity feeds unstick slide */
    if(!_ix1832&&!_iy1832&&typeof moveTarget!=='undefined'&&moveTarget){_ix1832=moveTarget.x-ox;_iy1832=moveTarget.y-oy;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}

@@ -219,6 +219,7 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
   x.quadraticCurveTo(sh*1.5,-66,hand,-50);x.stroke();
   x.fillStyle='#f2c49b';x.beginPath();x.arc(hand,-48,4.6,0,7);x.fill()};
  arm(-14,-21-s*8);arm(14,21+s*8);
+ x.fillStyle='#3a2438';x.beginPath();x.moveTo(-14,-86);x.quadraticCurveTo(-26,-58,-20,-34);x.lineTo(-8,-40);x.quadraticCurveTo(-12,-64,-8,-84);x.closePath();x.fill(); /* v1854 live v1853 hero flat/blocky: cape depth behind torso */
  const torso=x.createLinearGradient(-18,-88,18,-40);
  torso.addColorStop(0,'#5a6c8f');torso.addColorStop(.45,'#33415e');
  torso.addColorStop(1,'#1e2739');
@@ -233,6 +234,7 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
  x.moveTo(0,-86);x.lineTo(0,-54);x.stroke();
  x.fillStyle='#7a4a12';x.fillRect(-18,-52,36,7);
  x.fillStyle='#e8c15a';x.fillRect(-5,-52,10,7);
+ x.fillStyle='#6d7f9e';x.strokeStyle='#141a28';x.lineWidth=1.8;x.beginPath();x.ellipse(-16,-84,8,6,-.4,0,7);x.ellipse(16,-84,8,6,.4,0,7);x.fill();x.stroke(); /* v1854 shoulder pauldrons, not flat block torso */
  x.fillStyle='#8e2f3c';x.beginPath();
  x.moveTo(-15,-88);x.lineTo(15,-88);x.lineTo(10,-78);
  x.lineTo(-10,-78);x.closePath();x.fill();
