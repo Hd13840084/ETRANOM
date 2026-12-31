@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1883'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1884'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -66,7 +66,7 @@ function videoFor(npc,state){const key=npc+':'+state;let rec=VIDS[key];
     res=await cache.match(c.src);
     if(!res){res=await fetch(c.src);
      if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
-   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1883='+rec.attempts);
+   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1884='+rec.attempts);
    if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
    const blob=await res.blob();
    if(!blob||blob.size<1000)throw new Error('clip empty');
@@ -102,7 +102,7 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
  activeKey=key;rec._active1879=true; /* v1879 active clip is video-only and playing from its first visible frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1879 no transition-freeze photo/paused interval: the video itself resumes at once */
- try{const _d1883=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;const _rate1880=(state==='walk'?Math.max(.45,Math.min(1.75,(bodyH>112?1.16:.95)/(WALK_HZ1880[npc]||.95))):1)*(_d1883>900?.4:_d1883>520?.65:1); /* v1883 FPS2-5: far VP9-alpha clips decode at reduced rate, near/talk full; still living video, never photo */ /* v1880 translation speed matched to measured stride cadence, no foot sliding/hopping */
+ try{const _d1884=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;const _rate1880=(state==='walk'?Math.max(.45,Math.min(1.75,(bodyH>112?1.16:.95)/(WALK_HZ1880[npc]||.95))):1)*(_d1884>900?.4:_d1884>520?.65:1); /* v1884 FPS2-5: far VP9-alpha clips decode at reduced rate, near/talk full; still living video, never photo */ /* v1880 translation speed matched to measured stride cadence, no foot sliding/hopping */
   if(Math.abs(rec.v.playbackRate-_rate1880)>.01)rec.v.playbackRate=_rate1880}catch(e){}
  /* v1844 live v1843 FPS6-9 centre/fountain/smithy, temple/clinic
     river4-7: the alpha pass ran getImageData+putImageData (GPU
@@ -378,7 +378,7 @@ function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
   setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
-window.__npcMotion1809={version:'v1883',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1884',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,

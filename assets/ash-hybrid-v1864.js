@@ -168,8 +168,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1883r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1883';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1884r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1884';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -195,6 +195,9 @@ function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||
 
 /* v1882 live v1881 mirrored tile seams + FPS3-13: mirrored edge tiles and full-screen cache rebuild/blit deleted. Camera clamps inside world; one direct video draw per paint, video only, no photo. */
 drawCity=function(cam){
+ /* v1884 saved corner spawn (v1882 joystick corner, v1883 hard-centre+stretch): hero solid in outer margin band rescues to nearest gate landing inside, camera then centres on real world; gate openings themselves are foot-free and untouched */
+ try{if((hero.x<170||hero.x>WORLD.w-170||hero.y<170||hero.y>WORLD.h-170)&&citySolid(hero.x,hero.y)){const _gl1884=[[1800,380],[380,1037],[1800,2300],[3220,1066]];let _bb1884=_gl1884[0],_bd1884=1e18;for(const _g1884 of _gl1884){const _d1884=(hero.x-_g1884[0])**2+(hero.y-_g1884[1])**2;if(_d1884<_bd1884){_bd1884=_d1884;_bb1884=_g1884}}hero.x=_bb1884[0];hero.y=_bb1884[1];hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}cam={...cam,x:hero.x,y:hero.y-40}}}catch(e){}
+
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
     v1866 clarity called rs() INSIDE drawCity; canvas realloc
@@ -237,19 +240,7 @@ drawCity=function(cam){
   const _u0=Math.max(0,vx0)/WORLD.w,_u1=Math.min(WORLD.w,vx1)/WORLD.w;
   const _v0=Math.max(0,vy0)/WORLD.h,_v1=Math.min(WORLD.h,vy1)/WORLD.h;
   x.drawImage(_src1879,_u0*_vw1882,_v0*_vh1882,(_u1-_u0)*_vw1882,(_v1-_v0)*_vh1882,
-   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1883 one direct living-video draw, no cache copy/mirrored tile/photo */
-  /* v1883 camera hard-centres hero, overscroll past world edge filled
-     by stretching the same video frame's 2px edge (clamp-to-edge),
-     never mirrored kaleidoscope tiles, photo or black strip. */
-  const _ex0=Math.max(0,vx0),_ey0=Math.max(0,vy0),_ex1=Math.min(WORLD.w,vx1),_ey1=Math.min(WORLD.h,vy1);
-  if(vx0<0)x.drawImage(_src1879,0,_v0*_vh1882,2,(_v1-_v0)*_vh1882,vx0,_ey0,-vx0,_ey1-_ey0);
-  if(vx1>WORLD.w)x.drawImage(_src1879,_vw1882-2,_v0*_vh1882,2,(_v1-_v0)*_vh1882,WORLD.w,_ey0,vx1-WORLD.w,_ey1-_ey0);
-  if(vy0<0)x.drawImage(_src1879,_u0*_vw1882,0,(_u1-_u0)*_vw1882,2,_ex0,vy0,_ex1-_ex0,-vy0);
-  if(vy1>WORLD.h)x.drawImage(_src1879,_u0*_vw1882,_vh1882-2,(_u1-_u0)*_vw1882,2,_ex0,WORLD.h,_ex1-_ex0,vy1-WORLD.h);
-  if(vx0<0&&vy0<0)x.drawImage(_src1879,0,0,2,2,vx0,vy0,-vx0,-vy0);
-  if(vx1>WORLD.w&&vy0<0)x.drawImage(_src1879,_vw1882-2,0,2,2,WORLD.w,vy0,vx1-WORLD.w,-vy0);
-  if(vx0<0&&vy1>WORLD.h)x.drawImage(_src1879,0,_vh1882-2,2,2,vx0,WORLD.h,-vx0,vy1-WORLD.h);
-  if(vx1>WORLD.w&&vy1>WORLD.h)x.drawImage(_src1879,_vw1882-2,_vh1882-2,2,2,WORLD.w,WORLD.h,vx1-WORLD.w,vy1-WORLD.h);
+   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1884 one direct living-video draw of the FULL real frame (v1883 file had crop+edge-stretch baked in: real city only top-left, streaks right/bottom); camera clamps inside world, no edge stretch/mirror/photo/black */
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
@@ -293,7 +284,7 @@ let _miniAt1877=0;drawMini=function(){const _now1877=performance.now();const _bi
  if(window.__paintMini1247)window.__paintMini1247();
  const el=$('miniCv'),big=$('mini').classList.contains('miniBig1583');
  const tw=big?900:300,th=big?696:232; /* v1881 large-map canvas lighter, same video */
- if(el.width!==tw){el.width=tw;el.height=th}
+ if(el.width!==tw||el.height!==th){el.width=tw;el.height=th} /* v1884 minimap bands: canvas height must sync too, full real video frame drawn */
  const m=el.getContext('2d'),d=dn(),_mr1878=videoFor(d); /* v1880 minimap/large map video only */
  m.fillStyle='#141a26';m.fillRect(0,0,tw,th); /* v1878 green frame root: green minimap fill */
  const MX=px=>8+px/PW*(tw-16),MY=py=>34+py/PH*(th-42);
