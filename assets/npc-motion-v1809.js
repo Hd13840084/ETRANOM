@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1890'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1891'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -102,7 +102,7 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
  activeKey=key;rec._active1879=true; /* v1879 active clip is video-only and playing from its first visible frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1879 no transition-freeze photo/paused interval: the video itself resumes at once */
- try{const _d1884=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;const _rate1880=(state==='walk'?Math.max(.45,Math.min(1.75,(bodyH>112?1.16:.95)/(WALK_HZ1880[npc]||.95))):1)*(_d1884>900?.4:_d1884>520?.65:1); /* v1884 FPS2-5: far VP9-alpha clips decode at reduced rate, near/talk full; still living video, never photo */ /* v1880 translation speed matched to measured stride cadence, no foot sliding/hopping */
+ try{const _d1884=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;const _rate1880=(state==='walk'?Math.max(.45,Math.min(1.75,(bodyH>112?1.16:.95)/(WALK_HZ1880[npc]||.95))):1)*(_d1884>900?.25:_d1884>520?.5:1); /* v1884 FPS2-5: far VP9-alpha clips decode at reduced rate, near/talk full; still living video, never photo */ /* v1880 translation speed matched to measured stride cadence, no foot sliding/hopping */
   if(Math.abs(rec.v.playbackRate-_rate1880)>.01)rec.v.playbackRate=_rate1880}catch(e){}
  /* v1844 live v1843 FPS6-9 centre/fountain/smithy, temple/clinic
     river4-7: the alpha pass ran getImageData+putImageData (GPU
@@ -111,7 +111,7 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
     grey-matte. Clips are transparent VP9 alpha already: draw the
     video directly, exact colours, zero readback. Nara alpha and
     Sena grey foot-matte were fixed in the clip files themselves. */
- const s=bodyH/c.body,W=c.w*s,H=c.h*s;
+ const s=bodyH/c.body,_cs1891=Math.max(1,Math.min(2,((typeof cam!=='undefined'&&cam&&cam.z)||(window.__ashView1890&&window.__ashView1890.z)||1)*(typeof DPR!=='undefined'?DPR:1))),W=c.w*s*_cs1891,H=c.h*s*_cs1891; /* v1891 flat dark NPC figures all zooms: frame cache was bodyH108px while camera magnified it 1.5-2.5x; cache at real screen resolution */
  /* v1850 idle centre FPS3: every near clip resampled 320px video
     every display frame. Frame cached at display size, refreshed
     only when the 15fps clip frame changes; same pixels/detail. */
@@ -119,7 +119,7 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
   rec._fc1850=document.createElement('canvas');
   rec._fc1850.width=Math.max(2,Math.round(W));rec._fc1850.height=Math.max(2,Math.round(H));rec._fct1850=-1}
  const _dist1881=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;
- const _step1881=_dist1881>900?3:_dist1881>520?2:1; /* v1881 FPS5-11: far on-camera clips refresh frame cache 5-7.5fps, near/talk/Nara-distance full 15fps; video keeps playing, never photo/static */
+ const _step1881=_dist1881>900?4:_dist1881>520?2:1; /* v1891 FPS far clip refresh tier */ /* v1881 FPS5-11: far on-camera clips refresh frame cache 5-7.5fps, near/talk/Nara-distance full 15fps; video keeps playing, never photo/static */
  const _fi1881=Math.floor(rec.v.currentTime*15);
  if(!rec._fc1850||rec._fcStep1881!==Math.floor(_fi1881/_step1881)){rec._fcStep1881=Math.floor(_fi1881/_step1881);rec._fct1850=_fi1881; /* v1858 outdoor FPS hot path: clip frame cache refreshed on every paint because video currentTime is continuous, re-rastering each near NPC between its 15fps clip frames; refresh only on a real clip frame, same pixels */
   const _fg1850=rec._fc1850.getContext('2d');_fg1850.clearRect(0,0,rec._fc1850.width,rec._fc1850.height);
@@ -135,10 +135,10 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
  if(!window.__ashShadowOff1873){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
  x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill()} /* v1873 occluded body: no detached shadow */
  x.translate(px,py);x.scale(dir<0?-1:1,1);
- x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W,H);
+ x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W/_cs1891,H/_cs1891);
  const _dur1880=rec.v.duration||0,_left1880=_dur1880-rec.v.currentTime;
  if(_dur1880>1&&_left1880<.18&&rec._first1880){x.globalAlpha=(alpha1880==null?1:alpha1880)*(1-Math.max(0,_left1880)/.18);
-  x.drawImage(rec._first1880,-c.cx*s,-c.foot*s,W,H)} /* v1880 seamless loop crossfade to first video frame, no pose jump */
+  x.drawImage(rec._first1880,-c.cx*s,-c.foot*s,W/_cs1891,H/_cs1891)} /* v1880 seamless loop crossfade to first video frame, no pose jump */
  x.restore();return true}
 function nowS(){return performance.now()/1000} /* wall clock: cycle never freezes with game T or hero */
 const OUT_SPEED=115,IN_SPEED=140;
@@ -253,7 +253,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
   syncTransition1879(def.npc,state,outsideNext1879(def,nowS()));
   const _vb1890=(typeof window!=='undefined'&&window.__ashView1890)||viewBox;const _inView1879=!_vb1890||
-   (n.x>_vb1890.x0-90&&n.x<_vb1890.x1+90&&n.y>_vb1890.y0-170&&n.y<_vb1890.y1+90) /* v1890 cull/labels use clamped camera view actually painted */ /* v1886 FPS: off-camera NPC decode pauses sooner, on-camera video-only unchanged */;
+   (n.x>_vb1890.x0-90&&n.x<_vb1890.x1+90&&n.y>_vb1890.y0-170&&n.y<_vb1890.y1+90) /* v1891 cull/labels use clamped camera view actually painted */ /* v1886 FPS: off-camera NPC decode pauses sooner, on-camera video-only unchanged */;
   if(!_inView1879){const _r1879=VIDS[def.npc+':'+state];
    if(_r1879){_r1879._active1879=false;if(!_r1879.v.paused)_r1879.v.pause()}
    return} /* v1879 off-camera only: pause invisible decode for FPS; never a far static photo */
@@ -378,7 +378,7 @@ function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
   setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
-window.__npcMotion1809={version:'v1890',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1891',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,

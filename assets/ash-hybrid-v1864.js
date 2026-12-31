@@ -169,8 +169,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1890r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1890';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -195,6 +195,39 @@ function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||
  return rec._held1879||null}
 
 /* v1882 live v1881 mirrored tile seams + FPS3-13: mirrored edge tiles and full-screen cache rebuild/blit deleted. Camera clamps inside world; one direct video draw per paint, video only, no photo. */
+
+/* v1891 3 flat dark figures bottom-right: the 3 city cats still used old
+   2048-world coords and the deleted npcAnim atlas (flat/ghost). Remap to
+   hybrid plaza ground and draw a real animated cat body (legs/tail/ears/
+   stripes, grounded, occlusion in dyn unchanged). */
+try{const _catSpots1891=[[1520,1560],[1980,1580],[1760,1180]];
+ CATS.filter(c=>c.scene==='city').forEach((c,i)=>{if(c._hyb1891)return;c._hyb1891=1;
+  const sp=_catSpots1891[i%3];c.home=sp;c.box=[sp[0]-260,sp[0]+260,sp[1]-120,sp[1]+120];
+  c.x=sp[0];c.y=sp[1];c.tx=sp[0];c.ty=sp[1]})}catch(e){}
+const _drawCat1891=function(c){const walking=c.pause<=0,t=performance.now()/1000;
+ const cols=[['#e8a34c','#b96f24','#fff1dc'],['#e8e4da','#9a938a','#ffffff'],['#4a4258','#2c2638','#cfc4e8']][c.c%3];
+ x.save();x.translate(c.x,c.y);x.scale(c.dir<0?-1:1,1);
+ x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(0,2,30,6,0,0,7);x.fill();
+ const step=walking?Math.sin(c.phase*Math.PI*2)*7:0,bob=walking?-Math.abs(Math.sin(c.phase*Math.PI*2))*2:Math.sin(t*2+c.a)*.8;
+ x.strokeStyle=cols[1];x.lineWidth=7;x.lineCap='round';
+ for(const[lx,ph]of[[-18,0],[-8,Math.PI],[14,Math.PI],[24,0]]){
+  x.beginPath();x.moveTo(lx,-16+bob);x.quadraticCurveTo(lx+(walking?Math.sin(c.phase*Math.PI*2+ph)*6:0),-8,lx+(walking?Math.sin(c.phase*Math.PI*2+ph)*9:0),0);x.stroke()}
+ x.strokeStyle=cols[0];x.lineWidth=6;x.beginPath();x.moveTo(-30,-30+bob);
+ x.quadraticCurveTo(-52,-44+bob+Math.sin(t*3+c.a)*4,-46,-62+bob+Math.sin(t*2.2+c.a)*5);x.stroke();
+ x.fillStyle=cols[0];x.beginPath();x.ellipse(0,-28+bob,36,19,0,0,7);x.fill();
+ x.fillStyle=cols[2];x.beginPath();x.ellipse(6,-22+bob,24,11,0,0,7);x.fill();
+ x.strokeStyle=cols[1];x.lineWidth=4;
+ for(const sx of[-20,-6,8]){x.beginPath();x.moveTo(sx,-44+bob);x.quadraticCurveTo(sx+3,-32+bob,sx,-22+bob);x.stroke()}
+ x.fillStyle=cols[0];x.beginPath();x.arc(36,-42+bob,17,0,7);x.fill();
+ for(const ex of[24,44]){x.beginPath();x.moveTo(ex-7,-54+bob);x.lineTo(ex,-72+bob);x.lineTo(ex+8,-54+bob);x.closePath();x.fill();
+  x.fillStyle='#f2a7b8';x.beginPath();x.moveTo(ex-3,-56+bob);x.lineTo(ex,-66+bob);x.lineTo(ex+4,-56+bob);x.closePath();x.fill();x.fillStyle=cols[0]}
+ x.fillStyle='#20301c';x.beginPath();x.arc(43,-44+bob,2.6,0,7);x.fill();
+ x.fillStyle='#d96a7a';x.beginPath();x.arc(52,-38+bob,2.4,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.4;
+ for(const wy of[-40,-35]){x.beginPath();x.moveTo(50,wy+bob);x.lineTo(66,wy-2+bob);x.stroke()}
+ x.restore();
+ if(dist(c.x,c.y,hero.x,hero.y)<340)label(c.x,c.y-82,(c.name1247||(c.name1247=['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'][CATS.indexOf(c)%6])),'#ffd75e',16,true)};try{drawCat=_drawCat1891}catch(e){window.drawCat=_drawCat1891}
+
 drawCity=function(cam){
  /* v1884 saved corner spawn (v1882 joystick corner, v1883 hard-centre+stretch): hero solid in outer margin band rescues to nearest gate landing inside, camera then centres on real world; gate openings themselves are foot-free and untouched */
  try{if(hero.x<120||hero.x>WORLD.w-120||hero.y<80||hero.y>WORLD.h-80||citySolid(hero.x,hero.y)) /* v1886 live v1885 hero cut at left edge + joystick dead: saved edge/solid spawn sat outside exact-video coverage under camera clamp and collision ate movement; any edge-band or solid city spawn rescues to nearest gate landing inside coverage */{hero.x=1800;hero.y=1350;hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}cam={...cam,x:hero.x,y:hero.y} /* v1887 live v1886 hero one-third left: edge spawn rescued to central plaza, camera centres hero feet exactly */}}catch(e){}
@@ -209,11 +242,15 @@ drawCity=function(cam){
     (main frame), never mid-draw. Transform reasserted here so
     no resize can ever leave this draw in identity space. */
  /* v1885 exact-frame camera clamp: Raphael frame covers plate x41..1797 day and derived night identical; clamp centre so viewport never leaves the exact video frame */
- try{const _cov1889=[80,0,3515,2684];const _clamp1890=c=>{c.x=c.viewW>=_cov1889[2]-_cov1889[0]?(_cov1889[0]+_cov1889[2])/2:Math.max(_cov1889[0]+c.viewW/2,Math.min(_cov1889[2]-c.viewW/2,c.x));c.y=c.viewH>=_cov1889[3]-_cov1889[1]?(_cov1889[1]+_cov1889[3])/2:Math.max(_cov1889[1]+c.viewH/2,Math.min(_cov1889[3]-c.viewH/2,c.y));return c};
-  cam.x=hero.x;cam.y=hero.y;_clamp1890(cam);
-  if(!window.__cityInitialCentre1890){window.__cityInitialCentre1890=true;const _fx1890=.5+(hero.x-cam.x)/cam.viewW,_fy1890=.5+(hero.y-cam.y)/cam.viewH;
-   if(_fx1890<.38||_fx1890>.62||_fy1890<.35||_fy1890>.65){hero.x=1800;hero.y=1350;hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}cam.x=hero.x;cam.y=hero.y;_clamp1890(cam)}}
-  window.__ashView1890={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2};window.__heroScreen1890={x:.5+(hero.x-cam.x)/cam.viewW,y:.5+(hero.y-cam.y)/cam.viewH}}catch(e){} /* v1890 initial hero19% left: centre/rescue decided before first city paint, camera then exact hero centre inside exact frame; later walking to edge never teleports */
+ try{const _cov1889=[80,0,3515,2684];
+  /* v1891 hero42% after zoom return: coverage clamp shifted camera east/west at wide zoom. Zoom anchor is hero centre always: effective view shrinks (zoom floor rises smoothly) only as far as exact-frame coverage around hero allows, no clamp shift, no margin/stretch/mirror. */
+  const _fit1891=()=>{const mw2=2*Math.min(hero.x-_cov1889[0],_cov1889[2]-hero.x),mh2=2*Math.min(hero.y-_cov1889[1],_cov1889[3]-hero.y);
+   const eff=Math.min(cam.viewW,mw2,mh2*W/Math.max(1,H));
+   if(eff>200&&eff<cam.viewW){cam.z*=cam.viewW/eff;cam.viewH*=eff/cam.viewW;cam.viewW=eff}cam.x=hero.x;cam.y=hero.y};
+  _fit1891();
+  if(!window.__cityInitialCentre1890){window.__cityInitialCentre1890=true;
+   if(hero.x<_cov1889[0]+200||hero.x>_cov1889[2]-200||hero.y<_cov1889[1]+160||hero.y>_cov1889[3]-160){hero.x=1800;hero.y=1350;hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}_fit1891()}}
+  window.__ashView1890={x0:cam.x-cam.viewW/2,x1:cam.x+cam.viewW/2,y0:cam.y-cam.viewH/2,y1:cam.y+cam.viewH/2,z:cam.z};window.__heroScreen1890={x:.5,y:.5}}catch(e){}
  try{x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=1;
   x.globalCompositeOperation='source-over';x.shadowBlur=0;
   x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y)}catch(e){}
@@ -231,17 +268,17 @@ drawCity=function(cam){
     exact collision/depth model. Static plate is fallback only
     before video canplay/failure and for plate edges outside the
     approved video crop. One viewport draw replaces plate+overlay. */
- const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1890';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
     plate. Videos pre-composited feathered onto full 1840x1376 plate
     (OpenCV warp+mask, VP9 1152x862 15fps), one seamless exact layer
     primary opaque; static plate fallback only pre-canplay/failure. */
- const _src1879=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:frameFor1875(rec); /* v1890 FPS root: direct GPU video draw, no 1472x1152 full-frame canvas copy at 15fps; held frame only seek/not-ready */
+ const _src1879=frameFor1875(rec)||((rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth)?rec.v:null); /* v1891 FPS11-15: presented 15fps frame cached once, paints blit cache instead of re-uploading video texture every rAF */
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1890 FPS root: high full-screen resample every paint collapsed zoom; medium direct video, source quality task2 later */
+  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1891 FPS root: high full-screen resample every paint collapsed zoom; medium direct video, source quality task2 later */
   /* SIFT affine plate->exact Raphael source scale .4192 offset(-17.0,1.0) 736x576,
      x2 enhanced output scale .8384 offset(-34.1,1.9) 1472x1152.
      Night is derived from the exact same enhanced Raphael frames (moonlight grade +
@@ -278,7 +315,7 @@ drawCity=function(cam){
  for(const c of CATS)if(c.scene==='city'&&c.x>vx0-120&&c.x<vx1+120&&c.y>vy0-180&&c.y<vy1+120)dyn.push({depth:c.y,kind:3,c});
  for(const rp of remotePlayers.values())if(rp.scene==='city'&&rp.x>vx0-120&&rp.x<vx1+120&&rp.y>vy0-220&&rp.y<vy1+120)dyn.push({depth:rp.y,kind:4,rp});
  dyn.push({depth:hero.y,kind:5});
- try{const _cp1890=compPos||{x:hero.x-hero.dir*64,y:hero.y+16};for(const id in D.layers){const L=D.layers[id],qx=_cp1890.x/K,qy=_cp1890.y/K;if(qy<L[3]+36&&qy>=L[1]-20&&qx>=L[0]+6&&qx<=L[2]-6)_behind1873.add('companion')}}catch(e){} if(!_behind1873.has('companion'))dyn.push({depth:compPos?compPos.y:hero.y+16,kind:6}); /* v1890 purple mass/flat figure over skills: companion occluded by same building depth as hero/NPC, never flat over roof/HUD area */
+ try{const _cp1890=compPos||{x:hero.x-hero.dir*64,y:hero.y+16};for(const id in D.layers){const L=D.layers[id],qx=_cp1890.x/K,qy=_cp1890.y/K;if(qy<L[3]+36&&qy>=L[1]-20&&qx>=L[0]+6&&qx<=L[2]-6)_behind1873.add('companion')}}catch(e){} if(!_behind1873.has('companion'))dyn.push({depth:compPos?compPos.y:hero.y+16,kind:6}); /* v1891 purple mass/flat figure over skills: companion occluded by same building depth as hero/NPC, never flat over roof/HUD area */
  dyn.sort((a,b)=>a.depth-b.depth);
  for(const r of dyn){
   if(r.kind===2){if(!_behind1873.has(r.n.b&&r.n.b.id))drawNpc(r.n)}else if(r.kind===3){if(!_behind1873.has(r.c))drawCat(r.c)}
@@ -286,7 +323,7 @@ drawCity=function(cam){
   else if(r.kind===5){if(!_behind1873.has('hero')){if(!citySolid(hero.x,hero.y))drawHeroRing();drawHero(1)};window.__heroPainted1332=performance.now() /* v1866 live v1865 sharp transparent rectangle around hero + silhouettes: hybrid hero was unpainted-stamped, main repainted a second hero patch over it; stamp the one painted hero */}
   else drawCompanion()}
  /* v1880 depth layer redraw deleted: base video already contains the building; no seam, no mask canvas, no still image. */
- try{const _nara1889=npcList.find(n=>n.b&&n.b.id==='clinic');window.__naraPresent1890=!!_nara1889;if(_nara1889&&window.__naraBody1889&&!window.__naraLabel1887){const _sx1889=Math.max(70,Math.min(W-70,W/2+(_nara1889.x-cam.x)*cam.z)),_sy1889=Math.max(56,Math.min(H-76,H/2+(_nara1889.y-114-cam.y)*cam.z));if(_nara1889.x>vx0-40&&_nara1889.x<vx1+40&&_nara1889.y>vy0-40&&_nara1889.y<vy1+40){x.setTransform(DPR,0,0,DPR,0,0);x.font='900 15px Vazirmatn,Tahoma';const _t1889='💚 نارا !',_w1889=x.measureText(_t1889).width+22;x.fillStyle='rgba(18,12,36,.96)';x.strokeStyle='#ffd75e';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(_sx1889-_w1889/2,_sy1889-16,_w1889,30,10);else x.rect(_sx1889-_w1889/2,_sy1889-16,_w1889,30);x.fill();x.stroke();x.fillStyle='#fff3c4';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(_t1889,_sx1889,_sy1889);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);window.__naraLabel1887=true}}}catch(e){} /* v1889 Nara label screen-space fallback, never absent over visible body */
+ try{const _nara1889=npcList.find(n=>n.b&&n.b.id==='clinic');window.__naraPresent1890=!!_nara1889;if(_nara1889)window.__naraPos1890=[_nara1889.x,_nara1889.y]; /* v1891 Nara spawned on clinic route, pos known even off initial view */if(_nara1889&&window.__naraBody1889&&!window.__naraLabel1887){const _sx1889=Math.max(70,Math.min(W-70,W/2+(_nara1889.x-cam.x)*cam.z)),_sy1889=Math.max(56,Math.min(H-76,H/2+(_nara1889.y-114-cam.y)*cam.z));if(_nara1889.x>vx0-40&&_nara1889.x<vx1+40&&_nara1889.y>vy0-40&&_nara1889.y<vy1+40){x.setTransform(DPR,0,0,DPR,0,0);x.font='900 15px Vazirmatn,Tahoma';const _t1889='💚 نارا !',_w1889=x.measureText(_t1889).width+22;x.fillStyle='rgba(18,12,36,.96)';x.strokeStyle='#ffd75e';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(_sx1889-_w1889/2,_sy1889-16,_w1889,30,10);else x.rect(_sx1889-_w1889/2,_sy1889-16,_w1889,30);x.fill();x.stroke();x.fillStyle='#fff3c4';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(_t1889,_sx1889,_sy1889);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);window.__naraLabel1887=true}}}catch(e){} /* v1889 Nara label screen-space fallback, never absent over visible body */
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
 };
@@ -337,7 +374,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  for(const gid in gatePos){const g=gatePos[gid];m.beginPath();m.arc(MX(g[0]),MY(g[1]),big?7*scale:4,0,7);m.fill()}
  if(big){
   const placed=[],fs=17*scale;m.font='900 '+fs+'px Vazirmatn,Tahoma';m.textAlign='center';m.direction='rtl';m.textBaseline='middle';
-  const labels=Object.keys(bmap).map(id=>({id,b:bmap[id],x:MX(bmap[id].door[0]),y:MY(bmap[id].door[1])})).filter(L=>L.x>-40*scale&&L.x<tw+40*scale&&L.y>head-40*scale&&L.y<th+40*scale).sort((a,b)=>a.y-b.y); /* v1890 map labels cut high zoom: off-view anchors never clamped into edge pile */
+  const labels=Object.keys(bmap).map(id=>({id,b:bmap[id],x:MX(bmap[id].door[0]),y:MY(bmap[id].door[1])})).filter(L=>L.x>-40*scale&&L.x<tw+40*scale&&L.y>head-40*scale&&L.y<th+40*scale).sort((a,b)=>a.y-b.y); /* v1891 map labels cut high zoom: off-view anchors never clamped into edge pile */
   for(const L of labels){const w=m.measureText(L.b.name).width+18*scale,h=30*scale;let done=null;
    for(const off of [[0,-30],[0,30],[-70,-18],[70,-18],[-70,24],[70,24],[0,-58],[0,58],[-110,0],[110,0]]){
     const lx=Math.max(w/2+8*scale,Math.min(tw-w/2-8*scale,L.x+off[0]*scale)),ly=Math.max(head+h/2+8*scale,Math.min(th-h/2-8*scale,L.y+off[1]*scale));
@@ -345,12 +382,12 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
     if(!placed.some(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y)){done={lx,ly,r};break}}
    if(!done)continue; /* v1889 map labels collision-free, clamped inside, never overlap/cut */
    placed.push(done.r);m.fillStyle='rgba(13,10,24,.78)';m.beginPath();if(m.roundRect)m.roundRect(done.r.x,done.r.y,w,h,9*scale);else m.rect(done.r.x,done.r.y,w,h);m.fill();
-   m.strokeStyle='rgba(255,215,94,.75)';m.lineWidth=scale;m.stroke();m.fillStyle='#ffe9a8';m.fillText(L.b.name,done.lx,done.ly)}
+   m.strokeStyle='rgba(255,215,94,.75)';m.lineWidth=scale;m.stroke();m.fillStyle='#ffe9a8';m.fillText(L.b.id==='clinic'?'درمانگاه نارا':L.b.name,done.lx,done.ly) /* v1891 Nara named on map */}
  }
  m.fillStyle='rgba(20,28,38,.96)';m.fillRect(0,0,tw,head);
  m.fillStyle='#ffe9a8';m.font='900 '+(big?24*scale:14)+'px Vazirmatn,Tahoma';m.textAlign='center';m.textBaseline='middle';
  m.fillText(big?'شهر خاکستر — چرخ/انگشت: زوم نرم • کشیدن: جابه‌جایی • کلیک: بستن':'شهر خاکستر ↑',tw/2,head/2);
- m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),big?11*scale:7,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
+ /* v1891 Nara absent map: explicit green marker + name at clinic route */m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2876/K),MY(1029/K),big?9*scale:6,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(big?16*scale:11)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-(big?18*scale:12));m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),big?11*scale:7,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
  if(big&&animating)requestAnimationFrame(drawMini);
 };
 /* v1889 actual living large map: map button opens exact-video overlay, smooth wheel/pinch/drag/double-click/buttons, labels clamped; node diagram only outside city */
@@ -382,23 +419,23 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
   const a=1-Math.exp(-dt*10);_map1889.z+=(_map1889.tz-_map1889.z)*a;_map1889.cx+=(_map1889.tcx-_map1889.cx)*a;_map1889.cy+=(_map1889.tcy-_map1889.cy)*a;
   const viewW=_mapRect1889.w/_map1889.z,viewH=_mapRect1889.h/_map1889.z,x0=_map1889.cx-viewW/2,y0=_map1889.cy-viewH/2,head=54*scale,mapH=th-head;
   m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';
-  const rec=videoFor(dn()),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:frameFor1875(rec); /* v1890 map FPS: direct video, no frame copy */
+  const rec=videoFor(dn()),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:frameFor1875(rec); /* v1891 map FPS: direct video, no frame copy */
   if(src)m.drawImage(src,x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH);
   else{m.fillStyle='#ffe9a8';m.font='900 '+(28*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('آماده‌سازی ویدیوی نقشه…',tw/2,th/2)}
   const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
   m.fillStyle='#ffd75e';for(const id in bmap){m.beginPath();m.arc(MX(bmap[id].door[0]),MY(bmap[id].door[1]),6*scale,0,7);m.fill()}
   for(const gid in gatePos){m.beginPath();m.arc(MX(gatePos[gid][0]),MY(gatePos[gid][1]),7*scale,0,7);m.fill()}
   const placed=[],fs=17*scale;m.font='900 '+fs+'px Vazirmatn,Tahoma';m.textAlign='center';m.direction='rtl';m.textBaseline='middle';
-  for(const L of Object.keys(bmap).map(id=>({b:bmap[id],x:MX(bmap[id].door[0]),y:MY(bmap[id].door[1])})).filter(L=>L.x>-40*scale&&L.x<tw+40*scale&&L.y>head-40*scale&&L.y<th+40*scale).sort((a,b)=>a.y-b.y)){ /* v1890 map label clamp: only near-view labels, padded inside */
+  for(const L of Object.keys(bmap).map(id=>({b:bmap[id],x:MX(bmap[id].door[0]),y:MY(bmap[id].door[1])})).filter(L=>L.x>-40*scale&&L.x<tw+40*scale&&L.y>head-40*scale&&L.y<th+40*scale).sort((a,b)=>a.y-b.y)){ /* v1891 map label clamp: only near-view labels, padded inside */
    const w=m.measureText(L.b.name).width+18*scale,h=30*scale;let done=null;
    for(const off of [[0,-30],[0,30],[-70,-18],[70,-18],[-70,24],[70,24],[0,-58],[0,58],[-110,0],[110,0]]){
     const lx=Math.max(w/2+8*scale,Math.min(tw-w/2-8*scale,L.x+off[0]*scale)),ly=Math.max(head+h/2+8*scale,Math.min(th-h/2-8*scale,L.y+off[1]*scale)),rr={x:lx-w/2,y:ly-h/2,w,h};
     if(!placed.some(q=>rr.x<q.x+q.w&&rr.x+rr.w>q.x&&rr.y<q.y+q.h&&rr.y+rr.h>q.y)){done={lx,ly,rr};break}}
-   if(!done)continue;placed.push(done.rr);m.fillStyle='rgba(13,10,24,.82)';m.beginPath();if(m.roundRect)m.roundRect(done.rr.x,done.rr.y,w,h,9*scale);else m.rect(done.rr.x,done.rr.y,w,h);m.fill();m.strokeStyle='rgba(255,215,94,.8)';m.lineWidth=scale;m.stroke();m.fillStyle='#ffe9a8';m.fillText(L.b.name,done.lx,done.ly)}
+   if(!done)continue;placed.push(done.rr);m.fillStyle='rgba(13,10,24,.82)';m.beginPath();if(m.roundRect)m.roundRect(done.rr.x,done.rr.y,w,h,9*scale);else m.rect(done.rr.x,done.rr.y,w,h);m.fill();m.strokeStyle='rgba(255,215,94,.8)';m.lineWidth=scale;m.stroke();m.fillStyle='#ffe9a8';m.fillText(L.b.id==='clinic'?'درمانگاه نارا':L.b.name,done.lx,done.ly) /* v1891 Nara named on map */}
   m.fillStyle='rgba(20,28,38,.96)';m.fillRect(0,0,tw,head);m.fillStyle='#ffe9a8';m.font='900 '+(23*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.textBaseline='middle';
   m.fillText('شهر خاکستر — چرخ/انگشت: زوم نرم • کشیدن: جابه‌جایی',tw/2,head/2);
-  m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),11*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
-  setTimeout(()=>requestAnimationFrame(draw),33)}; /* v1890 map overlay capped 30fps, game FPS not starved */
+  m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2876/K),MY(1029/K),9*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(16*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-18*scale); /* v1891 Nara map marker overlay */m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),11*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
+  setTimeout(()=>requestAnimationFrame(draw),33)}; /* v1891 map overlay capped 30fps, game FPS not starved */
  requestAnimationFrame(draw)};
 
 window.__warmCityCache1826=function(){videoFor(dn())}; /* v1880 warm video, never photo */
