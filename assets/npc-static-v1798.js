@@ -73,7 +73,7 @@ const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
 const APPLIED_VIDEO_ONLY=new Set(['guild','pvp','stable','smith','inn',
  'alch','clinic','ench','temple','guard','market','grain-mill',
  'grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse',
- 'outside-carpenter','outside-architect','stall-bread','stall-fruit']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller video-only, no static photo */
+ 'outside-carpenter','outside-architect','stall-bread','stall-fruit','stall-cloth']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller video-only, no static photo */
 function designFor(id,name){
  const key=String(id||'');
  if(BY_ID[key])return BY_ID[key];
