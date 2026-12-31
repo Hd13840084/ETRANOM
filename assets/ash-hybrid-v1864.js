@@ -144,15 +144,16 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.setAttribute('muted','');v.setAttribute('playsinline','');
  r=VIDS[d]={v,ready:false};
  v.addEventListener('canplay',()=>{r.ready=true;v.play().catch(()=>{})});
- const src='assets/ash-hybrid-v1864/city-'+d+'.webm';
+ const src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1874';
  (async()=>{try{let res=null;
-  if(window.caches){const c=await caches.open('etranom-ash-hybrid-v1864');
+  if(window.caches){const c=await caches.open('etranom-ash-hybrid-v1874');
    res=await c.match(src);
    if(!res){res=await fetch(src);if(res&&res.ok)try{await c.put(src,res.clone())}catch(e){}}}
   else res=await fetch(src);
   if(!res||!res.ok)throw 0;
   v.src=URL.createObjectURL(await res.blob())}catch(e){r.failed=true}})();
  return r}
+window.__ashVideoReady1874=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)}); /* v1874 start with video from first city frame */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
  if(scene!=='city'||dn()!==d){if(!v.paused)v.pause()}
  else if(VIDS[d].ready&&v.paused)v.play().catch(()=>{})}},1000);
@@ -188,7 +189,7 @@ drawCity=function(cam){
     before video canplay/failure and for plate edges outside the
     approved video crop. One viewport draw replaces plate+overlay. */
  const im=imgFor(d),rec=videoFor(d);
- x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1874 Eron quality terrible/blurry even zoomed: native 1840 video, high resample */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
     plate. Videos pre-composited feathered onto full 1840x1376 plate
@@ -199,7 +200,7 @@ drawCity=function(cam){
   x.globalAlpha=1;
   x.drawImage(rec.v,sx/WORLD.w*rec.v.videoWidth,sy/WORLD.h*rec.v.videoHeight,
    (ex-sx)/WORLD.w*rec.v.videoWidth,(ey-sy)/WORLD.h*rec.v.videoHeight,sx,sy,ex-sx,ey-sy);
- }else if(im.complete&&im.naturalWidth&&ex>sx&&ey>sy){
+ }else if(rec.failed&&im.complete&&im.naturalWidth&&ex>sx&&ey>sy){ /* v1874 photo ONLY if video broken; before ready dark loading, never photo flash */
   x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
    (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,sx,sy,ex-sx,ey-sy);
  }
