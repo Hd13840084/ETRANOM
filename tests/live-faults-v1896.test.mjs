@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1895')&&main.includes("BUILD='2026-12-31-etranom-v1895'"),'version v1885');
+ok(idx.includes('etranom-v1896')&&main.includes("BUILD='2026-12-31-etranom-v1896'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home'),'fifteen npc preserved');
@@ -155,61 +155,68 @@ ok(main.includes('newest input owns')&&main.includes('release stops tap pulse')&
 ok(!hyb.includes('_layers1873')&&hyb.includes('depthRedraw:false'),'v1885 depth redraw deleted, no seam layer/FPS cost');
 ok(hyb.includes('__ashOccluded1873')&&motion.includes('no detached shadow')&&motion.includes('__ashOccluded1873.has(n.b.id)'),'v1885 occluded NPC no ghost shadow/label');
 
-ok(hyb.includes('map-sharp-canvas1895')&&hyb.includes('map sharp path for world')&&!hyb.includes('pad352'),'v1895 compositor exact frame, no margin');
+ok(hyb.includes('map-sharp-canvas1895')&&hyb.includes('map sharp path for world')&&!hyb.includes('pad352'),'v1896 compositor exact frame, no margin');
 ok(hyb.includes('qy>=L[3]+36')&&hyb.includes('base-Y sort'),'v1885 hero roof depth base-Y');
-ok(main.includes('perfScale=1')&&main.includes('native DPR rendering, no canvas downscale')&&main.includes('never pixelated upscale'),'v1895 native DPR quality like original');
+ok(main.includes('perfScale=1')&&main.includes('native DPR rendering, no canvas downscale')&&main.includes('never pixelated upscale'),'v1896 native DPR quality like original');
 ok(main.includes('detached panelWrap healed')&&main.includes('menu black flash'),'v1885 input after menu + no black flash');
 ok(idx.includes('content-visibility:visible'),'v1885 panel paint not skipped perf-low');
 ok(!hyb.includes('destination-in')&&hyb.includes('videoOnly:true')&&hyb.includes('photoFallback:false')&&!hyb.includes('.webp'),'v1885 video-only map, no photo/depth-mask seam');
-ok(hyb.includes('large living map smooth wheel/pinch/drag')&&hyb.includes('map labels collision-free'),'v1895 large living map smooth zoom labels');
+ok(hyb.includes('large living map smooth wheel/pinch/drag')&&hyb.includes('map labels collision-free'),'v1896 large living map smooth zoom labels');
 ok(motion.includes('etranom-npc-motion-v1892')&&motion.includes('nara-idle.webm?v=1879')&&motion.includes('videoOnly:true')&&!motion.includes('staticNpc('),'v1885 Nara opaque clips cache/src bump, video-only no photo fallback');
 ok(hyb.includes('retry forever')&&hyb.includes('در حال آماده‌سازی ویدیوی شهر')&&!hyb.includes('imgFor')&&!hyb.includes('layerFor'),'v1885 video unavailable = loading/retry, never photo');
 ok(ash.includes('old photo city can never paint')&&ash.includes('old Ash City photo preload deleted')&&ash.includes('photoCity:false'),'v1885 pre-hybrid old photo paths disabled');
 ok(motion.includes('WALK_HZ1880')&&motion.includes('drawClipBlend1880')&&motion.includes('seamless loop crossfade')&&motion.includes('hero-avoid offset eases')&&motion.includes('background-area decode deleted'),'v1885 smooth NPC stride/crossfade/loop/avoid, no bg decode');
 ok(ash.includes('unstick escape capped')&&main.includes('paint pace cap 50ms'),'v1885 hero no hop, paint pace 50ms');
 
-ok(main.includes('hero centre target')&&hyb.includes('_cov1889')&&hyb.includes('Zoom anchor is hero centre always'),'v1895 camera inside exact frame');
-ok(!hyb.includes('_drawVideoTiles')&&hyb.includes('always hi')&&hyb.includes('one hi source'),'v1895 exact centre, night same shape');
+ok(main.includes('hero centre target')&&hyb.includes('_cov1889')&&hyb.includes('Zoom anchor is hero centre always'),'v1896 camera inside exact frame');
+ok(!hyb.includes('_drawVideoTiles')&&hyb.includes('always hi')&&hyb.includes('one hi source'),'v1896 exact centre, night same shape');
 ok(hyb.includes('saved corner spawn')&&hyb.includes('nearest gate landing'),'v1885 corner spawn rescue to gate landing');
-ok(hyb.includes('large living realistic map')||idx.includes('large living realistic map'),'v1895 large map fullscreen realistic');
+ok(hyb.includes('large living realistic map')||idx.includes('large living realistic map'),'v1896 large map fullscreen realistic');
 ok(main.includes('viewport syncs on joystick/key/click alike'),'v1885 joystick before click syncs viewport/camera');
 ok(motion.includes('far VP9-alpha clips decode at reduced rate'),'v1885 far NPC decode rate cut for FPS');
-ok(hyb.includes('map-sharp-canvas1895')&&motion.includes('_step1881'),'v1895 FPS compositor layer + far NPC tiers');
+ok(hyb.includes('map-sharp-canvas1895')&&motion.includes('_step1881'),'v1896 FPS compositor layer + far NPC tiers');
 ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirrored tile seam source');
 
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1895'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1896'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
-ok(hyb.includes('always hi'),'v1895 exact centre');
+ok(hyb.includes('always hi'),'v1896 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
 
 ok(ash.includes('local time, explicit day=1/night=1 override')&&hyb.includes('explicit day/night values + local clock'),'v1886 day link bright local clock, night override exact');
 ok(main.includes('joystick never healed stale panel/auth/battle gate')&&main.includes('joystick gate heal on move'),'v1886 joystick gate heal movement/centre');
 ok(hyb.includes('hero.x<120')&&hyb.includes('edge-band or solid city spawn rescues'),'v1886 edge/solid spawn rescue inside coverage');
-ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1895 smooth zoom no jump');
+ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1896 smooth zoom no jump');
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
-ok(hyb.includes('one hi source'),'v1895 night same shape');
+ok(hyb.includes('one hi source'),'v1896 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1895"),'v1895 night URL authority, versioned exact night video');
-{const sw1893=fs.readFileSync('sw.js','utf8');ok(sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back'),'v1895 SW stale day/module cache bypass')}
-ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1895 spawn centre hero');
-ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1895 seam/FPS compositor video');
-ok(main.includes('native DPR rendering, no canvas downscale')&&main.includes('wheel zoom capture')&&main.includes('smooth pinch + keyboard zoom'),'v1895 smooth zoom sharpness');
-ok(motion.includes('__naraBody1889')&&hyb.includes('Nara label screen-space fallback'),'v1895 Nara label fallback');
-ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===24971530&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===24822150&&hyb.includes('always hi')&&hyb.includes('cityHi1894')&&!hyb.includes('clipPath')&&hyb.includes('__cityFirstFrame1895'),'v1895 full 2944x2304 guided day/night quality');
-ok(hyb.includes('bigMap1889')&&hyb.includes('actual living large map')&&hyb.includes('bigMapIn1889'),'v1895 living large map overlay zoom/drag');
-ok(main.includes('zoomStep1889(-1)')&&main.includes('zoomStep1889(1)')&&main.includes('capture:true'),'v1895 zoom buttons/wheel actual inputs');
-ok(hyb.includes('__cityInitialCentre1893')||hyb.includes('__cityInitialCentre1890')&&hyb.includes('Zoom anchor is hero centre always')&&main.includes('restored hero position is part of camera identity'),'v1895 initial camera centre before first frame');
-ok(main.includes('capped dt + gentler rate')&&hyb.includes('map-sharp-canvas1895'),'v1895 zoom/FPS perf root');
-ok(hyb.includes("add('companion')")&&hyb.includes('companion occluded by same building depth'),'v1895 purple/flat companion occluder');
-ok(motion.includes('__naraPresent1893')||motion.includes('__naraPresent1890')&&hyb.includes('window.__naraBody1889&&!window.__naraLabel1887'),'v1895 Nara actual body+label');
-ok(hyb.includes('off-view anchors never clamped')&&hyb.includes('only near-view labels, padded inside'),'v1895 map labels clamp high zoom');
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1896"),'v1896 night URL authority, versioned exact night video');
+{const sw1893=fs.readFileSync('sw.js','utf8');ok(sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back'),'v1896 SW stale day/module cache bypass')}
+ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1896 spawn centre hero');
+ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1896 seam/FPS compositor video');
+ok(main.includes('native DPR rendering, no canvas downscale')&&main.includes('scroll zoom dead')&&main.includes('smooth pinch + keyboard zoom'),'v1896 smooth zoom sharpness');
+ok(motion.includes('__naraBody1889')&&hyb.includes('Nara label screen-space fallback'),'v1896 Nara label fallback');
+ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===24971530&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===24822150&&hyb.includes('always hi')&&hyb.includes('cityHi1894')&&!hyb.includes('clipPath')&&hyb.includes('__cityFirstFrame1895'),'v1896 full 2944x2304 guided day/night quality');
+ok(hyb.includes('bigMap1889')&&hyb.includes('actual living large map')&&hyb.includes('bigMapIn1889'),'v1896 living large map overlay zoom/drag');
+ok(main.includes('zoomStep1889(-1)')&&main.includes('zoomStep1889(1)')&&main.includes('capture:true'),'v1896 zoom buttons/wheel actual inputs');
+ok(hyb.includes('__cityInitialCentre1893')||hyb.includes('__cityInitialCentre1890')&&hyb.includes('Zoom anchor is hero centre always')&&main.includes('restored hero position is part of camera identity'),'v1896 initial camera centre before first frame');
+ok(main.includes('capped dt + gentler rate')&&hyb.includes('map-sharp-canvas1895'),'v1896 zoom/FPS perf root');
+ok(hyb.includes("add('companion')")&&hyb.includes('companion occluded by same building depth'),'v1896 purple/flat companion occluder');
+ok(motion.includes('__naraPresent1893')||motion.includes('__naraPresent1890')&&hyb.includes('window.__naraBody1889&&!window.__naraLabel1887'),'v1896 Nara actual body+label');
+ok(hyb.includes('off-view anchors never clamped')&&hyb.includes('only near-view labels, padded inside'),'v1896 map labels clamp high zoom');
 
-ok(hyb.includes('Zoom anchor is hero centre always')&&hyb.includes('_fit1891')&&hyb.includes('window.__heroScreen1890={x:.5,y:.5}'),'v1895 zoom return hero centre anchor');
-ok(main.includes('capped dt + gentler rate')&&hyb.includes('map-sharp-canvas1895'),'v1895 zoom even + FPS compositor layer');
-ok(motion.includes('one direct NPC video draw')&&motion.includes('_direct1892'),'v1895 NPC direct draw no cache copy');
-ok(hyb.includes('3 city cats')&&hyb.includes('_drawCat1891=function')&&main.includes('deleted atlas = no flat body/no ghost label'),'v1895 flat figures cats replaced companion/remote ghost removed');
-ok(hyb.includes('Nara absent map')&&hyb.includes('درمانگاه نارا')&&hyb.includes('spawned on clinic route'),'v1895 Nara clinic route label map marker');
+ok(hyb.includes('Zoom anchor is hero centre always')&&hyb.includes('_fit1891')&&hyb.includes('window.__heroScreen1890={x:.5,y:.5}'),'v1896 zoom return hero centre anchor');
+ok(main.includes('capped dt + gentler rate')&&hyb.includes('map-sharp-canvas1895'),'v1896 zoom even + FPS compositor layer');
+ok(motion.includes('one direct NPC video draw')&&motion.includes('_direct1892'),'v1896 NPC direct draw no cache copy');
+ok(hyb.includes('3 city cats')&&hyb.includes('_drawCat1891=function')&&main.includes('deleted atlas = no flat body/no ghost label'),'v1896 flat figures cats replaced companion/remote ghost removed');
+ok(hyb.includes('Nara absent map')&&hyb.includes('درمانگاه نارا')&&hyb.includes('spawned on clinic route'),'v1896 Nara clinic route label map marker');
+ok(main.includes('Math.min(devicePixelRatio||1,1.75)')&&!main.includes('Math.min(devicePixelRatio||1,2.25)'),'v1896 DPR cap 1.75 near 1:1');
+ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.min(1.6'),'v1896 zoom range 0.5-1.6 everywhere');
+ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1896 one-time saved zoom reset local+cloud');
+ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1896')&&!main.includes("closest('#panelWrap,#mini,#joy"),'v1896 wheel zoom HUD/minimap/joystick not excluded deltaMode normalized');
+ok(main.includes("scene==='city'?(W<H?920:1900)"),'v1896 city camera base 1900 landscape 920 portrait map-sharp');
+ok(hyb.includes("city-'+key+'.mp4?v=1896")&&hyb.includes('__srcScreen1896')&&hyb.includes('__camMoving1896'),'v1896 video src + diagnostics');
+ok(hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("__camMoving1896?'medium':'high'"),'v1896 bg cache 3px quantize medium moving high settled');
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

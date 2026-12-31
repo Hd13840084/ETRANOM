@@ -171,8 +171,8 @@ function videoFor(d,hi){if(hi===undefined)hi=cityHi1894();const key=d+(hi?'':'-l
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1895r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1895';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1896r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1896';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
@@ -246,7 +246,7 @@ drawCity=function(cam){
   x.globalCompositeOperation='source-over';x.shadowBlur=0;
   x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y)}catch(e){}
  const d=dn(),vx0=cam.x-cam.viewW/2,vy0=cam.y-cam.viewH/2;
- const vx1=cam.x+cam.viewW/2,vy1=cam.y+cam.viewH/2;
+ const vx1=cam.x+cam.viewW/2,vy1=cam.y+cam.viewH/2;window.__camMoving1896=!!(hero.moving||Math.abs((window.__zoomCur1896||S.zoom)-S.zoom)>.002);window.__zoomCur1896=S.zoom;window.__srcScreen1896={cropW:Math.round(1.6768*cam.viewW/(3600/1840)),backingW:Math.round(W*DPR),mag:+(W*DPR/(1.6768*cam.viewW/(3600/1840))).toFixed(3),viewW:Math.round(cam.viewW),zoom:S.zoom};
  /* v1881 no dark viewport fill: it was the black west/south strip under camera overscroll */
  const sx=Math.max(0,vx0),sy=Math.max(0,vy0);
  const ex=Math.min(WORLD.w,vx1),ey=Math.min(WORLD.h,vy1);
@@ -263,7 +263,7 @@ drawCity=function(cam){
  if(window.__cityVidKey1894!==rec.key){const _old1894=VIDS[window.__cityVidKey1894];window.__cityVidKey1894=rec.key;
   if(_old1894&&_old1894.v.readyState>=2&&rec.v.readyState>=1&&Math.abs(rec.v.currentTime-_old1894.v.currentTime)>.12)try{rec.v.currentTime=_old1894.v.currentTime}catch(e){}
   for(const _k1894 in VIDS)if(_k1894!==rec.key){VIDS[_k1894].v.pause();VIDS[_k1894].v.style.display='none'}}
- if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4?v=1894';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4?v=1896';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
@@ -285,9 +285,9 @@ drawCity=function(cam){
   const _bw1895=Math.max(1,Math.round(W*DPR)),_bh1895=Math.max(1,Math.round(H*DPR));
   if(_bg1895.width!==_bw1895||_bg1895.height!==_bh1895){_bg1895.width=_bw1895;_bg1895.height=_bh1895;rec._bgKey1895=null}
   if(_bg1895.style.display==='none')_bg1895.style.display='block';
-  const _bk1895=[rec.key,Math.round(_sx1885*2),Math.round(_sy1885*2),Math.round(_cw1895*2),Math.round(_ch1895*2),Math.floor(rec.v.currentTime*15),_bw1895,_bh1895].join('|');
+  const _bk1895=[rec.key,Math.round(_sx1885/3),Math.round(_sy1885/3),Math.round(_cw1895/3),Math.round(_ch1895/3),Math.floor(rec.v.currentTime*15),_bw1895,_bh1895].join('|');
   if(rec._bgKey1895!==_bk1895){rec._bgKey1895=_bk1895;const _g1895=_bg1895.getContext('2d',{alpha:false});
-   _g1895.imageSmoothingEnabled=true;_g1895.imageSmoothingQuality='high';
+   _g1895.imageSmoothingEnabled=true;_g1895.imageSmoothingQuality=(window.__camMoving1896?'medium':'high'); /* v1896 FPS9-16: full native high-resample every camera subpixel; 3px key quantize + medium only while moving, high settled */
    _g1895.drawImage(rec.v,_sx1885,_sy1885,_cw1895,_ch1895,0,0,_bw1895,_bh1895);
    if(!window.__cityFirstFrame1895){window.__cityFirstFrame1895=performance.now();
     const _bc1895=document.getElementById('bootCover1569');if(_bc1895&&window.__entered1272)_bc1895.style.display='none'} /* v1895 no white/empty seconds: dark boot cover stays until first sharp city frame actually painted */ }
