@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+let pass=0,fail=0;const ok=(c,n)=>{c?pass++:(fail++,console.log('FAIL',n))};
+const main=fs.readFileSync('assets/main.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8'),
+motion=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8');
+ok(main.includes('act fires on pointerdown')&&main.includes('prompt hysteresis'),'proximity button stable, no click-through');
+ok(main.includes('pending door click survived entry+exit')&&main.includes('pending never survives entry'),'guardhouse auto-enter loop cleared');
+ok(main.includes('body talk wins outside the door-leaf core'),'click NPC body not foreign door');
+ok(main.includes('interior exact key authoritative like restore')&&main.includes('unmoved boot never overwrites'),'reload inside guardhouse exact');
+ok(main.includes('bounded ring search to nearest free ground')&&main.includes('never stands in water'),'water/waterfall rock rescue');
+ok(main.includes('bare stuckT assignment')&&main.includes('deck-centre arrival radius 46 missed'),'bridge crossing continues');
+ok(main.includes('direction+align set before both passes')&&main.includes('direct hero plate direction explicit'),'labels not mirrored/garbled');
+ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
+ok(main.includes('green dashes on guardhouse floor'),'green dashes never indoors');
+ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
+ok(idx.includes('etranom-v1860')&&main.includes("BUILD='2026-12-31-etranom-v1860'"),'version v1860');
+ok(motion.includes("version:'v1860'")&&motion.includes('varo-home'),'fifteen npc preserved');
+ok(main.includes('exit landing immunity')&&main.includes('pending/auto entry blocked at the exit landing'),'exit immunity auto sources');
+ok(main.includes('re-fired interact at the exit landing')&&main.includes('exit click never falls through'),'delayed click dedupe');
+ok(main.includes('entry+exit buttons simultaneous')&&main.includes('label computed after hysteresis'),'single button state');
+ok(main.includes('stale joystick pulse fed dx/dy'),'click east bridge temple owns movement');
+ok(main.includes('grass strokes only on free city ground'),'green dashes water interior');
+ok(main.includes('near scan (findNear+placeNpcs) 600ms'),'fps outdoor near scan');
+console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

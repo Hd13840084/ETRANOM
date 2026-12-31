@@ -155,7 +155,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(n&&n.scene&&n.scene!==_want1842)return;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>((document.body&&document.body.classList.contains('perf-low1422'))?140:300) /* v1854 FPS bridge/reload collapse: perf-low clip decode nearer, static opaque body+label beyond */ /* v1853 FPS market/bridge 4-7: clip decode nearer still, static opaque body+label beyond, detail kept */; /* v1852 FPS market/bridge 4-7: perf-low clip decode radius nearer, static opaque body+label beyond, detail kept */ /* v1850 idle centre FPS3: perf-low clip decode nearer only, static opaque body+label beyond, detail kept */ /* v1843 FPS: clip decode near only, static body+label beyond */ /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
+  const _far1809=dist(n.x,n.y,hero.x,hero.y)>((document.body&&document.body.classList.contains('perf-low1422'))?110:300) /* v1854 FPS bridge/reload collapse: perf-low clip decode nearer, static opaque body+label beyond */ /* v1853 FPS market/bridge 4-7: clip decode nearer still, static opaque body+label beyond, detail kept */; /* v1852 FPS market/bridge 4-7: perf-low clip decode radius nearer, static opaque body+label beyond, detail kept */ /* v1850 idle centre FPS3: perf-low clip decode nearer only, static opaque body+label beyond, detail kept */ /* v1843 FPS: clip decode near only, static body+label beyond */ /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
   const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
   const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
   let _body1818=false;
@@ -243,7 +243,7 @@ catch(e){}
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
     if(_pd1841>(_pf1841.type==='entrance'?245:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
-window.__npcMotion1809={version:'v1859',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1860',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
