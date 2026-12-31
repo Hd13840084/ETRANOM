@@ -175,7 +175,7 @@
       const ch1862=cy1862<880?Math.min(560,-vb.y0):Math.min(560,vb.y1-1760);
       if(cw1862>0&&ch1862>0){x.save();
         x.translate(cx1862<z.w/2?0:z.w*2,cy1862<880?0:3520);
-        x.scale(cx1862<z.w/2?-1:1,cy1862<880?-1:1);
+        x.scale(-1,-1); /* v1899 live v1898 clinic dark bottom corners: corner mirror y-scale was +1 for bottom corners (translate3520 scale+1 painted at y5280, offscreen), so bottom corners never painted; mirror is -1/-1 on both axes for every corner, top corners unchanged in result */
         x.drawImage(im,(cx1862<z.w/2?0:z.w-cw1862)*kx,(cy1862<880?0:1760-ch1862)*ky,cw1862*kx,ch1862*ky,
           cx1862<z.w/2?0:z.w-cw1862,cy1862<880?0:1760-ch1862,cw1862,ch1862);
         x.restore()}}

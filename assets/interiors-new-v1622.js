@@ -81,9 +81,7 @@
         x.globalAlpha=.55*(1-p);x.strokeStyle=col;x.lineWidth=2;
         x.beginPath();x.arc(330+Math.sin(i*5+t)*30,470-p*220,5+p*9,0,7);x.stroke();}
       x.globalAlpha=1;
-      for(let i=0;i<8;i++){const sway=Math.sin(t*1.6+i)*7;
-        x.strokeStyle='rgba(90,190,110,.8)';x.lineWidth=4;x.beginPath();
-        x.moveTo(180+i*18,1250);x.quadraticCurveTo(180+i*18+sway,1180,180+i*18+sway*1.6,1120);x.stroke();}
+      /* v1899 live v1898 green striped rectangle on clinic counter left-centre: generic plant-sway strokes at fixed x180-306,y1120-1250 sat exactly on the counter (plate plants already drawn); deleted, identity bubbles stay */
     }else if(kind==='ench'||kind==='mine'){
       for(let i=0;i<18;i++){const a=t*.7+i*2.4,r=90+((i*53)%260);
         x.globalAlpha=.35+.45*Math.abs(Math.sin(t*2+i));

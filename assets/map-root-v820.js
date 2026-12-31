@@ -794,7 +794,8 @@
     return c}
   function flushLabels(){
     if(!labelQueue.length)return;
-    const cam=camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0;
+    const _fit1899=(typeof scene!=='undefined'&&scene==='city'&&window.__ashView1890)?{x:hero.x,y:hero.y,z:window.__ashView1890.z}:null;
+    const cam=_fit1899||camera(),placed=flushLabels._placed1041||(flushLabels._placed1041=[]);placed.length=0; /* v1899 live v1898 NPC labels detached at zoom-out (Toren/Amon/Nara/Ella/Liora/Mira/Ren): bodies draw with hybrid _fit1891 effective view (z .56 at zoom.5) but flush used raw camera() z .428, pulling plates toward centre off heads; flush now uses the exact fitted city view, interior/other scenes unchanged */
     const heroName=(typeof profileName!=='undefined'&&profileName)||
       S.heroName||'قهرمان';
     let nearestCat=null; /* v1395 fps1395 no filter+sort allocation per frame in flushLabels */
@@ -854,9 +855,9 @@
          whenever camera lag put the anchor near an edge.
          The hero plate is never clamped here either. */
       const cx945=isHero?sx:Math.max(w/2+4,Math.min(W-w/2-4,sx));
-      const cy945=isHero?sy:Math.max(h+4,Math.min(H-8,sy));
+      const cy945=isHero?sy:Math.max(92,Math.min(H-8,sy)); /* v1899 Ella plate clipped under top HUD: body/sign plates clamp below HUD band (92px), never under HP/badge */
       if(!isHero&&((l.noStack?
-        (Math.abs(cx945-sx)>2||Math.abs(cy945-sy)>2):
+        (Math.abs(cx945-sx)>2||cy945-sy>72||sy-cy945>2): /* v1899 top-HUD clamp may seat plate up to 72px below its anchor (over upper body, readable) instead of hiding/clipping; any other displacement still hides */
         (Math.abs(cx945-sx)>44||Math.abs(cy945-sy)>44))||
         (!l.noStack&&placed.some(p=>Math.abs(p.sx-cx945)<(p.w+w)/2+4&&
           Math.abs(p.sy-cy945)<(p.h+h)/2+3)))){ /* v1844 body labels disappeared/overlapped sprite: a glued body plate is never overlap-hidden, only signs yield */
