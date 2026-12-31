@@ -144,16 +144,16 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.setAttribute('muted','');v.setAttribute('playsinline','');
  r=VIDS[d]={v,ready:false};
  v.addEventListener('canplay',()=>{r.ready=true;v.play().catch(()=>{})});
- const src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1874';
+ const src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1875';
  (async()=>{try{let res=null;
-  if(window.caches){const c=await caches.open('etranom-ash-hybrid-v1874');
+  if(window.caches){const c=await caches.open('etranom-ash-hybrid-v1875');
    res=await c.match(src);
    if(!res){res=await fetch(src);if(res&&res.ok)try{await c.put(src,res.clone())}catch(e){}}}
   else res=await fetch(src);
   if(!res||!res.ok)throw 0;
   v.src=URL.createObjectURL(await res.blob())}catch(e){r.failed=true}})();
  return r}
-window.__ashVideoReady1874=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)}); /* v1874 start with video from first city frame */
+window.__ashVideoReady1875=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)}); /* v1874 start with video from first city frame */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
  if(scene!=='city'||dn()!==d){if(!v.paused)v.pause()}
  else if(VIDS[d].ready&&v.paused)v.play().catch(()=>{})}},1000);
@@ -161,6 +161,18 @@ const layerImgs={};
 function layerFor(id){if(!layerImgs[id]){const im=new Image();
  im.src='assets/ash-hybrid-v1864/layers/'+id+'.webp';layerImgs[id]=im}
  return layerImgs[id]}
+/* v1875 live v1874 seams/soft/FPS15-31: drawing the 1840 H264 element
+   with high-quality resample on every rAF re-uploaded/resampled the
+   decoded frame and fractional crop edges seamed at max zoom. Cache
+   each presented 15fps video frame once on a native canvas, then
+   blit the cached frame with crop/dest snapped to backing pixels. */
+function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return null;
+ const ft=Math.floor(v.currentTime*15);
+ if(rec._fc1875&&rec._ft1875===ft)return rec._fc1875;
+ if(!rec._fc1875){rec._fc1875=document.createElement('canvas');
+  rec._fc1875.width=v.videoWidth;rec._fc1875.height=v.videoHeight}
+ const c=rec._fc1875.getContext('2d');c.imageSmoothingEnabled=false;
+ c.drawImage(v,0,0);rec._ft1875=ft;return rec._fc1875}
 drawCity=function(cam){
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
@@ -198,8 +210,15 @@ drawCity=function(cam){
  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&ex>sx&&ey>sy){
   if(rec.v.paused)rec.v.play().catch(()=>{});
   x.globalAlpha=1;
-  x.drawImage(rec.v,sx/WORLD.w*rec.v.videoWidth,sy/WORLD.h*rec.v.videoHeight,
-   (ex-sx)/WORLD.w*rec.v.videoWidth,(ey-sy)/WORLD.h*rec.v.videoHeight,sx,sy,ex-sx,ey-sy);
+  const _step1875=1/Math.max(.01,DPR*cam.z);
+  const _sx1875=Math.max(0,Math.floor(sx/_step1875)*_step1875-_step1875);
+  const _sy1875=Math.max(0,Math.floor(sy/_step1875)*_step1875-_step1875);
+  const _ex1875=Math.min(WORLD.w,Math.ceil(ex/_step1875)*_step1875+_step1875);
+  const _ey1875=Math.min(WORLD.h,Math.ceil(ey/_step1875)*_step1875+_step1875);
+  const _fc1875=frameFor1875(rec)||rec.v;
+  x.drawImage(_fc1875,_sx1875/WORLD.w*rec.v.videoWidth,_sy1875/WORLD.h*rec.v.videoHeight,
+   (_ex1875-_sx1875)/WORLD.w*rec.v.videoWidth,(_ey1875-_sy1875)/WORLD.h*rec.v.videoHeight,
+   _sx1875,_sy1875,_ex1875-_sx1875,_ey1875-_sy1875);
  }else if(rec.failed&&im.complete&&im.naturalWidth&&ex>sx&&ey>sy){ /* v1874 photo ONLY if video broken; before ready dark loading, never photo flash */
   x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
    (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,sx,sy,ex-sx,ey-sy);
@@ -214,7 +233,7 @@ drawCity=function(cam){
  const _behind1873=new Set(),_layers1873=new Set();
  for(const e of [hero,...npcList]){const qx=e.x/K,qy=e.y/K;
   for(const id in D.layers){const L=D.layers[id];
-   if(qy>=L[3]-55||qy<L[1]-20||qx<L[0]+6||qx>L[2]-6)continue;
+   if(qy>=L[3]-2||qy<L[1]-20||qx<L[0]+6||qx>L[2]-6)continue; /* v1875 hero roof depth: base-Y sort, feet north of building base are behind it until the base line */
    _layers1873.add(id);_behind1873.add(e===hero?'hero':(e.b&&e.b.id))}}
  window.__ashOccluded1873=_behind1873;
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
@@ -234,7 +253,9 @@ drawCity=function(cam){
   if(!(lim.complete&&lim.naturalWidth))continue;
   x.save();
   if(d==='night')x.filter='brightness(.55) saturate(.75) hue-rotate(10deg)';
-  x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
+  const _ls1875=1/Math.max(.01,DPR*cam.z);
+  x.drawImage(lim,X(L[0])-_ls1875,X(L[1])-_ls1875,
+   X(L[2]-L[0])+_ls1875*2,X(L[3]-L[1])+_ls1875*2); /* v1875 depth layer snapped/overlapped one backing px, no H/V seam at max zoom */
   x.restore()}
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
