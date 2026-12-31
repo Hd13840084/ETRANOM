@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1884'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1885'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -253,7 +253,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
   syncTransition1879(def.npc,state,outsideNext1879(def,nowS()));
   const _inView1879=(typeof viewBox==='undefined'||!viewBox)||
-   (n.x>viewBox.x0-200&&n.x<viewBox.x1+200&&n.y>viewBox.y0-260&&n.y<viewBox.y1+200);
+   (n.x>viewBox.x0-90&&n.x<viewBox.x1+90&&n.y>viewBox.y0-170&&n.y<viewBox.y1+90) /* v1885 FPS: off-camera NPC decode pauses sooner, on-camera video-only unchanged */;
   if(!_inView1879){const _r1879=VIDS[def.npc+':'+state];
    if(_r1879){_r1879._active1879=false;if(!_r1879.v.paused)_r1879.v.pause()}
    return} /* v1879 off-camera only: pause invisible decode for FPS; never a far static photo */
@@ -378,7 +378,7 @@ function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
   setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
-window.__npcMotion1809={version:'v1884',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1885',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,

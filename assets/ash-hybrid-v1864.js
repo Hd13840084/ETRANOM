@@ -168,8 +168,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1884r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1884';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1885r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1885';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -207,6 +207,10 @@ drawCity=function(cam){
     frame. Scale changes belong to perfAdapt+rs BEFORE paint
     (main frame), never mid-draw. Transform reasserted here so
     no resize can ever leave this draw in identity space. */
+ /* v1885 exact-frame camera clamp: Raphael frame covers plate x41..1797 day and derived night identical; clamp centre so viewport never leaves the exact video frame */
+ try{const _cov1885=[80,0,3515,2692]; /* night derived from exact same Raphael frame, identical covered rect */
+  cam.x=cam.viewW>=_cov1885[2]-_cov1885[0]?(_cov1885[0]+_cov1885[2])/2:Math.max(_cov1885[0]+cam.viewW/2,Math.min(_cov1885[2]-cam.viewW/2,cam.x));
+  cam.y=cam.viewH>=_cov1885[3]-_cov1885[1]?(_cov1885[1]+_cov1885[3])/2:Math.max(_cov1885[1]+cam.viewH/2,Math.min(_cov1885[3]-cam.viewH/2,cam.y))}catch(e){}
  try{x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=1;
   x.globalCompositeOperation='source-over';x.shadowBlur=0;
   x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y)}catch(e){}
@@ -235,12 +239,16 @@ drawCity=function(cam){
  const _src1879=(rec.ready&&rec.v.readyState>=2&&!rec.v.seeking&&rec.v.videoWidth)?rec.v:_held1879;
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v1881 low resample: medium full-video resample cost FPS, native source detail kept */
-  const _vw1882=rec.v.videoWidth,_vh1882=rec.v.videoHeight;
-  const _u0=Math.max(0,vx0)/WORLD.w,_u1=Math.min(WORLD.w,vx1)/WORLD.w;
-  const _v0=Math.max(0,vy0)/WORLD.h,_v1=Math.min(WORLD.h,vy1)/WORLD.h;
-  x.drawImage(_src1879,_u0*_vw1882,_v0*_vh1882,(_u1-_u0)*_vw1882,(_v1-_v0)*_vh1882,
-   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1884 one direct living-video draw of the FULL real frame (v1883 file had crop+edge-stretch baked in: real city only top-left, streaks right/bottom); camera clamps inside world, no edge stretch/mirror/photo/black */
+  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1885 exact Raphael video AI-enhanced Real-ESRGAN animevideo x4 -> x2 output 1472x1152, night derived same frames, medium resample; no recomposition/photo blend/seam bake, layout/motion/frames preserved */
+  /* SIFT affine plate->exact Raphael source scale .4192 offset(-17.0,1.0) 736x576,
+     x2 enhanced output scale .8384 offset(-34.1,1.9) 1472x1152.
+     Night is derived from the exact same enhanced Raphael frames (moonlight grade +
+     window/lamp/fountain glow only), identical shape/layout/motion/affine; separate
+     Leonardo night video is NOT used. Collision/doors/routes stay plate/world. */
+  const _af1885=[0.8384,-34.1,1.9];
+  const _sx1885=_af1885[0]*(vx0/K)+_af1885[1],_sy1885=_af1885[0]*(vy0/K)+_af1885[2];
+  x.drawImage(_src1879,_sx1885,_sy1885,_af1885[0]*cam.viewW/K,_af1885[0]*cam.viewH/K,
+   vx0,vy0,cam.viewW,cam.viewH); /* v1885 one direct draw of the exact enhanced video frame */
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
@@ -279,7 +287,7 @@ drawCity=function(cam){
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
 };
 const _prevMini=drawMini;
-let _miniAt1877=0;drawMini=function(){const _now1877=performance.now();const _big1880=$('mini').classList.contains('miniBig1583');if(_now1877-_miniAt1877<500)return; /* v1881 large map 2fps, 1200px video redraw cost FPS */_miniAt1877=_now1877; /* v1880 FPS: small minimap video 2fps, large map 4fps */
+let _miniAt1877=0;drawMini=function(){const _now1877=performance.now();const _big1880=$('mini').classList.contains('miniBig1583');if(_now1877-_miniAt1877<(_big1880?500:1000))return; /* v1885 FPS movement10-17: small minimap 1fps, large map 2fps, same living video */ /* v1881 large map 2fps, 1200px video redraw cost FPS */_miniAt1877=_now1877; /* v1880 FPS: small minimap video 2fps, large map 4fps */
  if(scene!=='city')return _prevMini();
  if(window.__paintMini1247)window.__paintMini1247();
  const el=$('miniCv'),big=$('mini').classList.contains('miniBig1583');
@@ -288,7 +296,7 @@ let _miniAt1877=0;drawMini=function(){const _now1877=performance.now();const _bi
  const m=el.getContext('2d'),d=dn(),_mr1878=videoFor(d); /* v1880 minimap/large map video only */
  m.fillStyle='#141a26';m.fillRect(0,0,tw,th); /* v1878 green frame root: green minimap fill */
  const MX=px=>8+px/PW*(tw-16),MY=py=>34+py/PH*(th-42);
- if(_mr1878.ready&&_mr1878.v.readyState>=2&&_mr1878.v.videoWidth)m.drawImage(_mr1878.v,8,34,tw-16,th-42); /* v1878 minimap same living video, never photo mixture */
+ if(_mr1878.ready&&_mr1878.v.readyState>=2&&_mr1878.v.videoWidth)m.drawImage(_mr1878.v,0,0,_mr1878.v.videoWidth,_mr1878.v.videoHeight,8,34,tw-16,th-42); /* v1885 minimap exact enhanced video frame */ /* v1878 minimap same living video, never photo mixture */
  else{m.fillStyle='#ffe9a8';m.font='900 '+(big?30:13)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText(_mr1878.failed?'تلاش دوبارهٔ ویدیو…':'آماده‌سازی ویدیو…',tw/2,th/2)} /* v1880 no minimap photo fallback */
  m.strokeStyle='rgba(255,233,168,.8)';m.strokeRect(8,34,tw-16,th-42);
  m.fillStyle='#ffd75e';
