@@ -168,8 +168,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1881r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1881';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1882r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1882';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -193,29 +193,7 @@ function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||
    c.drawImage(v,0,0);rec._heldFt1879=ft}}
  return rec._held1879||null}
 
-/* v1881 live v1880 faint seams + black west/south strip + FPS5-11:
-   seams were baked crop boundaries in the mp4 (day x40/1388 y12/1068,
-   night x226/1326 y172/1272) repaired in-file by mirrored-edge feather seamless
-   clone; black strip was camera overscroll over the dark viewport
-   fill with the video clamped inside the world. Now the viewport is
-   covered by the video plus mirrored same-video edge tiles (video
-   only, no photo, no dark fill), and the presented frame is cached
-   at backing resolution with overscan so paints between 15fps video
-   frames are one 1:1 blit instead of a full H264 resample. */
-let _cityCache1881=null,_cityCacheKey1881='',_cityCacheCam1881=null,_cityCacheFt1881=-1;
-function _drawVideoTiles1881(g,src,vw,vh,vx0,vy0,vx1,vy1){
- for(const tx of [-WORLD.w,0,WORLD.w])for(const ty of [-WORLD.h,0,WORLD.h]){
-  const dx0=Math.max(vx0,tx),dx1=Math.min(vx1,tx+WORLD.w);
-  const dy0=Math.max(vy0,ty),dy1=Math.min(vy1,ty+WORLD.h);
-  if(dx1<=dx0||dy1<=dy0)continue;
-  const u0=(dx0-tx)/WORLD.w,u1=(dx1-tx)/WORLD.w;
-  const v0=(dy0-ty)/WORLD.h,v1=(dy1-ty)/WORLD.h;
-  g.save();
-  if(tx!==0){g.translate(dx0+dx1,0);g.scale(-1,1)}
-  if(ty!==0){g.translate(0,dy0+dy1);g.scale(1,-1)}
-  g.drawImage(src,u0*vw,v0*vh,(u1-u0)*vw,(v1-v0)*vh,
-   tx!==0?-dx1:dx0,ty!==0?-dy1:dy0,dx1-dx0,dy1-dy0);
-  g.restore()}}
+/* v1882 live v1881 mirrored tile seams + FPS3-13: mirrored edge tiles and full-screen cache rebuild/blit deleted. Camera clamps inside world; one direct video draw per paint, video only, no photo. */
 drawCity=function(cam){
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
@@ -255,28 +233,11 @@ drawCity=function(cam){
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
   x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v1881 low resample: medium full-video resample cost FPS, native source detail kept */
-  const _ft1881=Math.floor(rec.v.currentTime*15);
-  const _key1881=d+'|'+cv.width+'x'+cv.height+'|'+cam.z.toFixed(4)+'|'+DPR.toFixed(3);
-  const _drift1881=_cityCacheCam1881?Math.max(Math.abs(cam.x-_cityCacheCam1881.x),Math.abs(cam.y-_cityCacheCam1881.y))*cam.z*DPR:999;
-  if(!_cityCache1881||_cityCacheKey1881!==_key1881||_cityCacheFt1881!==_ft1881||_drift1881>96){
-   const _ov1881=128;
-   if(!_cityCache1881)_cityCache1881=document.createElement('canvas');
-   if(_cityCache1881.width!==cv.width+_ov1881*2||_cityCache1881.height!==cv.height+_ov1881*2){
-    _cityCache1881.width=cv.width+_ov1881*2;_cityCache1881.height=cv.height+_ov1881*2}
-   const g=_cityCache1881.getContext('2d');
-   g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
-   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='low';
-   g.translate(_ov1881,_ov1881);g.scale(DPR*cam.z,DPR*cam.z);g.translate(-cam.x,-cam.y);
-   const _pad1881=_ov1881/(DPR*cam.z);
-   _drawVideoTiles1881(g,_src1879,rec.v.videoWidth,rec.v.videoHeight,
-    vx0-_pad1881,vy0-_pad1881,vx1+_pad1881,vy1+_pad1881);
-   _cityCacheKey1881=_key1881;_cityCacheFt1881=_ft1881;
-   _cityCacheCam1881={x:cam.x,y:cam.y}}
-  const _ox1881=128+Math.round((cam.x-_cityCacheCam1881.x)*cam.z*DPR);
-  const _oy1881=128+Math.round((cam.y-_cityCacheCam1881.y)*cam.z*DPR);
-  x.setTransform(1,0,0,1,0,0);
-  x.drawImage(_cityCache1881,_ox1881,_oy1881,cv.width,cv.height,0,0,cv.width,cv.height);
-  x.setTransform(DPR,0,0,DPR,0,0);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
+  const _vw1882=rec.v.videoWidth,_vh1882=rec.v.videoHeight;
+  const _u0=Math.max(0,vx0)/WORLD.w,_u1=Math.min(WORLD.w,vx1)/WORLD.w;
+  const _v0=Math.max(0,vy0)/WORLD.h,_v1=Math.min(WORLD.h,vy1)/WORLD.h;
+  x.drawImage(_src1879,_u0*_vw1882,_v0*_vh1882,(_u1-_u0)*_vw1882,(_v1-_v0)*_vh1882,
+   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1882 one direct living-video draw, no cache copy/mirrored tile/photo */
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';

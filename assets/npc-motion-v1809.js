@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1881'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1882'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -66,7 +66,7 @@ function videoFor(npc,state){const key=npc+':'+state;let rec=VIDS[key];
     res=await cache.match(c.src);
     if(!res){res=await fetch(c.src);
      if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
-   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1881='+rec.attempts);
+   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1882='+rec.attempts);
    if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
    const blob=await res.blob();
    if(!blob||blob.size<1000)throw new Error('clip empty');
@@ -378,7 +378,7 @@ function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
   setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
-window.__npcMotion1809={version:'v1881',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1882',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
