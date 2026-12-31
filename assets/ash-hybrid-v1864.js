@@ -168,8 +168,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1882r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1882';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1883r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1883';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -237,7 +237,19 @@ drawCity=function(cam){
   const _u0=Math.max(0,vx0)/WORLD.w,_u1=Math.min(WORLD.w,vx1)/WORLD.w;
   const _v0=Math.max(0,vy0)/WORLD.h,_v1=Math.min(WORLD.h,vy1)/WORLD.h;
   x.drawImage(_src1879,_u0*_vw1882,_v0*_vh1882,(_u1-_u0)*_vw1882,(_v1-_v0)*_vh1882,
-   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1882 one direct living-video draw, no cache copy/mirrored tile/photo */
+   Math.max(0,vx0),Math.max(0,vy0),Math.min(WORLD.w,vx1)-Math.max(0,vx0),Math.min(WORLD.h,vy1)-Math.max(0,vy0)); /* v1883 one direct living-video draw, no cache copy/mirrored tile/photo */
+  /* v1883 camera hard-centres hero, overscroll past world edge filled
+     by stretching the same video frame's 2px edge (clamp-to-edge),
+     never mirrored kaleidoscope tiles, photo or black strip. */
+  const _ex0=Math.max(0,vx0),_ey0=Math.max(0,vy0),_ex1=Math.min(WORLD.w,vx1),_ey1=Math.min(WORLD.h,vy1);
+  if(vx0<0)x.drawImage(_src1879,0,_v0*_vh1882,2,(_v1-_v0)*_vh1882,vx0,_ey0,-vx0,_ey1-_ey0);
+  if(vx1>WORLD.w)x.drawImage(_src1879,_vw1882-2,_v0*_vh1882,2,(_v1-_v0)*_vh1882,WORLD.w,_ey0,vx1-WORLD.w,_ey1-_ey0);
+  if(vy0<0)x.drawImage(_src1879,_u0*_vw1882,0,(_u1-_u0)*_vw1882,2,_ex0,vy0,_ex1-_ex0,-vy0);
+  if(vy1>WORLD.h)x.drawImage(_src1879,_u0*_vw1882,_vh1882-2,(_u1-_u0)*_vw1882,2,_ex0,WORLD.h,_ex1-_ex0,vy1-WORLD.h);
+  if(vx0<0&&vy0<0)x.drawImage(_src1879,0,0,2,2,vx0,vy0,-vx0,-vy0);
+  if(vx1>WORLD.w&&vy0<0)x.drawImage(_src1879,_vw1882-2,0,2,2,WORLD.w,vy0,vx1-WORLD.w,-vy0);
+  if(vx0<0&&vy1>WORLD.h)x.drawImage(_src1879,0,_vh1882-2,2,2,vx0,WORLD.h,-vx0,vy1-WORLD.h);
+  if(vx1>WORLD.w&&vy1>WORLD.h)x.drawImage(_src1879,_vw1882-2,_vh1882-2,2,2,WORLD.w,WORLD.h,vx1-WORLD.w,vy1-WORLD.h);
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';

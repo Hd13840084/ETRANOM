@@ -12,4 +12,4 @@ const domain=adapter.activateDomain({level:30,stamina:100,classProgress:{warrior
 assert.equal(domain.domain.active,true);
 const tick=adapter.tickDomain(domain.actor,[],{specializationId:'warrior_apocalypse_harbinger'});
 assert.equal(tick.ended,false);
-console.log('Apocalypse Harbinger V1882 combat adapter: passed');
+console.log('Apocalypse Harbinger V1883 combat adapter: passed');
