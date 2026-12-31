@@ -158,19 +158,13 @@ function img(name){if(!imgs[name]){const im=new Image();
  im.decoding='async';im.src='assets/ash-city/'+name;
  if(typeof plateReady==='function')plateReady(im);imgs[name]=im}return imgs[name]}
 const BIDS=Object.keys(BLD);
-['photo-city-day.webp','light_sharp.png','sprite-smoke.png','sprite-spark.png',
+['light_sharp.png' /* v1880 old Ash City photo preload deleted; hybrid living video is the only map */,'sprite-smoke.png','sprite-spark.png',
  'sheet-butterfly-8f.png','sprite-bird.png','sprite-leaf.png','sheet-water-8f.webp',
  'pxd-crystal-floating-1.webp','pxd-crystal-floating-2.webp',
  'pxd-crystal-floating-3.webp','pxd-crystal-floating-4.webp'].forEach(img);
-for(let i=0;i<5;i++)img('photo-depth-day-'+i+'.webp');
-for(const i of[8,9,11,13,15,18,22,23,27,28,31,38,43])img('depth-band-day-'+i+'.webp');
 /* night plate+layers lazy: decode on first night frame, not at entry */
 let nightLoaded=false;
-function loadNight(){if(nightLoaded)return;nightLoaded=true;
- img('photo-city-night.webp');
- for(let i=0;i<5;i++)img('photo-depth-night-'+i+'.webp');
- for(const i of[8,9,11,13,15,18,22,23,27,28,31,38,43])img('depth-band-night-'+i+'.webp');
-}
+function loadNight(){nightLoaded=true} /* v1880 night photo/depth deleted */
 for(const b of B){const d=BLD[b.id];if(!d)continue;
  b.x=X(d.door[0]);b.y=X(d.base);b.door1694=[X(d.door[0]),X(d.door[1])];
  b.fp=[X(d.c-d.hw),X(d.c+d.hw),X(d.base-150)];
@@ -397,8 +391,8 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     const _im1832=Math.hypot(_ix1832,_iy1832)||1;_ix1832/=_im1832;_iy1832/=_im1832}
    const _jm1730=Math.hypot(_ix1832,_iy1832);
    if(_jm1730>.05){ /* v1850 joystick left of clinic no move: small push in river/clinic pocket never reached unstick threshold */const _ba1730=Math.atan2(_iy1832,_ix1832);
-    const _st1730=Math.min(solidAt(ox,oy)||window.__solidFoot1396(ox,oy)?26:16, /* v1855 pocket escape step reaches free ground */Math.max(340*dt*_jm1730,(solidAt(ox,oy)||window.__solidFoot1396(ox,oy))?12:0)); /* v1850 pocket escape step visible at low FPS */ /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
-    _unstick1856:for(const _rr1856 of[_st1730,28,40,56])for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1856 live v1855 stuck wall/crystals/lamp/rail: escape search widens to 56u for nearest foot-free ground, destination still centre+foot free, never through a body */ /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
+    const _st1730=Math.min(18, /* v1880 unstick escape capped to one stride, no 28/40/56u hop */ /* v1855 pocket escape step reaches free ground */Math.max(340*dt*_jm1730,(solidAt(ox,oy)||window.__solidFoot1396(ox,oy))?12:0)); /* v1850 pocket escape step visible at low FPS */ /* v1847 trapped start: escape step never dies at low FPS/dt */ /* v1843 manual stuck gate pillar/workshop/clinic roof/warehouse edge, reload-only recovery twice: stronger tangent slide */
+    _unstick1856:for(const _rr1856 of[_st1730]) /* v1880 repeated small slides only */for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1856 live v1855 stuck wall/crystals/lamp/rail: escape search widens to 56u for nearest foot-free ground, destination still centre+foot free, never through a body */ /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_rr1856,_ny1730=oy+Math.sin(_a1730)*_rr1856;
      if(!solidAt(_nx1730,_ny1730)&&(_hyb1867||!wallBand1710(_nx1730,_ny1730))&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730)||(Math.abs(_ny1730/K-560)<10&&_nx1730/K>1340&&_nx1730/K<1612)||(Math.abs(_ny1730/K-832)<10&&_nx1730/K>1370&&_nx1730/K<1642))) /* v1862 bridge unstick: a centre-free step into the deck channel is accepted even while a foot probe still grazes the rail */{ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
@@ -575,7 +569,10 @@ window.__warmCityCache1826=function(){
   if(plate.decode)plate.decode().catch(()=>{});
   for(let j=0;j<5;j++){const li=img('photo-depth-'+dn+'-'+j+'.webp');
    if(li.decode)li.decode().catch(()=>{})}}catch(_){}};
-drawCity=function(cam){
+drawCity=function(cam){ /* v1880 pre-hybrid loading state only: old photo city can never paint, hybrid video drawCity replaces this */
+ x.fillStyle='#141a26';x.fillRect(cam.x-cam.viewW/2,cam.y-cam.viewH/2,cam.viewW,cam.viewH);
+ x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
+ x.fillText('در حال آماده‌سازی ویدیوی شهر…',cam.x,cam.y);return;
  const h=hour1703(),night=nightAmt(h),dn=night>.5?'night':'day';
  if(dn==='night')loadNight();
  const plate=img('photo-city-'+dn+'.webp');
@@ -868,6 +865,10 @@ try{const _st=document.createElement('style');_st.textContent=
 const _prevDrawMini=drawMini;let _miniBg=null,_miniAt=0;
 drawMini=function(){
  if(scene!=='city')return _prevDrawMini();
+ /* v1880 pre-hybrid minimap loading only; hybrid video minimap replaces this, old photo minimap never paints */
+ {const el=$('miniCv'),m=el.getContext('2d');m.fillStyle='#141a26';m.fillRect(0,0,el.width,el.height);
+  m.fillStyle='#ffe9a8';m.font='900 14px Vazirmatn,Tahoma';m.textAlign='center';
+  m.fillText('آماده‌سازی ویدیو…',el.width/2,el.height/2);return}
  if(window.__paintMini1247)window.__paintMini1247();
  const el=$('miniCv');const _big=$('mini').classList.contains('miniBig1583');
  const _tw=_big?1200:300,_th=_big?928:232;
@@ -923,7 +924,7 @@ drawMini=function(){
  m.fillStyle='#fff';m.beginPath();m.arc(hx,hy,2.4,0,7);m.fill();m.restore();
 };
 window.__ashCityNative1705={name:'Ash City',fa:'شهر خاکستر',native:true,
- photoCity:true,depthLayers:24,parallax:true,occluders:true,
+ photoCity:false,videoOnly:true,depthLayers:0,parallax:true,occluders:true,
  naturalDoors:false,exactSprites:false,living:true,buildings:11,world:[3600,2700],
  gatesInWall:true,gateRoads:true,visibleCollisionOnly:true,night:true,exactNight:true,brightNight:true,realDepth:true,occluderFade:false,preciseFootprint:false,noWedge:true,nightPhoto:'eron-approved',solid:(px,py)=>solidAt(px,py),hour:hour1703,nightAmt:()=>nightAmt(hour1703())};
 window.__ashCityNative1716=window.__ashCityNative1705;

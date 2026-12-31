@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1879'; /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1880'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -66,7 +66,7 @@ function videoFor(npc,state){const key=npc+':'+state;let rec=VIDS[key];
     res=await cache.match(c.src);
     if(!res){res=await fetch(c.src);
      if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
-   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1879='+rec.attempts);
+   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1880='+rec.attempts);
    if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
    const blob=await res.blob();
    if(!blob||blob.size<1000)throw new Error('clip empty');
@@ -95,12 +95,15 @@ async function decodeClip1879(npc,state){const rec=videoFor(npc,state);
 let activeKey=null;
 function pauseOthers(key){for(const k of Object.keys(VIDS))
  if(k!==key&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause()}
-function drawClip(npc,state,px,py,bodyH,dir){
+const WALK_HZ1880={amon:1.6,arden:.97,bram:1,ella:1.6,kai:.79,liora:.76,mira:1.3,nara:.97,omid:1.96,ren:.97,sena:.59,tala:.97,toren:.97,varo:.97,'varo-home':.97}; /* measured 2026-12-31 lower-body dominant frequency per walk clip */
+function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
  if(!vp9Ok())return false;
  const rec=videoFor(npc,state),c=CLIPS[npc][state],key=npc+':'+state;
  activeKey=key;rec._active1879=true; /* v1879 active clip is video-only and playing from its first visible frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1879 no transition-freeze photo/paused interval: the video itself resumes at once */
+ try{const _rate1880=state==='walk'?Math.max(.45,Math.min(1.75,(bodyH>112?1.16:.95)/(WALK_HZ1880[npc]||.95))):1; /* v1880 translation speed matched to measured stride cadence, no foot sliding/hopping */
+  if(Math.abs(rec.v.playbackRate-_rate1880)>.01)rec.v.playbackRate=_rate1880}catch(e){}
  /* v1844 live v1843 FPS6-9 centre/fountain/smithy, temple/clinic
     river4-7: the alpha pass ran getImageData+putImageData (GPU
     readback sync) on every fresh 15fps frame of every near NPC,
@@ -122,14 +125,29 @@ function drawClip(npc,state,px,py,bodyH,dir){
   _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);
   if(npc==='nara')_fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height); /* v1879 Nara body alpha lifted to fully opaque by double-draw inside the frame cache only (core alpha 254.5 -> 255), display draw stays single, no rectangle, no readback FPS cost */
   try{_fg1850.filter='none'}catch(e){}/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
- x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ if(rec.v.currentTime<.12&&rec._fc1850){if(!rec._first1880)rec._first1880=document.createElement('canvas');
+   if(rec._first1880.width!==rec._fc1850.width||rec._first1880.height!==rec._fc1850.height){rec._first1880.width=rec._fc1850.width;rec._first1880.height=rec._fc1850.height}
+   rec._first1880.getContext('2d').drawImage(rec._fc1850,0,0)} /* v1880 first presented video frame held for loop crossfade */
+ x.save();x.globalAlpha=alpha1880==null?1:alpha1880;x.globalCompositeOperation='source-over';
  if(!window.__ashShadowOff1873){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
  x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill()} /* v1873 occluded body: no detached shadow */
  x.translate(px,py);x.scale(dir<0?-1:1,1);
  x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W,H);
+ const _dur1880=rec.v.duration||0,_left1880=_dur1880-rec.v.currentTime;
+ if(_dur1880>1&&_left1880<.18&&rec._first1880){x.globalAlpha=(alpha1880==null?1:alpha1880)*(1-Math.max(0,_left1880)/.18);
+  x.drawImage(rec._first1880,-c.cx*s,-c.foot*s,W,H)} /* v1880 seamless loop crossfade to first video frame, no pose jump */
  x.restore();return true}
 function nowS(){return performance.now()/1000} /* wall clock: cycle never freezes with game T or hero */
 const OUT_SPEED=115,IN_SPEED=140;
+function drawClipBlend1880(npc,state,px,py,bodyH,dir){
+ const last=LASTMODE1879[npc],age=last&&last.prev?performance.now()-last.prevAt:9999;
+ if(last&&last.prev&&last.prev!==state&&age<220){
+  const t=age/220,e=t*t*(3-2*t);
+  const a=drawClip(npc,last.prev,px,py,bodyH,dir,1-e);
+  const b=drawClip(npc,state,px,py,bodyH,dir,e);
+  return a||b}
+ if(last)last.prev=null;
+ return drawClip(npc,state,px,py,bodyH,dir,1)}
 function outsideAt(def,t){
  const A=def.out[0],B=def.out[1];
  const walk=Math.abs(B[0]-A[0])/OUT_SPEED,sgn=B[0]>=A[0]?1:-1,cycle=4+walk+4+walk;
@@ -173,8 +191,8 @@ function insideNext1879(def,t){const walk=pathLen(def.path)/IN_SPEED,cycle=5+wal
  return{mode:'idle',inSec:walk-c}}
 const LASTMODE1879={};
 function syncTransition1879(npc,mode,next){
- const last=LASTMODE1879[npc]||(LASTMODE1879[npc]={mode:null,preroll:''});
- if(last.mode!==mode){last.mode=mode;const rec=videoFor(npc,mode);
+ const last=LASTMODE1879[npc]||(LASTMODE1879[npc]={mode:null,preroll:'',prev:null,prevAt:0});
+ if(last.mode!==mode){if(last.mode){last.prev=last.mode;last.prevAt=performance.now()}last.mode=mode;const rec=videoFor(npc,mode); /* v1880 220ms crossfade from previous clip, no abrupt idle/walk/talk/work pose jump */
   try{if(rec.ready&&rec.v.currentTime>0.12)rec.v.currentTime=0}catch(e){}
   if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}}
  if(next&&next.inSec<0.35){const key=npc+':'+next.mode+':'+Math.round((nowS()+next.inSec)*2);
@@ -182,15 +200,25 @@ function syncTransition1879(npc,mode,next){
    try{if(nr.ready)nr.v.currentTime=0}catch(e){} /* next clip decoded at frame 0 before the switch */}}}
 function heroNear(px,py,r){try{return typeof hero!=='undefined'&&hero&&
  dist(px,py,hero.x,hero.y)<r}catch(e){return false}}
+const FACE1880={};
 function faceHero(st){if(st.mode!=='walk'&&heroNear(st.x,st.y,230))
- try{st.dir=hero.x>=st.x?1:-1}catch(e){}return st}
-function avoidHero(st,axis,def){ /* v1843 live v1841 Sena on water Nara on bridge: radial hero-avoid pushed NPCs off their ground route into stream/bridge/roof; outside sidestep stays on the route segment at route y, inside stays in the front rect */
+ try{const dx=hero.x-st.x;if(Math.abs(dx)>28)st.dir=dx>=0?1:-1} catch(e){}return st} /* v1880 face hysteresis, no instant flip hopping */
+const AVOID1880={};
+function avoidHero(st,axis,def){const _key1880=(def?def.npc:'?')+axis,_now1880=performance.now();
+ const _raw1880={x:st.x,y:st.y}; /* v1843 live v1841 Sena on water Nara on bridge: radial hero-avoid pushed NPCs off their ground route into stream/bridge/roof; outside sidestep stays on the route segment at route y, inside stays in the front rect */
  try{const dx=st.x-hero.x,dy=st.y-hero.y,d=Math.hypot(dx,dy),min=st.mode==='walk'?86:76;
   if(d<min){if(axis==='y'&&def){const lo=Math.min(def.out[0][0],def.out[1][0]),hi=Math.max(def.out[0][0],def.out[1][0]);
     st.x=Math.max(lo,Math.min(hi,hero.x+(dx>=0?min:-min)));st.y=def.out[0][1]}
    else if(def&&def.front){st.x=Math.max(def.front[0],Math.min(def.front[2],hero.x+(dx>=0?min:-min)));
     st.y=Math.max(def.front[1],Math.min(def.front[3],st.y))}
-   else if(d<.01){st.x+=min}else{st.x=hero.x+dx/d*min;st.y=hero.y+dy/d*min}}}catch(e){}return st}
+   else if(d<.01){st.x+=min}else{st.x=hero.x+dx/d*min;st.y=hero.y+dy/d*min}}}catch(e){}
+ const _prev1880=AVOID1880[_key1880];
+ if(_prev1880&&_now1880-_prev1880.at<1000){const _dt1880=Math.min(.25,(_now1880-_prev1880.at)/1000),_a1880=1-Math.exp(-_dt1880*10);
+  /* only smooth the avoid offset, route translation itself stays exact/continuous */
+  const _ox1880=_prev1880.ox+(st.x-_raw1880.x-_prev1880.ox)*_a1880,_oy1880=_prev1880.oy+(st.y-_raw1880.y-_prev1880.oy)*_a1880;
+  AVOID1880[_key1880]={at:_now1880,ox:_ox1880,oy:_oy1880};st.x=_raw1880.x+_ox1880;st.y=_raw1880.y+_oy1880}
+ else AVOID1880[_key1880]={at:_now1880,ox:st.x-_raw1880.x,oy:st.y-_raw1880.y};
+ return st} /* v1880 hero-avoid offset eases in/out, no position hop */
 function foot1820(key,px,py){try{if(window.__gait1775)window.__gait1775.before(key,px,py,false)}catch(e){}} /* v1820 gait wrapper was replaced by npc-static drawNpc assignment in v1798, NPC footprints never planted; motion draw plants them under the body */
 if(typeof npcState==='function'){const prev=npcState;
  npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
@@ -227,7 +255,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
    if(_r1879){_r1879._active1879=false;if(!_r1879.v.paused)_r1879.v.pause()}
    return} /* v1879 off-camera only: pause invisible decode for FPS; never a far static photo */
   foot1820('npc:'+n.b.id,n.x,n.y);
-  const _body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir); /* v1879 video only at any distance/perf state; no static fallback */
+  const _body1818=drawClipBlend1880(def.npc,state,n.x,n.y,108,n.dir); /* v1879 video only at any distance/perf state; no static fallback */
   if(!_body1818){ensureGate1879();return} /* clip not decoded yet: reveal gate holds the scene, no photo/label ghost */
   if(_body1818&&!(window.__ashOccluded1873&&window.__ashOccluded1873.has(n.b.id))) /* v1873 occluded body: no detached label */ /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
    label(n.x,n.y-(108*(0.94+Math.max(0,Math.min(1,n.y/2700))*0.08)+6),n.b.icon+' '+n.b.npc+qm,'#ffd75e',20,true) /* v1857 live v1856 Tala label semi green: body plate accent was the keeper green; opaque gold plate like Sena/hero */; /* v1854 live v1853 Sena/Nara label gap above body: plate glued closer, same readable size as static bodies */ /* v1847 label detached above feet: anchor follows the city depth scale, glued just above the crown */ /* glued just above crown, only over a visible body */
@@ -255,7 +283,7 @@ function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
   st.mode==='talk'?'talk':'idle';
  syncTransition1879(def.npc,clip,insideNext1879(def,nowS()));
  foot1820('keeper:'+curB.id,st.x,st.y);
- const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir); /* v1879 keeper video only inside; no static photo fallback */
+ const _body1818=drawClipBlend1880(def.npc,clip,st.x,st.y,116,st.dir); /* v1879 keeper video only inside; no static photo fallback */
  if(!_body1818)ensureGate1879();
  if(name&&_body1818)label(st.x,st.y-128,name,'#ffe9a8',24,true); /* v1818 no floating keeper label */
  if(st.mode==='talk')talkBubble(st.x,st.y-164);
@@ -340,20 +368,14 @@ async function preloadCurrentArea1879(){const req=requiredClips1879();
    updateGate1879()}};
  await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
  updateGate1879();
- /* v1879 background-decode the other applied area too, so travelling
-    city<->Grainfield reveals video at once with no gate/photo gap */
- try{const other=(typeof scene!=='undefined'&&scene==='grainfield')?'city':'grainfield';
-  const bg=Object.values(DEFS).filter(d=>(d.scene||'city')===other)
-   .flatMap(d=>['idle','walk','talk','work'].map(st=>[d.npc,st]));
-  let j=0;const bw=async()=>{while(j<bg.length){const[n,st]=bg[j++];await decodeClip1879(n,st)}};
-  setTimeout(()=>{bw();bw()},1500)}catch(e){}
+ /* v1880 background-area decode deleted: decoding 16-44 off-area clips stalled visible motion/FPS; travel gate loads current area only. */
  if(GATE1879.ready<GATE1879.total){GATE1879.started=false;
   setTimeout(()=>preloadCurrentArea1879(),4000)} /* failed clip retries; scene stays gated, never photo */ }
 function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
-  setInterval(()=>{preloadCurrentArea1879();updateGate1879()},100)}catch(e){}
-window.__npcMotion1809={version:'v1879',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+  setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
+window.__npcMotion1809={version:'v1880',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
