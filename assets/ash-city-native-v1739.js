@@ -440,8 +440,8 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
   {const _md1857=Math.hypot(hero.x-ox,hero.y-oy);if(_md1857>2&&typeof face1124==='function'){const _mf1857=face1124(hero.face,(hero.x-ox)/_md1857,(hero.y-oy)/_md1857);if(_mf1857!==hero.face)hero.face=_mf1857}} /* v1857 live v1856 sprite direction mismatch (south move back view): unstick/slide displacement never updated facing; face follows actual movement */ if(!_hyb1867&&!wallBand1710(hero.x,hero.y)){const sd=wallSide1710(hero.x,hero.y);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}};}
 _rescue1847(); /* v1847 module-load rescue kept, moveHero rescue above is the entry/reload guarantee */
-const _q1703=(()=>{try{const q=new URLSearchParams(location.search);return{night:q.has('night'),day:q.has('day'),debug:q.has('debug')}}catch(e){return{}}})();
-function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;return ((Date.now()/1000)%1800)/1800*24} /* v1703 query parsed once, not per frame */
+const _q1703=(()=>{try{const q=new URLSearchParams(location.search);const on=k=>q.has(k)&&!['0','false','no',''].includes(String(q.get(k)).toLowerCase());return{night:on('night'),day:on('day'),debug:q.has('debug')}}catch(e){return{}}})();
+function hour1703(){if(_q1703.night)return 22;if(_q1703.day)return 11;const d=new Date();return d.getHours()+d.getMinutes()/60} /* v1886 live v1885 day+night both dark: arbitrary 30min epoch cycle put the plain day link at night in Tehran afternoon; clock is local time, explicit day=1/night=1 override, night=0 never forces night */
 window.__gameHour1681=hour1703;
 function nightAmt(h){return h>=19.5||h<5?1:(h>18?(h-18)/1.5:(h<6.5?(6.5-h)/1.5:0))}
 /* audio kept from healthy city stage */

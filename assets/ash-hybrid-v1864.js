@@ -147,9 +147,10 @@ const _prevPlace=placeNpcs;
 placeNpcs=function(){return _prevPlace()};
 /* living video base, lazy current-time only */
 const q=new URLSearchParams(location.search);
-function hour(){if(q.has('night'))return 22;if(q.has('day'))return 11;
- return window.__gameHour1681?window.__gameHour1681():11}
-let _dnCache=null,_dnAt=0;function dn(){if(q.has('night'))return'night';if(q.has('day'))return'day';const now=Date.now();if(_dnCache&&now-_dnAt<1000)return _dnCache;const h=hour();_dnCache=(h>=19.5||h<5)?'night':'day';_dnAt=now;return _dnCache} /* v1877 day/night no change: explicit param wins, cache 1s */ /* v1872 day-night flicker: clock jitter flipped dn per frame, pausing/starting videos */
+const _on1886=k=>q.has(k)&&!['0','false','no',''].includes(String(q.get(k)).toLowerCase());
+function hour(){if(_on1886('night'))return 22;if(_on1886('day'))return 11;
+ return window.__gameHour1681?window.__gameHour1681():(new Date().getHours()+new Date().getMinutes()/60)}
+let _dnCache=null,_dnAt=0;function dn(){if(_on1886('night'))return'night';if(_on1886('day'))return'day'; /* v1886 explicit day/night values + local clock, plain day link never dark by epoch cycle */const now=Date.now();if(_dnCache&&now-_dnAt<1000)return _dnCache;const h=hour();_dnCache=(h>=19.5||h<5)?'night':'day';_dnAt=now;return _dnCache} /* v1877 day/night no change: explicit param wins, cache 1s */ /* v1872 day-night flicker: clock jitter flipped dn per frame, pausing/starting videos */
 const VIDS={}; /* v1880 no city photo object exists in any map path */
 function videoFor(d){let r=VIDS[d];if(r)return r;
  const v=document.createElement('video');
@@ -168,8 +169,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1885r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1885';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1886r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1886';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -196,7 +197,7 @@ function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||
 /* v1882 live v1881 mirrored tile seams + FPS3-13: mirrored edge tiles and full-screen cache rebuild/blit deleted. Camera clamps inside world; one direct video draw per paint, video only, no photo. */
 drawCity=function(cam){
  /* v1884 saved corner spawn (v1882 joystick corner, v1883 hard-centre+stretch): hero solid in outer margin band rescues to nearest gate landing inside, camera then centres on real world; gate openings themselves are foot-free and untouched */
- try{if((hero.x<170||hero.x>WORLD.w-170||hero.y<170||hero.y>WORLD.h-170)&&citySolid(hero.x,hero.y)){const _gl1884=[[1800,380],[380,1037],[1800,2300],[3220,1066]];let _bb1884=_gl1884[0],_bd1884=1e18;for(const _g1884 of _gl1884){const _d1884=(hero.x-_g1884[0])**2+(hero.y-_g1884[1])**2;if(_d1884<_bd1884){_bd1884=_d1884;_bb1884=_g1884}}hero.x=_bb1884[0];hero.y=_bb1884[1];hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}cam={...cam,x:hero.x,y:hero.y-40}}}catch(e){}
+ try{if(hero.x<120||hero.x>WORLD.w-120||hero.y<80||hero.y>WORLD.h-80||citySolid(hero.x,hero.y)) /* v1886 live v1885 hero cut at left edge + joystick dead: saved edge/solid spawn sat outside exact-video coverage under camera clamp and collision ate movement; any edge-band or solid city spawn rescues to nearest gate landing inside coverage */{const _gl1884=[[1800,380],[380,1037],[1800,2300],[3220,1066]];let _bb1884=_gl1884[0],_bd1884=1e18;for(const _g1884 of _gl1884){const _d1884=(hero.x-_g1884[0])**2+(hero.y-_g1884[1])**2;if(_d1884<_bd1884){_bd1884=_d1884;_bb1884=_g1884}}hero.x=_bb1884[0];hero.y=_bb1884[1];hero.vx=0;hero.vy=0;try{moveTarget=null}catch(e){}cam={...cam,x:hero.x,y:hero.y-40}}}catch(e){}
 
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
@@ -211,7 +212,8 @@ drawCity=function(cam){
  try{const _cov1885=[80,0,3515,2692]; /* night derived from exact same Raphael frame, identical covered rect */
   cam.x=cam.viewW>=_cov1885[2]-_cov1885[0]?(_cov1885[0]+_cov1885[2])/2:Math.max(_cov1885[0]+cam.viewW/2,Math.min(_cov1885[2]-cam.viewW/2,cam.x));
   cam.y=cam.viewH>=_cov1885[3]-_cov1885[1]?(_cov1885[1]+_cov1885[3])/2:Math.max(_cov1885[1]+cam.viewH/2,Math.min(_cov1885[3]-cam.viewH/2,cam.y))}catch(e){}
- try{x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=1;
+ try{const _snap1886=Math.max(1,DPR)/Math.max(.01,cam.z);cam.x=Math.round(cam.x/_snap1886)*_snap1886;cam.y=Math.round(cam.y/_snap1886)*_snap1886; /* v1886 fractional camera resampled exact video every paint = seams/blur/shift; camera snapped to backing-pixel grid, hero centre within 1px */
+  x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=1;
   x.globalCompositeOperation='source-over';x.shadowBlur=0;
   x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y)}catch(e){}
  const d=dn(),vx0=cam.x-cam.viewW/2,vy0=cam.y-cam.viewH/2;
@@ -229,7 +231,7 @@ drawCity=function(cam){
     before video canplay/failure and for plate edges outside the
     approved video crop. One viewport draw replaces plate+overlay. */
  const rec=videoFor(d); /* v1880 base map is video only */
- x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1877 FPS5-13: high full-video resample cost; native 1840 source stays sharp */ /* v1874 Eron quality terrible/blurry even zoomed: native 1840 video, high resample */
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v1886 FPS7-10: medium full-viewport video resample cost; AI-enhanced source + baked unsharp stays sharp */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
     plate. Videos pre-composited feathered onto full 1840x1376 plate
@@ -239,7 +241,7 @@ drawCity=function(cam){
  const _src1879=(rec.ready&&rec.v.readyState>=2&&!rec.v.seeking&&rec.v.videoWidth)?rec.v:_held1879;
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1885 exact Raphael video AI-enhanced Real-ESRGAN animevideo x4 -> x2 output 1472x1152, night derived same frames, medium resample; no recomposition/photo blend/seam bake, layout/motion/frames preserved */
+  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low'; /* v1886 exact Raphael video AI-enhanced Real-ESRGAN animevideo x4 -> x2 output 1472x1152, pingpong 15fps seamless loop no background jump, baked unsharp; night derived same frames blue-fog reduced; no recomposition/photo blend/seam bake */
   /* SIFT affine plate->exact Raphael source scale .4192 offset(-17.0,1.0) 736x576,
      x2 enhanced output scale .8384 offset(-34.1,1.9) 1472x1152.
      Night is derived from the exact same enhanced Raphael frames (moonlight grade +

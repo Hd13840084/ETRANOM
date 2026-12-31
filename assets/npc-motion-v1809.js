@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1885'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1886'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -253,15 +253,15 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
   syncTransition1879(def.npc,state,outsideNext1879(def,nowS()));
   const _inView1879=(typeof viewBox==='undefined'||!viewBox)||
-   (n.x>viewBox.x0-90&&n.x<viewBox.x1+90&&n.y>viewBox.y0-170&&n.y<viewBox.y1+90) /* v1885 FPS: off-camera NPC decode pauses sooner, on-camera video-only unchanged */;
+   (n.x>viewBox.x0-90&&n.x<viewBox.x1+90&&n.y>viewBox.y0-170&&n.y<viewBox.y1+90) /* v1886 FPS: off-camera NPC decode pauses sooner, on-camera video-only unchanged */;
   if(!_inView1879){const _r1879=VIDS[def.npc+':'+state];
    if(_r1879){_r1879._active1879=false;if(!_r1879.v.paused)_r1879.v.pause()}
    return} /* v1879 off-camera only: pause invisible decode for FPS; never a far static photo */
   foot1820('npc:'+n.b.id,n.x,n.y);
   const _body1818=drawClipBlend1880(def.npc,state,n.x,n.y,108,n.dir); /* v1879 video only at any distance/perf state; no static fallback */
   if(!_body1818){ensureGate1879();return} /* clip not decoded yet: reveal gate holds the scene, no photo/label ghost */
-  if(_body1818&&!(window.__ashOccluded1873&&window.__ashOccluded1873.has(n.b.id))) /* v1873 occluded body: no detached label */ /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
-   label(n.x,n.y-(108*(0.94+Math.max(0,Math.min(1,n.y/2700))*0.08)+6),n.b.icon+' '+n.b.npc+qm,'#ffd75e',20,true) /* v1857 live v1856 Tala label semi green: body plate accent was the keeper green; opaque gold plate like Sena/hero */; /* v1854 live v1853 Sena/Nara label gap above body: plate glued closer, same readable size as static bodies */ /* v1847 label detached above feet: anchor follows the city depth scale, glued just above the crown */ /* glued just above crown, only over a visible body */
+  const _q1886=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;const qm=n.b.infoOnly?'':!_q1886||_q1886.state==='done'?' !':_q1886.state==='ready'?' ?':''; /* v1886 live v1885 Nara/clinic label missing: qm was undefined in motion drawNpc, ReferenceError after body every paint killed label+talk bubble; quest marker defined from S.quests like main drawNpc */
+   if(_body1818&&!(window.__ashOccluded1873&&window.__ashOccluded1873.has(n.b.id)))label(n.x,n.y-(108*(0.94+Math.max(0,Math.min(1,n.y/2700))*0.08)+6),n.b.icon+' '+n.b.npc+qm,'#ffd75e',20,true) /* v1857 live v1856 Tala label semi green: body plate accent was the keeper green; opaque gold plate like Sena/hero */; /* v1854 live v1853 Sena/Nara label gap above body: plate glued closer, same readable size as static bodies */ /* v1847 label detached above feet: anchor follows the city depth scale, glued just above the crown */ /* glued just above crown, only over a visible body */
   if(state==='talk')talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x',def))}
 function syncKeeper(def,st){try{
@@ -378,7 +378,7 @@ function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
 try{preloadCurrentArea1879();
  if(typeof document!=='undefined'&&document.body)
   setInterval(()=>{preloadCurrentArea1879();updateGate1879()},500) /* v1880 gate poll 2Hz, no 100ms DOM/array churn */}catch(e){}
-window.__npcMotion1809={version:'v1885',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1886',smoothMotion1880:true,crossfadeMs:220,walkHz:WALK_HZ1880,oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
