@@ -42,7 +42,7 @@ const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1891'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1892'; /* v1880 jumpy character motion: crossfade transitions/loop, stride-matched walk rate, smoothed avoid/face, no background-area decode stalls */ /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -111,31 +111,32 @@ function drawClip(npc,state,px,py,bodyH,dir,alpha1880){
     grey-matte. Clips are transparent VP9 alpha already: draw the
     video directly, exact colours, zero readback. Nara alpha and
     Sena grey foot-matte were fixed in the clip files themselves. */
- const s=bodyH/c.body,_cs1891=Math.max(1,Math.min(2,((typeof cam!=='undefined'&&cam&&cam.z)||(window.__ashView1890&&window.__ashView1890.z)||1)*(typeof DPR!=='undefined'?DPR:1))),W=c.w*s*_cs1891,H=c.h*s*_cs1891; /* v1891 flat dark NPC figures all zooms: frame cache was bodyH108px while camera magnified it 1.5-2.5x; cache at real screen resolution */
+ const _direct1892=npc!=='nara'&&npc!=='amon'; /* v1892 measured: cache copy+blit doubled every NPC raster; direct video draw once, same pixels/quality, Nara/Amon colour cache kept */ const s=bodyH/c.body,_cs1891=Math.max(1,Math.min(2,((typeof cam!=='undefined'&&cam&&cam.z)||(window.__ashView1890&&window.__ashView1890.z)||1)*(typeof DPR!=='undefined'?DPR:1))),W=c.w*s*_cs1891,H=c.h*s*_cs1891; /* v1891 flat dark NPC figures all zooms: frame cache was bodyH108px while camera magnified it 1.5-2.5x; cache at real screen resolution */
  /* v1850 idle centre FPS3: every near clip resampled 320px video
     every display frame. Frame cached at display size, refreshed
     only when the 15fps clip frame changes; same pixels/detail. */
- if(!rec._fc1850||rec._fc1850.width!==Math.round(W)||rec._fc1850.height!==Math.round(H)){
+ if(!_direct1892&&(!rec._fc1850||rec._fc1850.width!==Math.round(W)||rec._fc1850.height!==Math.round(H))){
   rec._fc1850=document.createElement('canvas');
   rec._fc1850.width=Math.max(2,Math.round(W));rec._fc1850.height=Math.max(2,Math.round(H));rec._fct1850=-1}
  const _dist1881=(typeof hero!=='undefined'&&hero)?Math.hypot(px-hero.x,py-hero.y):0;
  const _step1881=_dist1881>900?4:_dist1881>520?2:1; /* v1891 FPS far clip refresh tier */ /* v1881 FPS5-11: far on-camera clips refresh frame cache 5-7.5fps, near/talk/Nara-distance full 15fps; video keeps playing, never photo/static */
  const _fi1881=Math.floor(rec.v.currentTime*15);
- if(!rec._fc1850||rec._fcStep1881!==Math.floor(_fi1881/_step1881)){rec._fcStep1881=Math.floor(_fi1881/_step1881);rec._fct1850=_fi1881; /* v1858 outdoor FPS hot path: clip frame cache refreshed on every paint because video currentTime is continuous, re-rastering each near NPC between its 15fps clip frames; refresh only on a real clip frame, same pixels */
+ if(!_direct1892&&(!rec._fc1850||rec._fcStep1881!==Math.floor(_fi1881/_step1881))){rec._fcStep1881=Math.floor(_fi1881/_step1881);rec._fct1850=_fi1881; /* v1858 outdoor FPS hot path: clip frame cache refreshed on every paint because video currentTime is continuous, re-rastering each near NPC between its 15fps clip frames; refresh only on a real clip frame, same pixels */
   const _fg1850=rec._fc1850.getContext('2d');_fg1850.clearRect(0,0,rec._fc1850.width,rec._fc1850.height);
   _fg1850.globalAlpha=1;_fg1850.globalCompositeOperation='source-over';
   if(npc==='nara'){try{_fg1850.filter='saturate(1.35) contrast(1.08)'}catch(e){}} /* v1879 Nara pale/ghost: saturation+contrast baked in the 15fps frame cache, exact body colours lifted, no grey wash */
   _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);
   if(npc==='nara')_fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height); /* v1879 Nara body alpha lifted to fully opaque by double-draw inside the frame cache only (core alpha 254.5 -> 255), display draw stays single, no rectangle, no readback FPS cost */
   try{_fg1850.filter='none'}catch(e){}/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
- if(rec.v.currentTime<.12&&rec._fc1850&&rec._firstFi1881!==rec._fct1850){rec._firstFi1881=rec._fct1850; /* v1881 first-frame hold copied once per clip frame, not every paint */if(!rec._first1880)rec._first1880=document.createElement('canvas');
-   if(rec._first1880.width!==rec._fc1850.width||rec._first1880.height!==rec._fc1850.height){rec._first1880.width=rec._fc1850.width;rec._first1880.height=rec._fc1850.height}
-   rec._first1880.getContext('2d').drawImage(rec._fc1850,0,0)} /* v1880 first presented video frame held for loop crossfade */
+ if(rec.v.currentTime<.12&&rec._firstFi1881!==_fi1881){rec._firstFi1881=_fi1881; /* v1892 first-frame hold once per loop, direct clips copy scaled from video */if(!rec._first1880)rec._first1880=document.createElement('canvas');
+   const _fw1892=Math.max(2,Math.round(W)),_fh1892=Math.max(2,Math.round(H));
+   if(rec._first1880.width!==_fw1892||rec._first1880.height!==_fh1892){rec._first1880.width=_fw1892;rec._first1880.height=_fh1892}
+   rec._first1880.getContext('2d').drawImage(_direct1892?rec.v:rec._fc1850,0,0,_fw1892,_fh1892)} /* v1880 first presented video frame held for loop crossfade */
  x.save();x.globalAlpha=alpha1880==null?1:alpha1880;x.globalCompositeOperation='source-over';
  if(!window.__ashShadowOff1873){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
  x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill()} /* v1873 occluded body: no detached shadow */
  x.translate(px,py);x.scale(dir<0?-1:1,1);
- x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W/_cs1891,H/_cs1891);
+ x.drawImage(_direct1892?rec.v:rec._fc1850,-c.cx*s,-c.foot*s,W/_cs1891,H/_cs1891); /* v1892 one direct NPC video draw, no cache copy+blit */
  const _dur1880=rec.v.duration||0,_left1880=_dur1880-rec.v.currentTime;
  if(_dur1880>1&&_left1880<.18&&rec._first1880){x.globalAlpha=(alpha1880==null?1:alpha1880)*(1-Math.max(0,_left1880)/.18);
   x.drawImage(rec._first1880,-c.cx*s,-c.foot*s,W/_cs1891,H/_cs1891)} /* v1880 seamless loop crossfade to first video frame, no pose jump */

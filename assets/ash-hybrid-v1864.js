@@ -161,39 +161,29 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
     black/paused on Android. Keep the approved video in the DOM
     (invisible 1px, never a visible rectangle), stream it directly
     with range requests, and draw the element itself. */
- v.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1';
- (document.body||document.documentElement).appendChild(v);
+ v.style.cssText='position:fixed;left:0;top:0;width:1472px;height:1152px;opacity:1;pointer-events:none;z-index:0;transform-origin:0 0;will-change:transform;display:none'; /* v1892 compositor video layer under transparent canvas, exact frame scaled by GPU/compositor, no canvas copy */
+ const _cv1892=document.getElementById('cv');if(_cv1892){_cv1892.style.position='fixed';_cv1892.style.zIndex='1'}
+ if(_cv1892&&_cv1892.parentNode)_cv1892.parentNode.insertBefore(v,_cv1892);else (document.body||document.documentElement).appendChild(v);
  r=VIDS[d]={v,ready:false,failed:false,retries:0,retryAt:0};
  const mark=()=>{if(v.videoWidth&&v.readyState>=2){r.ready=true;r.failed=false;v.play().catch(()=>{})}};
  v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);v.addEventListener('playing',mark);
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
- if(scene!=='city'||dn()!==d){if(!v.paused)v.pause()}
- else if(VIDS[d].ready&&v.paused)v.play().catch(()=>{})}},1000);
+ if(scene!=='city'||dn()!==d){if(!v.paused)v.pause();if(v.style.display!=='none')v.style.display='none'}
+ else{if(v.style.display==='none')v.style.display='block';if(VIDS[d].ready&&v.paused)v.play().catch(()=>{})}}},1000); /* v1892 only active city video layer composites */
 if(window.addEventListener)window.addEventListener('pointerdown',()=>{const r=VIDS[dn()];if(r&&scene==='city'&&r.v.paused)r.v.play().catch(()=>{})},{passive:true});
 /* v1875 live v1874 seams/soft/FPS15-31: drawing the 1840 H264 element
    with high-quality resample on every rAF re-uploaded/resampled the
    decoded frame and fractional crop edges seamed at max zoom. Cache
    each presented 15fps video frame once on a native canvas, then
    blit the cached frame with crop/dest snapped to backing pixels. */
-function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||null;
- /* v1879 FPS/black-flash: no full-frame copy per video frame; hold
-    one last presented frame only to cover loop wrap/seek. */
- if(v.readyState>=2&&!v.seeking){
-  const ft=Math.floor(v.currentTime*15);
-  if(!rec._held1879||rec._heldFt1879!==ft){ /* v1887 FPS/seam: cache each presented 15fps frame once, viewport blits cache instead of re-uploading video texture every rAF */
-   if(!rec._held1879){rec._held1879=document.createElement('canvas');
-    rec._held1879.width=v.videoWidth;rec._held1879.height=v.videoHeight}
-   const c=rec._held1879.getContext('2d');c.imageSmoothingEnabled=false;
-   c.drawImage(v,0,0);rec._heldFt1879=ft}}
- return rec._held1879||null}
-
+/* v1892 full-frame presented-frame canvas cache deleted: it copied 1472x1152=1.70MP every presented frame before the full-screen blit; compositor video layer replaces both. */
 /* v1882 live v1881 mirrored tile seams + FPS3-13: mirrored edge tiles and full-screen cache rebuild/blit deleted. Camera clamps inside world; one direct video draw per paint, video only, no photo. */
 
 /* v1891 3 flat dark figures bottom-right: the 3 city cats still used old
@@ -268,28 +258,31 @@ drawCity=function(cam){
     exact collision/depth model. Static plate is fallback only
     before video canplay/failure and for plate edges outside the
     approved video crop. One viewport draw replaces plate+overlay. */
- const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1891';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
     plate. Videos pre-composited feathered onto full 1840x1376 plate
     (OpenCV warp+mask, VP9 1152x862 15fps), one seamless exact layer
     primary opaque; static plate fallback only pre-canplay/failure. */
- const _src1879=frameFor1875(rec)||((rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth)?rec.v:null); /* v1891 FPS11-15: presented 15fps frame cached once, paints blit cache instead of re-uploading video texture every rAF */
+ const _src1879=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth)?rec.v:null; /* v1892 measured root: JS 1.3ms, raster was full-frame 1472x1152 cache copy 1.70MP/presented frame + full-screen medium resample 0.95MP backing/paint. Video element is now the compositor layer; canvas paints entities only. */
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  x.globalAlpha=1;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium'; /* v1891 FPS root: high full-screen resample every paint collapsed zoom; medium direct video, source quality task2 later */
-  /* SIFT affine plate->exact Raphael source scale .4192 offset(-17.0,1.0) 736x576,
-     x2 enhanced output scale .8384 offset(-34.1,1.9) 1472x1152.
-     Night is derived from the exact same enhanced Raphael frames (moonlight grade +
-     window/lamp/fountain glow only), identical shape/layout/motion/affine; separate
-     Leonardo night video is NOT used. Collision/doors/routes stay plate/world. */
-  const _af1885=[0.8384,-34.1,1.9]; /* v1889 exact centre affine, zero margin */
+  const _af1885=[0.8384,-34.1,1.9]; /* v1889 exact centre affine, zero margin; exact Raphael source scale .8384, night derived from the exact same enhanced Raphael frames */
   const _sx1885=_af1885[0]*(vx0/K)+_af1885[1],_sy1885=_af1885[0]*(vy0/K)+_af1885[2];
-  x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(_src1879,_sx1885,_sy1885,_af1885[0]*cam.viewW/K,_af1885[0]*cam.viewH/K,0,0,W,H); /* v1889 one continuous exact-frame draw, no margin/seam/stretch */
-  x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y)
+  const _sc1892=W/(_af1885[0]*cam.viewW/K);
+  const _tx1892=-_sx1885*_sc1892,_ty1892=-_sy1885*_sc1892;
+  if(rec._layerKey1892!==undefined&&Math.abs(rec._layerKey1892[0]-_tx1892)<.5&&Math.abs(rec._layerKey1892[1]-_ty1892)<.5&&Math.abs(rec._layerKey1892[2]-_sc1892)<.0005){}
+  else{rec._layerKey1892=[_tx1892,_ty1892,_sc1892];
+   rec.v.style.width=rec.v.videoWidth+'px';rec.v.style.height=rec.v.videoHeight+'px';
+   rec.v.style.transform='translate3d('+_tx1892.toFixed(2)+'px,'+_ty1892.toFixed(2)+'px,0) scale('+_sc1892.toFixed(5)+')'; /* v1892 exact-frame compositor transform, same crop/centre/zoom, full CSS resolution quality */
+   if(rec.v.style.display==='none')rec.v.style.display='block'}
+  for(const _d1892 in VIDS)if(_d1892!==d&&VIDS[_d1892].v.style.display!=='none')VIDS[_d1892].v.style.display='none';
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height); /* v1892 transparent entity canvas over living video layer */
+  x.setTransform(DPR,0,0,DPR,0,0);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
+  window.__perf1892={cityCanvasPx:0,cityLayer:'compositor-video',canvasPx:cv.width*cv.height,videoPx:rec.v.videoWidth*rec.v.videoHeight,jsMs:window.__frameProfile1231&&window.__frameProfile1231.totalMs||0,gapMs:window.__frameProfile1231&&window.__frameProfile1231.gapMs||0};
  }else{ /* v1880 no photo fallback: explicit video loading/retry state only */
+  x.setTransform(DPR,0,0,DPR,0,0);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);
   x.fillStyle='#141a26';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
   x.fillStyle='#ffe9a8';x.font='900 34px Vazirmatn,Tahoma';x.textAlign='center';
   x.fillText(rec.failed?'ویدیوی شهر در حال تلاش دوباره است…':'در حال آماده‌سازی ویدیوی شهر…',cam.x,cam.y);
@@ -366,7 +359,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';
  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
   /* exact centre frame; source crop follows smooth map pan/zoom */
-  m.drawImage(frameFor1875(rec)||rec.v,x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH); /* v1889 exact frame zero margin */
+  m.drawImage(rec.v, /* v1892 minimap direct video, no 1.70MP frame copy */x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH); /* v1889 exact frame zero margin */
  }else{m.fillStyle='#ffe9a8';m.font='900 '+(big?30*scale:13)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText(rec.failed?'تلاش دوبارهٔ ویدیو…':'آماده‌سازی ویدیو…',tw/2,th/2)}
  const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
  m.fillStyle='#ffd75e';
@@ -419,7 +412,7 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
   const a=1-Math.exp(-dt*10);_map1889.z+=(_map1889.tz-_map1889.z)*a;_map1889.cx+=(_map1889.tcx-_map1889.cx)*a;_map1889.cy+=(_map1889.tcy-_map1889.cy)*a;
   const viewW=_mapRect1889.w/_map1889.z,viewH=_mapRect1889.h/_map1889.z,x0=_map1889.cx-viewW/2,y0=_map1889.cy-viewH/2,head=54*scale,mapH=th-head;
   m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';
-  const rec=videoFor(dn()),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:frameFor1875(rec); /* v1891 map FPS: direct video, no frame copy */
+  const rec=videoFor(dn()),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:null; /* v1892 map direct video, no frame copy */
   if(src)m.drawImage(src,x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH);
   else{m.fillStyle='#ffe9a8';m.font='900 '+(28*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('آماده‌سازی ویدیوی نقشه…',tw/2,th/2)}
   const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
