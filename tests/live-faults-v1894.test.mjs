@@ -198,7 +198,7 @@ ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera 
 ok(hyb.includes('full 4x guided quality affine, zero margin')&&hyb.includes('compositor video layer'),'v1894 seam/FPS compositor video');
 ok(main.includes('native DPR rendering, no canvas downscale')&&main.includes('wheel zoom capture')&&main.includes('smooth pinch + keyboard zoom'),'v1894 smooth zoom sharpness');
 ok(motion.includes('__naraBody1889')&&hyb.includes('Nara label screen-space fallback'),'v1894 Nara label fallback');
-ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===33168782&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===33236441&&hyb.includes('full 4x guided quality affine')&&hyb.includes('cityHi1894')&&hyb.includes('clipPath'),'v1894 full 2944x2304 guided day/night quality');
+ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===24971530&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===24822150&&hyb.includes('full 4x guided quality affine')&&hyb.includes('cityHi1894')&&hyb.includes('clipPath'),'v1894 full 2944x2304 guided day/night quality');
 ok(hyb.includes('bigMap1889')&&hyb.includes('actual living large map')&&hyb.includes('bigMapIn1889'),'v1894 living large map overlay zoom/drag');
 ok(main.includes('zoomStep1889(-1)')&&main.includes('zoomStep1889(1)')&&main.includes('capture:true'),'v1894 zoom buttons/wheel actual inputs');
 ok(hyb.includes('__cityInitialCentre1893')||hyb.includes('__cityInitialCentre1890')&&hyb.includes('Zoom anchor is hero centre always')&&main.includes('restored hero position is part of camera identity'),'v1894 initial camera centre before first frame');
