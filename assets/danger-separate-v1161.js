@@ -17459,11 +17459,10 @@ if(_drawNpc1296){drawNpc=function(n){if(!n||!n.b)return;
   st.mode==='walk'?(st.phase||0):T*.18+(n.t||0),104);
  const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
  const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
- if(dist(n.x,n.y,hero.x,hero.y)<470||qm===' ?')
-  label(n.x,n.y-(H||104)-12,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true) /* v1456 NPC label readable (actual path was 19) */}}
+ if(H)label(n.x,n.y-(H||104)-12,n.b.icon+' '+n.b.npc+qm,n.b.acc,20,true) /* v1852 dark silhouettes unlabeled: 470 distance gate hid plates while bodies were in view; every drawn body keeps its glued label */ /* v1456 NPC label readable (actual path was 19) */}}
 window.__drawMatureNpc1296=function(nx,ny,name){
  const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,104);
- if(dist(hero.x,hero.y,nx,ny)<860)label(nx,ny-(H||104)-12,name,'#ffe9a8',20,true) /* v1456 sky NPC label readable */;
+ if(H)label(nx,ny-(H||104)-12,name,'#ffe9a8',20,true) /* v1852 every drawn body labelled, no distance cull */ /* v1456 sky NPC label readable */;
  return true};
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
