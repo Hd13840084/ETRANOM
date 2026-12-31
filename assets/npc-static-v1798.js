@@ -295,10 +295,10 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
     hero.face: north = back of head + cape over torso, east/west =
     profile eye, south = front. Same body/detail, direction true. */
  const _face1858=(typeof hero!=='undefined'&&hero.face)||'s';
- if(_face1858==='n'){x.fillStyle='#5b2d4d';x.beginPath();
+ if(_face1858==='n'){const _cape1897=x.createLinearGradient(-15,0,15,0);_cape1897.addColorStop(0,'#3d1f38');_cape1897.addColorStop(.5,'#7a3d63');_cape1897.addColorStop(1,'#2e1830');x.fillStyle=_cape1897; /* v1897 back view flat purple: shaded cape gradient + seams below, same temporary design */x.beginPath();
   x.moveTo(-15,-88);x.quadraticCurveTo(-19,-58,-14,-36);
   x.lineTo(14,-36);x.quadraticCurveTo(19,-58,15,-88);
-  x.closePath();x.fill();x.strokeStyle='#c9a24d';x.lineWidth=2;
+  x.closePath();x.fill();x.strokeStyle='rgba(20,10,24,.8)';x.lineWidth=1.6;x.beginPath();x.moveTo(-8,-84);x.quadraticCurveTo(-10,-60,-7,-38);x.moveTo(8,-84);x.quadraticCurveTo(10,-60,7,-38);x.stroke();x.strokeStyle='#c9a24d';x.lineWidth=2;
   x.beginPath();x.moveTo(0,-86);x.lineTo(0,-40);x.stroke()}
  x.fillStyle='#f2c49b';x.strokeStyle='#8a5a34';x.lineWidth=1.6;
  x.beginPath();x.arc(0,-97,13,0,7);x.fill();x.stroke();
@@ -325,7 +325,7 @@ window.__drawDetailedHero1372=function(px,py,H,dir,phase,moving){
 window.__drawDetailedHero1373=window.__drawDetailedHero1372;
 if(typeof drawHero==='function'){
  drawHero=function(){
-  const H=(typeof scene!=='undefined'&&scene==='in')?116:112;
+  const H=(typeof scene!=='undefined'&&scene==='in')?108:104; /* v1897 hero oversized vs NPC body108: temporary hero proportionate 104 city / 108 interior, redesign still later stage */
   drawHeroTemp(hero.x,hero.y,H,hero.dir,hero.phase,
    hero.moving&&!hero.blocked1389);
   label(hero.x,hero.y-(H*(typeof scene!=='undefined'&&scene==='city'?0.94+Math.max(0,Math.min(1,hero.y/2700))*0.08:1)+10), /* v1847 hero label glued to crown at consistent scale */
