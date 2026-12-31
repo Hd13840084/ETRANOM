@@ -161,7 +161,7 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
     black/paused on Android. Keep the approved video in the DOM
     (invisible 1px, never a visible rectangle), stream it directly
     with range requests, and draw the element itself. */
- v.style.cssText='position:fixed;left:0;top:0;width:1472px;height:1152px;opacity:1;pointer-events:none;z-index:0;transform-origin:0 0;will-change:transform;display:none'; /* v1892 compositor video layer under transparent canvas, exact frame scaled by GPU/compositor, no canvas copy */
+ v.style.cssText='position:fixed;left:0;top:0;width:2944px;height:2304px;opacity:1;pointer-events:none;z-index:0;transform-origin:0 0;will-change:transform;display:none'; /* v1892 compositor video layer under transparent canvas, exact frame scaled by GPU/compositor, no canvas copy */
  const _cv1892=document.getElementById('cv');if(_cv1892){_cv1892.style.position='fixed';_cv1892.style.zIndex='1'}
  if(_cv1892&&_cv1892.parentNode)_cv1892.parentNode.insertBefore(v,_cv1892);else (document.body||document.documentElement).appendChild(v);
  r=VIDS[d]={v,ready:false,failed:false,retries:0,retryAt:0};
@@ -170,8 +170,8 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[d]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1893r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1893';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -258,7 +258,7 @@ drawCity=function(cam){
     exact collision/depth model. Static plate is fallback only
     before video canplay/failure and for plate edges outside the
     approved video crop. One viewport draw replaces plate+overlay. */
- const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1892';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ const rec=videoFor(d);window.__ashDn1890=d;if(rec.v.src&&!rec.v.src.includes('/city-'+d+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1893';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
@@ -268,7 +268,7 @@ drawCity=function(cam){
  const _src1879=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth)?rec.v:null; /* v1892 measured root: JS 1.3ms, raster was full-frame 1472x1152 cache copy 1.70MP/presented frame + full-screen medium resample 0.95MP backing/paint. Video element is now the compositor layer; canvas paints entities only. */
  if(_src1879){
   if(rec.v.paused)rec.v.play().catch(()=>{});
-  const _af1885=[0.8384,-34.1,1.9]; /* v1889 exact centre affine, zero margin; exact Raphael source scale .8384, night derived from the exact same enhanced Raphael frames */
+  const _af1885=[1.6768,-68.2,3.8]; /* v1893 full 4x guided quality affine, zero margin; exact Raphael shape/motion, original-image detail guide, night derived same enhanced day */
   const _sx1885=_af1885[0]*(vx0/K)+_af1885[1],_sy1885=_af1885[0]*(vy0/K)+_af1885[2];
   const _sc1892=W/(_af1885[0]*cam.viewW/K);
   const _tx1892=-_sx1885*_sc1892,_ty1892=-_sy1885*_sc1892;
@@ -359,7 +359,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';
  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
   /* exact centre frame; source crop follows smooth map pan/zoom */
-  m.drawImage(rec.v, /* v1892 minimap direct video, no 1.70MP frame copy */x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH); /* v1889 exact frame zero margin */
+  m.drawImage(rec.v, /* v1892 minimap direct video, no 1.70MP frame copy */x0*1.6768-68.2,y0*1.6768+3.8,viewW*1.6768,viewH*1.6768,0,head,tw,mapH); /* v1889 exact frame zero margin */
  }else{m.fillStyle='#ffe9a8';m.font='900 '+(big?30*scale:13)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText(rec.failed?'تلاش دوبارهٔ ویدیو…':'آماده‌سازی ویدیو…',tw/2,th/2)}
  const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
  m.fillStyle='#ffd75e';
@@ -413,7 +413,7 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
   const viewW=_mapRect1889.w/_map1889.z,viewH=_mapRect1889.h/_map1889.z,x0=_map1889.cx-viewW/2,y0=_map1889.cy-viewH/2,head=54*scale,mapH=th-head;
   m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='high';
   const rec=videoFor(dn()),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:null; /* v1892 map direct video, no frame copy */
-  if(src)m.drawImage(src,x0*.8384-34.1,y0*.8384+1.9,viewW*.8384,viewH*.8384,0,head,tw,mapH);
+  if(src)m.drawImage(src,x0*1.6768-68.2,y0*1.6768+3.8,viewW*1.6768,viewH*1.6768,0,head,tw,mapH);
   else{m.fillStyle='#ffe9a8';m.font='900 '+(28*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('آماده‌سازی ویدیوی نقشه…',tw/2,th/2)}
   const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
   m.fillStyle='#ffd75e';for(const id in bmap){m.beginPath();m.arc(MX(bmap[id].door[0]),MY(bmap[id].door[1]),6*scale,0,7);m.fill()}
