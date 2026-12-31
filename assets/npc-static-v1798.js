@@ -62,6 +62,17 @@ const BY_ID={},BY_NAME={};
 for(const d of D){BY_ID[d[0]]=d;if(!BY_NAME[d[1]])BY_NAME[d[1]]=d}
 const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
  'stall-flower','stall-honey','stall-stone','stall-book'];
+/* v1879 Eron: delete the animated-photo layer for characters who
+   have motion video; they must start with video from the first
+   frame. These 15 applied NPCs are NEVER drawn from the static
+   design photo here (not far, not while a clip loads, not inside):
+   npc-motion owns them video-only and gates the scene reveal
+   until the current-area clips are decoded. Unapplied NPCs below
+   still have no motion video and keep their honest static design
+   until their clips are made and applied. */
+const APPLIED_VIDEO_ONLY=new Set(['guild','pvp','stable','smith','inn',
+ 'alch','clinic','ench','temple','guard','market','grain-mill',
+ 'grain-bakery','grain-granary','grain-farmhouse']);
 function designFor(id,name){
  const key=String(id||'');
  if(BY_ID[key])return BY_ID[key];
@@ -83,6 +94,7 @@ function imgFor(d){
 }
 const SCALED1818={};
 function drawWhole(c,d,px,py,H,dir){
+ if(d&&APPLIED_VIDEO_ONLY.has(d[0]))return false; /* v1879 video-only character: no photo body at any distance/loading state */
  const im=imgFor(d),W=H*(d[2]/512)*d[3];
  if(!im.complete||!im.naturalWidth)return false;
  /* v1818 live v1817: Sara guest semi-transparent silhouette, feet
@@ -162,6 +174,7 @@ function drawWhole(c,d,px,py,H,dir){
 if(typeof drawNpc==='function'){
  drawNpc=function(n){
   if(!n||!n.b)return;
+  if(APPLIED_VIDEO_ONLY.has(n.b.id))return; /* v1879 no photo/label before motion module loads; first visible frame is video */
   /* v1819 scene separation: a city/settlement NPC never paints its
      label/shadow inside a building (live v1818 floating plates). */
   if(n.scene&&typeof scene!=='undefined'&&n.scene!==scene)return;
@@ -175,9 +188,11 @@ if(typeof drawNpc==='function'){
  };
 }
 window.__drawInteriorNpcEarly1400=function(nx,ny,role,dir){
+ if(APPLIED_VIDEO_ONLY.has(role))return 0; /* v1879 keeper video-only inside too */
  return drawWhole(x,designFor(role,''),nx,ny,116,dir||1)?116:0; /* v1818 honest body result, label gates on it */
 };
 window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir){
+ if(APPLIED_VIDEO_ONLY.has(role))return false; /* v1879 keeper video-only inside too */
  const _b1818=drawWhole(x,designFor(role,name),nx,ny,116,dir||1);
  if(name&&_b1818)label(nx,ny-128,name,'#ffe9a8',20,true);
  return _b1818;
@@ -320,9 +335,9 @@ if(typeof drawHero==='function'){
 }
 /* v1819: guest + city keeper bodies pre-decoded at idle so Sara/Bram
    are visible opaque on first interior frame, not label/shadow only */
-try{const _warm1819=()=>{for(const id of['guest','guild','pvp','stable','smith','inn','alch','clinic','ench','temple','guard','market']){const im=imgFor(BY_ID[id]);if(im.decode)im.decode().catch(()=>{})}};
+try{const _warm1819=()=>{for(const id of['guest']) /* v1879 applied keepers are video-only; only the unapplied guest design is warmed */{const im=imgFor(BY_ID[id]);if(im.decode)im.decode().catch(()=>{})}};
  if(window.requestIdleCallback)requestIdleCallback(_warm1819,{timeout:4000});else setTimeout(_warm1819,1500)}catch(e){}
-window.__npcStatic1798={version:'v1798',designs:D.length,
+window.__npcStatic1798={version:'v1879',appliedVideoOnly:[...APPLIED_VIDEO_ONLY],designs:D.length,
  designFor,drawWhole,designsList:D,wholeSprite:true,static:true,
  heroTemp:true,extraButton:false,newSql:false};
 })();

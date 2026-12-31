@@ -17451,7 +17451,7 @@ function matureVariant1296(raceIdx,cls){const race=RACES1257[raceIdx]||{};
  return api&&api.variantFor?api.variantFor(race[0],cls):
   {race:race[0],cls,width:1,height:1,feature:'none',classVariant:0,shield:cls==='warrior'||cls==='paladin'}}
 const _drawNpc1296=(typeof drawNpc==='function')?drawNpc:null;
-if(_drawNpc1296){drawNpc=function(n){if(!n||!n.b)return;
+if(_drawNpc1296){drawNpc=function(n){if(!n||!n.b)return;if(['guild','pvp','stable','smith','inn','alch','clinic','ench','temple','guard','market','grain-mill','grain-bakery','grain-granary','grain-farmhouse'].includes(n.b.id))return; /* v1879 applied NPC video-only: no animated-photo sheet */
  const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
  const action=st.mode==='walk'?'walk':st.mode==='work'?'gather':
   st.mode==='talk'?'interact':'idle';
@@ -17464,7 +17464,7 @@ window.__drawMatureNpc1296=function(nx,ny,name){
  const H=drawNpc1370(nx,ny,'sky-'+name,name,1,'interact',T*.18+nx*.001,104);
  if(H)label(nx,ny-(H||104)-12,name,'#ffe9a8',20,true) /* v1852 every drawn body labelled, no distance cull */ /* v1456 sky NPC label readable */;
  return true};
-window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){
+window.__drawMatureInteriorNpc1297=function(nx,ny,role,name,dir,walking,phase){if(['guild','pvp','stable','smith','inn','alch','clinic','ench','temple','guard','market','grain-mill','grain-bakery','grain-granary','grain-farmhouse'].includes(role))return false; /* v1879 applied keeper video-only inside */
  const sky=/sky|آسمان|ستاره|ابر/.test(String(role)+' '+String(name));
  const id=sky&&!String(role).startsWith('sky-')?'sky-'+role:role;
  const H=drawNpc1370(nx,ny,id,name,dir,walking?'walk':'interact',

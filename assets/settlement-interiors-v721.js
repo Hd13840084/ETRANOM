@@ -390,7 +390,7 @@
     const ents=[];
     ents.push({y:kp.y,f:()=>{ /* v1401 npc1401 settlement old 19x160 + unconditional label deleted; mature/early correct 4x3 cell, label only with body */
       const body=(window.__drawMatureInteriorNpc1297&&window.__drawMatureInteriorNpc1297(kp.x,kp.y,b.id,'',kp.dir,kp.walking,kp.phase))||
-        (window.__drawInteriorNpcEarly1400&&window.__drawInteriorNpcEarly1400(kp.x,kp.y,'settle:'+kRow,kp.dir,kp.walking,kp.phase));
+        (!['grain-mill','grain-bakery','grain-granary','grain-farmhouse'].includes(b.id)&&window.__drawInteriorNpcEarly1400&&window.__drawInteriorNpcEarly1400(kp.x,kp.y,'settle:'+kRow,kp.dir,kp.walking,kp.phase)); /* v1879 applied Grainfield keeper video-only: no early animated-photo sheet fallback */
       if(body)label(kp.x,kp.y-118,
         (near&&near.type==='keeper'?'✋ ':'')+b.npc,b.acc,18,true)}});
     ents.push({y:gp.y,f:()=>{

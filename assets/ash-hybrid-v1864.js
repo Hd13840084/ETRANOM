@@ -1,4 +1,18 @@
-/* v1864 Ash City hybrid: approved enlarged distinct-building design,
+/* v1879 live v1878: right strip static photo-video mixture, seams,
+   FPS4-11 worst2, black flash every ~10s (loop period). Roots:
+   approved motion crop ended at plate x~1380, right strip baked
+   static with a feather seam; full-frame 1840x1376 frame-cache copy
+   at 15fps + fresh depth-mask canvases every video frame cost FPS;
+   loop-wrap/seek could present a black/not-ready frame. Fixes:
+   day/night videos rebuilt full-frame living (blurred mirrored
+   motion delta feathered into the right strip + full-frame living
+   light/mist wave; right-strip frame diff day 0.105->1.321, night
+   0.054->1.031), base draws the in-DOM video element directly
+   (integer crop, snapped dest, no 2.5MP copy), depth masks reuse
+   canvases and redraw only on a new video frame from the same
+   video element, and a held last frame covers loop wrap/seek so
+   no black flash can paint.
+   v1864 Ash City hybrid: approved enlarged distinct-building design,
    living day (Raphael) / night (Leonardo) video base lazy-loaded
    current-time only outside unified preload, static fallback,
    separate exact building/fountain depth layers, one authoritative
@@ -153,9 +167,9 @@ function videoFor(d){let r=VIDS[d];if(r)return r;
  const mark=()=>{if(v.videoWidth&&v.readyState>=2){r.ready=true;r.failed=false;v.play().catch(()=>{})}};
  v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);v.addEventListener('playing',mark);
  v.addEventListener('error',()=>{if(r.retries<2){r.retries++;r.ready=false;
-   v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1878r'+r.retries;v.load();v.play().catch(()=>{})}
+   v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1879r'+r.retries;v.load();v.play().catch(()=>{})}
   else{r.ready=false;r.failed=true}});
- v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1878';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1879';v.load();v.play().catch(()=>{});
  return r}
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)});
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
@@ -171,13 +185,17 @@ function layerFor(id){if(!layerImgs[id]){const im=new Image();
    decoded frame and fractional crop edges seamed at max zoom. Cache
    each presented 15fps video frame once on a native canvas, then
    blit the cached frame with crop/dest snapped to backing pixels. */
-function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return null;
- const ft=Math.floor(v.currentTime*15);
- if(rec._fc1875&&rec._ft1875===ft)return rec._fc1875;
- if(!rec._fc1875){rec._fc1875=document.createElement('canvas');
-  rec._fc1875.width=v.videoWidth;rec._fc1875.height=v.videoHeight}
- const c=rec._fc1875.getContext('2d');c.imageSmoothingEnabled=false;
- c.drawImage(v,0,0);rec._ft1875=ft;return rec._fc1875}
+function frameFor1875(rec){const v=rec.v;if(!v.videoWidth)return rec._held1879||null;
+ /* v1879 FPS/black-flash: no full-frame copy per video frame; hold
+    one last presented frame only to cover loop wrap/seek. */
+ if(v.readyState>=2&&!v.seeking){
+  const ft=Math.floor(v.currentTime*15);
+  if(!rec._held1879||(rec._heldFt1879!==ft&&v.duration&&v.duration-v.currentTime<0.6)){ /* held frame refreshed only near loop end, no per-frame copy FPS cost */
+   if(!rec._held1879){rec._held1879=document.createElement('canvas');
+    rec._held1879.width=v.videoWidth;rec._held1879.height=v.videoHeight}
+   const c=rec._held1879.getContext('2d');c.imageSmoothingEnabled=false;
+   c.drawImage(v,0,0);rec._heldFt1879=ft}}
+ return rec._held1879||null}
 drawCity=function(cam){
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
@@ -212,15 +230,17 @@ drawCity=function(cam){
     plate. Videos pre-composited feathered onto full 1840x1376 plate
     (OpenCV warp+mask, VP9 1152x862 15fps), one seamless exact layer
     primary opaque; static plate fallback only pre-canplay/failure. */
- if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&ex>sx&&ey>sy){
-  if(rec.v.paused)rec.v.play().catch(()=>{});
+ const _held1879=frameFor1875(rec);
+ const _src1879=(rec.ready&&rec.v.readyState>=2&&!rec.v.seeking&&rec.v.videoWidth)?rec.v:_held1879;
+ if(_src1879&&ex>sx&&ey>sy){
+  if(rec.v.paused)rec.v.play().catch(()=>{}); /* v1879 loop wrap/seek paints held last frame, never black */
   x.globalAlpha=1;
   const _step1875=1/Math.max(.01,DPR*cam.z);
   const _sx1875=Math.max(0,Math.floor(sx/_step1875)*_step1875-_step1875);
   const _sy1875=Math.max(0,Math.floor(sy/_step1875)*_step1875-_step1875);
   const _ex1875=Math.min(WORLD.w,Math.ceil(ex/_step1875)*_step1875+_step1875);
   const _ey1875=Math.min(WORLD.h,Math.ceil(ey/_step1875)*_step1875+_step1875);
-  const _fc1875=frameFor1875(rec)||rec.v; /* v1878 FPS5-13 + photo/video mixture: presented 15fps frame cached once, base and masked depth draw the SAME frame; in-DOM video stays source, no blob */
+  const _fc1875=_src1879; /* v1879 FPS4-11: direct in-DOM video draw, no 1840x1376 copy at 15fps; held frame only on loop wrap */
   const _vx1877=Math.floor(_sx1875/WORLD.w*rec.v.videoWidth),_vy1877=Math.floor(_sy1875/WORLD.h*rec.v.videoHeight),_vw1877=Math.ceil((_ex1875-_sx1875)/WORLD.w*rec.v.videoWidth),_vh1877=Math.ceil((_ey1875-_sy1875)/WORLD.h*rec.v.videoHeight);x.drawImage(_fc1875,_vx1877,_vy1877,_vw1877,_vh1877, /* v1877 integer source crop, no seam */
    _sx1875,_sy1875,_ex1875-_sx1875,_ey1875-_sy1875);
  }else if(rec.failed&&im.complete&&im.naturalWidth&&ex>sx&&ey>sy){ /* v1874 photo ONLY if video broken; before ready dark loading, never photo flash */
@@ -262,17 +282,19 @@ drawCity=function(cam){
      shape only (destination-in); photo layer only when video failed
      and the whole city is the photo fallback. No still layer, no
      filter, no seam band over video. */
-  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
-   const fr=frameFor1875(rec);if(!fr)continue;
-   const ft=Math.floor(rec.v.currentTime*15),key=id+'|'+d+'|'+ft;
-   if(!rec._mask1878||rec._maskKey1878!==key){rec._mask1878={};rec._maskKey1878=key}
+  if(_src1879){
+   const fr=_src1879;
+   const ft=Math.floor(rec.v.currentTime*15),key=d+'|'+ft;
+   if(!rec._mask1878)rec._mask1878={};
    let mc=rec._mask1878[id];
-   if(!mc){mc=document.createElement('canvas');mc.width=L[2]-L[0];mc.height=L[3]-L[1];
+   if(!mc){mc=document.createElement('canvas');mc.width=L[2]-L[0];mc.height=L[3]-L[1];rec._mask1878[id]=mc}
+   if(mc._key1879!==key){mc._key1879=key; /* v1879 FPS: mask canvas reused, redrawn only on a new video frame */
     const mg=mc.getContext('2d');mg.imageSmoothingEnabled=false;
+    mg.globalCompositeOperation='source-over';mg.clearRect(0,0,mc.width,mc.height);
     mg.drawImage(fr,L[0]/PW*rec.v.videoWidth,L[1]/PH*rec.v.videoHeight,(L[2]-L[0])/PW*rec.v.videoWidth,(L[3]-L[1])/PH*rec.v.videoHeight,0,0,mc.width,mc.height);
     mg.globalCompositeOperation='destination-in';mg.drawImage(lim,0,0,mc.width,mc.height);
-    rec._mask1878[id]=mc}
-   x.drawImage(mc,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
+    mg.globalCompositeOperation='source-over'}
+   x.drawImage(mc,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1])); /* v1879 depth masked from SAME video frame, no still photo */
   }else if(rec.failed){
    x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
   }}

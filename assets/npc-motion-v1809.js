@@ -1,4 +1,20 @@
-/* v1849 Varo home exact four motion clips applied like Varo warehouse/fourteen: Grainfield farm house outside idle -> real 250px ground walk south of farmhouse door -> talk bubble -> return; inside counter-front idle -> walk open west floor -> farm ledger work beside east counter -> return, talk both states, exit separate/front-door landing, label opaque scale108/116 depth/collision, keeper exact cycle pos, distinct from Varo warehouse.
+/* v1879 Eron: delete the characters' animated-photo layer; applied
+   NPCs start with video from the very first frame. No static photo,
+   photo warp/bobbing or animated-photo fallback at any distance or
+   loading state (far perf-low static body deleted). All current-area
+   clips (city 11x4, Grainfield 4x4, interior keeper 4) are fetched,
+   decoded and presented behind a reveal gate before the scene is
+   shown; first visible character frame is actual motion video.
+   Off-camera clips pause (invisible only, FPS), on-camera clips play
+   at any hero distance. Mode changes seek the next clip to frame 0
+   ahead of the switch (pre-roll) so idle/walk/talk/work connect at
+   the same foot anchor/scale with no photo in between. Nara: clips
+   re-encoded steep-alpha + saturation/contrast, src/cache bumped,
+   frame cache double-draws her opaque body with a saturation lift;
+   body pixels measured median alpha 255, 0% below 200, core mean
+   254.5+ in all 4 clips. Unapplied NPCs/hero still have no motion
+   video (reported honestly, not hidden).
+   v1849 Varo home exact four motion clips applied like Varo warehouse/fourteen: Grainfield farm house outside idle -> real 250px ground walk south of farmhouse door -> talk bubble -> return; inside counter-front idle -> walk open west floor -> farm ledger work beside east counter -> return, talk both states, exit separate/front-door landing, label opaque scale108/116 depth/collision, keeper exact cycle pos, distinct from Varo warehouse.
    v1848 Varo warehouse exact four motion clips applied like Toren/thirteen: Grainfield grain store outside idle -> real 250px ground walk south of granary door -> talk bubble -> return; inside counter-front idle -> walk centre floor -> warehouse ledger work beside sack rows -> return, talk both states, exit separate/front-door landing, label opaque scale108/116 depth/collision, keeper exact cycle pos.
    v1846 Toren exact four motion clips applied like Tala/twelve: Ash Adventurers Guild outside idle -> real 250px ground walk south of guild door -> talk bubble -> return; inside counter-front idle -> walk west aisle -> guild work beside ledger desk -> return, talk across counter front and at work, Kian guest separate east floor. Clips transparent VP9 alpha WebM 15fps CRF36 total 603736B lazy/cache not preload static fallback, zero opaque green pixels, opaque body exact colours no grey rectangle.
 v1845 Tala exact four motion clips applied like Omid/eleven: Grainfield bakery outside idle -> real 250px ground walk south of bakery door -> talk bubble -> return; inside counter-front idle -> walk open floor -> bakery work beside dough table -> return, talk across counter front and at work. Clips transparent VP9 alpha WebM 15fps CRF36 total 474165B lazy/cache not preload static fallback, zero opaque green pixels, opaque body exact colours no grey rectangle.
@@ -20,13 +36,13 @@ v1845 Tala exact four motion clips applied like Omid/eleven: Grainfield bakery o
    with chromakey; none on bodies. */
 (function(){
 'use strict';
-const CLIPS={"amon": {"idle": {"src": "assets/amon-motion-v1806/amon-idle.webm", "w": 188, "h": 320, "cx": 94.0, "foot": 313, "body": 307}, "walk": {"src": "assets/amon-motion-v1806/amon-walk.webm", "w": 236, "h": 320, "cx": 118.0, "foot": 314, "body": 308}, "talk": {"src": "assets/amon-motion-v1806/amon-talk.webm", "w": 232, "h": 320, "cx": 116.0, "foot": 312, "body": 303}, "work": {"src": "assets/amon-motion-v1806/amon-work-inside.webm", "w": 234, "h": 320, "cx": 117.0, "foot": 312, "body": 303}}, "mira": {"idle": {"src": "assets/mira-motion-v1806/mira-idle.webm", "w": 200, "h": 320, "cx": 100.0, "foot": 311, "body": 303}, "walk": {"src": "assets/mira-motion-v1806/mira-walk.webm", "w": 216, "h": 320, "cx": 108.0, "foot": 312, "body": 303}, "talk": {"src": "assets/mira-motion-v1806/mira-talk.webm", "w": 210, "h": 320, "cx": 105.0, "foot": 312, "body": 303}, "work": {"src": "assets/mira-motion-v1806/mira-work-inside.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 312, "body": 303}}, "ella": {"idle": {"src": "assets/ella-motion-v1806/ella-idle.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 314, "body": 308}, "walk": {"src": "assets/ella-motion-v1806/ella-walk.webm", "w": 180, "h": 320, "cx": 90.0, "foot": 312, "body": 305}, "talk": {"src": "assets/ella-motion-v1806/ella-talk.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}, "work": {"src": "assets/ella-motion-v1806/ella-work-inside.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}}, "liora": {"idle": {"src": "assets/liora-motion-v1806/liora-idle.webm", "w": 178, "h": 320, "cx": 89.0, "foot": 309, "body": 297}, "walk": {"src": "assets/liora-motion-v1806/liora-walk.webm", "w": 206, "h": 320, "cx": 103.0, "foot": 314, "body": 308}, "talk": {"src": "assets/liora-motion-v1806/liora-talk.webm", "w": 192, "h": 320, "cx": 96.0, "foot": 310, "body": 300}, "work": {"src": "assets/liora-motion-v1806/liora-work-inside.webm", "w": 252, "h": 320, "cx": 126.0, "foot": 308, "body": 297}}, "bram": {"idle": {"src": "assets/bram-motion-v1801/bram-idle.webm", "w": 236, "h": 320, "cx": 108.5, "foot": 317, "body": 312}, "walk": {"src": "assets/bram-motion-v1801/bram-walk.webm", "w": 234, "h": 320, "cx": 109.5, "foot": 318, "body": 309}, "talk": {"src": "assets/bram-motion-v1801/bram-talk.webm", "w": 252, "h": 320, "cx": 113.5, "foot": 317, "body": 314}, "work": {"src": "assets/bram-motion-v1801/bram-work-inside.webm", "w": 242, "h": 320, "cx": 103.5, "foot": 269, "body": 195}}, "sena": {"idle": {"src": "assets/sena-motion-v1803/sena-idle.webm?v=1854", "w": 300, "h": 320, "cx": 125, "foot": 317, "body": 265}, "walk": {"src": "assets/sena-motion-v1803/sena-walk.webm?v=1854", "w": 288, "h": 320, "cx": 149.2, "foot": 317, "body": 265}, "talk": {"src": "assets/sena-motion-v1803/sena-talk.webm?v=1854", "w": 304, "h": 320, "cx": 125.5, "foot": 317, "body": 265}, "work": {"src": "assets/sena-motion-v1803/sena-work-inside.webm?v=1854", "w": 358, "h": 320, "cx": 154.7, "foot": 317, "body": 265}} /* v1850 Sena body cropped at both frame edges = pale rectangular lower cut; padded canvas, body scaled inside, alpha>=40 opaque unpremultiplied, saturation restored, zero edge pixels */ /* v1847 Sena clips re-keyed from raw: grey matte/rectangular lower edge removed, exact opaque colours saturation restored, feet at foot anchor */, "kai": {"idle": {"src": "assets/kai-motion-v1831/kai-idle.webm", "w": 206, "h": 320, "cx": 105, "foot": 312, "body": 305}, "walk": {"src": "assets/kai-motion-v1831/kai-walk.webm", "w": 258, "h": 320, "cx": 109.5, "foot": 313, "body": 307}, "talk": {"src": "assets/kai-motion-v1831/kai-talk.webm", "w": 200, "h": 320, "cx": 99.5, "foot": 312, "body": 305}, "work": {"src": "assets/kai-motion-v1831/kai-work-inside.webm", "w": 232, "h": 320, "cx": 101.5, "foot": 313, "body": 262}}, "nara": {"idle": {"src": "assets/nara-motion-v1836/nara-idle.webm?v=1878", "w": 298, "h": 320, "cx": 151.5, "foot": 301, "body": 264}, "walk": {"src": "assets/nara-motion-v1836/nara-walk.webm?v=1878", "w": 316, "h": 320, "cx": 166.5, "foot": 308, "body": 271}, "talk": {"src": "assets/nara-motion-v1836/nara-talk.webm?v=1878", "w": 298, "h": 320, "cx": 152.1, "foot": 301, "body": 264}, "work": {"src": "assets/nara-motion-v1836/nara-work-inside.webm?v=1878", "w": 298, "h": 320, "cx": 151.1, "foot": 301, "body": 264}} /* v1850 Nara pale semi-transparent rectangular: padded canvas, alpha opaque, saturation x2.6 exact colours */, "arden": {"idle": {"src": "assets/arden-motion-v1838/arden-idle.webm", "w": 228, "h": 320, "cx": 113, "foot": 310, "body": 286}, "walk": {"src": "assets/arden-motion-v1838/arden-walk.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 291}, "talk": {"src": "assets/arden-motion-v1838/arden-talk.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 286}, "work": {"src": "assets/arden-motion-v1838/arden-work-inside.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 285}}, "ren": {"idle": {"src": "assets/ren-motion-v1840/ren-idle.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}, "walk": {"src": "assets/ren-motion-v1840/ren-walk.webm", "w": 230, "h": 320, "cx": 120.5, "foot": 305, "body": 292}, "talk": {"src": "assets/ren-motion-v1840/ren-talk.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}, "work": {"src": "assets/ren-motion-v1840/ren-work-inside.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}}, "omid": {"idle": {"src": "assets/omid-motion-v1842/omid-idle.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}, "walk": {"src": "assets/omid-motion-v1842/omid-walk.webm", "w": 192, "h": 320, "cx": 95, "foot": 289, "body": 274}, "talk": {"src": "assets/omid-motion-v1842/omid-talk.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}, "work": {"src": "assets/omid-motion-v1842/omid-work-inside.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}}, "tala": {"idle": {"src": "assets/tala-motion-v1845/tala-idle.webm", "w": 176, "h": 320, "cx": 87.5, "foot": 315, "body": 312}, "walk": {"src": "assets/tala-motion-v1845/tala-walk.webm", "w": 196, "h": 320, "cx": 97.5, "foot": 315, "body": 312}, "talk": {"src": "assets/tala-motion-v1845/tala-talk.webm", "w": 180, "h": 320, "cx": 89.5, "foot": 315, "body": 312}, "work": {"src": "assets/tala-motion-v1845/tala-work-inside.webm", "w": 154, "h": 320, "cx": 76.5, "foot": 316, "body": 314}}, "toren": {"idle": {"src": "assets/toren-motion-v1846/toren-idle.webm", "w": 178, "h": 320, "cx": 90.5, "foot": 313, "body": 307}, "walk": {"src": "assets/toren-motion-v1846/toren-walk.webm", "w": 196, "h": 320, "cx": 105.5, "foot": 313, "body": 306}, "talk": {"src": "assets/toren-motion-v1846/toren-talk.webm", "w": 184, "h": 320, "cx": 95, "foot": 313, "body": 307}, "work": {"src": "assets/toren-motion-v1846/toren-work-inside.webm", "w": 178, "h": 320, "cx": 90.5, "foot": 313, "body": 307}}, "varo": {"idle": {"src": "assets/varo-motion-v1848/varo-idle.webm", "w": 160, "h": 320, "cx": 79.8, "foot": 316, "body": 311}, "walk": {"src": "assets/varo-motion-v1848/varo-walk.webm", "w": 200, "h": 320, "cx": 99.8, "foot": 316, "body": 311}, "talk": {"src": "assets/varo-motion-v1848/varo-talk.webm", "w": 158, "h": 320, "cx": 78.8, "foot": 316, "body": 311}, "work": {"src": "assets/varo-motion-v1848/varo-work-inside.webm", "w": 168, "h": 320, "cx": 83.8, "foot": 316, "body": 311}}, "varo-home": {"idle": {"src": "assets/varo-home-motion-v1849/varo-home-idle.webm", "w": 164, "h": 320, "cx": 81.8, "foot": 314, "body": 309}, "walk": {"src": "assets/varo-home-motion-v1849/varo-home-walk.webm", "w": 220, "h": 320, "cx": 110, "foot": 314, "body": 307}, "talk": {"src": "assets/varo-home-motion-v1849/varo-home-talk.webm", "w": 176, "h": 320, "cx": 88.1, "foot": 314, "body": 309}, "work": {"src": "assets/varo-home-motion-v1849/varo-home-work-inside.webm", "w": 186, "h": 320, "cx": 93.4, "foot": 314, "body": 309}}};
+const CLIPS={"amon": {"idle": {"src": "assets/amon-motion-v1806/amon-idle.webm", "w": 188, "h": 320, "cx": 94.0, "foot": 313, "body": 307}, "walk": {"src": "assets/amon-motion-v1806/amon-walk.webm", "w": 236, "h": 320, "cx": 118.0, "foot": 314, "body": 308}, "talk": {"src": "assets/amon-motion-v1806/amon-talk.webm", "w": 232, "h": 320, "cx": 116.0, "foot": 312, "body": 303}, "work": {"src": "assets/amon-motion-v1806/amon-work-inside.webm", "w": 234, "h": 320, "cx": 117.0, "foot": 312, "body": 303}}, "mira": {"idle": {"src": "assets/mira-motion-v1806/mira-idle.webm", "w": 200, "h": 320, "cx": 100.0, "foot": 311, "body": 303}, "walk": {"src": "assets/mira-motion-v1806/mira-walk.webm", "w": 216, "h": 320, "cx": 108.0, "foot": 312, "body": 303}, "talk": {"src": "assets/mira-motion-v1806/mira-talk.webm", "w": 210, "h": 320, "cx": 105.0, "foot": 312, "body": 303}, "work": {"src": "assets/mira-motion-v1806/mira-work-inside.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 312, "body": 303}}, "ella": {"idle": {"src": "assets/ella-motion-v1806/ella-idle.webm", "w": 194, "h": 320, "cx": 97.0, "foot": 314, "body": 308}, "walk": {"src": "assets/ella-motion-v1806/ella-walk.webm", "w": 180, "h": 320, "cx": 90.0, "foot": 312, "body": 305}, "talk": {"src": "assets/ella-motion-v1806/ella-talk.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}, "work": {"src": "assets/ella-motion-v1806/ella-work-inside.webm", "w": 190, "h": 320, "cx": 95.0, "foot": 312, "body": 303}}, "liora": {"idle": {"src": "assets/liora-motion-v1806/liora-idle.webm", "w": 178, "h": 320, "cx": 89.0, "foot": 309, "body": 297}, "walk": {"src": "assets/liora-motion-v1806/liora-walk.webm", "w": 206, "h": 320, "cx": 103.0, "foot": 314, "body": 308}, "talk": {"src": "assets/liora-motion-v1806/liora-talk.webm", "w": 192, "h": 320, "cx": 96.0, "foot": 310, "body": 300}, "work": {"src": "assets/liora-motion-v1806/liora-work-inside.webm", "w": 252, "h": 320, "cx": 126.0, "foot": 308, "body": 297}}, "bram": {"idle": {"src": "assets/bram-motion-v1801/bram-idle.webm", "w": 236, "h": 320, "cx": 108.5, "foot": 317, "body": 312}, "walk": {"src": "assets/bram-motion-v1801/bram-walk.webm", "w": 234, "h": 320, "cx": 109.5, "foot": 318, "body": 309}, "talk": {"src": "assets/bram-motion-v1801/bram-talk.webm", "w": 252, "h": 320, "cx": 113.5, "foot": 317, "body": 314}, "work": {"src": "assets/bram-motion-v1801/bram-work-inside.webm", "w": 242, "h": 320, "cx": 103.5, "foot": 269, "body": 195}}, "sena": {"idle": {"src": "assets/sena-motion-v1803/sena-idle.webm?v=1854", "w": 300, "h": 320, "cx": 125, "foot": 317, "body": 265}, "walk": {"src": "assets/sena-motion-v1803/sena-walk.webm?v=1854", "w": 288, "h": 320, "cx": 149.2, "foot": 317, "body": 265}, "talk": {"src": "assets/sena-motion-v1803/sena-talk.webm?v=1854", "w": 304, "h": 320, "cx": 125.5, "foot": 317, "body": 265}, "work": {"src": "assets/sena-motion-v1803/sena-work-inside.webm?v=1854", "w": 358, "h": 320, "cx": 154.7, "foot": 317, "body": 265}} /* v1850 Sena body cropped at both frame edges = pale rectangular lower cut; padded canvas, body scaled inside, alpha>=40 opaque unpremultiplied, saturation restored, zero edge pixels */ /* v1847 Sena clips re-keyed from raw: grey matte/rectangular lower edge removed, exact opaque colours saturation restored, feet at foot anchor */, "kai": {"idle": {"src": "assets/kai-motion-v1831/kai-idle.webm", "w": 206, "h": 320, "cx": 105, "foot": 312, "body": 305}, "walk": {"src": "assets/kai-motion-v1831/kai-walk.webm", "w": 258, "h": 320, "cx": 109.5, "foot": 313, "body": 307}, "talk": {"src": "assets/kai-motion-v1831/kai-talk.webm", "w": 200, "h": 320, "cx": 99.5, "foot": 312, "body": 305}, "work": {"src": "assets/kai-motion-v1831/kai-work-inside.webm", "w": 232, "h": 320, "cx": 101.5, "foot": 313, "body": 262}}, "nara": {"idle": {"src": "assets/nara-motion-v1836/nara-idle.webm?v=1879", "w": 298, "h": 320, "cx": 151.5, "foot": 301, "body": 264}, "walk": {"src": "assets/nara-motion-v1836/nara-walk.webm?v=1879", "w": 316, "h": 320, "cx": 166.5, "foot": 308, "body": 271}, "talk": {"src": "assets/nara-motion-v1836/nara-talk.webm?v=1879", "w": 298, "h": 320, "cx": 152.1, "foot": 301, "body": 264}, "work": {"src": "assets/nara-motion-v1836/nara-work-inside.webm?v=1879", "w": 298, "h": 320, "cx": 151.1, "foot": 301, "body": 264}} /* v1850 Nara pale semi-transparent rectangular: padded canvas, alpha opaque, saturation x2.6 exact colours */, "arden": {"idle": {"src": "assets/arden-motion-v1838/arden-idle.webm", "w": 228, "h": 320, "cx": 113, "foot": 310, "body": 286}, "walk": {"src": "assets/arden-motion-v1838/arden-walk.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 291}, "talk": {"src": "assets/arden-motion-v1838/arden-talk.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 286}, "work": {"src": "assets/arden-motion-v1838/arden-work-inside.webm", "w": 228, "h": 320, "cx": 113.5, "foot": 310, "body": 285}}, "ren": {"idle": {"src": "assets/ren-motion-v1840/ren-idle.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}, "walk": {"src": "assets/ren-motion-v1840/ren-walk.webm", "w": 230, "h": 320, "cx": 120.5, "foot": 305, "body": 292}, "talk": {"src": "assets/ren-motion-v1840/ren-talk.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}, "work": {"src": "assets/ren-motion-v1840/ren-work-inside.webm", "w": 244, "h": 320, "cx": 130.7, "foot": 308, "body": 295}}, "omid": {"idle": {"src": "assets/omid-motion-v1842/omid-idle.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}, "walk": {"src": "assets/omid-motion-v1842/omid-walk.webm", "w": 192, "h": 320, "cx": 95, "foot": 289, "body": 274}, "talk": {"src": "assets/omid-motion-v1842/omid-talk.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}, "work": {"src": "assets/omid-motion-v1842/omid-work-inside.webm", "w": 160, "h": 320, "cx": 82, "foot": 302, "body": 294}}, "tala": {"idle": {"src": "assets/tala-motion-v1845/tala-idle.webm", "w": 176, "h": 320, "cx": 87.5, "foot": 315, "body": 312}, "walk": {"src": "assets/tala-motion-v1845/tala-walk.webm", "w": 196, "h": 320, "cx": 97.5, "foot": 315, "body": 312}, "talk": {"src": "assets/tala-motion-v1845/tala-talk.webm", "w": 180, "h": 320, "cx": 89.5, "foot": 315, "body": 312}, "work": {"src": "assets/tala-motion-v1845/tala-work-inside.webm", "w": 154, "h": 320, "cx": 76.5, "foot": 316, "body": 314}}, "toren": {"idle": {"src": "assets/toren-motion-v1846/toren-idle.webm", "w": 178, "h": 320, "cx": 90.5, "foot": 313, "body": 307}, "walk": {"src": "assets/toren-motion-v1846/toren-walk.webm", "w": 196, "h": 320, "cx": 105.5, "foot": 313, "body": 306}, "talk": {"src": "assets/toren-motion-v1846/toren-talk.webm", "w": 184, "h": 320, "cx": 95, "foot": 313, "body": 307}, "work": {"src": "assets/toren-motion-v1846/toren-work-inside.webm", "w": 178, "h": 320, "cx": 90.5, "foot": 313, "body": 307}}, "varo": {"idle": {"src": "assets/varo-motion-v1848/varo-idle.webm", "w": 160, "h": 320, "cx": 79.8, "foot": 316, "body": 311}, "walk": {"src": "assets/varo-motion-v1848/varo-walk.webm", "w": 200, "h": 320, "cx": 99.8, "foot": 316, "body": 311}, "talk": {"src": "assets/varo-motion-v1848/varo-talk.webm", "w": 158, "h": 320, "cx": 78.8, "foot": 316, "body": 311}, "work": {"src": "assets/varo-motion-v1848/varo-work-inside.webm", "w": 168, "h": 320, "cx": 83.8, "foot": 316, "body": 311}}, "varo-home": {"idle": {"src": "assets/varo-home-motion-v1849/varo-home-idle.webm", "w": 164, "h": 320, "cx": 81.8, "foot": 314, "body": 309}, "walk": {"src": "assets/varo-home-motion-v1849/varo-home-walk.webm", "w": 220, "h": 320, "cx": 110, "foot": 314, "body": 307}, "talk": {"src": "assets/varo-home-motion-v1849/varo-home-talk.webm", "w": 176, "h": 320, "cx": 88.1, "foot": 314, "body": 309}, "work": {"src": "assets/varo-home-motion-v1849/varo-home-work-inside.webm", "w": 186, "h": 320, "cx": 93.4, "foot": 314, "body": 309}}};
 const DEFS={"ench": {"npc": "amon", "name": "\u0622\u0645\u0648\u0646", "out": [[2025, 806], [2269, 806]] /* v1837 Amon south road, off tree/building, label glued */, "counter": [1100, 660], "work": [850, 860], "path": [[1100, 660], [1100, 860], [850, 860]], "phase": 0}, "stable": {"npc": "mira", "name": "\u0645\u06cc\u0631\u0627", "out": [[1200, 1900], [1450, 1900]], "counter": [1120, 820], "work": [820, 1020], "path": [[1120, 820], [1120, 1020], [820, 1020]], "phase": 3}, "inn": {"npc": "ella", "name": "\u0627\u0644\u0627", "out": [[1650, 1660], [1900, 1660]] /* v1827 Ella route south of the short terrace wall (py885), never walking on it */, "counter": [1050, 500], "work": [800, 760], "path": [[1050, 500], [1050, 760], [800, 760]], "phase": 6}, "alch": {"npc": "liora", "name": "\u0644\u06cc\u0648\u0631\u0627", "out": [[650, 1960], [900, 1960]], "counter": [1040, 760], "work": [760, 980], "path": [[1040, 760], [1040, 980], [760, 980]], "phase": 9}, "smith": {"npc": "bram", "name": "\u0628\u0631\u0627\u0645", "out": [[600, 1470], [360, 1470]], "counter": [180, 760], "work": [560, 820], "path": [[180, 760], [180, 1120], [560, 1120], [560, 820]], "phase": 1.5}, "temple": {"npc": "sena", "name": "\u0633\u0646\u0627", "out": [[2300, 760], [2480, 760] /* v1855 live v1854 Sena skirt on ditch water edge: route south on dry temple plaza, river dist>120 photo px */ /* v1854 live v1853 Sena on clinic roof, label detached, click no dialogue: old route y700 x2920-3170 sits inside clinic bbox (px1508-1717 py287-488); route now dry west-bank temple plaza px1237-1333 py330, river dist>70, east of ench, west of river solid, talk side open */] /* v1853 live v1852 Sena in waterfall/ghost and temple door unreachable: old route was west bank across the river from the temple door (2887,524); route now dry east-bank temple plaza south of temple base, clear of river/waterfall/wall cap, talk side open */ /* v1850 Sena dry west ditch not plaza: route on temple plaza cobble south of temple base, west of river, talk side open */ /* v1847 live v1844 Sena on river/waterfall wet rocks, click no talk: route south on dry temple plaza cobble, west of river, talk side open ground */ /* v1844 live v1843 Sena feet in river bank + talk inactive: route west/south on temple plaza cobble, clear of stream (river world x~2728) and clinic, talk side open ground */, "counter": [680, 1150], "work": [704, 980], "path": [[680, 1150], [680, 980], [704, 980]], "phase": 4.5}, "pvp": {"npc": "kai", "name": "\u06a9\u0627\u06cc", "out": [[1260, 720], [1510, 720]] /* v1832 Kai outside cycle on ground directly south of battle hall door (door world x1380 base510), one Kai city / one inside only */, "counter": [620, 1280], "work": [704, 560], "path": [[620, 1280], [704, 1081], [704, 560]] /* v1834 live v1833 Kai inside unseen (counter y1210 north of entry view, only guest Kian read): idle on open floor in entry view beside counter, walk north to training, return; guest distinct south */ /* v1833 live v1832 inside only guest Kian read, Kai stood on counter/stump at [282,1081] inside counter solid and depth-covered; idle beside counter on open floor, guest Kian distinct at rank wall, one Kai */, "phase": 7.5, "front": [520, 980, 900, 1420]}, "clinic": {"npc": "nara", "name": "\u0646\u0627\u0631\u0627", "out": [[2960, 1010], [3200, 1010]] /* v1850 Nara dry SE far from clinic: route south of clinic door on east-bank dry plaza, clear of river/pond/wall cap, talk reachable */ /* v1847 Nara route east/south on dry plaza clear of river bank/pond/wall cap, talk side open */ /* v1844 live v1843 hero stood in river to talk to Nara: route east/south on open ground east of river, clear of bridge/pond, talk side dry */ /* v1836 Nara outside cycle on ground south of clinic base (door world x2902 base900), east of river, one Nara city / one inside only */, "counter": [620, 1280], "work": [860, 780], "path": [[620, 1280], [700, 1000], [860, 780]] /* v1836 inside clinic: idle on open floor in entry view beside counter east, walk north to healing work beside middle bed, return; talk across counter front and near work */, "phase": 10.5, "front": [520, 900, 980, 1420]}, "guard": {"npc": "arden", "name": "\u0622\u0631\u062f\u0646", "out": [[2220, 1800], [2470, 1800]] /* v1838 Arden outside cycle on ground south of guardhouse base (door world x2340 base1680), one Arden city / one inside only */, "counter": [700, 1280], "work": [1150, 1000], "path": [[700, 1280], [900, 1150], [1150, 1000]] /* v1838 inside guardhouse: idle on open floor in entry view beside counter, walk patrol north-east to guard work beside weapon rack, return; talk across counter front and near work */, "phase": 13.5, "front": [520, 900, 1000, 1420]}, "market": {"npc": "ren", "name": "\u0631\u0646", "out": [[2150, 2400], [2400, 2400]] /* v1840 Ren outside cycle on open cobble south of market barrels/base, door world x2175 base2280, one Ren city / one inside only */, "counter": [720, 1280], "work": [700, 800], "path": [[720, 1280], [720, 1000], [700, 800]] /* v1840 inside market: idle on open floor in entry view beside west counter, walk centre aisle to market work beside potion stall, return; talk across counter front and near work */, "phase": 16.5, "front": [560, 900, 820, 1420]}, "grain-mill": {"npc": "omid", "name": "\u0627\u0645\u06cc\u062f", "scene": "grainfield", "out": [[780, 650], [1030, 650]] /* v1842 Omid outside cycle on open ground south of Grainfield windmill door (door world x829 base517), one Omid settlement / one inside only */, "counter": [640, 1280], "work": [620, 760], "path": [[640, 1280], [640, 850], [620, 760]] /* v1842 inside windmill: idle on open floor in entry view west of east counter, walk central aisle clear of guest to mill work beside millstone, return; talk across counter front and near work */, "phase": 19.5, "front": [480, 850, 820, 1420]}, "grain-bakery": {"npc": "tala", "name": "\u062a\u0627\u0644\u0627", "scene": "grainfield", "out": [[1080, 515], [1330, 515]] /* v1845 Tala outside cycle on open ground south of Grainfield bakery door (door world x1237 base430), clear of bench/flower bed, one Tala settlement / one inside only */, "counter": [760, 1280], "work": [470, 1080], "path": [[760, 1280], [600, 1120], [470, 1080]] /* v1845 inside bakery: idle on open floor in entry view south of counter, walk west open floor to bakery work beside dough table, return; talk across counter front and near work */, "phase": 22.5, "front": [560, 850, 1020, 1420]}, "guild": {"npc": "toren", "name": "\u062a\u0648\u0631\u0646", "out": [[560, 860], [810, 860]] /* v1852 live v1851 Toren inside fountain/crystal: old route y960 x760-1010 crossed the basin ellipse (world x802-1147 y930-1140); route south of guild door on open ground west of basin, clear of bench/lamp/fountain */, "counter": [704, 1280], "work": [704, 598], "path": [[704, 1280], [500, 1280], [500, 620], [704, 598]] /* v1846 inside guild: idle on open floor in entry view south of round table, walk west aisle clear of table/solids to guild work beside ledger desk, return; Kian guest separate east floor, talk across counter front and near work */, "phase": 25.5, "front": [440, 540, 960, 1400]}, "grain-granary": {"npc": "varo", "name": "\u0648\u0627\u0631\u0648", "scene": "grainfield", "out": [[1650, 602], [1900, 602]] /* v1848 Varo outside cycle on open ground south of Grainfield grain-store door (door world x1772 base515), clear of FOOT span/barn, one Varo settlement / one inside only */, "counter": [700, 1280], "work": [760, 900], "path": [[700, 1280], [700, 1000], [760, 900]] /* v1848 inside grain store: idle on open floor in entry view east of west counter, walk centre aisle clear of guest/sacks to warehouse ledger work beside sack rows, return; talk across counter front and near work */, "phase": 28.5, "front": [560, 850, 1020, 1420]}, "grain-farmhouse": {"npc": "varo-home", "name": "\u0648\u0627\u0631\u0648", "scene": "grainfield", "out": [[90, 970], [340, 970]] /* v1849 Varo home outside cycle on open ground south of Grainfield farmhouse door (door world x370 base899), clear of FOOT span/herbhouse roof, distinct from Varo warehouse */, "counter": [640, 1280], "work": [700, 820], "path": [[640, 1280], [640, 980], [700, 820]] /* v1849 inside farm house: idle on open floor in entry view west of dining table, walk open west floor clear of guest/preserves to farm ledger work beside east counter, return; talk across counter front and near work */, "phase": 31.5, "front": [480, 760, 900, 1420]}};
 /* v1818 live v1817: Bram east route [600,1470]->[850,1470] crossed
    the alchemy glass dome front (alch footprint x690-930, base1620)
    and he read as standing on the dome. Route now west along the
    smithy front road [600,1470]->[360,1470], ground only. */
-const CACHE='etranom-npc-motion-v1878'; /* v1878 Nara transparent/disappearing: opaque re-keyed clips, cache+src bumped so pale cached clips never serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
+const CACHE='etranom-npc-motion-v1879'; /* v1879 Nara still transparent in v1878: steep-alpha saturated clips, cache+src bumped so no pale cached clip can serve */ /* v1852 Nara alpha re-keyed opaque at source (median247-251, 28-37% pixels <200 = outline ghost); cache name + nara src version bumped so opaque clips load */
 let supported=null;
 function vp9Ok(){if(supported!==null)return supported;
  try{const v=document.createElement('video');
@@ -36,31 +52,55 @@ const VIDS={};
 function videoFor(npc,state){const key=npc+':'+state;let rec=VIDS[key];
  if(rec)return rec;const c=CLIPS[npc][state];
  const v=document.createElement('video');
- v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
+ v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';
  v.setAttribute('muted','');v.setAttribute('playsinline','');
- rec=VIDS[key]={v,ready:false,failed:false};
- v.addEventListener('canplay',()=>{rec.ready=true});
+ rec=VIDS[key]={v,ready:false,failed:false,presented:false,decoded:false,attempts:0};
+ const mark=()=>{if(v.videoWidth&&v.readyState>=2){rec.ready=true;rec.failed=false}};
+ v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);
+ v.addEventListener('playing',()=>{mark();rec.presented=true});
+ if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>{rec.presented=true});
  v.addEventListener('error',()=>{rec.failed=true;rec.ready=false});
- (async()=>{try{let res=null;
-  if(window.caches){const cache=await caches.open(CACHE);
-   res=await cache.match(c.src);
-   if(!res){res=await fetch(c.src);
-    if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
-  else res=await fetch(c.src);
-  if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
-  const blob=await res.blob();
-  if(!blob||blob.size<1000)throw new Error('clip empty');
-  v.src=URL.createObjectURL(blob)}catch(e){rec.failed=true}})();
+ rec.load=async(bypass)=>{rec.attempts++;rec.failed=false;
+  try{let res=null;
+   if(window.caches&&!bypass){const cache=await caches.open(CACHE);
+    res=await cache.match(c.src);
+    if(!res){res=await fetch(c.src);
+     if(res&&res.ok){try{await cache.put(c.src,res.clone())}catch(e){}}}}
+   else res=await fetch(c.src+(c.src.includes('?')?'&':'?')+'r1879='+rec.attempts);
+   if(!res||!res.ok)throw new Error('clip HTTP '+(res&&res.status));
+   const blob=await res.blob();
+   if(!blob||blob.size<1000)throw new Error('clip empty');
+   v.src=URL.createObjectURL(blob);v.load()}catch(e){rec.failed=true}};
+ rec.load(false);
  return rec}
+function waitClip1879(rec,ms){return new Promise(res=>{
+ const t0=performance.now();const iv=setInterval(()=>{
+  if(rec.ready&&rec.v.videoWidth&&rec.v.readyState>=2){clearInterval(iv);res(true)}
+  else if(rec.failed||performance.now()-t0>ms){clearInterval(iv);res(false)}},40)})}
+async function decodeClip1879(npc,state){const rec=videoFor(npc,state);
+ if(rec.decoded&&rec.ready)return true;
+ if(rec._decoding1879)return rec._decoding1879;
+ rec._decoding1879=(async()=>{for(let a=0;a<3;a++){
+   if(a>0)await rec.load(true); /* retry bypassing cache, never a photo fallback */
+   if(await waitClip1879(rec,15000)){
+    try{const p=rec.v.play();if(p&&p.catch)await p.catch(()=>{})}catch(e){}
+    const t0=performance.now();
+    while(!rec.presented&&performance.now()-t0<1500)
+     await new Promise(r=>setTimeout(r,40));
+    rec.decoded=true;rec.presented=true;
+    if(!rec._active1879)rec.v.pause(); /* decoded first frame held; drawClip plays it on reveal */
+    return true}}
+  rec.decoded=false;return false})();
+ try{return await rec._decoding1879}finally{rec._decoding1879=null}}
 let activeKey=null;
 function pauseOthers(key){for(const k of Object.keys(VIDS))
  if(k!==key&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause()}
 function drawClip(npc,state,px,py,bodyH,dir){
  if(!vp9Ok())return false;
  const rec=videoFor(npc,state),c=CLIPS[npc][state],key=npc+':'+state;
- activeKey=key; /* v1807 FPS root: pauseOthers per NPC made six videos pause/play thrash every frame */
+ activeKey=key;rec._active1879=true; /* v1879 active clip is video-only and playing from its first visible frame */
  if(rec.failed||!rec.ready||rec.v.readyState<2||!rec.v.videoWidth)return false;
- if(rec.v.paused&&performance.now()>(window.__transFreeze1827||0)){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1828 clip decode resume never on transition/freeze frames, static body meanwhile */
+ if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})} /* v1879 no transition-freeze photo/paused interval: the video itself resumes at once */
  /* v1844 live v1843 FPS6-9 centre/fountain/smithy, temple/clinic
     river4-7: the alpha pass ran getImageData+putImageData (GPU
     readback sync) on every fresh 15fps frame of every near NPC,
@@ -77,17 +117,17 @@ function drawClip(npc,state,px,py,bodyH,dir){
   rec._fc1850.width=Math.max(2,Math.round(W));rec._fc1850.height=Math.max(2,Math.round(H));rec._fct1850=-1}
  if(rec._fct1850!==Math.floor(rec.v.currentTime*15)){rec._fct1850=Math.floor(rec.v.currentTime*15); /* v1858 outdoor FPS hot path: clip frame cache refreshed on every paint because video currentTime is continuous, re-rastering each near NPC between its 15fps clip frames; refresh only on a real clip frame, same pixels */
   const _fg1850=rec._fc1850.getContext('2d');_fg1850.clearRect(0,0,rec._fc1850.width,rec._fc1850.height);
-  _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
+  _fg1850.globalAlpha=1;_fg1850.globalCompositeOperation='source-over';
+  if(npc==='nara'){try{_fg1850.filter='saturate(1.35) contrast(1.08)'}catch(e){}} /* v1879 Nara pale/ghost: saturation+contrast baked in the 15fps frame cache, exact body colours lifted, no grey wash */
+  _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);
+  if(npc==='nara')_fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height); /* v1879 Nara body alpha lifted to fully opaque by double-draw inside the frame cache only (core alpha 254.5 -> 255), display draw stays single, no rectangle, no readback FPS cost */
+  try{_fg1850.filter='none'}catch(e){}/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
  if(!window.__ashShadowOff1873){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
  x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill()} /* v1873 occluded body: no detached shadow */
  x.translate(px,py);x.scale(dir<0?-1:1,1);
  x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W,H);
  x.restore();return true}
-function staticNpc(role,name,px,py,H,dir){
- const st=window.__npcStatic1798;
- if(st&&st.drawWhole)return st.drawWhole(x,st.designFor(role,name),px,py,H,dir);
- return false}
 function nowS(){return performance.now()/1000} /* wall clock: cycle never freezes with game T or hero */
 const OUT_SPEED=115,IN_SPEED=140;
 function outsideAt(def,t){
@@ -114,6 +154,32 @@ function insideAt(def,t){
  c-=walk;if(c<8)return{mode:'work',x:def.work[0],y:def.work[1],dir:1};
  c-=8;const p=alongPath([...def.path].reverse(),c*IN_SPEED);
  return{mode:'walk',x:p.x,y:p.y,dir:p.dir,phase:c*IN_SPEED/132}}
+/* v1879 seamless idle/walk/talk/work: next mode + seconds to switch,
+   so the next clip is seeked to frame 0 ahead of the switch and the
+   current clip restarts at frame 0 on its segment start; same foot
+   anchor/scale/label, no photo or frozen frame between states. */
+function outsideNext1879(def,t){const A=def.out[0],B=def.out[1];
+ const walk=Math.abs(B[0]-A[0])/OUT_SPEED,cycle=4+walk+4+walk;
+ let c=(((t+def.phase)%cycle)+cycle)%cycle;
+ if(c<4)return{mode:'walk',inSec:4-c};c-=4;
+ if(c<walk)return{mode:'talk',inSec:walk-c};c-=walk;
+ if(c<4)return{mode:'walk',inSec:4-c};c-=4;
+ return{mode:'idle',inSec:walk-c}}
+function insideNext1879(def,t){const walk=pathLen(def.path)/IN_SPEED,cycle=5+walk+8+walk;
+ let c=(((t+def.phase)%cycle)+cycle)%cycle;
+ if(c<5)return{mode:'walk',inSec:5-c};c-=5;
+ if(c<walk)return{mode:'work',inSec:walk-c};c-=walk;
+ if(c<8)return{mode:'walk',inSec:8-c};c-=8;
+ return{mode:'idle',inSec:walk-c}}
+const LASTMODE1879={};
+function syncTransition1879(npc,mode,next){
+ const last=LASTMODE1879[npc]||(LASTMODE1879[npc]={mode:null,preroll:''});
+ if(last.mode!==mode){last.mode=mode;const rec=videoFor(npc,mode);
+  try{if(rec.ready&&rec.v.currentTime>0.12)rec.v.currentTime=0}catch(e){}
+  if(rec.v.paused){const p=rec.v.play();if(p&&p.catch)p.catch(()=>{})}}
+ if(next&&next.inSec<0.35){const key=npc+':'+next.mode+':'+Math.round((nowS()+next.inSec)*2);
+  if(last.preroll!==key){last.preroll=key;const nr=videoFor(npc,next.mode);
+   try{if(nr.ready)nr.v.currentTime=0}catch(e){} /* next clip decoded at frame 0 before the switch */}}}
 function heroNear(px,py,r){try{return typeof hero!=='undefined'&&hero&&
  dist(px,py,hero.x,hero.y)<r}catch(e){return false}}
 function faceHero(st){if(st.mode!=='walk'&&heroNear(st.x,st.y,230))
@@ -130,8 +196,7 @@ if(typeof npcState==='function'){const prev=npcState;
  npcState=function(n){const def=n&&n.b&&DEFS[n.b.id];
   if(!def||n.scene!==(def.scene||'city'))return prev(n); /* v1842 settlement motion NPCs keep their own scene, city ten unchanged */
   const st=avoidHero(outsideAt(def,nowS()),'y',def);
-  if(!heroNear(st.x,st.y,900)){const r=VIDS[def.npc+':'+st.mode];if(r&&!r.v.paused)r.v.pause()}
-  return faceHero(st)}}
+  return faceHero(st)}} /* v1879 no hero-distance pause/static: on-camera video plays at any distance, off-camera pause is in drawNpc */
 function talkBubble(px,py){x.save();x.globalAlpha=1;
  const dots='●'.repeat(1+Math.floor(nowS()*2)%3);
  x.font='800 18px Vazirmatn,Tahoma';
@@ -155,20 +220,18 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
   if(n&&n.scene&&n.scene!==_want1842)return;
   const st=npcState(n);n.x=st.x;n.y=st.y;n.dir=st.dir;
   const state=st.mode==='walk'?'walk':st.mode==='talk'?'talk':'idle';
-  const _far1809=dist(n.x,n.y,hero.x,hero.y)>((document.body&&document.body.classList.contains('perf-low1422'))?90:300) /* v1854 FPS bridge/reload collapse: perf-low clip decode nearer, static opaque body+label beyond */ /* v1853 FPS market/bridge 4-7: clip decode nearer still, static opaque body+label beyond, detail kept */; /* v1852 FPS market/bridge 4-7: perf-low clip decode radius nearer, static opaque body+label beyond, detail kept */ /* v1850 idle centre FPS3: perf-low clip decode nearer only, static opaque body+label beyond, detail kept */ /* v1843 FPS: clip decode near only, static body+label beyond */ /* v1841 FPS city22-79 worst4-16: clip decode near only, static whole body+label beyond */ /* v1821 FPS: clip decode only near, static whole body beyond, body never vanishes */
-  const q=(typeof S!=='undefined'&&S.quests)?S.quests[n.b.id]:null;
-  const qm=n.b.infoOnly?'':!q||q.state==='done'?' !':q.state==='ready'?' ?':'';
-  let _body1818=false;
-  if(_far1809){const _r1809=VIDS[def.npc+':'+state];if(_r1809&&!_r1809.v.paused)_r1809.v.pause();
-   /* v1818 live v1817: far body culled but ready-quest label still
-      painted = floating Bram/Sara label with no body. Far ready
-      NPC now draws the cheap static whole body under its label. */
-   _body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)||drawClip(def.npc,state,n.x,n.y,108,n.dir)} /* v1878 Nara disappearing: far static design not yet loaded returned false and body+label vanished; clip fallback keeps her always visible */
-  else{foot1820('npc:'+n.b.id,n.x,n.y);_body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
-   staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
+  syncTransition1879(def.npc,state,outsideNext1879(def,nowS()));
+  const _inView1879=(typeof viewBox==='undefined'||!viewBox)||
+   (n.x>viewBox.x0-200&&n.x<viewBox.x1+200&&n.y>viewBox.y0-260&&n.y<viewBox.y1+200);
+  if(!_inView1879){const _r1879=VIDS[def.npc+':'+state];
+   if(_r1879){_r1879._active1879=false;if(!_r1879.v.paused)_r1879.v.pause()}
+   return} /* v1879 off-camera only: pause invisible decode for FPS; never a far static photo */
+  foot1820('npc:'+n.b.id,n.x,n.y);
+  const _body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir); /* v1879 video only at any distance/perf state; no static fallback */
+  if(!_body1818){ensureGate1879();return} /* clip not decoded yet: reveal gate holds the scene, no photo/label ghost */
   if(_body1818&&!(window.__ashOccluded1873&&window.__ashOccluded1873.has(n.b.id))) /* v1873 occluded body: no detached label */ /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
    label(n.x,n.y-(108*(0.94+Math.max(0,Math.min(1,n.y/2700))*0.08)+6),n.b.icon+' '+n.b.npc+qm,'#ffd75e',20,true) /* v1857 live v1856 Tala label semi green: body plate accent was the keeper green; opaque gold plate like Sena/hero */; /* v1854 live v1853 Sena/Nara label gap above body: plate glued closer, same readable size as static bodies */ /* v1847 label detached above feet: anchor follows the city depth scale, glued just above the crown */ /* glued just above crown, only over a visible body */
-  if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
+  if(state==='talk')talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x',def))}
 function syncKeeper(def,st){try{
   try{const z=indoorSize();if(z&&z.keeper){z.keeper[0]=st.x;z.keeper[1]=st.y}}catch(e){}
@@ -190,9 +253,10 @@ function drawInside(def,name){const st=insideState(def);syncKeeper(def,st);
  for(const k of Object.keys(VIDS))if(!k.startsWith(def.npc+':')&&VIDS[k].v&&!VIDS[k].v.paused)VIDS[k].v.pause();
  const clip=st.mode==='work'?'work':st.mode==='walk'?'walk':
   st.mode==='talk'?'talk':'idle';
+ syncTransition1879(def.npc,clip,insideNext1879(def,nowS()));
  foot1820('keeper:'+curB.id,st.x,st.y);
- const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir)||
-  staticNpc(curB.id,def.name,st.x,st.y,116,st.dir);
+ const _body1818=drawClip(def.npc,clip,st.x,st.y,116,st.dir); /* v1879 keeper video only inside; no static photo fallback */
+ if(!_body1818)ensureGate1879();
  if(name&&_body1818)label(st.x,st.y-128,name,'#ffe9a8',24,true); /* v1818 no floating keeper label */
  if(st.mode==='talk')talkBubble(st.x,st.y-164);
  return st}
@@ -243,9 +307,55 @@ catch(e){}
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
     if(_pd1841>(_pf1841.type==='entrance'?245:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
-window.__npcMotion1809={version:'v1863',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+/* v1879 preload/decode current-area videos before revealing scene */
+function requiredClips1879(){try{
+  const sc=(typeof scene!=='undefined')?scene:'';
+  if(sc==='city'||sc==='grainfield')
+   return Object.values(DEFS).filter(d=>(d.scene||'city')===sc)
+    .flatMap(d=>['idle','walk','talk','work'].map(st=>[d.npc,st]));
+  if(sc==='in'&&typeof curB!=='undefined'&&curB&&DEFS[curB.id])
+   return ['idle','walk','talk','work'].map(st=>[DEFS[curB.id].npc,st]);
+ }catch(e){}return[]}
+const GATE1879={key:'',total:0,ready:0,failed:0,started:false};
+let gateEl1879=null;
+function gateElement1879(){if(gateEl1879)return gateEl1879;
+ try{gateEl1879=document.createElement('div');gateEl1879.id='npcVideoGate1879';
+  gateEl1879.style.cssText='position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:linear-gradient(160deg,#241545,#120b24);color:#ffe9b8;font:800 18px Vazirmatn,Tahoma;text-align:center;padding:24px';
+  (document.body||document.documentElement).appendChild(gateEl1879)}catch(e){}
+ return gateEl1879}
+function updateGate1879(){try{const el=gateElement1879();if(!el||!el.style)return;
+ const req=requiredClips1879();
+ const done=req.filter(([n,st])=>{const r=VIDS[n+':'+st];return r&&r.decoded&&r.ready}).length;
+ GATE1879.total=req.length;GATE1879.ready=done;
+ const entered=(typeof window!=='undefined'&&window.__entered1272);
+ if(req.length&&done<req.length&&entered){el.style.display='flex';
+  el.textContent='در حال آماده‌سازی ویدیوهای شخصیت‌ها… '+done+' از '+req.length}
+ else el.style.display='none'}catch(e){}}
+async function preloadCurrentArea1879(){const req=requiredClips1879();
+ const key=req.map(r=>r.join(':')).join('|');
+ if(!req.length||GATE1879.key===key&&GATE1879.started){updateGate1879();return}
+ GATE1879.key=key;GATE1879.started=true;updateGate1879();
+ let i=0;const worker=async()=>{while(i<req.length){const[n,st]=req[i++];
+   const ok=await decodeClip1879(n,st);if(!ok)GATE1879.failed++;
+   updateGate1879()}};
+ await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+ updateGate1879();
+ /* v1879 background-decode the other applied area too, so travelling
+    city<->Grainfield reveals video at once with no gate/photo gap */
+ try{const other=(typeof scene!=='undefined'&&scene==='grainfield')?'city':'grainfield';
+  const bg=Object.values(DEFS).filter(d=>(d.scene||'city')===other)
+   .flatMap(d=>['idle','walk','talk','work'].map(st=>[d.npc,st]));
+  let j=0;const bw=async()=>{while(j<bg.length){const[n,st]=bg[j++];await decodeClip1879(n,st)}};
+  setTimeout(()=>{bw();bw()},1500)}catch(e){}
+ if(GATE1879.ready<GATE1879.total){GATE1879.started=false;
+  setTimeout(()=>preloadCurrentArea1879(),4000)} /* failed clip retries; scene stays gated, never photo */ }
+function ensureGate1879(){preloadCurrentArea1879();updateGate1879()}
+try{preloadCurrentArea1879();
+ if(typeof document!=='undefined'&&document.body)
+  setInterval(()=>{preloadCurrentArea1879();updateGate1879()},100)}catch(e){}
+window.__npcMotion1809={version:'v1879',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
- lazy:true,cached:true,inPreload:false,staticFallback:true,
+ lazy:false,cached:true,inPreload:false,staticFallback:false,videoOnly:true,preloadCurrentArea:true,revealGate:GATE1879,requiredClips:requiredClips1879,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,
  opaqueCleanEdges:true,outsideAt,insideAt,supported:vp9Ok,
  extraButton:false,newSql:false};
