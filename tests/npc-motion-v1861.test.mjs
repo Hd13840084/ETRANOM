@@ -1,0 +1,75 @@
+import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
+let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
+const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1861.json','utf8'));
+ok(idx.includes('v1861')&&main.includes("BUILD='2026-12-31-etranom-v1861'")&&sw.includes('v1861'),'version stamps');
+ok(man.version==='v1861'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
+ok(src.includes('650, 1960')&&src.includes('2300, 760')&&src.includes('1650, 1660'),'ground routes liora sena ella');
+ok(src.includes('drawClip(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
+ok(src.includes('perf-low1422')&&src.includes(':300')&&src.includes('door-front zone prompt is entrance alone'),'view cull + nearest talk');
+ok(ash.includes('py>o[2]+4')&&ash.includes('wallDist1750(px,py)<60')&&ash.includes('segDist(px,py,RIVER[i],RIVER[i+1])<72'),'collision body wall water');
+ok(main.includes('x1=3560;y1=2660'),'click grid full city');
+let clock=0;const ctx={console,performance:{now:()=>clock*1000},document:{createElement:()=>({canPlayType:()=>'',getContext:()=>({})})},x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(){},measureText:()=>({width:10}),roundRect(){},rect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillText(){}},hero:{x:2750,y:780},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),label:()=>true,npcState:n=>({mode:'idle',x:0,y:0,dir:1}),drawNpc:()=>{},findNear:()=>null,scene:'city',curB:{id:'temple',npc:'سنا'},S:{quests:{}}};
+ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
+const api=ctx.__npcMotion1809;for(const n in api.clips)for(const st in api.clips[n])api.clips[n][st].src=api.clips[n][st].src.split('?')[0];ok(api&&api.npcs.length===15,'fifteen npcs');
+for(const[role,def]of Object.entries(api.defs)){const modes=new Set();for(let t=0;t<40;t+=.25)modes.add(api.outsideAt(def,t).mode);ok(modes.has('idle')&&modes.has('walk')&&modes.has('talk'),'outside '+role);const im=new Set();for(let t=0;t<40;t+=.25)im.add(api.insideAt(def,t).mode);ok(im.has('idle')&&im.has('walk')&&im.has('work'),'inside '+role)}
+ok(main.includes('no auto-entry')&&main.includes('exit front of same door')&&main.includes('talk/go only near'),'no auto entry, exit door, near only');
+ok(main.includes('per-body position key')&&main.includes('body plate never stack-shifted'),'label identity attached');
+ok(!idx.includes('sena-motion-v1805'),'old duplicate Sena module removed');
+ok(ash.includes('object-fit:contain')&&ash.includes('labels clamped'),'map overlay/labels');
+ok(api.defs.pvp&&api.defs.pvp.npc==='kai'&&api.clips.kai,'kai def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.kai[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'kai clip '+st)}
+ok(fs.statSync(api.clips.kai.idle.src).size===148016&&fs.statSync(api.clips.kai.walk.src).size===147305&&fs.statSync(api.clips.kai.talk.src).size===131715&&fs.statSync(api.clips.kai.work.src).size===146578,'kai exact clip sizes total 573614');
+ok(src.includes('[1260, 720], [1510, 720]')&&src.includes('[620, 1280]')&&src.includes('[704, 560]')&&src.includes('_front1831'),'kai ground route counter arena talk-across');
+ok(api.defs.clinic&&api.defs.clinic.npc==='nara'&&api.clips.nara,'nara def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.nara[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'nara clip '+st)}
+ok(fs.statSync(api.clips.nara.idle.src).size===268002&&fs.statSync(api.clips.nara.walk.src).size===276827&&fs.statSync(api.clips.nara.talk.src).size===392249&&fs.statSync(api.clips.nara.work.src).size===208181,'nara alpha-threshold opaque clip sizes total 1145259');
+ok(src.includes('[2960, 1010], [3200, 1010]')&&src.includes('[860, 780]'),'nara ground route clinic healing work');
+ok(api.defs.guard&&api.defs.guard.npc==='arden'&&api.clips.arden,'arden def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.arden[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'arden clip '+st)}
+ok(fs.statSync(api.clips.arden.idle.src).size===69032&&fs.statSync(api.clips.arden.walk.src).size===85924&&fs.statSync(api.clips.arden.talk.src).size===81646&&fs.statSync(api.clips.arden.work.src).size===101977,'arden exact clip sizes total 338579');
+ok(src.includes('[2220, 1800], [2470, 1800]')&&src.includes('[1150, 1000]'),'arden ground route guardhouse patrol work');
+ok(api.defs.market&&api.defs.market.npc==='ren'&&api.clips.ren,'ren def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.ren[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'ren clip '+st)}
+ok(fs.statSync(api.clips.ren.idle.src).size===73153&&fs.statSync(api.clips.ren.walk.src).size===111270&&fs.statSync(api.clips.ren.talk.src).size===69230&&fs.statSync(api.clips.ren.work.src).size===101295,'ren exact clip sizes total 354948');
+ok(src.includes('[2150, 2400], [2400, 2400]')&&src.includes('[720, 1280]')&&src.includes('[700, 800]'),'ren ground route market counter work');
+
+ok(api.defs['grain-mill']&&api.defs['grain-mill'].npc==='omid'&&api.defs['grain-mill'].scene==='grainfield'&&api.clips.omid,'omid def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.omid[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'omid clip '+st)}
+ok(fs.statSync(api.clips.omid.idle.src).size===104307&&fs.statSync(api.clips.omid.walk.src).size===90824&&fs.statSync(api.clips.omid.talk.src).size===112635&&fs.statSync(api.clips.omid.work.src).size===100224,'omid exact clip sizes total 407990');
+ok(src.includes('[780, 650], [1030, 650]')&&src.includes('[640, 1280]')&&src.includes('[620, 760]'),'omid ground route windmill counter millstone work');
+ok(src.includes("_want1842=def.scene||'city'")&&src.includes("scene==='grainfield'")&&src.includes('settlement guest distinct'),'omid grainfield scene talk guest');
+const settle=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
+ok(settle.includes('insideStateFor(b.id)')&&settle.includes('no displaced old keeper'),'omid inside label depth collision exact pos');
+
+ok(api.defs['grain-bakery']&&api.defs['grain-bakery'].npc==='tala'&&api.defs['grain-bakery'].scene==='grainfield'&&api.clips.tala,'tala def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.tala[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'tala clip '+st)}
+ok(fs.statSync(api.clips.tala.idle.src).size===122877&&fs.statSync(api.clips.tala.walk.src).size===127269&&fs.statSync(api.clips.tala.talk.src).size===123896&&fs.statSync(api.clips.tala.work.src).size===100123,'tala exact clip sizes total 474165');
+ok(src.includes('[1080, 515], [1330, 515]')&&src.includes('[760, 1280]')&&src.includes('[470, 1080]'),'tala ground route bakery counter dough-table work');
+ok(src.includes('settlement guest distinct'),'tala grainfield scene talk guest');
+
+ok(api.defs.guild&&api.defs.guild.npc==='toren'&&api.clips.toren,'toren def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.toren[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'toren clip '+st)}
+ok(fs.statSync(api.clips.toren.idle.src).size===125176&&fs.statSync(api.clips.toren.walk.src).size===143663&&fs.statSync(api.clips.toren.talk.src).size===145241&&fs.statSync(api.clips.toren.work.src).size===189656,'toren exact clip sizes total 603736');
+ok(src.includes('[560, 860], [810, 860]')&&src.includes('[704, 1280]')&&src.includes('[704, 598]')&&src.includes('[500, 620]'),'toren ground route guild counter ledger-desk work west aisle');
+ok(src.includes('Kian guest separate east floor'),'toren kian guest separate');
+const ci=fs.readFileSync('assets/city-interiors-v848.js','utf8');
+ok(ci.includes("guest:[.70,.74]")&&ci.includes('Kian guest on open east floor'),'kian guest east floor visible separate');
+ok(fs.statSync(api.clips.sena.idle.src).size===622789&&fs.statSync(api.clips.sena.walk.src).size===393483&&fs.statSync(api.clips.sena.talk.src).size===286456&&fs.statSync(api.clips.sena.work.src).size===507067,'sena padded opaque clip sizes total 1809795 no rectangle');
+ok(api.clips.sena.idle.w===300&&api.clips.sena.idle.foot===317&&api.clips.sena.idle.body===265,'sena padded foot anchor exact');
+
+ok(api.defs['grain-granary']&&api.defs['grain-granary'].npc==='varo'&&api.defs['grain-granary'].scene==='grainfield'&&api.clips.varo,'varo def+clips');
+for(const st of ['idle','walk','talk','work']){const c=api.clips.varo[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'varo clip '+st)}
+ok(fs.statSync(api.clips.varo.idle.src).size===96593&&fs.statSync(api.clips.varo.walk.src).size===122800&&fs.statSync(api.clips.varo.talk.src).size===112608&&fs.statSync(api.clips.varo.work.src).size===147919,'varo exact clip sizes total 479920');
+ok(src.includes('[1650, 602], [1900, 602]')&&src.includes('[700, 1280]')&&src.includes('[760, 900]'),'varo ground route grain-store counter ledger work');
+ok(src.includes('settlement guest distinct'),'varo grainfield scene talk guest');
+
+ok(api.defs['grain-farmhouse']&&api.defs['grain-farmhouse'].npc==='varo-home'&&api.defs['grain-farmhouse'].scene==='grainfield'&&api.clips['varo-home'],'varo-home def+clips distinct from warehouse');
+for(const st of ['idle','walk','talk','work']){const c=api.clips['varo-home'][st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'varo-home clip '+st)}
+ok(fs.statSync(api.clips['varo-home'].idle.src).size===69550&&fs.statSync(api.clips['varo-home'].walk.src).size===117195&&fs.statSync(api.clips['varo-home'].talk.src).size===58792&&fs.statSync(api.clips['varo-home'].work.src).size===115349,'varo-home exact clip sizes total 360886');
+ok(src.includes('[90, 970], [340, 970]')&&src.includes('[640, 1280]')&&src.includes('[700, 820]'),'varo-home ground route farmhouse counter farm-ledger work');
+ok(api.defs['grain-granary'].npc==='varo'&&api.defs['grain-farmhouse'].npc==='varo-home','two Varo identities distinct');
+console.log(total-fail+'/'+total);process.exit(fail?1:0);
+ok(fs.statSync(api.clips.sena.idle.src).size===622789&&fs.statSync(api.clips.sena.walk.src).size===393483&&fs.statSync(api.clips.sena.talk.src).size===286456&&fs.statSync(api.clips.sena.work.src).size===507067,'sena padded opaque clip sizes total 1809795 no rectangle');
+ok(api.clips.sena.idle.w===300&&api.clips.sena.idle.foot===317&&api.clips.sena.idle.body===265,'sena padded foot anchor exact');

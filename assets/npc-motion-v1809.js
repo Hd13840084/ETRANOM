@@ -234,7 +234,7 @@ if(typeof findNear==='function'){const prevFind=findNear;
     const _pend1852=window.__pendingTalk1841; /* v1852 click Toren drank fountain +1 skin: pending talk target wins over entrance/fountain while its keeper is within 380, prompt never switches identity under the tap */
     if(pend&&pd>=380){window.__pendingTalk1841=null;pend=null} /* v1858 pending talk click still walks from afar, prompt only truly near below */ /* v1853 stale pending talk cleared once its keeper is far, Sena prompt never persists over the temple door */
     if(pend&&pd<195)return{type:'keeper',b:pend.b,tx:pend.st.x,ty:pend.st.y+64,x:pend.st.x,y:pend.st.y,nearRange976:195, /* v1858 live v1857 talk Sena/Ella/Amon prompt while distant/invisible: pending prompt showed from 380u; prompt only beside the keeper */label:'✋ صحبت با '+pend.b.npc};
-    if(best&&bd<245)return{type:'entrance' /* v1853 live v1852 clinic/market second entry opened dialogue/trade and guild exit showed Toren+entry together: door-front zone prompt is entrance alone, talk only by explicit keeper click (pending) or stepping out of the zone */,b:best,label:'⬆️ ورود به '+best.name}; /* v1844 Arden second guardhouse entry blocked: talk replaced entrance repeatedly in the door zone; entrance wins stable in its zone unless keeper is much nearer, talk reachable stepping out of it */
+    if(best&&bd<245)return{type:'entrance',x:entranceX(best),y:entranceY(best),nearRange976:260 /* v1861 entrance prompt expires by door distance, never remains on bridge */ /* v1853 live v1852 clinic/market second entry opened dialogue/trade and guild exit showed Toren+entry together: door-front zone prompt is entrance alone, talk only by explicit keeper click (pending) or stepping out of the zone */,b:best,label:'⬆️ ورود به '+best.name}; /* v1844 Arden second guardhouse entry blocked: talk replaced entrance repeatedly in the door zone; entrance wins stable in its zone unless keeper is much nearer, talk reachable stepping out of it */
     if(talk&&td<165)return{type:'keeper',b:talk.b,tx:talk.st.x,ty:talk.st.y+64,x:talk.st.x,y:talk.st.y,nearRange976:165, /* v1858 talk prompt radius 230 -> 165 truly beside the keeper, main findNear 150 honoured by the motion wrapper too */label:'✋ صحبت با '+talk.b.npc}}}
 catch(e){}
    const _pf1841=prevFind();
@@ -243,7 +243,7 @@ catch(e){}
     const _pd1841=_pf1841.type==='entrance'&&_pf1841.b?dist(hero.x,hero.y,entranceX(_pf1841.b),entranceY(_pf1841.b)):_pf1841.type==='gate'&&_pf1841.g?dist(hero.x,hero.y,_pf1841.g.x,_pf1841.g.y):isFinite(_pf1841.x)?dist(hero.x,hero.y,_pf1841.x,_pf1841.y):0;
     if(_pd1841>(_pf1841.type==='entrance'?245:_pf1841.type==='gate'?150:230))return null} /* v1843 far entrance/gate buttons from prevFind never surface */
    return _pf1841}}
-window.__npcMotion1809={version:'v1860',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
+window.__npcMotion1809={version:'v1861',oneInstancePerScene:true,nearOnlyTalk:true,clips:CLIPS,defs:DEFS,
  npcs:Object.values(DEFS).map(d=>d.npc),states:['idle','walk','talk','work'],
  lazy:true,cached:true,inPreload:false,staticFallback:true,
  continuousWallClock:true,heroHold:false,labelGlued:true,insideStateFor:role=>DEFS[role]?insideState(DEFS[role]):null,guestDistinct:true,

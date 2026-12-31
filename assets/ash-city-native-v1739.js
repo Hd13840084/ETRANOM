@@ -275,7 +275,7 @@ const _solidCity1835=function(x0,y0){
  for(const l1852 of LAMPS){const lx1852=(px-l1852[0])/11,ly1852=(py-l1852[1])/7;if(lx1852*lx1852+ly1852*ly1852<1)return true} /* v1852 hero stood on lamp: lamp post base exact solid, road around open */
  const fx=(px-520)/98,fy=(py-552)/60; /* v1853 live v1852 hero on fountain edge, guild exit on basin rim: visible step/rim solid, ring road around open */ /* v1833 fountain step/edge solid, ring road around open */ /* v1731 basin core only, ring fully passable */ /* v1730 basin only, ring road around fountain fully passable */ /* v1729 hero entered basin live v1727 */ /* v1724 basin only, plaza ring around fountain open */
  if(fx*fx+fy*fy<1)return true; /* fountain basin only */
- const onBridge=(px>1392&&px<1548&&py>552&&py<568)||(px>1422&&px<1578&&py>824&&py<840); /* v1857 live v1856 hero on bridge rail/wall: deck exemption wider than the walking surface; rail/parapet solid, deck centre channel open */ /* v1853 live v1852 hero crossed ditch/waterfall beside decks: exemption was wider than visible deck ends, bank beside deck is solid water/ditch */ /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
+ const onBridge=(px>1392&&px<1612&&py>552&&py<568)||(px>1422&&px<1642&&py>824&&py<840); /* v1861 live v1860 hero stuck mid-bridge every input: v1857 deck narrowing sealed the east exit, river/ditch solid resumed east of the exemption before the road end (north solid px1548-1576, south px1578-1609 across the deck); narrow deck channel now joins both road ends, water beside deck stays solid */ /* v1857 live v1856 hero on bridge rail/wall: deck exemption wider than the walking surface; rail/parapet solid, deck centre channel open */ /* v1853 live v1852 hero crossed ditch/waterfall beside decks: exemption was wider than visible deck ends, bank beside deck is solid water/ditch */ /* v1839 live v1837 stream/waterfall walkable click+manual: bridge exemption was 280x42 water band beside deck; deck surface only, water/arch beside solid */ /* v1837 live v1835 east manual rail stuck, small bridge click west wall: deck band joins both road ends, water/arch beside solid */ /* v1835 live v1834 hero sprite/ring south of deck on front arch over river rocks: passable band = visible deck surface only (north deck centre py560, south py832 photo-measured), front arch/parapet and water beside solid */ /* v1834 bridge channel */ /* v1833 full visible bridge deck passable, reload on bridge never solid/teleported */ /* v1805 bridge deck only, old ellipse let hero cross water beside bridge */ /* v1750 two arched bridges over river */
  if(!onBridge&&((px>1300&&px<1650&&py>470&&py<650)||(px>1330&&px<1680&&py>740&&py<925))) /* v1853 ditch/waterfall beside both bridges solid over the whole visible bank, deck surface only passable */{for(let i=0;i<RIVER.length-1;i++)if(segDist(px,py,RIVER[i],RIVER[i+1])<84)return true /* v1857 live v1856 hero in ditch beside decks: visible ditch bank wider than 76 */ /* v1855 live v1854 hero in ditch/waterfall stones beside decks: visible bank wider than 66, deck exemption unchanged */ /* v1854 live v1853 hero on ditch stone/water edge beside decks: visible bank wider than 58 */} /* v1852 hero in ditch/waterfall beside both bridges: bank/ditch beside deck ends solid water, deck surface only passable, roads at deck ends open */
  if(!onBridge&&px>1360&&px<1740&&py>0&&py<1250) /* v1853 river/waterfall solid full visible length, pond ellipse south */for(let i=0;i<RIVER.length-1;i++) /* bbox reject lag */
   if(segDist(px,py,RIVER[i],RIVER[i+1])<72)return true; /* v1857 live v1856 hero in water/above waterfall: visible water wider than 62, deck exemption kept */ /* v1855 live v1854 hero inside waterfall/water: visible water wider than 52, door landings/talk sides verified clear */ /* v1854 live v1853 hero inside waterfall/water edge: visible water wider than 43, deck exemption unchanged */ /* v1832 live v1831 hero on river edge: full visible water width */ /* v1808 full visible water */ /* v1805 visible water width */ /* v1731 water core only */ /* v1730 water only, banks/bridge passable */ /* river water only */
@@ -374,8 +374,8 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
   _prevMove1710(dt);
   {const _bpx1837=hero.x/K,_bpy1837=hero.y/K; /* v1837 east manual rail stuck: feet probes hit water beside deck edge and slide died; rail guides feet to deck centre band while between banks, ends/roads free */
-   const _deck1837=(_bpx1837>1370&&_bpx1837<1570&&Math.abs(_bpy1837-560)<30)?560:(_bpx1837>1400&&_bpx1837<1600&&Math.abs(_bpy1837-832)<30)?832:0;
-   if(_deck1837)hero.y=Math.max((_deck1837-15)*K,Math.min((_deck1837+15)*K,hero.y))}
+   const _deck1837=(_bpx1837>1370&&_bpx1837<1612&&Math.abs(_bpy1837-560)<30)?560:(_bpx1837>1400&&_bpx1837<1642&&Math.abs(_bpy1837-832)<30)?832:0;
+   if(_deck1837)hero.y=Math.max((_deck1837-3)*K,Math.min((_deck1837+3)*K,hero.y))} /* v1861 rail clamp was +-15 photo px, wider than the +-8 deck exemption: foot probes left the channel and every input wedged on the bridge; feet guided inside the foot-free centre band */
   /* v1730 phone shots: hero wedged at building/fountain/river corners
      everywhere and could not pass. If input is pushed but the body
      barely moved, slide around the corner at full step, foot+midpoint
@@ -641,7 +641,7 @@ drawCity=function(cam){
   if(vx1>WORLD.w)x.fillRect(WORLD.w,vy0,vx1-WORLD.w,cam.viewH);
   if(vy0<0)x.fillRect(vx0,vy0,cam.viewW,-vy0);
   if(vy1>WORLD.h)x.fillRect(vx0,WORLD.h,cam.viewW,vy1-WORLD.h);
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low' /* v1756 FPS: cheaper resample, same plate detail */;
+  const _smLow1861=document.body&&document.body.classList.contains('perf-low1422');x.imageSmoothingEnabled=!_smLow1861;x.imageSmoothingQuality='low'; /* v1861 outdoor FPS3-8: perf-low blits the baked city cache 1:1 nearest, same plate pixels/detail, no resample raster; smoothing returns on recovery */
   const _sx=Math.max(0,vx0),_sy=Math.max(0,vy0);
   const _ex=Math.min(WORLD.w,vx1),_ey=Math.min(WORLD.h,vy1);
   const _csB1823=drawCity._cs1823||1;
@@ -686,9 +686,9 @@ drawCity=function(cam){
     the entity feet (entity behind them) and whose bbox overlaps the
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
- const _low1732=document.body&&document.body.classList.contains('perf-low1422');
+ const _low1732=document.body&&document.body.classList.contains('perf-low1422');const _collapse1861=_low1732&&window.__fpsNow1373&&window.__fpsNow1373<12; /* v1861 outdoor FPS3-8: under measured collapse the per-frame depth-cover/tree/parapet alpha crops pause, plate+body detail untouched, cover returns on recovery */
  window.__heroBehind1805=false;
- for(const e of dyn0){if(e!==hero)continue; /* v1756 FPS: depth alpha cover for hero only, NPCs sorted by depth */ /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
+ for(const e of dyn0){if(_collapse1861)break;if(e!==hero)continue; /* v1756 FPS: depth alpha cover for hero only, NPCs sorted by depth */ /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
   for(let oi1756=0;oi1756<OBJ1725.length;oi1756++){const o=OBJ1725[oi1756];if(py>=o[5])continue;
    const _bd1756=oi1756<11?BLD[BIDS[oi1756]]:null;
@@ -717,7 +717,7 @@ drawCity=function(cam){
     canopy) get the exact photo crop redrawn over feet/ring/body,
     clipped to the entity box; in front (south of base) nothing
     falls over the hero. Same plate pixels, no detail deleted. */
- {const _hpx=hero.x/K,_hpy=hero.y/K;
+ {const _hpx=hero.x/K,_hpy=hero.y/K;if(!_collapse1861){
   const _deck1835=(_hpx>1355&&_hpx<1590&&_hpy>538&&_hpy<580)?[1355,576,1590,614]:(_hpx>1380&&_hpx<1615&&_hpy>806&&_hpy<854)?[1380,850,1615,894]:null;
   if(_deck1835&&plate.complete&&plate.naturalWidth){
    const _cx0=Math.max(_hpx-58,_deck1835[0]),_cx1=Math.min(_hpx+58,_deck1835[2]);
@@ -727,7 +727,7 @@ drawCity=function(cam){
    if(_hpy>=tr1835[1]||Math.abs(_hpx-tr1835[0])>tr1835[2]+24)continue;
    const _cx0=Math.max(_hpx-64,tr1835[0]-tr1835[2]),_cx1=Math.min(_hpx+64,tr1835[0]+tr1835[2]); /* v1852 FPS bridge/tree depth crop to body width */ /* v1839 tree canopy depth seam beside body */
    const _cy0=Math.max(_hpy-170,tr1835[3]),_cy1=Math.min(_hpy+6,tr1835[1]);
-   if(_cx1>_cx0&&_cy1>_cy0){x.save();x.beginPath();x.ellipse(tr1835[0]*K,((tr1835[3]+tr1835[1])/2)*K,tr1835[2]*K,((tr1835[1]-tr1835[3])/2)*K,0,0,7);x.clip();plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K);x.restore()}}} /* v1841 pine canopy exact ellipse clip, no rectangular seam/floating ring */
+   if(_cx1>_cx0&&_cy1>_cy0){x.save();x.beginPath();x.ellipse(tr1835[0]*K,((tr1835[3]+tr1835[1])/2)*K,tr1835[2]*K,((tr1835[1]-tr1835[3])/2)*K,0,0,7);x.clip();plateCrop(plate,_cx0,_cy0,_cx1-_cx0,_cy1-_cy0,_cx0*K,_cy0*K,(_cx1-_cx0)*K,(_cy1-_cy0)*K);x.restore()}}}} /* v1841 pine canopy exact ellipse clip, no rectangular seam/floating ring */ /* v1861 collapse gate close */
  /* v1702 Eron: door opening removed - doors stay as in photo */
  /* living overlays, professional density, all view-culled */
  const smoke=spr1823(img('sprite-smoke.png'),64);
