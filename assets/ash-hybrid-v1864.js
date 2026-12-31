@@ -204,6 +204,18 @@ drawCity=function(cam){
    (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,sx,sy,ex-sx,ey-sy);
  }
  const npcList=placeNpcs(),dyn=[];
+ /* v1873 live v1872 NPC ghost/shadow detached + FPS40-64 worst7:
+    depth layer was redrawn once per entity behind it, while the
+    entity shadow/footprints/label painted before the layer and
+    stayed visible detached after the body was occluded. Compute
+    occlusion once, suppress shadow/marks/label for occluded
+    entities, draw each needed layer exactly once. */
+ const _behind1873=new Set(),_layers1873=new Set();
+ for(const e of [hero,...npcList]){const qx=e.x/K,qy=e.y/K;
+  for(const id in D.layers){const L=D.layers[id];
+   if(qy>=L[3]-55||qy<L[1]-20||qx<L[0]+6||qx>L[2]-6)continue;
+   _layers1873.add(id);_behind1873.add(e===hero?'hero':(e.b&&e.b.id))}}
+ window.__ashOccluded1873=_behind1873;
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
  for(const c of CATS)if(c.scene==='city')dyn.push({depth:c.y,kind:3,c});
  for(const rp of remotePlayers.values())if(rp.scene==='city')dyn.push({depth:rp.y,kind:4,rp});
@@ -211,21 +223,18 @@ drawCity=function(cam){
  dyn.push({depth:compPos?compPos.y:hero.y+16,kind:6});
  dyn.sort((a,b)=>a.depth-b.depth);
  for(const r of dyn){
-  if(r.kind===2)drawNpc(r.n);else if(r.kind===3)drawCat(r.c);
+  if(r.kind===2){window.__ashShadowOff1873=_behind1873.has(r.n.b&&r.n.b.id);drawNpc(r.n);window.__ashShadowOff1873=false}else if(r.kind===3)drawCat(r.c);
   else if(r.kind===4)drawRemotePlayer(r.rp);
-  else if(r.kind===5){if(!citySolid(hero.x,hero.y))drawHeroRing();drawHero(1);window.__heroPainted1332=performance.now() /* v1866 live v1865 sharp transparent rectangle around hero + silhouettes: hybrid hero was unpainted-stamped, main repainted a second hero patch over it; stamp the one painted hero */}
+  else if(r.kind===5){window.__ashShadowOff1873=_behind1873.has('hero');if(!citySolid(hero.x,hero.y)&&!_behind1873.has('hero'))drawHeroRing();drawHero(1);window.__ashShadowOff1873=false;window.__heroPainted1332=performance.now() /* v1866 live v1865 sharp transparent rectangle around hero + silhouettes: hybrid hero was unpainted-stamped, main repainted a second hero patch over it; stamp the one painted hero */}
   else drawCompanion()}
- /* exact separate depth layers over entities behind buildings */
- const ents=[hero,...npcList];
- for(const e of ents){const qx=e.x/K,qy=e.y/K;
-  for(const id in D.layers){const L=D.layers[id];
-   if(qy>=L[3]-55||qy<L[1]-20||qx<L[0]+6||qx>L[2]-6)continue; /* v1866 live v1865 Mira narrow cut + black silhouettes: depth layer only over entities truly behind the building body, never front/side figures */
-   const lim=layerFor(id);
-   if(!(lim.complete&&lim.naturalWidth))continue;
-   x.save(); /* v1872 NPC ghost/cut: ellipse clip sliced bodies; exact layer alpha only */
-   if(d==='night')x.filter='brightness(.55) saturate(.75) hue-rotate(10deg)';
-   x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
-   x.restore()}}
+ /* exact separate depth layers over entities behind buildings,
+    each layer once (v1873 render cost) */
+ for(const id of _layers1873){const L=D.layers[id],lim=layerFor(id);
+  if(!(lim.complete&&lim.naturalWidth))continue;
+  x.save();
+  if(d==='night')x.filter='brightness(.55) saturate(.75) hue-rotate(10deg)';
+  x.drawImage(lim,X(L[0]),X(L[1]),X(L[2]-L[0]),X(L[3]-L[1]));
+  x.restore()}
  if(near&&near.type==='entrance')
   label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
 };

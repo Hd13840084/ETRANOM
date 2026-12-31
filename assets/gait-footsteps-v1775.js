@@ -55,7 +55,7 @@ function drawMarks(key){
  return drawn;
 }
 function before(key,px,py,run){
- try{track(key,px,py,run);return drawMarks(key)}catch(e){return 0}
+ try{track(key,px,py,run);if(window.__ashShadowOff1873)return 0;return drawMarks(key)}catch(e){return 0} /* v1873 occluded: footprints under building, never detached */
 }
 if(typeof drawHero==='function'){
  const prev=drawHero;

@@ -79,8 +79,8 @@ function drawClip(npc,state,px,py,bodyH,dir){
   const _fg1850=rec._fc1850.getContext('2d');_fg1850.clearRect(0,0,rec._fc1850.width,rec._fc1850.height);
   _fg1850.drawImage(rec.v,0,0,rec._fc1850.width,rec._fc1850.height);/* v1857 live v1856 outdoor FPS3-7 bridge4-5 250ms and Sena/Tala ghost: per-frame getImageData alpha pass on three NPCs forced GPU readback every clip frame; clips are source-opaque re-keyed, draw direct exact colours, zero readback */ if(npc==='amon'){_fg1850.globalCompositeOperation='source-atop';_fg1850.fillStyle='rgba(255,214,150,.20)';_fg1850.fillRect(0,0,rec._fc1850.width,rec._fc1850.height);_fg1850.globalCompositeOperation='source-over'}} /* v1855 live v1854 rectangular lower sprite several NPC + Amon unreadably dark among crystals: single exact draw (double-draw opaqued semi edge pixels into a matte rectangle), Amon warm lift only on opaque body pixels via source-atop, no rectangle */ /* v1853 live v1852 Sena/Nara semi ghost: alpha lifted to opaque in the 15fps frame cache (body core already opaque in clip), display draw single exact colour */ /* v1852 Sena sometimes semi-transparent: alpha lifted once inside the 15fps frame cache by double-draw, display draw stays single clean, exact colours */
  x.save();x.globalAlpha=1;x.globalCompositeOperation='source-over';
- x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
- x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill();
+ if(!window.__ashShadowOff1873){x.fillStyle='rgba(0,0,0,.42)';x.beginPath();
+ x.ellipse(px,py+2,bodyH*.26,bodyH*.08,0,0,7);x.fill()} /* v1873 occluded body: no detached shadow */
  x.translate(px,py);x.scale(dir<0?-1:1,1);
  x.drawImage(rec._fc1850,-c.cx*s,-c.foot*s,W,H);
  x.restore();return true}
@@ -166,7 +166,7 @@ if(typeof drawNpc==='function'){const prevDraw=drawNpc;
    _body1818=staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
   else{foot1820('npc:'+n.b.id,n.x,n.y);_body1818=drawClip(def.npc,state,n.x,n.y,108,n.dir)||
    staticNpc(n.b.id,def.name,n.x,n.y,108,n.dir)}
-  if(_body1818) /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
+  if(_body1818&&!(window.__ashOccluded1873&&window.__ashOccluded1873.has(n.b.id))) /* v1873 occluded body: no detached label */ /* v1835 live v1834 labels disappeared leaving dark silhouettes: 470 gate hid plates while bodies were still in view; every drawn body keeps its glued label */
    label(n.x,n.y-(108*(0.94+Math.max(0,Math.min(1,n.y/2700))*0.08)+6),n.b.icon+' '+n.b.npc+qm,'#ffd75e',20,true) /* v1857 live v1856 Tala label semi green: body plate accent was the keeper green; opaque gold plate like Sena/hero */; /* v1854 live v1853 Sena/Nara label gap above body: plate glued closer, same readable size as static bodies */ /* v1847 label detached above feet: anchor follows the city depth scale, glued just above the crown */ /* glued just above crown, only over a visible body */
   if(state==='talk'&&!_far1809)talkBubble(n.x,n.y-154)}}
 function insideState(def){return faceHero(avoidHero(insideAt(def,nowS()),'x',def))}
