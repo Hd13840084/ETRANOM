@@ -38,7 +38,25 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
   [[760,400],[786,400],[790,455],[758,455]]]);
  D.solid.water=(D.solid.water||[]).concat([
   [[1272,455],[1302,455],[1306,575],[1276,575]],
-  [[1352,455],[1382,455],[1380,575],[1356,575]]]);})();
+  [[1352,455],[1382,455],[1380,575],[1356,575]]]);
+ /* v1868 live v1867 solids: hero on stable/market roofs, stood in
+    waterfall/pond. Building solids covered only the lower body
+    strip, so feet entering the bbox from behind stood on the roof;
+    water polygons left pond/stream gaps. Whole building body
+    (bbox inset, door opening subtracted) + measured pond/stream
+    ellipses and centreline quads (bridge openings subtracted). */
+ for(const b of D.buildings){const bb=b.bbox;
+  D.solid[b.id]=(D.solid[b.id]||[]).concat([[[bb[0]+18,bb[1]+8],[bb[2]-18,bb[1]+8],[bb[2]-18,bb[3]-2],[bb[0]+18,bb[3]-2]]]);
+  const dk='door-'+b.id;
+  D.openings[dk]=(D.openings[dk]||[]).concat([[[b.door[0]-42,b.door[1]-18],[b.door[0]+42,b.door[1]-18],[b.door[0]+42,bb[3]+34],[b.door[0]-42,bb[3]+34]]])}
+ const ell=(cx,cy,rx,ry)=>{const p=[];for(let i=0;i<20;i++){const a=i/20*6.2832;
+  p.push([Math.round(cx+Math.cos(a)*rx),Math.round(cy+Math.sin(a)*ry)])}return p};
+ const line=(pts,w)=>{const qs=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
+   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L*w,ny=dx/L*w;
+   qs.push([[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]])}return qs};
+ D.solid.water=D.solid.water.concat([ell(1428,915,112,108),ell(1345,505,72,82)],
+  line([[1248,-10],[1240,120],[1262,250],[1275,380],[1295,470]],32),
+  line([[1345,600],[1355,700],[1380,810]],36));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  return{p,x0,y0,x1,y1}})}
@@ -57,6 +75,11 @@ const _prevSolid=solidAt;
 solidAt=function(px,py){
  if(scene!=='city')return _prevSolid(px,py);
  if(citySolid(px,py))return true;
+ /* v1868 live v1867 click no-route: NPC body solids were baked
+    into the cached city path grid at build time, sealing paths
+    where an NPC happened to stand; grid builds probe static
+    geometry only, live movement still collides with NPCs. */
+ if(window.__gridStatic1817)return false;
  for(const n of placeNpcs())if(Math.hypot(px-n.x,py-n.y)<24)return true;
  return false};
 window.__ashHybridSolid1864=citySolid;
@@ -77,12 +100,12 @@ const OLDOUT={ench:[[2025,806],[2269,806]],stable:[[1200,1900],[1450,1900]],
 const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  ench:[[2052,862],[2232,862]],temple:[[2580,784],[2760,784]],
  clinic:[[2786,1029],[2966,1029]],inn:[[1681,1488],[1861,1488]],
- smith:[[623,1488],[803,1488]],alch:[[1007,1703],[1187,1703]],
+ smith:[[587,1489],[767,1489]],alch:[[841,1683],[988,1683]], /* v1868 live v1867 Liora on stable roof: alch route plate x515-607 y870 lay inside stable bbox x510-800 y790-980; route now west of stable, south of alch door */
  stable:[[1172,2056],[1352,2056]],guard:[[2141,1753],[2321,1753]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
-window.__cityGeo1867='hybrid1867';
+window.__cityGeo1867='hybrid1868'; /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
 try{if(window.__grid1508)for(const k in window.__grid1508)
   if(k.startsWith('city|'))delete window.__grid1508[k];
  for(const b of B)delete b._exitSpot1829}catch(e){} /* v1867 stale city caches: A* grid + door landings built on old geometry never survive the hybrid swap */
@@ -118,7 +141,6 @@ const layerImgs={};
 function layerFor(id){if(!layerImgs[id]){const im=new Image();
  im.src='assets/ash-hybrid-v1864/layers/'+id+'.webp';layerImgs[id]=im}
  return layerImgs[id]}
-const PATCHES=[[1600,430,1840,660],[380,950,580,1120],[1330,1030,1540,1200]];
 drawCity=function(cam){
  /* v1867 live v1866 dark sharp rectangle centre/top over blurred
     world whole session, Liora cut by its edge, label outside:
@@ -137,25 +159,32 @@ drawCity=function(cam){
  x.fillStyle='#22331f';x.fillRect(vx0,vy0,cam.viewW,cam.viewH);
  const sx=Math.max(0,vx0),sy=Math.max(0,vy0);
  const ex=Math.min(WORLD.w,vx1),ey=Math.min(WORLD.h,vy1);
- const rec=videoFor(d),im=imgFor(d);
- const useVid=rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth;
- const src=useVid?rec.v:im;
- if(src&&(useVid||(im.complete&&im.naturalWidth))&&ex>sx&&ey>sy){
-  const sw=useVid?rec.v.videoWidth:im.naturalWidth;
-  const sh=useVid?rec.v.videoHeight:im.naturalHeight;
+ /* v1868 live v1867 sharp dark rectangle ~485x430 over blurred
+    enlarged duplicate, day AND night, world-anchored: root was
+    the three gate PATCHES, not rs(). Each patch drew a sharp
+    1840px-plate rectangle at alpha .96 over the blurry 960px
+    video (east patch 240x230 plate px = ~485x450 screen px at
+    1280 wide); at night the day plate was darkened .34 over a
+    night video whose framing is zoomed/cropped versus the plate,
+    so the seam was a dark rectangle. No patches ever again: the
+    exact plate is the base (gates/buildings align with collision
+    and NPC routes), the aligned day video is a translucent living
+    overlay only, and the misaligned night video is never drawn
+    (night plate alone, natural lamp-lit). */
+ const im=imgFor(d);
+ if(im.complete&&im.naturalWidth&&ex>sx&&ey>sy){
   x.imageSmoothingEnabled=true;x.imageSmoothingQuality='medium';
-  x.drawImage(src,sx/WORLD.w*sw,sy/WORLD.h*sh,(ex-sx)/WORLD.w*sw,(ey-sy)/WORLD.h*sh,
+  x.drawImage(im,sx/WORLD.w*im.naturalWidth,sy/WORLD.h*im.naturalHeight,
+   (ex-sx)/WORLD.w*im.naturalWidth,(ey-sy)/WORLD.h*im.naturalHeight,
    sx,sy,ex-sx,ey-sy);
-  /* gate-fixed patches over pre-fix animation gates */
-  const day=imgFor('day');
-  if(day.complete&&day.naturalWidth){x.save();
-   if(d==='night')x.filter='brightness(.34) saturate(.62) hue-rotate(14deg)'; /* v1866 live v1865 night rectangle stayed day: patch darkened to night plate, edges feathered below */
-   for(const p of PATCHES){const px0=X(p[0]),py0=X(p[1]),px1=X(p[2]),py1=X(p[3]);
-    if(px1<vx0||px0>vx1||py1<vy0||py0>vy1)continue;
-    x.globalAlpha=.96;x.drawImage(day,p[0]/PW*day.naturalWidth,p[1]/PH*day.naturalHeight,
-     (p[2]-p[0])/PW*day.naturalWidth,(p[3]-p[1])/PH*day.naturalHeight,
-     px0,py0,px1-px0,py1-py0)}
-   x.restore()}}
+  if(d==='day'&&!(document.body&&document.body.classList.contains('perf-low1422'))){
+   const rec=videoFor('day');
+   if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){x.save();
+    x.globalAlpha=.38;
+    x.drawImage(rec.v,sx/WORLD.w*rec.v.videoWidth,sy/WORLD.h*rec.v.videoHeight,
+     (ex-sx)/WORLD.w*rec.v.videoWidth,(ey-sy)/WORLD.h*rec.v.videoHeight,
+     sx,sy,ex-sx,ey-sy);
+    x.restore()}}}
  const npcList=placeNpcs(),dyn=[];
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
  for(const c of CATS)if(c.scene==='city')dyn.push({depth:c.y,kind:3,c});
