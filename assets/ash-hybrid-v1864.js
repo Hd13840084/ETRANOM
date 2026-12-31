@@ -140,23 +140,28 @@ function imgFor(d){if(!IMGS[d]){const im=new Image();
  im.src='assets/ash-hybrid-v1864/city-'+d+'.webp';IMGS[d]=im}return IMGS[d]}
 function videoFor(d){let r=VIDS[d];if(r)return r;
  const v=document.createElement('video');
- v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';
- v.setAttribute('muted','');v.setAttribute('playsinline','');
- r=VIDS[d]={v,ready:false};
- v.addEventListener('canplay',()=>{r.ready=true;v.play().catch(()=>{})});
- const src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1875';
- (async()=>{try{let res=null;
-  if(window.caches){const c=await caches.open('etranom-ash-hybrid-v1875');
-   res=await c.match(src);
-   if(!res){res=await fetch(src);if(res&&res.ok)try{await c.put(src,res.clone())}catch(e){}}}
-  else res=await fetch(src);
-  if(!res||!res.ok)throw 0;
-  v.src=URL.createObjectURL(await res.blob())}catch(e){r.failed=true}})();
+ v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.autoplay=true;
+ v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');
+ /* v1876 Eron v1875 video no longer appears: detached blob video +
+    Cache-API full download + intermediate frame canvas can stay
+    black/paused on Android. Keep the approved video in the DOM
+    (invisible 1px, never a visible rectangle), stream it directly
+    with range requests, and draw the element itself. */
+ v.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;z-index:-1';
+ (document.body||document.documentElement).appendChild(v);
+ r=VIDS[d]={v,ready:false,failed:false,retries:0};
+ const mark=()=>{if(v.videoWidth&&v.readyState>=2){r.ready=true;r.failed=false;v.play().catch(()=>{})}};
+ v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);v.addEventListener('playing',mark);
+ v.addEventListener('error',()=>{if(r.retries<2){r.retries++;r.ready=false;
+   v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1876r'+r.retries;v.load();v.play().catch(()=>{})}
+  else{r.ready=false;r.failed=true}});
+ v.src='assets/ash-hybrid-v1864/city-'+d+'.mp4?v=1876';v.load();v.play().catch(()=>{});
  return r}
-window.__ashVideoReady1875=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)}); /* v1874 start with video from first city frame */
+window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready||r.failed){clearInterval(t);res(r)}},50)});
 setInterval(()=>{for(const d in VIDS){const v=VIDS[d].v;
  if(scene!=='city'||dn()!==d){if(!v.paused)v.pause()}
  else if(VIDS[d].ready&&v.paused)v.play().catch(()=>{})}},1000);
+if(window.addEventListener)window.addEventListener('pointerdown',()=>{const r=VIDS[dn()];if(r&&scene==='city'&&r.v.paused)r.v.play().catch(()=>{})},{passive:true});
 const layerImgs={};
 function layerFor(id){if(!layerImgs[id]){const im=new Image();
  im.src='assets/ash-hybrid-v1864/layers/'+id+'.webp';layerImgs[id]=im}
@@ -215,7 +220,7 @@ drawCity=function(cam){
   const _sy1875=Math.max(0,Math.floor(sy/_step1875)*_step1875-_step1875);
   const _ex1875=Math.min(WORLD.w,Math.ceil(ex/_step1875)*_step1875+_step1875);
   const _ey1875=Math.min(WORLD.h,Math.ceil(ey/_step1875)*_step1875+_step1875);
-  const _fc1875=frameFor1875(rec)||rec.v;
+  const _fc1875=rec.v; /* v1876 draw element directly, no black intermediate frame canvas */
   x.drawImage(_fc1875,_sx1875/WORLD.w*rec.v.videoWidth,_sy1875/WORLD.h*rec.v.videoHeight,
    (_ex1875-_sx1875)/WORLD.w*rec.v.videoWidth,(_ey1875-_sy1875)/WORLD.h*rec.v.videoHeight,
    _sx1875,_sy1875,_ex1875-_sx1875,_ey1875-_sy1875);
