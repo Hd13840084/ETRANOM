@@ -169,6 +169,16 @@
       x.save();x.translate(z.w*2,0);x.scale(-1,1);
       x.drawImage(im,(z.w-sw)*kx,iy0*ky,sw*kx,(iy1-iy0)*ky,
         z.w-sw,iy0,sw,iy1-iy0);x.restore()}
+    /* v1862 live v1861 map fragments bottom corners inside: side mirrors covered only the plate row band and bottom mirror only the plate column band, leaving the four corner quadrants unpainted stale fragments; corners now mirror the plate corner crop both ways */
+    for(const [cx1862,cy1862] of [[vb.x0,vb.y0],[z.w,vb.y0],[vb.x0,1760],[z.w,1760]]){
+      const cw1862=cx1862<z.w/2?Math.min(560,-vb.x0):Math.min(560,vb.x1-z.w);
+      const ch1862=cy1862<880?Math.min(560,-vb.y0):Math.min(560,vb.y1-1760);
+      if(cw1862>0&&ch1862>0){x.save();
+        x.translate(cx1862<z.w/2?0:z.w*2,cy1862<880?0:3520);
+        x.scale(cx1862<z.w/2?-1:1,cy1862<880?-1:1);
+        x.drawImage(im,(cx1862<z.w/2?0:z.w-cw1862)*kx,(cy1862<880?0:1760-ch1862)*ky,cw1862*kx,ch1862*ky,
+          cx1862<z.w/2?0:z.w-cw1862,cy1862<880?0:1760-ch1862,cw1862,ch1862);
+        x.restore()}}
     x.restore();
   }
   /* v1414 fps1414 live v1413 interior avg12-13 worst8 after45s:

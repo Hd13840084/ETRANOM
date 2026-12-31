@@ -372,6 +372,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
   const ox=hero.x,oy=hero.y,startBand=wallBand1710(ox,oy);
   if(!startBand){const sd=wallSide1710(ox,oy);
    if(sd==='in'||sd==='out')_lastFreeSide1710=sd}
+  {const _hint1862=(typeof keys!=='undefined'&&(keys.KeyA||keys.KeyD||keys.ArrowLeft||keys.ArrowRight))||(typeof joyVec!=='undefined'&&Math.abs(joyVec.x)>.2)||(typeof moveTarget!=='undefined'&&moveTarget&&Math.abs(moveTarget.x-hero.x)>40);const _bpx1862=hero.x/K,_bpy1862=hero.y/K;const _deck1862=(_bpx1862>1340&&_bpx1862<1612&&Math.abs(_bpy1862-560)<30)?560:(_bpx1862>1370&&_bpx1862<1642&&Math.abs(_bpy1862-832)<30)?832:0;if(_deck1862&&_hint1862)hero.y=Math.max((_deck1862-3)*K,Math.min((_deck1862+3)*K,hero.y))} /* v1862 guide only with east/west intent: north-south crossing at the bridge mouth never sticks to the centreline */ /* v1862 live v1861 joystick east/SE bridge west/mid stuck, D alone stuck S+D needed: rail guide ran only after movement, so an off-centre hero pushed east into river solid before the clamp; guide now centres feet before the step and on the west approach */
   _prevMove1710(dt);
   {const _bpx1837=hero.x/K,_bpy1837=hero.y/K; /* v1837 east manual rail stuck: feet probes hit water beside deck edge and slide died; rail guides feet to deck centre band while between banks, ends/roads free */
    const _deck1837=(_bpx1837>1370&&_bpx1837<1612&&Math.abs(_bpy1837-560)<30)?560:(_bpx1837>1400&&_bpx1837<1642&&Math.abs(_bpy1837-832)<30)?832:0;
@@ -395,7 +396,7 @@ if(typeof moveHero==='function'){const _prevMove1710=moveHero;
     _unstick1856:for(const _rr1856 of[_st1730,28,40,56])for(const _da1730 of[0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35,1.57,-1.57,1.92,-1.92,2.4,-2.4,2.8,-2.8,3.14]) /* v1856 live v1855 stuck wall/crystals/lamp/rail: escape search widens to 56u for nearest foot-free ground, destination still centre+foot free, never through a body */ /* v1855 back-out angles free a pocket push */{ /* v1841 manual stuck pines/walls: tangent slide along visible body */ /* v1832 live v1831 inputs dead in solid pocket (roof/wall/barrel): escape step centre-free, never into a body */
      const _a1730=_ba1730+_da1730;
      const _nx1730=ox+Math.cos(_a1730)*_rr1856,_ny1730=oy+Math.sin(_a1730)*_rr1856;
-     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730))){ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
+     if(!solidAt(_nx1730,_ny1730)&&!wallBand1710(_nx1730,_ny1730)&&(solidAt(ox,oy)||!window.__solidFoot1396(_nx1730,_ny1730)||(Math.abs(_ny1730/K-560)<10&&_nx1730/K>1340&&_nx1730/K<1612)||(Math.abs(_ny1730/K-832)<10&&_nx1730/K>1370&&_nx1730/K<1642))) /* v1862 bridge unstick: a centre-free step into the deck channel is accepted even while a foot probe still grazes the rail */{ /* v1852 unstick slide landed hero on roof/wall/ditch edge centre-free foot-solid; destination foot-free unless centre truly trapped */ /* v1847 start foot/centre trapped: centre-free escape step allowed, foot probes of the pocket no longer seal every direction */ /* v1844 unstick slide could move INTO a solid centre when the start foot already touched one (roof/water/wall entry); destination centre+foot free only */
       hero.x=_nx1730;hero.y=_ny1730;break _unstick1856}}}}
   if(typeof entranceAnim!=='undefined'&&entranceAnim&&entranceAnim.mode==='enter'&&entranceAnim.b&&BLD[entranceAnim.b.id]){
    const _d1724=BLD[entranceAnim.b.id],_px1724=hero.x/K,_py1724=hero.y/K;
@@ -686,7 +687,7 @@ drawCity=function(cam){
     the entity feet (entity behind them) and whose bbox overlaps the
     entity, clipped to that intersection, one blit per band, view-culled.
     In front of a building nothing of it falls over the hero. */
- const _low1732=document.body&&document.body.classList.contains('perf-low1422');const _collapse1861=_low1732&&window.__fpsNow1373&&window.__fpsNow1373<12; /* v1861 outdoor FPS3-8: under measured collapse the per-frame depth-cover/tree/parapet alpha crops pause, plate+body detail untouched, cover returns on recovery */
+ const _low1732=document.body&&document.body.classList.contains('perf-low1422');const _collapse1861=_low1732&&window.__fpsNow1373&&window.__fpsNow1373<16; /* v1862 outdoor FPS4-7 avg5-8: depth/parapet/tree alpha crops pause under measured collapse below 16, return on recovery, detail kept */ /* v1861 outdoor FPS3-8: under measured collapse the per-frame depth-cover/tree/parapet alpha crops pause, plate+body detail untouched, cover returns on recovery */
  window.__heroBehind1805=false;
  for(const e of dyn0){if(_collapse1861)break;if(e!==hero)continue; /* v1756 FPS: depth alpha cover for hero only, NPCs sorted by depth */ /* v1732 perf-low: depth cover for hero only, NPC alpha blits cut */ /* v1728 includes() scan per entity per frame removed */ /* v1727 lag: occluder alpha only hero+NPC in view, not cats/remote/companion */ if(!_inView(e.x,e.y))continue;const py=e.y/K,px=e.x/K;
   const clips1725={};
@@ -708,7 +709,7 @@ drawCity=function(cam){
   for(const b in clips1725){const c=clips1725[b];if(px>c[0]&&px<c[2]&&py>c[1]&&py<c[3])window.__heroBehind1805=true; /* v1850 behind flag only when clip truly covers hero centre */
    const im=img('depth-band-'+dn+'-'+b+'.webp');
    if(!(im.complete&&im.naturalWidth))continue;
-   x.save();x.beginPath();x.ellipse(px*K,(py-48)*K,104*K,96*K,0,0,7) /* v1853 depth ellipse body-sized, never whole-body white/headless cut */;x.clip(); /* v1852 bright rectangle under hero in market + vertical seam/two light halves on fountain: rectangular depth clip cut band feather into a hard rect; ellipse clip around the body, silhouette covers only behind, no rectangle/seam */
+   x.save();x.beginPath();x.ellipse(px*K,(py-48)*K,62*K,88*K,0,0,7) /* v1862 live v1861 hero grey incomplete blocks outdoor/bridge: depth-cover ellipse was 208 photo px wide and painted building crops over the whole body; body-width ellipse only */ /* v1853 depth ellipse body-sized, never whole-body white/headless cut */;x.clip(); /* v1852 bright rectangle under hero in market + vertical seam/two light halves on fountain: rectangular depth clip cut band feather into a hard rect; ellipse clip around the body, silhouette covers only behind, no rectangle/seam */
    x.drawImage(im,c[0],c[1],c[2]-c[0],c[3]-c[1],
     c[0]*K,c[1]*K,(c[2]-c[0])*K,(c[3]-c[1])*K);x.restore()}
   x.globalAlpha=1}

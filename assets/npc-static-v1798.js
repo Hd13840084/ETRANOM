@@ -221,8 +221,8 @@ function drawHeroTemp(px,py,H,dir,phase,moving){
  arm(-14,-21-s*8);arm(14,21+s*8);
  x.fillStyle='#5b2d4d'; /* v1855 live v1854 hero flat black outdoors: cape/torso/legs lifted, readable armour */x.beginPath();x.moveTo(-14,-86);x.quadraticCurveTo(-26,-58,-20,-34);x.lineTo(-8,-40);x.quadraticCurveTo(-12,-64,-8,-84);x.closePath();x.fill(); /* v1854 live v1853 hero flat/blocky: cape depth behind torso */
  const torso=x.createLinearGradient(-18,-88,18,-40);
- torso.addColorStop(0,'#8fa5c9');torso.addColorStop(.45,'#52688f');
- torso.addColorStop(1,'#33415e');
+ torso.addColorStop(0,'#c7d6f2');torso.addColorStop(.45,'#7d97c4'); /* v1862 live v1861 hero grey incomplete blocks outdoor/bridge: temporary armour lifted out of grey, readable plate/trim kept */
+ torso.addColorStop(1,'#46587a');
  x.fillStyle=torso;x.strokeStyle='#0f1420';x.lineWidth=2.4;
  x.beginPath();x.moveTo(-16,-86);x.lineTo(16,-86);
  x.lineTo(19,-42);x.lineTo(-19,-42);x.closePath();x.fill();x.stroke();
