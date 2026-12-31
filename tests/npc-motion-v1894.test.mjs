@@ -1,13 +1,13 @@
 import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1893.json','utf8'));
-ok(idx.includes('v1893')&&main.includes("BUILD='2026-12-31-etranom-v1893'")&&sw.includes('v1893'),'version stamps');
-ok(man.version==='v1893'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1894.json','utf8'));
+ok(idx.includes('v1894')&&main.includes("BUILD='2026-12-31-etranom-v1894'")&&sw.includes('v1894'),'version stamps');
+ok(man.version==='v1894'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 ok(src.includes('650, 1960')&&src.includes('2300, 760')&&src.includes('1650, 1660'),'ground routes liora sena ella');
 ok(src.includes('drawClipBlend1880(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
-ok(!src.includes('staticNpc')&&!src.includes('perf-low1422')&&src.includes('videoOnly:true')&&src.includes('staticFallback:false')&&src.includes('door-front zone prompt is entrance alone'),'v1893 video-only no far/perf static photo + nearest talk');
+ok(!src.includes('staticNpc')&&!src.includes('perf-low1422')&&src.includes('videoOnly:true')&&src.includes('staticFallback:false')&&src.includes('door-front zone prompt is entrance alone'),'v1894 video-only no far/perf static photo + nearest talk');
 ok(ash.includes('py>o[2]+4')&&ash.includes('wallDist1750(px,py)<60')&&ash.includes('segDist(px,py,RIVER[i],RIVER[i+1])<72'),'collision body wall water');
 ok(main.includes('x1=3560;y1=2660'),'click grid full city');
 let clock=0;const ctx={console,performance:{now:()=>clock*1000},document:{createElement:()=>({canPlayType:()=>'',getContext:()=>({})})},x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(){},measureText:()=>({width:10}),roundRect(){},rect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillText(){}},hero:{x:2750,y:780},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),label:()=>true,npcState:n=>({mode:'idle',x:0,y:0,dir:1}),drawNpc:()=>{},findNear:()=>null,scene:'city',curB:{id:'temple',npc:'سنا'},S:{quests:{}}};
@@ -24,7 +24,7 @@ ok(fs.statSync(api.clips.kai.idle.src).size===148016&&fs.statSync(api.clips.kai.
 ok(src.includes('[1260, 720], [1510, 720]')&&src.includes('[620, 1280]')&&src.includes('[704, 560]')&&src.includes('_front1831'),'kai ground route counter arena talk-across');
 ok(api.defs.clinic&&api.defs.clinic.npc==='nara'&&api.clips.nara,'nara def+clips');
 for(const st of ['idle','walk','talk','work']){const c=api.clips.nara[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>100000&&c.h===320,'nara clip '+st)}
-ok(fs.statSync(api.clips.nara.idle.src).size===318789&&fs.statSync(api.clips.nara.walk.src).size===326006&&fs.statSync(api.clips.nara.talk.src).size===437148&&fs.statSync(api.clips.nara.work.src).size===244762,'nara steep-alpha saturated opaque clip sizes total 1326705 v1893');
+ok(fs.statSync(api.clips.nara.idle.src).size===318789&&fs.statSync(api.clips.nara.walk.src).size===326006&&fs.statSync(api.clips.nara.talk.src).size===437148&&fs.statSync(api.clips.nara.work.src).size===244762,'nara steep-alpha saturated opaque clip sizes total 1326705 v1894');
 ok(src.includes('[2960, 1010], [3200, 1010]')&&src.includes('[860, 780]'),'nara ground route clinic healing work');
 ok(api.defs.guard&&api.defs.guard.npc==='arden'&&api.clips.arden,'arden def+clips');
 for(const st of ['idle','walk','talk','work']){const c=api.clips.arden[st];ok(fs.existsSync(c.src)&&fs.statSync(c.src).size>50000&&c.h===320,'arden clip '+st)}
@@ -70,16 +70,16 @@ for(const st of ['idle','walk','talk','work']){const c=api.clips['varo-home'][st
 ok(fs.statSync(api.clips['varo-home'].idle.src).size===69550&&fs.statSync(api.clips['varo-home'].walk.src).size===117195&&fs.statSync(api.clips['varo-home'].talk.src).size===58792&&fs.statSync(api.clips['varo-home'].work.src).size===115349,'varo-home exact clip sizes total 360886');
 ok(src.includes('[90, 970], [340, 970]')&&src.includes('[640, 1280]')&&src.includes('[700, 820]'),'varo-home ground route farmhouse counter farm-ledger work');
 ok(api.defs['grain-granary'].npc==='varo'&&api.defs['grain-farmhouse'].npc==='varo-home','two Varo identities distinct');
-ok(api.videoOnly===true&&api.staticFallback===false&&api.preloadCurrentArea===true,'v1893 api video-only preload gate');
-ok(api.requiredClips().length===44,'v1893 city current-area preload 11 NPC x 4 clips = '+api.requiredClips().length);
-ok(src.includes('decodeClip1879')&&src.includes('npcVideoGate1879')&&src.includes('before revealing scene'),'v1893 decode before reveal gate');
-ok(src.includes('outsideNext1879')&&src.includes('insideNext1879')&&src.includes('syncTransition1879'),'v1893 seamless idle walk talk work pre-roll');
-ok(src.includes("npc==='nara'")&&src.includes('saturate(1.35)')&&src.includes('double-draw inside the frame cache'),'v1893 Nara opaque saturated frame cache');
+ok(api.videoOnly===true&&api.staticFallback===false&&api.preloadCurrentArea===true,'v1894 api video-only preload gate');
+ok(api.requiredClips().length===44,'v1894 city current-area preload 11 NPC x 4 clips = '+api.requiredClips().length);
+ok(src.includes('decodeClip1879')&&src.includes('npcVideoGate1879')&&src.includes('before revealing scene'),'v1894 decode before reveal gate');
+ok(src.includes('outsideNext1879')&&src.includes('insideNext1879')&&src.includes('syncTransition1879'),'v1894 seamless idle walk talk work pre-roll');
+ok(src.includes("npc==='nara'")&&src.includes('saturate(1.35)')&&src.includes('double-draw inside the frame cache'),'v1894 Nara opaque saturated frame cache');
 const stat1880=fs.readFileSync('assets/npc-static-v1798.js','utf8');
-ok(stat1880.includes('APPLIED_VIDEO_ONLY')&&stat1880.includes("has(n.b.id))return")&&stat1880.includes('keeper video-only inside'),'v1893 static photo layer deleted for applied NPCs');
-ok(!src.includes('staticNpc(')&&!src.includes('_far1809'),'v1893 no static fallback call or far gate in motion draw');
+ok(stat1880.includes('APPLIED_VIDEO_ONLY')&&stat1880.includes("has(n.b.id))return")&&stat1880.includes('keeper video-only inside'),'v1894 static photo layer deleted for applied NPCs');
+ok(!src.includes('staticNpc(')&&!src.includes('_far1809'),'v1894 no static fallback call or far gate in motion draw');
 const main1880=fs.readFileSync('assets/main.js','utf8'),danger1880=fs.readFileSync('assets/danger-separate-v1161.js','utf8'),settleIn1880=fs.readFileSync('assets/settlement-interiors-v721.js','utf8');
-ok(main1880.includes('base animated-photo bob/sway sheet deleted')&&danger1880.includes('no animated-photo sheet')&&settleIn1880.includes('no early animated-photo sheet fallback'),'v1893 animated-photo layer deleted in main/danger/settlement paths');
+ok(main1880.includes('base animated-photo bob/sway sheet deleted')&&danger1880.includes('no animated-photo sheet')&&settleIn1880.includes('no early animated-photo sheet fallback'),'v1894 animated-photo layer deleted in main/danger/settlement paths');
 console.log(total-fail+'/'+total);process.exit(fail?1:0);
 ok(fs.statSync(api.clips.sena.idle.src).size===622789&&fs.statSync(api.clips.sena.walk.src).size===393483&&fs.statSync(api.clips.sena.talk.src).size===286456&&fs.statSync(api.clips.sena.work.src).size===507067,'sena padded opaque clip sizes total 1809795 no rectangle');
 ok(api.clips.sena.idle.w===300&&api.clips.sena.idle.foot===317&&api.clips.sena.idle.body===265,'sena padded foot anchor exact');
