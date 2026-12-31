@@ -820,10 +820,11 @@
     items.length=Math.min(items.length,24); /* v1844 labels disappeared centre/fountain: perf-low cap 8 hid body plates; label sprites are cached blits, cap 24 */
     for(const l of items){
       const isHero=l.text===heroName||l.text.startsWith(heroName+' • سطح '); /* v1332 hero name+level plate is hero plate in flush, never clamped/hidden/double */
+      if(isHero&&window.__heroOccluded1898)continue; /* v1898 hero plate never detached on roof while body occluded */
       let sx=(l.px-cam.x)*cam.z+W/2,sy=(l.py-cam.y)*cam.z+H/2;
       if(sx<-180||sx>W+180||sy<-30||sy>H+30)continue; /* v911 edge label clamped, not dropped/clipped */
       const cap918=isHero?21:l.size>=26?24:19; /* v918 quarter/street signs readable, not small/blurry */
-      const fs=l.noStack?20:Math.round(Math.max(14,Math.min(cap918,
+      const fs=l.noStack?Math.max(13,Math.min(20,Math.round(24*cam.z))):Math.round(Math.max(14,Math.min(cap918, /* v1898 body label detached/floating at zoom-out: fixed 20px plate dwarfed 46px body; plate scales with camera, 13px floor, still glued over head */
         (isHero?21:l.size)*cam.z))); /* v1458 body plates screen-constant 20 CSS px at any camera (settlement 18/17 shrank to 14 portrait, city 28 ballooned); signs keep v944 integer cap */
       x.save();x.setTransform(DPR,0,0,DPR,0,0);
       /* v974 Persian plates read mirrored/reversed live when an

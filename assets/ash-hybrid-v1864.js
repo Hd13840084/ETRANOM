@@ -74,7 +74,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  for(const b of D.buildings){const bb=b.bbox;
   D.solid[b.id]=(D.solid[b.id]||[]).concat([[[bb[0]+18,bb[1]+8],[bb[2]-18,bb[1]+8],[bb[2]-18,bb[3]-2],[bb[0]+18,bb[3]-2]]]);
   const dk='door-'+b.id;
-  D.openings[dk]=(D.openings[dk]||[]).concat([[[b.door[0]-42,b.door[1]-18],[b.door[0]+42,b.door[1]-18],[b.door[0]+42,bb[3]+34],[b.door[0]-42,bb[3]+34]]])}
+  const _lb1898=((D.layers[b.id]||[])[3]||bb[3])-2; /* v1898 hero on roof/label-only root: door corridor opened to door-18, feet walked north of the building base into the occluded roof zone; corridor now stops at the base line, feet south of base always visible, entrance prompt/landing unchanged south */
+  for(const _op1898 of D.openings[dk]||[])for(const _pt1898 of _op1898)if(_pt1898[1]<_lb1898)_pt1898[1]=_lb1898; /* v1898 original door-leaf openings also reached north of base; clamp every door opening to base line */
+  D.openings[dk]=(D.openings[dk]||[]).concat([[[b.door[0]-42,_lb1898],[b.door[0]+42,_lb1898],[b.door[0]+42,bb[3]+34],[b.door[0]-42,bb[3]+34]]])}
  const ell=(cx,cy,rx,ry)=>{const p=[];for(let i=0;i<20;i++){const a=i/20*6.2832;
   p.push([Math.round(cx+Math.cos(a)*rx),Math.round(cy+Math.sin(a)*ry)])}return p};
  const line=(pts,w)=>{const qs=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
@@ -171,8 +173,8 @@ function videoFor(d,hi){if(hi===undefined)hi=cityHi1894();const key=d+(hi?'':'-l
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1897r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1897';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1898r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1898';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
@@ -197,7 +199,7 @@ try{const _catSpots1891=[[1520,1560],[1980,1580],[1760,1180]];
   c.x=sp[0];c.y=sp[1];c.tx=sp[0];c.ty=sp[1]})}catch(e){}
 const _drawCat1891=function(c){const walking=c.pause<=0,t=performance.now()/1000;
  const cols=[['#e8a34c','#b96f24','#fff1dc'],['#e8e4da','#9a938a','#ffffff'],['#4a4258','#2c2638','#cfc4e8']][c.c%3];
- x.save();x.translate(c.x,c.y);x.scale(c.dir<0?-1:1,1);
+ x.save();x.translate(c.x,c.y);x.scale((c.dir<0?-1:1)*.45,.45); /* v1898 cats hugely oversized vs hero104/NPC108: cat body 72x72 world -> .45 scale, real cat size ~32 long/32 tall incl tail */
  x.fillStyle='rgba(0,0,0,.42)';x.beginPath();x.ellipse(0,2,30,6,0,0,7);x.fill();
  const step=walking?Math.sin(c.phase*Math.PI*2)*7:0,bob=walking?-Math.abs(Math.sin(c.phase*Math.PI*2))*2:Math.sin(t*2+c.a)*.8;
  x.strokeStyle=cols[1];x.lineWidth=7;x.lineCap='round';
@@ -217,7 +219,7 @@ const _drawCat1891=function(c){const walking=c.pause<=0,t=performance.now()/1000
  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.4;
  for(const wy of[-40,-35]){x.beginPath();x.moveTo(50,wy+bob);x.lineTo(66,wy-2+bob);x.stroke()}
  x.restore();
- if(dist(c.x,c.y,hero.x,hero.y)<340)label(c.x,c.y-82,(c.name1247||(c.name1247=['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'][CATS.indexOf(c)%6])),'#ffd75e',16,true)};try{drawCat=_drawCat1891}catch(e){window.drawCat=_drawCat1891}
+ if(dist(c.x,c.y,hero.x,hero.y)<340)label(c.x,c.y-40,(c.name1247||(c.name1247=['پشمک','برفی','زغالی','عسلی','نقره‌ای','دودی'][CATS.indexOf(c)%6])),'#ffd75e',16,true)};try{drawCat=_drawCat1891}catch(e){window.drawCat=_drawCat1891}
 
 drawCity=function(cam){
  /* v1884 saved corner spawn (v1882 joystick corner, v1883 hard-centre+stretch): hero solid in outer margin band rescues to nearest gate landing inside, camera then centres on real world; gate openings themselves are foot-free and untouched */
@@ -263,7 +265,7 @@ drawCity=function(cam){
  if(window.__cityVidKey1894!==rec.key){const _old1894=VIDS[window.__cityVidKey1894];window.__cityVidKey1894=rec.key;
   if(_old1894&&_old1894.v.readyState>=2&&rec.v.readyState>=1&&Math.abs(rec.v.currentTime-_old1894.v.currentTime)>.12)try{rec.v.currentTime=_old1894.v.currentTime}catch(e){}
   for(const _k1894 in VIDS)if(_k1894!==rec.key){VIDS[_k1894].v.pause();VIDS[_k1894].v.style.display='none'}}
- if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4?v=1897';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4?v=1898';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
@@ -282,20 +284,19 @@ drawCity=function(cam){
    _bg1895.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;pointer-events:none;background:#141a26;display:block';
    const _cv1895=document.getElementById('cv');_cv1895.style.position='fixed';_cv1895.style.zIndex='1';
    _cv1895.parentNode.insertBefore(_bg1895,_cv1895)}
-  const _bw1895=Math.max(1,Math.round(W*DPR)),_bh1895=Math.max(1,Math.round(H*DPR));
+  const _sx1898=Math.round(_sx1885),_sy1898=Math.round(_sy1885),_cw1898=Math.max(2,Math.round(_cw1895)),_ch1898=Math.max(2,Math.round(_ch1895)); /* v1898 world soft root measured: source crop at zoom1 is 1920px for 1920 backing (1:1) but fractional crop origin resampled every pixel; integer-snapped crop is exact 1:1/downscale, no medium resample, no extra canvas copy. Source hard limit: 2944 video is AI-upscaled from 736 wide, zoom1.6 crop1200 upscales 1.6x and cannot gain detail */
+  const _bw1895=Math.max(2,Math.round(Math.min(W*DPR,_cw1898)/64)*64),_bh1895=Math.max(2,Math.round(_bw1895*H/Math.max(1,W))); /* v1898 FPS+sharp: bg backing never exceeds source crop px (retina zoom1 3360x1678=5.64MP redraw ->1920x959=1.84MP, zoom1.6 1.84MP->0.72MP); compositor upscale of source-limited pixels adds no blur beyond source, entities/labels stay full DPR. 64px quantize avoids realloc churn while zooming */
   if(_bg1895.width!==_bw1895||_bg1895.height!==_bh1895){_bg1895.width=_bw1895;_bg1895.height=_bh1895;rec._bgKey1895=null}
   if(_bg1895.style.display==='none')_bg1895.style.display='block';
-  const _bk1895=[rec.key,Math.round(_sx1885),Math.round(_sy1885),Math.round(_cw1895),Math.round(_ch1895),Math.floor(rec.v.currentTime*15),_bw1895,_bh1895].join('|'); /* v1897 bg 3px-quantized key left world stale/shifted vs entities while moving (smear + hero off-centre vs world); exact source key */
+  const _bk1895=[rec.key,_sx1898,_sy1898,_cw1898,_ch1898,Math.floor(rec.v.currentTime*15),_bw1895,_bh1895].join('|'); /* v1897 bg 3px-quantized key left world stale/shifted vs entities while moving (smear + hero off-centre vs world); exact source key */
   if(rec._bgKey1895!==_bk1895){rec._bgKey1895=_bk1895;const _g1895=_bg1895.getContext('2d',{alpha:false});
    _g1895.imageSmoothingEnabled=true;_g1895.imageSmoothingQuality='high'; /* v1897 world blur vs sharp map: medium resample while moving softened world, map always downscale; world high always, bg redraws only on exact key/video frame change */
-   try{_g1895.filter='contrast(1.07) saturate(1.1)'}catch(e){} /* v1897 mild sharpen-grade on bg redraw only */
-   _g1895.drawImage(rec.v,_sx1885,_sy1885,_cw1895,_ch1895,0,0,_bw1895,_bh1895);
-   try{_g1895.filter='none'}catch(e){}
-   if(d==='night'){_g1895.fillStyle='rgba(4,8,30,.46)';_g1895.fillRect(0,0,_bw1895,_bh1895); /* v1897 night=1 only blue dusk: night video frame lum85.8 vs day122.5, same shape graded to real dark lum~53 */
+   _g1895.drawImage(rec.v,_sx1898,_sy1898,_cw1898,_ch1898,0,0,_bw1895,_bh1895); /* v1898 full-screen canvas filter deleted: contrast/saturate filter forced CPU raster on every moving redraw (FPS) and softened edges; exact snapped pixels instead */
+   if(d==='night'){_g1895.fillStyle='rgba(3,6,24,.62)';_g1895.fillRect(0,0,_bw1895,_bh1895);window.__night1898={d,grade:.62,at:Date.now()}; /* v1898 night still blue dusk live: .46 grade over lum85.8 night frame left grass/waterfall bright and diffuse glow invisible; .62 grade is genuinely dark, glow pools smaller/brighter below, day untouched, clock cycle unchanged */
     if(!window.__lampGlow1897){const _lc1897=document.createElement('canvas');_lc1897.width=_lc1897.height=256;const _lg1897=_lc1897.getContext('2d');const _gr1897=_lg1897.createRadialGradient(128,128,4,128,128,128);_gr1897.addColorStop(0,'rgba(255,190,90,.85)');_gr1897.addColorStop(.35,'rgba(255,160,60,.32)');_gr1897.addColorStop(1,'rgba(255,140,40,0)');_lg1897.fillStyle=_gr1897;_lg1897.fillRect(0,0,256,256);window.__lampGlow1897=_lc1897}
-    _g1895.globalCompositeOperation='screen';_g1895.globalAlpha=.5; /* v1897 lamp-lit pools at real door/fountain positions, same layout */
-    for(const _bid1897 in bmap){const _bd1897=bmap[_bid1897].door,_gx1897=(_bd1897[0]*K-vx0)/cam.viewW*_bw1895,_gy1897=(_bd1897[1]*K-vy0)/cam.viewH*_bh1895,_gr2_1897=_bw1895*.085;if(_gx1897>-_gr2_1897&&_gx1897<_bw1895+_gr2_1897&&_gy1897>-_gr2_1897&&_gy1897<_bh1895+_gr2_1897)_g1895.drawImage(window.__lampGlow1897,_gx1897-_gr2_1897,_gy1897-_gr2_1897,_gr2_1897*2,_gr2_1897*2)}
-    const _fx1897=(FOUNTAIN.x-vx0)/cam.viewW*_bw1895,_fy1897=(FOUNTAIN.y-vy0)/cam.viewH*_bh1895,_fr1897=_bw1895*.11;_g1895.drawImage(window.__lampGlow1897,_fx1897-_fr1897,_fy1897-_fr1897,_fr1897*2,_fr1897*2);
+    _g1895.globalCompositeOperation='screen';_g1895.globalAlpha=.9; /* v1897 lamp-lit pools at real door/fountain positions, same layout */
+    for(const _bid1897 in bmap){const _bd1897=bmap[_bid1897].door,_gx1897=(_bd1897[0]*K-vx0)/cam.viewW*_bw1895,_gy1897=(_bd1897[1]*K-vy0)/cam.viewH*_bh1895,_gr2_1897=_bw1895*.06;if(_gx1897>-_gr2_1897&&_gx1897<_bw1895+_gr2_1897&&_gy1897>-_gr2_1897&&_gy1897<_bh1895+_gr2_1897)_g1895.drawImage(window.__lampGlow1897,_gx1897-_gr2_1897,_gy1897-_gr2_1897,_gr2_1897*2,_gr2_1897*2)}
+    const _fx1897=(FOUNTAIN.x-vx0)/cam.viewW*_bw1895,_fy1897=(FOUNTAIN.y-vy0)/cam.viewH*_bh1895,_fr1897=_bw1895*.075;_g1895.drawImage(window.__lampGlow1897,_fx1897-_fr1897,_fy1897-_fr1897,_fr1897*2,_fr1897*2);
     _g1895.globalAlpha=1;_g1895.globalCompositeOperation='source-over'}
    if(!window.__cityFirstFrame1895){window.__cityFirstFrame1895=performance.now();
     const _bc1895=document.getElementById('bootCover1569');if(_bc1895&&window.__entered1272)_bc1895.style.display='none'} /* v1895 no white/empty seconds: dark boot cover stays until first sharp city frame actually painted */ }
@@ -325,7 +326,7 @@ drawCity=function(cam){
  for(const e of [...CATS.filter(c=>c.scene==='city'),...remotePlayers.values()].filter(c=>!c.scene||c.scene==='city')){const qx=e.x/K,qy=e.y/K;
   for(const id in D.layers){const L=D.layers[id];
    if(qy<L[3]-2&&qy>=L[1]-20&&qx>=L[0]+6&&qx<=L[2]-6)_behind1873.add(e)}}
- window.__ashOccluded1873=_behind1873;
+ window.__ashOccluded1873=_behind1873;window.__heroOccluded1898=_behind1873.has('hero')&&!(typeof entranceAnim!=='undefined'&&entranceAnim); /* v1898 label/ring never detached on roof: occluded hero gets no plate, entrance fade still draws body */
  for(const n of npcList)dyn.push({depth:n.y,kind:2,n});
  for(const c of CATS)if(c.scene==='city'&&c.x>vx0-120&&c.x<vx1+120&&c.y>vy0-180&&c.y<vy1+120)dyn.push({depth:c.y,kind:3,c});
  for(const rp of remotePlayers.values())if(rp.scene==='city'&&rp.x>vx0-120&&rp.x<vx1+120&&rp.y>vy0-220&&rp.y<vy1+120)dyn.push({depth:rp.y,kind:4,rp});
@@ -335,12 +336,12 @@ drawCity=function(cam){
  for(const r of dyn){
   if(r.kind===2){if(!_behind1873.has(r.n.b&&r.n.b.id))drawNpc(r.n)}else if(r.kind===3){if(!_behind1873.has(r.c))drawCat(r.c)}
   else if(r.kind===4){if(!_behind1873.has(r.rp))drawRemotePlayer(r.rp)}
-  else if(r.kind===5){if(!_behind1873.has('hero')){if(!citySolid(hero.x,hero.y))drawHeroRing();drawHero(1)};window.__heroPainted1332=performance.now() /* v1866 live v1865 sharp transparent rectangle around hero + silhouettes: hybrid hero was unpainted-stamped, main repainted a second hero patch over it; stamp the one painted hero */}
+  else if(r.kind===5){if(!window.__heroOccluded1898){if(!citySolid(hero.x,hero.y))drawHeroRing();drawHero(1)};window.__heroPainted1332=performance.now() /* v1866 live v1865 sharp transparent rectangle around hero + silhouettes: hybrid hero was unpainted-stamped, main repainted a second hero patch over it; stamp the one painted hero */}
   else drawCompanion()}
  /* v1880 depth layer redraw deleted: base video already contains the building; no seam, no mask canvas, no still image. */
- try{const _nara1889=npcList.find(n=>n.b&&n.b.id==='clinic');window.__naraPresent1890=!!_nara1889;if(_nara1889)window.__naraPos1890=[_nara1889.x,_nara1889.y]; /* v1891 Nara spawned on clinic route, pos known even off initial view */if(_nara1889&&window.__naraBody1889&&!window.__naraLabel1887){const _sx1889=Math.max(70,Math.min(W-70,W/2+(_nara1889.x-cam.x)*cam.z)),_sy1889=Math.max(56,Math.min(H-76,H/2+(_nara1889.y-114-cam.y)*cam.z));if(_nara1889.x>vx0-40&&_nara1889.x<vx1+40&&_nara1889.y>vy0-40&&_nara1889.y<vy1+40){x.setTransform(DPR,0,0,DPR,0,0);x.font='900 15px Vazirmatn,Tahoma';const _t1889='💚 نارا !',_w1889=x.measureText(_t1889).width+22;x.fillStyle='rgba(18,12,36,.96)';x.strokeStyle='#ffd75e';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(_sx1889-_w1889/2,_sy1889-16,_w1889,30,10);else x.rect(_sx1889-_w1889/2,_sy1889-16,_w1889,30);x.fill();x.stroke();x.fillStyle='#fff3c4';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(_t1889,_sx1889,_sy1889);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);window.__naraLabel1887=true}}}catch(e){} /* v1889 Nara label screen-space fallback, never absent over visible body */
+ try{const _nara1889=npcList.find(n=>n.b&&n.b.id==='clinic');window.__naraPresent1890=!!_nara1889;if(_nara1889)window.__naraPos1890=[_nara1889.x,_nara1889.y]; /* v1891 Nara spawned on clinic route, pos known even off initial view */if(_nara1889&&window.__naraBody1889&&!window.__naraLabel1887&&!_behind1873.has('clinic')){const _sx1889=W/2+(_nara1889.x-cam.x)*cam.z,_sy1889=H/2+(_nara1889.y-114-cam.y)*cam.z; /* v1898 Nara label detached root: fallback clamped plate to screen edges while body elsewhere, and motion label() queue return undefined made fallback draw every frame; exact anchor only, hidden off-view/occluded, no label without body */if(_nara1889.x>vx0-40&&_nara1889.x<vx1+40&&_nara1889.y>vy0-40&&_nara1889.y<vy1+40){x.setTransform(DPR,0,0,DPR,0,0);x.font='900 15px Vazirmatn,Tahoma';const _t1889='💚 نارا !',_w1889=x.measureText(_t1889).width+22;x.fillStyle='rgba(18,12,36,.96)';x.strokeStyle='#ffd75e';x.lineWidth=2;x.beginPath();if(x.roundRect)x.roundRect(_sx1889-_w1889/2,_sy1889-16,_w1889,30,10);else x.rect(_sx1889-_w1889/2,_sy1889-16,_w1889,30);x.fill();x.stroke();x.fillStyle='#fff3c4';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText(_t1889,_sx1889,_sy1889);x.translate(W/2,H/2);x.scale(cam.z,cam.z);x.translate(-cam.x,-cam.y);window.__naraLabel1887=true}}}catch(e){} /* v1889 Nara label screen-space fallback, never absent over visible body */
  if(near&&near.type==='entrance')
-  label(entranceX(near.b),entranceY(near.b)+16,near.b.icon+' '+near.b.name,near.b.acc,20,false);
+  label(entranceX(near.b),entranceY(near.b)-64,near.b.icon+' '+near.b.name,near.b.acc,20,false); /* v1898 building label overlapped hero at door landing: sign sits over the door leaf, hero stands south at landing */
 };
 const _prevMini=drawMini;
 let _miniAt1889=0;
@@ -381,7 +382,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality=big?'medium':'low'; /* v1894 minimap low resample, big map medium */
  if(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth){
   /* exact centre frame; source crop follows smooth map pan/zoom */
-  m.drawImage(rec.v,x0*rec.af[0]+rec.af[1],y0*rec.af[0]+rec.af[2],viewW*rec.af[0],viewH*rec.af[0],0,head,tw,mapH);if(d==='night'){m.fillStyle='rgba(4,8,30,.46)';m.fillRect(0,head,tw,mapH)} /* v1897 minimap night same real dark grade as world */ /* v1889 exact frame zero margin */
+  m.drawImage(rec.v,x0*rec.af[0]+rec.af[1],y0*rec.af[0]+rec.af[2],viewW*rec.af[0],viewH*rec.af[0],0,head,tw,mapH);if(d==='night'){m.fillStyle='rgba(3,6,24,.62)';m.fillRect(0,head,tw,mapH)} /* v1897 minimap night same real dark grade as world */ /* v1889 exact frame zero margin */
  }else{m.fillStyle='#ffe9a8';m.font='900 '+(big?30*scale:13)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText(rec.failed?'تلاش دوبارهٔ ویدیو…':'آماده‌سازی ویدیو…',tw/2,th/2)}
  const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
  m.fillStyle='#ffd75e';
@@ -435,7 +436,7 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
   const viewW=_mapRect1889.w/_map1889.z,viewH=_mapRect1889.h/_map1889.z,x0=_map1889.cx-viewW/2,y0=_map1889.cy-viewH/2,head=54*scale,mapH=th-head;
   m.fillStyle='#101826';m.fillRect(0,0,tw,th);m.imageSmoothingEnabled=true;m.imageSmoothingQuality='medium';
   const rec=videoFor(dn(),true),src=(rec.ready&&rec.v.readyState>=2&&rec.v.videoWidth&&!rec.v.seeking)?rec.v:null; /* v1892 map direct video, no frame copy */
-  if(src){m.drawImage(src,x0*rec.af[0]+rec.af[1],y0*rec.af[0]+rec.af[2],viewW*rec.af[0],viewH*rec.af[0],0,head,tw,mapH);if(dn()==='night'){m.fillStyle='rgba(4,8,30,.46)';m.fillRect(0,head,tw,mapH)}} /* v1897 big map night same real dark grade as world */
+  if(src){m.drawImage(src,x0*rec.af[0]+rec.af[1],y0*rec.af[0]+rec.af[2],viewW*rec.af[0],viewH*rec.af[0],0,head,tw,mapH);if(dn()==='night'){m.fillStyle='rgba(3,6,24,.62)';m.fillRect(0,head,tw,mapH)}} /* v1897 big map night same real dark grade as world */
   else{m.fillStyle='#ffe9a8';m.font='900 '+(28*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('آماده‌سازی ویدیوی نقشه…',tw/2,th/2)}
   const MX=px=>(px-x0)/viewW*tw,MY=py=>head+(py-y0)/viewH*mapH;
   m.fillStyle='#ffd75e';for(const id in bmap){m.beginPath();m.arc(MX(bmap[id].door[0]),MY(bmap[id].door[1]),6*scale,0,7);m.fill()}
@@ -453,7 +454,9 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
   setTimeout(()=>requestAnimationFrame(draw),33)}; /* v1891 map overlay capped 30fps, game FPS not starved */
  requestAnimationFrame(draw)};
 
-window.__warmCityCache1826=function(){videoFor(dn())}; /* v1880 warm video, never photo */
+window.__warmCityCache1826=function(){videoFor(dn())};
+try{const _warm1898=()=>{try{if(scene==='city'&&window.__path1508)window.__path1508(hero.x+240,hero.y)}catch(e){}}; /* v1898 first east click delayed root: city A* distance grid (220x164 cells) built lazily inside first click-move frame; warm it idle after entry so first click moves at once */
+ if(window.requestIdleCallback)requestIdleCallback(_warm1898,{timeout:4000});else setTimeout(_warm1898,2500)}catch(e){} /* v1880 warm video, never photo */
 window.__ashHybrid1864={world:[WORLD.w,WORLD.h],gates:gatePos,
  buildings:Object.keys(bmap),solid:citySolid,dn,videoOnly:true,photoFallback:false,depthRedraw:false};
 })();

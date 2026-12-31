@@ -111,10 +111,7 @@
       x.globalAlpha=.25;x.fillStyle='#ffe9b8';x.beginPath();
       for(const q of parts)if(q.k===0){pos1610(q);const px=px1611,py=py1611;x.moveTo(px+2.2,py);x.arc(px,py,2.2,0,7)}
       x.fill();
-      x.globalAlpha=.8;x.fillStyle='#5da86a';x.beginPath();
-      for(const q of parts)if(q.k===1){pos1610(q);const px=px1611,py=py1611,sway=sw1611;
-        x.moveTo(px+4,py-9);x.ellipse(px,py-9,4,11,sway*.35,0,7)}
-      x.fill();
+      /* v1898 green floating leaves inside interiors removed: leaf particles are outdoor only, warm dust motes stay */
       x.globalAlpha=.10;x.fillStyle='#ffffff';x.beginPath();
       for(const q of parts)if(q.k===2){pos1610(q);const px=px1611,py=py1611;const ph=(t*.14*q.s+q.p)%1;
         x.moveTo(px+7+ph*13,py-ph*70);x.ellipse(px+Math.sin(t+q.p)*9,py-ph*70,7+ph*13,11+ph*17,0,0,7)}
