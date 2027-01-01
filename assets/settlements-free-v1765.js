@@ -320,3 +320,41 @@
   window.__ironhollowFence1924={fenceSolid:true,gatesOpen:true,
     roadsFree:true,doorsFree:true};
 })();
+
+/* v1925 same live fault class as the fence stages, in Ironhollow:
+   hero could walk through the large visible props (statue pedestal,
+   mine cart on the rails, five cartwright carts, five benches round
+   the centre fire, anvil stump, broken column) because settlement
+   collision only knew building bases + cliff + walls + fences. Prop
+   ground footprints traced on the Ironhollow plate itself (overlay
+   checked); only the visible prop footprint is solid, roads, spawn,
+   centre fire ring, doors and NPC posts stay free, no invisible
+   wall. The cartwright NPC post sat on the south-west yard cart;
+   moved to the open ground south-west of his door, off the cart. */
+(function(){
+  const IW5=2550,IH5=1913;
+  const PROP1925=[[.078,.595,.040,.032],[.732,.392,.034,.030],
+    [.690,.652,.037,.032],[.920,.640,.027,.026],[.872,.690,.034,.034],
+    [.790,.792,.037,.040],[.858,.772,.029,.032],[.422,.458,.024,.016],
+    [.543,.418,.020,.015],[.597,.462,.020,.016],[.460,.572,.022,.016],
+    [.540,.572,.022,.016],[.285,.335,.016,.018],[.278,.445,.012,.018]];
+  function onProp1925(px,py){
+    for(const p of PROP1925)
+      if(((px-p[0]*IW5)/(p[2]*IW5))**2+
+         ((py-p[1]*IH5)/(p[3]*IH5))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1925=solidAt;
+    solidAt=function(px,py){
+      if(scene==='ironhollow'&&onProp1925(px,py))return true;
+      return prevSolid1925(px,py);
+    };
+  }
+  if(typeof npcs!=='undefined')
+    for(const n of npcs)
+      if(n.scene==='ironhollow'&&n.b&&n.b.id==='iron-cartwright'){
+        n.home=1887;n.homeY=1473;n.x=n.px=1887;n.y=n.py=1473;}
+  window.__ironhollowProp1925={propsSolid:true,roadsFree:true,
+    doorsFree:true,npcOffCart:true};
+})();

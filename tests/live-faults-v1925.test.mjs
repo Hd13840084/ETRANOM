@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1924')&&main.includes("BUILD='2027-01-01-etranom-v1924'"),'version v1885');
+ok(idx.includes('etranom-v1925')&&main.includes("BUILD='2027-01-02-etranom-v1925'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1924'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1925'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -192,8 +192,8 @@ ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
 ok(hyb.includes('one hi source'),'v1897 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1924"),'v1897 night URL authority, versioned exact night video');
-{const sw1893=fs.readFileSync('sw.js','utf8');ok(!sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back')&&sw1893.includes('stored video range slice'),'v1924 SW stored exact-hash video, range slice, no stale fallback')}
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1925"),'v1897 night URL authority, versioned exact night video');
+{const sw1893=fs.readFileSync('sw.js','utf8');ok(!sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back')&&sw1893.includes('stored video range slice'),'v1925 SW stored exact-hash video, range slice, no stale fallback')}
 ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1897 spawn centre hero');
 ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1897 seam/FPS compositor video');
 ok(main.includes('native DPR rendering, no canvas downscale')&&main.includes('scroll zoom dead')&&main.includes('smooth pinch + keyboard zoom'),'v1897 smooth zoom sharpness');
@@ -217,7 +217,7 @@ ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.m
 ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1897 one-time saved zoom reset flag kept local+cloud');
 ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1897')&&main.includes('pw.isConnected')&&main.includes('gateDom detaches hidden panelWrap'),'v1897 wheel detached panelWrap root fixed');
 ok(main.includes("scene==='city'?(W<H?920:2240)")&&main.includes('crop1971 downscales'),'v1897 city camera base 2240 landscape crop downscales like map');
-ok(hyb.includes("city-'+key+'.mp4?v=1924")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
+ok(hyb.includes("city-'+key+'.mp4?v=1925")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
 ok(!hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("imageSmoothingQuality='high'")&&hyb.includes('_sx1898=Math.round(_sx1885)')&&!hyb.includes('contrast(1.07)'),'v1898 bg integer-snapped crop high smoothing, filter deleted');
 ok(hyb.includes("rgba(2,4,16,.72)")&&hyb.includes('__lampGlow1897')&&hyb.includes('grade:.72')&&!hyb.includes('rgba(3,6,24,.62)'),'v1899 night dark grade .72 measured lum90.5->~29');
 ok(hyb.includes('qy>=L[3]-2')&&!hyb.includes('L[3]+36')&&hyb.includes('hero vanishes at door fronts'),'v1897 hero occlusion base line door landings visible');
@@ -252,11 +252,11 @@ const rw1917=fs.readFileSync('assets/rootwood-living-v1916.js','utf8');
 const half1917=fs.readFileSync('assets/settlements-half-city-v1755.js','utf8');
 const free1917=fs.readFileSync('assets/settlements-free-v1765.js','utf8');
 ok(rw1917.includes('videoOnly:true')&&rw1917.includes('photoFallback:false')&&rw1917.includes("scene!=='rootwood'"),'v1919 Rootwood video-only, photo never drawn, other settlements untouched');
-ok(rw1917.includes(".mp4?v=1924")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
+ok(rw1917.includes(".mp4?v=1925")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
 ok(fs.statSync('assets/rootwood-living-v1916/rootwood-day.mp4').size===6503309&&fs.statSync('assets/rootwood-living-v1916/rootwood-night.mp4').size===4452311,'v1919 Rootwood day/night video bytes exact, under Pages limit');
 ok(half1917.includes("rootwood:{center:[.445,.575]")&&half1917.includes("'root-herbalist':[.715,.330,.955,.565,.775]"),'v1919 Rootwood centre/doors re-measured from video frame');
 ok(free1917.includes('"root-hunters":[[255,392]')&&free1917.includes('"root-herbalist":[[1836,995]'),'v1919 Rootwood collision base contours re-measured, base band only');
-ok(idx.includes('assets/rootwood-living-v1916.js?v=1924'),'v1919 Rootwood module loaded after ash hybrid');
+ok(idx.includes('assets/rootwood-living-v1916.js?v=1925'),'v1919 Rootwood module loaded after ash hybrid');
 /* v1919 Rootwood water: river/pond solid, bridge deck + roads free */
 ok(rw1917.includes('WATER1917')&&rw1917.includes('__rootwoodWater1917')&&rw1917.includes("scene==='rootwood'&&inWater1917"),'v1919 Rootwood river collision wired into solidAt, Rootwood only');
 {
@@ -311,8 +311,8 @@ ok(free1917.includes('CLIFF1919')&&free1917.includes('WALL1919')&&free1917.inclu
   ok(!solid(873,659)&&!solid(1995,659)&&!solid(873,1711)&&!solid(2046,1481),'v1919 NPC posts free');
 }
 
-/* v1924 Grainfield perimeter stone wall: wall solid, gate free */
-ok(free1917.includes('WALL1921')&&free1917.includes('__grainfieldWall1921')&&free1917.includes("scene==='grainfield'&&onWall1921"),'v1924 Grainfield perimeter wall collision wired into solidAt, Grainfield only');
+/* v1925 Grainfield perimeter stone wall: wall solid, gate free */
+ok(free1917.includes('WALL1921')&&free1917.includes('__grainfieldWall1921')&&free1917.includes("scene==='grainfield'&&onWall1921"),'v1925 Grainfield perimeter wall collision wired into solidAt, Grainfield only');
 {
   const wall=Function('return '+free1917.match(/const WALL1921=(\[[\s\S]*?\]);/)[1])();
   const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
@@ -320,19 +320,19 @@ ok(free1917.includes('WALL1921')&&free1917.includes('__grainfieldWall1921')&&fre
     return Math.hypot(px-(ax+dx*tt),py-(ay+dy*tt));};
   const onWall=(px,py)=>wall.some(seg=>seg.some((pt,i)=>i>0&&
     segD(px,py,seg[i-1][0]*2550,seg[i-1][1]*1913,pt[0]*2550,pt[1]*1913)<=26));
-  ok(onWall(765,1745)&&onWall(1913,1745),'v1924 south stone wall solid both sides of gate');
-  ok(onWall(46,880),'v1924 west stone wall solid');
-  ok(onWall(2450,1186),'v1924 east stream-side stone wall solid');
-  ok(onWall(2168,207),'v1924 north-east stone wall solid');
-  ok(!onWall(1275,1660)&&!onWall(1275,1745)&&!onWall(1275,1560),'v1924 spawn + south gate opening + gate road free');
-  ok(!onWall(1275,765),'v1924 well plaza not wall-solid');
-  ok(!onWall(829,517)&&!onWall(1237,430)&&!onWall(1772,517)&&!onWall(370,899)&&!onWall(650,1435)&&!onWall(1696,1358),'v1924 all six doors free');
-  ok(!onWall(924,602)&&!onWall(1332,515)&&!onWall(1867,602)&&!onWall(465,984)&&!onWall(745,1520)&&!onWall(1791,1443),'v1924 NPC posts free');
+  ok(onWall(765,1745)&&onWall(1913,1745),'v1925 south stone wall solid both sides of gate');
+  ok(onWall(46,880),'v1925 west stone wall solid');
+  ok(onWall(2450,1186),'v1925 east stream-side stone wall solid');
+  ok(onWall(2168,207),'v1925 north-east stone wall solid');
+  ok(!onWall(1275,1660)&&!onWall(1275,1745)&&!onWall(1275,1560),'v1925 spawn + south gate opening + gate road free');
+  ok(!onWall(1275,765),'v1925 well plaza not wall-solid');
+  ok(!onWall(829,517)&&!onWall(1237,430)&&!onWall(1772,517)&&!onWall(370,899)&&!onWall(650,1435)&&!onWall(1696,1358),'v1925 all six doors free');
+  ok(!onWall(924,602)&&!onWall(1332,515)&&!onWall(1867,602)&&!onWall(465,984)&&!onWall(745,1520)&&!onWall(1791,1443),'v1925 NPC posts free');
 }
 
 
-/* v1924 Rootwood wooden fences: fence solid, gates/roads free */
-ok(free1917.includes('FENCE1922')&&free1917.includes('__rootwoodFence1922')&&free1917.includes("scene==='rootwood'&&onFence1922"),'v1924 Rootwood fence collision wired into solidAt, Rootwood only');
+/* v1925 Rootwood wooden fences: fence solid, gates/roads free */
+ok(free1917.includes('FENCE1922')&&free1917.includes('__rootwoodFence1922')&&free1917.includes("scene==='rootwood'&&onFence1922"),'v1925 Rootwood fence collision wired into solidAt, Rootwood only');
 {
   const fence=Function('return '+free1917.match(/const FENCE1922=(\[[\s\S]*?\]);/)[1])();
   const segD=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
@@ -340,18 +340,18 @@ ok(free1917.includes('FENCE1922')&&free1917.includes('__rootwoodFence1922')&&fre
     return Math.hypot(px-(ax+dx*tt),py-(ay+dy*tt));};
   const onFence=(px,py)=>fence.some(seg=>seg.some((pt,i)=>i>0&&
     segD(px,py,seg[i-1][0]*2550,seg[i-1][1]*1913,pt[0]*2550,pt[1]*1913)<=18));
-  ok(onFence(459,532),'v1924 hunters south fence solid');
-  ok(onFence(1058,306),'v1924 hunters east fence solid');
-  ok(onFence(905,1033),'v1924 carpenter yard fence solid');
-  ok(onFence(816,1205)&&onFence(1122,1411)&&onFence(982,1636),'v1924 apiary hive fence solid north east south');
-  ok(!onFence(1275,1660)&&!onFence(1275,1745)&&!onFence(1135,1100),'v1924 spawn + gate road + well free');
-  ok(!onFence(599,450)&&!onFence(1441,574)&&!onFence(510,966)&&!onFence(650,1616)&&!onFence(1976,1081),'v1924 all five doors free');
-  ok(!onFence(694,610)&&!onFence(605,1051)&&!onFence(745,1701),'v1924 NPC posts free, hunters NPC off the fence line');
-  ok(!onFence(816,510)&&!onFence(720,1565),'v1924 hunters yard gate gap + apiary gate gap open');
+  ok(onFence(459,532),'v1925 hunters south fence solid');
+  ok(onFence(1058,306),'v1925 hunters east fence solid');
+  ok(onFence(905,1033),'v1925 carpenter yard fence solid');
+  ok(onFence(816,1205)&&onFence(1122,1411)&&onFence(982,1636),'v1925 apiary hive fence solid north east south');
+  ok(!onFence(1275,1660)&&!onFence(1275,1745)&&!onFence(1135,1100),'v1925 spawn + gate road + well free');
+  ok(!onFence(599,450)&&!onFence(1441,574)&&!onFence(510,966)&&!onFence(650,1616)&&!onFence(1976,1081),'v1925 all five doors free');
+  ok(!onFence(694,610)&&!onFence(605,1051)&&!onFence(745,1701),'v1925 NPC posts free, hunters NPC off the fence line');
+  ok(!onFence(816,510)&&!onFence(720,1565),'v1925 hunters yard gate gap + apiary gate gap open');
 }
 
-/* v1924 Grainfield wooden fences: fence solid, openings/roads free */
-ok(free1917.includes('FENCE1923')&&free1917.includes('__grainfieldFence1923')&&free1917.includes("scene==='grainfield'&&onFence1923"),'v1924 Grainfield fence collision wired into solidAt, Grainfield only');
+/* v1925 Grainfield wooden fences: fence solid, openings/roads free */
+ok(free1917.includes('FENCE1923')&&free1917.includes('__grainfieldFence1923')&&free1917.includes("scene==='grainfield'&&onFence1923"),'v1925 Grainfield fence collision wired into solidAt, Grainfield only');
 {
   const fence=Function('return '+free1917.match(/const FENCE1923=(\[[\s\S]*?\]);/)[1])();
   const onF=(px,py)=>fence.some(seg=>seg.some((pt,i)=>i>0&&
@@ -359,20 +359,20 @@ ok(free1917.includes('FENCE1923')&&free1917.includes('__grainfieldFence1923')&&f
       let tt=((px-ax)*dx+(py-ay)*dy)/L;tt=Math.max(0,Math.min(1,tt));
       return Math.hypot(px-(ax+dx*tt),py-(ay+dy*tt))<=18;})
     (seg[i-1][0]*2550,seg[i-1][1]*1913,pt[0]*2550,pt[1]*1913)));
-  ok(onF(523,673)&&onF(803,670),'v1924 NW wheat field south+east fence solid');
-  ok(onF(714,517)&&onF(510,382),'v1924 NW wheat north fence + mill wheat fence solid');
-  ok(onF(2231,455)&&onF(2111,723),'v1924 NE wheat north+south fence solid');
-  ok(onF(592,847),'v1924 farmhouse yard fence solid');
-  ok(onF(1040,1340)&&onF(810,1660),'v1924 herb garden fences solid');
-  ok(onF(1989,1568)&&onF(2224,1409),'v1924 barn pen south+east fence solid');
-  ok(!onF(1275,1660)&&!onF(1275,1745)&&!onF(1275,765),'v1924 spawn + gate road + well plaza free');
-  ok(!onF(829,517)&&!onF(1237,430)&&!onF(1772,517)&&!onF(370,899)&&!onF(650,1435)&&!onF(1696,1358),'v1924 all six doors free');
-  ok(!onF(924,602)&&!onF(1332,515)&&!onF(1867,602)&&!onF(465,984)&&!onF(745,1520)&&!onF(1791,1443),'v1924 NPC posts free');
-  ok(!onF(1135,1100)&&!onF(1275,1300),'v1924 plaza roads free');
+  ok(onF(523,673)&&onF(803,670),'v1925 NW wheat field south+east fence solid');
+  ok(onF(714,517)&&onF(510,382),'v1925 NW wheat north fence + mill wheat fence solid');
+  ok(onF(2231,455)&&onF(2111,723),'v1925 NE wheat north+south fence solid');
+  ok(onF(592,847),'v1925 farmhouse yard fence solid');
+  ok(onF(1040,1340)&&onF(810,1660),'v1925 herb garden fences solid');
+  ok(onF(1989,1568)&&onF(2224,1409),'v1925 barn pen south+east fence solid');
+  ok(!onF(1275,1660)&&!onF(1275,1745)&&!onF(1275,765),'v1925 spawn + gate road + well plaza free');
+  ok(!onF(829,517)&&!onF(1237,430)&&!onF(1772,517)&&!onF(370,899)&&!onF(650,1435)&&!onF(1696,1358),'v1925 all six doors free');
+  ok(!onF(924,602)&&!onF(1332,515)&&!onF(1867,602)&&!onF(465,984)&&!onF(745,1520)&&!onF(1791,1443),'v1925 NPC posts free');
+  ok(!onF(1135,1100)&&!onF(1275,1300),'v1925 plaza roads free');
 }
 
-/* v1924 Ironhollow small fences + yard stone walls: solid, openings free */
-ok(free1917.includes('FENCE1924')&&free1917.includes('__ironhollowFence1924')&&free1917.includes("scene==='ironhollow'&&onFence1924"),'v1924 Ironhollow fence collision wired into solidAt, Ironhollow only');
+/* v1925 Ironhollow small fences + yard stone walls: solid, openings free */
+ok(free1917.includes('FENCE1924')&&free1917.includes('__ironhollowFence1924')&&free1917.includes("scene==='ironhollow'&&onFence1924"),'v1925 Ironhollow fence collision wired into solidAt, Ironhollow only');
 {
   const fence=Function('return '+free1917.match(/const FENCE1924=(\[[\s\S]*?\]);/)[1])();
   const onF=(px,py)=>fence.some(seg=>seg.some((pt,i)=>i>0&&
@@ -380,16 +380,34 @@ ok(free1917.includes('FENCE1924')&&free1917.includes('__ironhollowFence1924')&&f
       let tt=((px-ax)*dx+(py-ay)*dy)/L;tt=Math.max(0,Math.min(1,tt));
       return Math.hypot(px-(ax+dx*tt),py-(ay+dy*tt))<=18;})
     (seg[i-1][0]*2550,seg[i-1][1]*1913,pt[0]*2550,pt[1]*1913)));
-  ok(onF(1670,1144),'v1924 cartwright yard fence solid');
-  ok(onF(1040,1472),'v1924 hall south-east fence solid');
-  ok(onF(347,1620),'v1924 hall south-west fence solid');
-  ok(onF(668,1580),'v1924 hall low stone edging solid');
-  ok(onF(48,870)&&onF(624,903),'v1924 stonecutter west+east yard walls solid');
-  ok(onF(196,1267),'v1924 south-west yard stone wall solid');
-  ok(onF(2244,807),'v1924 east cliff-side stone wall solid');
-  ok(!onF(1275,1660)&&!onF(1275,1745)&&!onF(1275,861),'v1924 spawn + gate road + centre fire free');
-  ok(!onF(778,574)&&!onF(1900,574)&&!onF(421,1052)&&!onF(778,1626)&&!onF(1951,1396),'v1924 all five doors free');
-  ok(!onF(873,659)&&!onF(1995,659)&&!onF(873,1711)&&!onF(2046,1481),'v1924 NPC posts free');
-  ok(!onF(1275,1300)&&!onF(1530,1148),'v1924 plaza roads free');
+  ok(onF(1670,1144),'v1925 cartwright yard fence solid');
+  ok(onF(1040,1472),'v1925 hall south-east fence solid');
+  ok(onF(347,1620),'v1925 hall south-west fence solid');
+  ok(onF(668,1580),'v1925 hall low stone edging solid');
+  ok(onF(48,870)&&onF(624,903),'v1925 stonecutter west+east yard walls solid');
+  ok(onF(196,1267),'v1925 south-west yard stone wall solid');
+  ok(onF(2244,807),'v1925 east cliff-side stone wall solid');
+  ok(!onF(1275,1660)&&!onF(1275,1745)&&!onF(1275,861),'v1925 spawn + gate road + centre fire free');
+  ok(!onF(778,574)&&!onF(1900,574)&&!onF(421,1052)&&!onF(778,1626)&&!onF(1951,1396),'v1925 all five doors free');
+  ok(!onF(873,659)&&!onF(1995,659)&&!onF(873,1711)&&!onF(2046,1481),'v1925 NPC posts free');
+  ok(!onF(1275,1300)&&!onF(1530,1148),'v1925 plaza roads free');
+}
+
+/* v1925 Ironhollow large props: footprint solid, doors/roads free */
+ok(free1917.includes('PROP1925')&&free1917.includes('__ironhollowProp1925')&&free1917.includes("scene==='ironhollow'&&onProp1925"),'v1925 Ironhollow prop collision wired into solidAt, Ironhollow only');
+{
+  const prop=Function('return '+free1917.match(/const PROP1925=(\[[\s\S]*?\]);/)[1])();
+  const onP=(px,py)=>prop.some(p=>((px-p[0]*2550)/(p[2]*2550))**2+((py-p[1]*1913)/(p[3]*1913))**2<1);
+  ok(prop.length===14,'v1925 fourteen large props measured');
+  ok(onP(199,1138)&&onP(1867,750),'v1925 statue pedestal + mine cart solid');
+  ok(onP(1760,1247)&&onP(2346,1224)&&onP(2224,1320),'v1925 cartwright west/east carts solid');
+  ok(onP(2015,1515)&&onP(2188,1477),'v1925 cartwright south yard carts solid');
+  ok(onP(1076,876)&&onP(1385,800)&&onP(1522,884)&&onP(1173,1094)&&onP(1377,1094),'v1925 five benches round centre fire solid');
+  ok(onP(727,641)&&onP(709,851),'v1925 anvil stump + broken column solid');
+  ok(!onP(1275,1660)&&!onP(1275,1745)&&!onP(1275,861),'v1925 spawn + gate road + centre fire free');
+  ok(!onP(778,574)&&!onP(1900,574)&&!onP(421,1052)&&!onP(778,1626)&&!onP(1951,1396),'v1925 all five doors free');
+  ok(!onP(873,659)&&!onP(1995,659)&&!onP(516,1137)&&!onP(873,1711)&&!onP(1887,1473),'v1925 NPC posts free, cartwright NPC off the cart');
+  ok(free1917.includes("n.b.id==='iron-cartwright'")&&free1917.includes('n.home=1887'),'v1925 cartwright NPC moved off south yard cart');
+  ok(!onP(1275,1300)&&!onP(1530,1148)&&!onP(1100,1000),'v1925 plaza roads free');
 }
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
