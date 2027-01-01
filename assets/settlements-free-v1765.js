@@ -187,3 +187,47 @@
   window.__grainfieldWall1921={wallSolid:true,gateOpen:true,
     roadsFree:true,doorsFree:true};
 })();
+
+/* v1922 same live fault class in Rootwood: hero could walk through
+   the visible wooden fences (hunters yard south+east, carpenter
+   yard, apiary hive fence) because settlement collision only knew
+   building bases + the v1917 river. Fence centrelines traced on
+   the living-video day frame itself (overlay checked); only the
+   visible fence band is solid, yard gate gaps, roads, spawn, well
+   plaza, doors and NPC posts stay free, no invisible wall. The
+   hunters NPC post sat exactly on the south fence line; moved to
+   the open ground south of the fence. */
+(function(){
+  const RW2=2550,RH2=1913;
+  const FENCE1922=[[[.085,.262],[.130,.272],[.180,.278],[.230,.282],
+     [.285,.285]],
+    [[.390,.240],[.405,.200],[.415,.160],[.415,.125]],
+    [[.315,.520],[.355,.540],[.395,.525],[.405,.500]],
+    [[.262,.622],[.320,.630],[.375,.650],[.415,.685],[.440,.735],
+     [.450,.790],[.420,.835],[.385,.855],[.335,.840],[.300,.818]]];
+  function segDist1922(px,py,ax,ay,bx,by){
+    const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+  }
+  function onFence1922(px,py){
+    for(const seg of FENCE1922)
+      for(let i=1;i<seg.length;i++)
+        if(segDist1922(px,py,seg[i-1][0]*RW2,seg[i-1][1]*RH2,
+           seg[i][0]*RW2,seg[i][1]*RH2)<=18)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1922=solidAt;
+    solidAt=function(px,py){
+      if(scene==='rootwood'&&onFence1922(px,py))return true;
+      return prevSolid1922(px,py);
+    };
+  }
+  if(typeof npcs!=='undefined')
+    for(const n of npcs)
+      if(n.scene==='rootwood'&&n.b&&n.b.id==='root-hunters'){
+        n.home=694;n.homeY=610;n.x=n.px=694;n.y=n.py=610;}
+  window.__rootwoodFence1922={fenceSolid:true,gatesOpen:true,
+    roadsFree:true,doorsFree:true};
+})();
