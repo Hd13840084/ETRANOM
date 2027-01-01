@@ -61,7 +61,7 @@ const D=[
 const BY_ID={},BY_NAME={};
 for(const d of D){BY_ID[d[0]]=d;if(!BY_NAME[d[1]])BY_NAME[d[1]]=d}
 const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
- 'stall-flower','stall-honey','stall-stone','stall-book'];
+ 'stall-flower','stall-honey','stall-stone','stall-book','region-guard'];
 /* v1879 Eron: delete the animated-photo layer for characters who
    have motion video; they must start with video from the first
    frame. These 15 applied NPCs are NEVER drawn from the static
@@ -73,7 +73,7 @@ const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
 const APPLIED_VIDEO_ONLY=new Set(['guild','pvp','stable','smith','inn',
  'alch','clinic','ench','temple','guard','market','grain-mill',
  'grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse',
- 'outside-carpenter','outside-architect','stall-bread','stall-fruit','stall-cloth','stall-tools','stall-flower','stall-honey','stall-stone','stall-book']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller + v1905 fabric seller + v1906 tools seller + v1907 flower seller + v1908 honey seller + v1909 stone seller + v1910 book seller video-only, no static photo */
+ 'outside-carpenter','outside-architect','stall-bread','stall-fruit','stall-cloth','stall-tools','stall-flower','stall-honey','stall-stone','stall-book','region-guard']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller + v1905 fabric seller + v1906 tools seller + v1907 flower seller + v1908 honey seller + v1909 stone seller + v1910 book seller + v1911 region guard video-only, no static photo */
 function designFor(id,name){
  const key=String(id||'');
  if(BY_ID[key])return BY_ID[key];
