@@ -387,3 +387,33 @@
   window.__grainfieldProp1926={propsSolid:true,roadsFree:true,
     doorsFree:true,wellFree:true};
 })();
+
+/* v1927 same live fault class as Ironhollow v1925 / Grainfield
+   v1926, in Rootwood: hero could walk through the large visible
+   props (two log piles by the sawmill road, four lumber stacks and
+   two work tables in the carpenter yard, the beehive rows in the
+   apiary yard, lone hive and crate south of the apiary, standing
+   stone east of the well) because settlement collision only knew
+   building bases + river + fences. Prop ground footprints traced
+   on the living-video day frame itself (overlay checked); only the
+   visible prop footprint is solid, roads, spawn, well ring, doors
+   and NPC posts stay free, no invisible wall. */
+(function(){
+  const RW7=2550,RH7=1913;
+  const PROP1927=[[0.455, 0.3, 0.02, 0.014], [0.498, 0.328, 0.02, 0.014], [0.11, 0.544, 0.024, 0.016], [0.145, 0.53, 0.022, 0.015], [0.17, 0.565, 0.024, 0.016], [0.2, 0.586, 0.024, 0.015], [0.26, 0.537, 0.02, 0.013], [0.225, 0.495, 0.015, 0.011], [0.315, 0.655, 0.022, 0.028], [0.355, 0.67, 0.022, 0.028], [0.39, 0.695, 0.02, 0.026], [0.325, 0.725, 0.02, 0.026], [0.365, 0.745, 0.02, 0.026], [0.4, 0.77, 0.018, 0.024], [0.345, 0.8, 0.02, 0.024], [0.275, 0.898, 0.012, 0.01], [0.515, 0.621, 0.012, 0.016], [0.135, 0.912, 0.014, 0.01]];
+  function onProp1927(px,py){
+    for(const p of PROP1927)
+      if(((px-p[0]*RW7)/(p[2]*RW7))**2+
+         ((py-p[1]*RH7)/(p[3]*RH7))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1927=solidAt;
+    solidAt=function(px,py){
+      if(scene==='rootwood'&&onProp1927(px,py))return true;
+      return prevSolid1927(px,py);
+    };
+  }
+  window.__rootwoodProp1927={propsSolid:true,roadsFree:true,
+    doorsFree:true,wellFree:true};
+})();
