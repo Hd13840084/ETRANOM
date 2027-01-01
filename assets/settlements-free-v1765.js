@@ -147,3 +147,43 @@
   window.__ironhollowCliffWall1919={cliffSolid:true,wallSolid:true,
     gateOpen:true,roadsFree:true,doorsFree:true};
 })();
+
+/* v1921 same live fault class as Ironhollow v1919, in Grainfield:
+   hero could walk through the visible perimeter stone wall anywhere
+   (west, south and east along the stream) because settlement
+   collision only knew building bases + the v1918 stream. Wall
+   centreline traced on the Grainfield plate itself (overlay checked
+   against the plate); only the visible stone wall band is solid,
+   the south gate opening, gate road, spawn, well plaza, doors and
+   NPC posts stay free, no invisible wall. */
+(function(){
+  const GW2=2550,GH2=1913;
+  const WALL1921=[[[.095,.150],[.055,.185],[.030,.250],[.012,.350],
+     [.010,.460],[.018,.545],[.032,.635],[.055,.705],[.085,.765],
+     [.125,.815],[.205,.895],[.300,.912],[.400,.890],[.445,.850]],
+    [[.555,.850],[.650,.890],[.750,.912],[.820,.890],[.890,.860],
+     [.930,.805],[.952,.720],[.958,.620],[.962,.520],[.975,.420],
+     [.988,.320],[.972,.240],[.932,.172],[.878,.128],[.822,.088],
+     [.778,.058]]];
+  function segDist1921(px,py,ax,ay,bx,by){
+    const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+  }
+  function onWall1921(px,py){
+    for(const seg of WALL1921)
+      for(let i=1;i<seg.length;i++)
+        if(segDist1921(px,py,seg[i-1][0]*GW2,seg[i-1][1]*GH2,
+           seg[i][0]*GW2,seg[i][1]*GH2)<=26)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1921=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&onWall1921(px,py))return true;
+      return prevSolid1921(px,py);
+    };
+  }
+  window.__grainfieldWall1921={wallSolid:true,gateOpen:true,
+    roadsFree:true,doorsFree:true};
+})();
