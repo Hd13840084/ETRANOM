@@ -86,7 +86,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
   line([[1248,-10],[1240,120],[1262,250],[1275,380],[1295,470]],32),
   line([[1345,600],[1355,700],[1380,810]],36));
  /* v1928 PROP1928 Ash City large props: hero could walk through the visible benches (4 round the fountain, 2 on the ench-clinic plaza lane, east road, pond shore, market south) and tree trunk bases inside the walls because city collision only knew building bases, fountain, wall, water and 4 trunks; footprints traced on the living day video frame (overlay checked), only the visible bench/trunk footprint is solid, roads, gates, all 11 doors/landings, fountain ring and NPC posts stay free, no invisible wall, depth unchanged so hero still goes behind canopies. */
- D.solid.props1928=[[405, 458, 26, 11], [572, 455, 26, 11], [355, 498, 24, 11], [645, 502, 24, 11], [1032, 455, 24, 11], [1002, 485, 24, 11], [1600, 600, 26, 11], [1320, 1045, 26, 11], [1072, 1252, 24, 11], [150, 590, 15, 10], [242, 492, 15, 10], [562, 725, 16, 11], [1095, 597, 16, 11], [1188, 472, 17, 12], [1683, 528, 17, 12], [964, 286, 16, 11]].map(p=>ell(p[0],p[1],p[2],p[3]));})();
+ D.solid.props1928=[[405, 458, 26, 11], [572, 455, 26, 11], [355, 498, 24, 11], [645, 502, 24, 11], [1032, 455, 24, 11], [1002, 485, 24, 11], [1600, 600, 26, 11], [1320, 1045, 26, 11], [1072, 1252, 24, 11], [150, 590, 15, 10], [242, 492, 15, 10], [562, 725, 16, 11], [1095, 597, 16, 11], [1188, 472, 17, 12], [1683, 528, 17, 12], [964, 286, 16, 11]].map(p=>ell(p[0],p[1],p[2],p[3]));
+ /* v1929 WALL1929 Ash City low stone plot walls: hero could walk through the visible low stone walls north and west of the inn and west of the guard post because city collision only knew building bases, fountain, perimeter wall, water, benches and trunks; centrelines traced on the living day video frame (overlay checked), only the visible wall band (18 plate px) is solid, inn/guard doors and landings, plaza, roads and gates stay free, no invisible wall. */
+ D.solid.walls1929=line([[850,425],[900,435],[950,455],[975,490],[985,530],[1005,560]],9).concat(line([[700,625],[725,660],[760,690]],9),line([[1100,760],[1125,715],[1150,675],[1175,645]],9));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  return{p,x0,y0,x1,y1}})}
@@ -176,7 +178,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1928';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1929';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
