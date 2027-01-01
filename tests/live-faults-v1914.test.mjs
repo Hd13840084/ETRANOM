@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1913')&&main.includes("BUILD='2027-01-01-etranom-v1913'"),'version v1885');
+ok(idx.includes('etranom-v1914')&&main.includes("BUILD='2027-01-01-etranom-v1914'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1913'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1914'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -192,13 +192,13 @@ ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
 ok(hyb.includes('one hi source'),'v1897 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1899"),'v1897 night URL authority, versioned exact night video');
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1914"),'v1897 night URL authority, versioned exact night video');
 {const sw1893=fs.readFileSync('sw.js','utf8');ok(sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back'),'v1897 SW stale day/module cache bypass')}
 ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1897 spawn centre hero');
 ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1897 seam/FPS compositor video');
 ok(main.includes('native DPR rendering, no canvas downscale')&&main.includes('scroll zoom dead')&&main.includes('smooth pinch + keyboard zoom'),'v1897 smooth zoom sharpness');
 ok(motion.includes('__naraBody1889')&&hyb.includes('Nara label screen-space fallback'),'v1897 Nara label fallback');
-ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===24971530&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===24822150&&hyb.includes('always hi')&&hyb.includes('cityHi1894')&&!hyb.includes('clipPath')&&hyb.includes('__cityFirstFrame1895'),'v1897 full 2944x2304 guided day/night quality');
+ok(fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===22481856&&fs.statSync('assets/ash-hybrid-v1864/city-night.mp4').size===24822150&&hyb.includes('always hi')&&hyb.includes('cityHi1894')&&!hyb.includes('clipPath')&&hyb.includes('__cityFirstFrame1895'),'v1914 day 2760x2064 native-motion detail-guided + night 2944x2304 guided quality');
 ok(hyb.includes('bigMap1889')&&hyb.includes('actual living large map')&&hyb.includes('bigMapIn1889'),'v1897 living large map overlay zoom/drag');
 ok(main.includes('zoomStep1889(-1)')&&main.includes('zoomStep1889(1)')&&main.includes('capture:true'),'v1897 zoom buttons/wheel actual inputs');
 ok(hyb.includes('__cityInitialCentre1893')||hyb.includes('__cityInitialCentre1890')&&hyb.includes('Zoom anchor is hero centre always')&&main.includes('restored hero position is part of camera identity'),'v1897 initial camera centre before first frame');
@@ -217,7 +217,7 @@ ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.m
 ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1897 one-time saved zoom reset flag kept local+cloud');
 ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1897')&&main.includes('pw.isConnected')&&main.includes('gateDom detaches hidden panelWrap'),'v1897 wheel detached panelWrap root fixed');
 ok(main.includes("scene==='city'?(W<H?920:2240)")&&main.includes('crop1971 downscales'),'v1897 city camera base 2240 landscape crop downscales like map');
-ok(hyb.includes("city-'+key+'.mp4?v=1899")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
+ok(hyb.includes("city-'+key+'.mp4?v=1914")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
 ok(!hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("imageSmoothingQuality='high'")&&hyb.includes('_sx1898=Math.round(_sx1885)')&&!hyb.includes('contrast(1.07)'),'v1898 bg integer-snapped crop high smoothing, filter deleted');
 ok(hyb.includes("rgba(2,4,16,.72)")&&hyb.includes('__lampGlow1897')&&hyb.includes('grade:.72')&&!hyb.includes('rgba(3,6,24,.62)'),'v1899 night dark grade .72 measured lum90.5->~29');
 ok(hyb.includes('qy>=L[3]-2')&&!hyb.includes('L[3]+36')&&hyb.includes('hero vanishes at door fronts'),'v1897 hero occlusion base line door landings visible');
@@ -247,4 +247,5 @@ ok(hyb.includes('createImageBitmap')&&hyb.includes('_miniBmp1899')&&hyb.includes
 ok(idx.includes('_hasSes1912&&!_form1912')&&idx.includes('visitor with no saved session simply waiting at the login form'),'v1912 no-session visitor sees clean login form, no AUTO-LOGIN-STUCK');
 ok(!idx.includes("fpsEl.id='bootFps1666'")&&idx.includes('exactly one FPS badge')&&idx.includes('body.boot1666 #fps{z-index:401'),'v1912 exactly one FPS badge, no overlapping boot badge');
 ok(idx.includes('stone-seamless-v1912.webp')&&idx.includes('dark-metal-seamless-v1912.webp')&&!idx.includes('--uiStone:url(assets/ui/stone-v1260.webp'),'v1912 login card/fields seamless textures, no black vertical bands');
+ok(hyb.includes("key==='day'?[1.5,0,0]:[1.6768,-68.2,3.8]")&&hyb.includes('native FreeGen day video 992x736')&&fs.statSync('assets/ash-hybrid-v1864/city-day.mp4').size===22481856,'v1914 native HQ Ash City day video applied, day affine exact plate, night affine kept');
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

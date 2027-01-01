@@ -167,14 +167,14 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
  v.style.cssText='position:fixed;left:-4px;top:-4px;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:0;display:block'; /* v1895 decoder-only element; visible world is bg canvas drawImage like big map (medium/high resample from 2944 source), never compositor transform/clip of huge DOM video */
  const _cv1892=document.getElementById('cv');if(_cv1892){_cv1892.style.position='fixed';_cv1892.style.zIndex='1'}
  if(_cv1892&&_cv1892.parentNode)_cv1892.parentNode.insertBefore(v,_cv1892);else (document.body||document.documentElement).appendChild(v);
- r=VIDS[key]={v,ready:false,failed:false,retries:0,retryAt:0,hi,key,af:[1.6768,-68.2,3.8]};
+ r=VIDS[key]={v,ready:false,failed:false,retries:0,retryAt:0,hi,key,af:(key==='day'?[1.5,0,0]:[1.6768,-68.2,3.8])} /* v1914 native FreeGen day video 992x736 24fps SIFT-aligned scale2.065 median err1.28 design px, detail-guided to 2760x2064 plate x1.5, af day exact plate; night keeps v1894 affine */;
  const mark=()=>{if(v.videoWidth&&v.readyState>=2){r.ready=true;r.failed=false;v.play().catch(()=>{})}};
  v.addEventListener('loadeddata',mark);v.addEventListener('canplay',mark);v.addEventListener('playing',mark);
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1899r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1899';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1914r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1914';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
