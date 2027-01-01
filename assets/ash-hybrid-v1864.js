@@ -88,7 +88,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  /* v1928 PROP1928 Ash City large props: hero could walk through the visible benches (4 round the fountain, 2 on the ench-clinic plaza lane, east road, pond shore, market south) and tree trunk bases inside the walls because city collision only knew building bases, fountain, wall, water and 4 trunks; footprints traced on the living day video frame (overlay checked), only the visible bench/trunk footprint is solid, roads, gates, all 11 doors/landings, fountain ring and NPC posts stay free, no invisible wall, depth unchanged so hero still goes behind canopies. */
  D.solid.props1928=[[405, 458, 26, 11], [572, 455, 26, 11], [355, 498, 24, 11], [645, 502, 24, 11], [1032, 455, 24, 11], [1002, 485, 24, 11], [1600, 600, 26, 11], [1320, 1045, 26, 11], [1072, 1252, 24, 11], [150, 590, 15, 10], [242, 492, 15, 10], [562, 725, 16, 11], [1095, 597, 16, 11], [1188, 472, 17, 12], [1683, 528, 17, 12], [964, 286, 16, 11]].map(p=>ell(p[0],p[1],p[2],p[3]));
  /* v1929 WALL1929 Ash City low stone plot walls: hero could walk through the visible low stone walls north and west of the inn and west of the guard post because city collision only knew building bases, fountain, perimeter wall, water, benches and trunks; centrelines traced on the living day video frame (overlay checked), only the visible wall band (18 plate px) is solid, inn/guard doors and landings, plaza, roads and gates stay free, no invisible wall. */
- D.solid.walls1929=line([[850,425],[900,435],[950,455],[975,490],[985,530],[1005,560]],9).concat(line([[700,625],[725,660],[760,690]],9),line([[1100,760],[1125,715],[1150,675],[1175,645]],9));})();
+ D.solid.walls1929=line([[850,425],[900,435],[950,455],[975,490],[985,530],[1005,560]],9).concat(line([[700,625],[725,660],[760,690]],9),line([[1100,760],[1125,715],[1150,675],[1175,645]],9));
+ /* v1930 FENCE1930 Ash City stable paddock fence: hero could walk through the visible wooden paddock fence south-west and south of the stable (into the hay/horses) because city collision only knew building bases, fountain, perimeter/low walls, water, benches and trunks; post-base centrelines traced on the living day video frame (overlay checked, first trace corrected), only the visible fence band (16 plate px) is solid, the one gate bay between the south corner post and the next south post stays open so the stable door/landing route is never blocked, Mira route moved east off the corner post, roads and gates stay free, no invisible wall, depth unchanged. */
+ D.solid.fence1930=line([[545,955],[585,985],[610,1005],[650,1038]],8).concat(line([[690,1015],[728,990],[765,965],[805,945]],8),line([[805,945],[785,925],[755,905],[728,890],[695,875],[670,860]],8));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  return{p,x0,y0,x1,y1}})}
@@ -141,7 +143,7 @@ const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  ench:[[2052,862],[2232,862]],temple:[[2580,784],[2760,784]],
  clinic:[[2786,1029],[2966,1029]],inn:[[1681,1488],[1861,1488]],
  smith:[[587,1489],[767,1489]],alch:[[841,1683],[988,1683]], /* v1868 live v1867 Liora on stable roof: alch route plate x515-607 y870 lay inside stable bbox x510-800 y790-980; route now west of stable, south of alch door */
- stable:[[1250,2020],[1430,2020]] /* v1869 widened SW wall reached stable talk side; route moved north-east, talk side free */,guard:[[2141,1753],[2321,1753]],
+ stable:[[1330,2020],[1510,2020]] /* v1930 Mira route east off the paddock corner post, south of the solid fence, talk side free */,guard:[[2141,1753],[2321,1753]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
@@ -178,7 +180,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1929';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1930';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
