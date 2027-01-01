@@ -7,7 +7,7 @@
    cached, a poisoned hit is evicted and refetched bypassing HTTP
    cache, and the cache name bump purges poisoned entries in
    existing clients on activate. Entry/auth/API never cached. */
-const CACHE='etranom-assets-v1919'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
+const CACHE='etranom-assets-v1920'; /* v1694 bump: stale v1688 asset cache could serve the old index/manifest (524-file loading text) */
 const CONTENT1588='etranom-game-content-v1'; /* v1588 one-time whole-game download stored on the phone; this cache is NEVER purged on version change, only files whose content hash changed are downloaded again */ /* v1511 cache-name bump purges stale/poisoned asset cache on activate */;
 const valid1416=(url,res)=>{
   if(!res||!res.ok)return false;
@@ -32,7 +32,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   if(u.pathname.includes('preload-manifest'))return; /* v1657 live v1655: manifest routed through versioned cache-first and deploy-lag SPA HTML reached .json(); manifest always direct network no-store */
   if(u.search.includes('h='))return;
-  if(/\/city-(day|night)(-low)?\.mp4$/.test(u.pathname))return; /* v1889 night=1 bright-day root: stored-copy SW could serve stale/wrong city video; exact day/night videos always direct network range stream */ /* v1588 fresh-file download goes to network; the page stores it under its content hash */
+  /* v1920 Eron order: ALL content incl place videos + NPC clips downloads at game start into stored cache; exact hash-keyed map serves day/night videos from storage (stale impossible: versioned query maps only to current hash), range requests sliced below. */
     if(e.request.cache==='force-cache')return; /* v1651 module fetches are versioned-immutable HTTP cache; routing 267 of them through caches.open+content-map match starved the city document/engine queue (live v1650 progress 0%, canvas missing) */ /* v1643 live v1641: city served from stored map stayed black, no engine FPS; city bundle always network/HTTP-cache revalidate, stored map can never serve it */
   if((u.pathname.includes('/assets/')||u.pathname.includes('/assets/ash-city/'))&&!u.pathname.endsWith('/assets/main.js')&&!u.pathname.includes('preload-manifest')&&!u.pathname.endsWith('.html')){
     /* v1588 serve the one-time stored game from the phone; exact versioned
@@ -52,7 +52,11 @@ self.addEventListener('fetch',e=>{
       }catch(_){}
       if(!hit)hit=await c.match(e.request);
       if(!hit&&!u.search.includes('v='))hit=await c.match(u.pathname,{ignoreSearch:true});
-      if(hit&&valid1416(u,hit))return hit;
+      if(hit&&valid1416(u,hit)){
+        const rg=e.request.headers.get('range'); /* v1920 stored video range slice: video element range requests answered 206 from the one stored copy, no network */
+        if(rg){const mm=/bytes=(\d*)-(\d*)/.exec(rg);if(mm){const blob=await hit.blob();const total=blob.size;let a=mm[1]?+mm[1]:0,b=mm[2]?+mm[2]:total-1;if(a>=total)return new Response('',{status:416,headers:{'content-range':'bytes */'+total}});b=Math.min(b,total-1);
+          return new Response(blob.slice(a,b+1),{status:206,headers:{'content-type':hit.headers.get('content-type')||'application/octet-stream','content-range':'bytes '+a+'-'+b+'/'+total,'content-length':String(b-a+1),'accept-ranges':'bytes'}})}}
+        return hit}
       const res=await fetch(e.request);
       if(valid1416(u,res)&&self.__map1590&&self.__map1590[u.pathname]){
         try{await c.put(self.__map1590[u.pathname],res.clone())}catch(_){}}

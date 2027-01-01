@@ -173,8 +173,8 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
  v.addEventListener('error',()=>{r.retries++;r.ready=false;r.failed=true; /* v1880 video unavailable: loading/retry forever, never photo fallback */
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
-    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1919r'+r.retries;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1919';v.load();v.play().catch(()=>{});
+    v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1920';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
@@ -265,7 +265,7 @@ drawCity=function(cam){
  if(window.__cityVidKey1894!==rec.key){const _old1894=VIDS[window.__cityVidKey1894];window.__cityVidKey1894=rec.key;
   if(_old1894&&_old1894.v.readyState>=2&&rec.v.readyState>=1&&Math.abs(rec.v.currentTime-_old1894.v.currentTime)>.12)try{rec.v.currentTime=_old1894.v.currentTime}catch(e){}
   for(const _k1894 in VIDS)if(_k1894!==rec.key){VIDS[_k1894].v.pause();VIDS[_k1894].v.style.display='none'}}
- if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4?v=1899';rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
+ if(rec.v.src&&!rec.v.src.includes('/city-'+rec.key+'.mp4')){rec.ready=false;rec.v.src='assets/ash-hybrid-v1864/city-'+rec.key+'.mp4' /* v1920 fallback stored copy */;rec.v.load()} /* v1887 URL state authority: drawn record must match dn() */
  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high'; /* v1889 smooth realistic high-quality zoom: high resample, direct video */
  /* v1872 live v1871 floating rectangle/seams/scale mismatch: approved
     video crop covered only part of plate (night x227-1603) over static
