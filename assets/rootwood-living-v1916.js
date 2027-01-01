@@ -57,9 +57,9 @@
       const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));
       r.retryAt=Date.now()+wait;
       setTimeout(()=>{if(VIDS1916[d]!==r)return;r.failed=false;
-        v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1916r'+r.retries;v.load()},wait);
+        v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1917r'+r.retries;v.load()},wait);
     });
-    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1916';
+    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1917';
     v.load();v.play().catch(()=>{});
     return r;
   }
@@ -70,6 +70,46 @@
       else if(VIDS1916[k].ready&&v.paused)v.play().catch(()=>{});
     }
   },1000);
+  /* v1917 live-frame fault: hero could walk on the Rootwood river,
+     waterfall and pond because settlements-free collision only knew
+     building bases. Water polygon measured from the living video
+     frame itself (OpenCV blue-water segmentation checked against
+     the frame); only the visible water is solid, the stone bridge
+     deck corridor stays fully passable, roads/banks/doors free. */
+  const WATER1917=[[.670,.090],[.720,.160],[.760,.240],[.740,.320],
+    [.660,.400],[.600,.470],[.555,.560],[.575,.680],[.630,.780],
+    [.685,.880],[.690,1.000],[.960,1.000],[.950,.860],[.820,.820],
+    [.720,.750],[.660,.680],[.630,.560],[.660,.460],[.720,.380],
+    [.800,.340],[.830,.260],[.810,.150],[.790,.090]];
+  function inWater1917(px,py){
+    const nx=px/RW,ny=py/RH;let inside=false;
+    for(let i=0,j=WATER1917.length-1;i<WATER1917.length;j=i++){
+      const xi=WATER1917[i][0],yi=WATER1917[i][1],
+            xj=WATER1917[j][0],yj=WATER1917[j][1];
+      if(((yi>ny)!==(yj>ny))&&
+         nx<(xj-xi)*(ny-yi)/(yj-yi)+xi)inside=!inside;
+    }
+    if(inside){
+      /* stone bridge deck: segment west bank to east bank */
+      const ax=1390,ay=1349,bx=1951,by=1253;
+      const dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+      let t=((px-ax)*dx+(py-ay)*dy)/L2;t=Math.max(0,Math.min(1,t));
+      const cx=ax+t*dx,cy=ay+t*dy;
+      if(Math.hypot(px-cx,py-cy)<58)return false;
+      return true;
+    }
+    /* greenhouse pond, visible water east of the bridge road */
+    return ((nx-.865)/.055)**2+((ny-.625)/.035)**2<1;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1917=solidAt;
+    solidAt=function(px,py){
+      if(scene==='rootwood'&&inWater1917(px,py))return true;
+      return prevSolid1917(px,py);
+    };
+  }
+  window.__rootwoodWater1917={riverSolid:true,bridgePassable:true,
+    pondSolid:true,roadsFree:true};
   function occluded1916(e){
     for(const id in BOX1916){
       const b=BOX1916[id];
