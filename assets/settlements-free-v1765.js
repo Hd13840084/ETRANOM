@@ -276,3 +276,47 @@
   window.__grainfieldFence1923={fenceSolid:true,gatesOpen:true,
     roadsFree:true,doorsFree:true};
 })();
+
+/* v1924 same live fault class as Rootwood v1922 / Grainfield v1923,
+   in Ironhollow: hero could walk through the visible small wooden
+   fences (cartwright yard, hall south-east and south-west) and the
+   small yard stone walls (stonecutter west+east, south-west yard,
+   east wall by the cliff, hall low stone edging) because settlement
+   collision only knew building bases + cliff + south wall. Fence and
+   wall centrelines traced on the Ironhollow plate itself (overlay
+   checked); only the visible fence/wall band is solid, openings,
+   roads, spawn, centre fire, doors and NPC posts stay free, no
+   invisible wall. */
+(function(){
+  const IW4=2550,IH4=1913;
+  const FENCE1924=[[[.612,.624],[.630,.612],[.655,.598],[.675,.584],
+     [.696,.572]],
+    [[.371,.750],[.394,.764],[.422,.779],[.439,.788]],
+    [[.091,.808],[.110,.830],[.136,.847],[.159,.863],[.187,.880]],
+    [[.208,.860],[.232,.845],[.262,.826],[.290,.808],[.310,.798]],
+    [[0,.475],[.019,.455],[.035,.434]],
+    [[.230,.462],[.245,.472],[.258,.482]],
+    [[.029,.615],[.051,.638],[.077,.662],[.106,.686],[.140,.705]],
+    [[.845,.402],[.868,.416],[.892,.430],[.915,.442]]];
+  function segDist1924(px,py,ax,ay,bx,by){
+    const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+  }
+  function onFence1924(px,py){
+    for(const seg of FENCE1924)
+      for(let i=1;i<seg.length;i++)
+        if(segDist1924(px,py,seg[i-1][0]*IW4,seg[i-1][1]*IH4,
+           seg[i][0]*IW4,seg[i][1]*IH4)<=18)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1924=solidAt;
+    solidAt=function(px,py){
+      if(scene==='ironhollow'&&onFence1924(px,py))return true;
+      return prevSolid1924(px,py);
+    };
+  }
+  window.__ironhollowFence1924={fenceSolid:true,gatesOpen:true,
+    roadsFree:true,doorsFree:true};
+})();
