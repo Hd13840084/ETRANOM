@@ -231,3 +231,48 @@
   window.__rootwoodFence1922={fenceSolid:true,gatesOpen:true,
     roadsFree:true,doorsFree:true};
 })();
+
+/* v1923 same live fault class as Rootwood v1922, in Grainfield:
+   hero could walk through the visible wooden fences (both wheat
+   fields, farmhouse yard, herb gardens, barn animal pen) because
+   settlement collision only knew building bases + stream + stone
+   wall. Fence centrelines traced on the Grainfield plate itself
+   (overlay checked); only the visible fence band is solid, field
+   and yard openings, roads, spawn, well plaza, doors and NPC
+   posts stay free, no invisible wall. */
+(function(){
+  const GW3=2550,GH3=1913;
+  const FENCE1923=[[[.130,.300],[.180,.335],[.230,.368],[.262,.398]],
+    [[.262,.398],[.300,.365],[.330,.335],[.345,.318]],
+    [[.205,.210],[.260,.250],[.305,.288],[.345,.318]],
+    [[.182,.160],[.200,.205],[.235,.235]],
+    [[.790,.165],[.845,.205],[.905,.270],[.912,.295]],
+    [[.745,.430],[.800,.395],[.855,.360],[.885,.332]],
+    [[.885,.332],[.912,.298]],
+    [[.195,.405],[.225,.430],[.238,.455],[.225,.485],[.205,.495]],
+    [[.345,.640],[.385,.680],[.428,.740],[.435,.788],[.392,.812]],
+    [[.232,.812],[.272,.848],[.318,.868],[.358,.845],[.363,.822]],
+    [[.730,.760],[.730,.803],[.762,.828],[.810,.822],[.845,.798]],
+    [[.845,.798],[.872,.758],[.872,.715],[.852,.675],[.830,.650]]];
+  function segDist1923(px,py,ax,ay,bx,by){
+    const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+  }
+  function onFence1923(px,py){
+    for(const seg of FENCE1923)
+      for(let i=1;i<seg.length;i++)
+        if(segDist1923(px,py,seg[i-1][0]*GW3,seg[i-1][1]*GH3,
+           seg[i][0]*GW3,seg[i][1]*GH3)<=18)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1923=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&onFence1923(px,py))return true;
+      return prevSolid1923(px,py);
+    };
+  }
+  window.__grainfieldFence1923={fenceSolid:true,gatesOpen:true,
+    roadsFree:true,doorsFree:true};
+})();
