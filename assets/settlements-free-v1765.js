@@ -358,3 +358,32 @@
   window.__ironhollowProp1925={propsSolid:true,roadsFree:true,
     doorsFree:true,npcOffCart:true};
 })();
+
+/* v1926 same live fault class as Ironhollow v1925, in Grainfield:
+   hero could walk through the large visible props (granary cart,
+   six benches round the well plaza, animal trough in the barn pen,
+   haystack east of the barn, mill barrels, farmhouse bench+barrels,
+   herbhouse table and bench) because settlement collision only knew
+   building bases + stream + wall + fences. Prop ground footprints
+   traced on the Grainfield plate itself (overlay checked); only the
+   visible prop footprint is solid, roads, spawn, well ring, doors
+   and gate lane stay free, no invisible wall. */
+(function(){
+  const GW6=2550,GH6=1913;
+  const PROP1926=[[0.618,0.274,0.022,0.016],[0.437,0.316,0.016,0.008],[0.388,0.384,0.016,0.008],[0.606,0.387,0.016,0.008],[0.527,0.481,0.016,0.008],[0.402,0.531,0.016,0.008],[0.588,0.533,0.016,0.008],[0.755,0.761,0.018,0.012],[0.79,0.63,0.018,0.016],[0.275,0.209,0.016,0.012],[0.155,0.504,0.018,0.01],[0.163,0.719,0.018,0.01],[0.176,0.755,0.016,0.008]];
+  function onProp1926(px,py){
+    for(const p of PROP1926)
+      if(((px-p[0]*GW6)/(p[2]*GW6))**2+
+         ((py-p[1]*GH6)/(p[3]*GH6))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1926=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&onProp1926(px,py))return true;
+      return prevSolid1926(px,py);
+    };
+  }
+  window.__grainfieldProp1926={propsSolid:true,roadsFree:true,
+    doorsFree:true,wellFree:true};
+})();
