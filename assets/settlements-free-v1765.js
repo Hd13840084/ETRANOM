@@ -94,3 +94,56 @@
   window.__grainfieldStream1918={streamSolid:true,docksPassable:true,
     banksFree:true,roadsFree:true};
 })();
+
+/* v1919 same live fault class as Rootwood v1917 / Grainfield v1918,
+   in Ironhollow: hero could climb the north cliff face and walk
+   through the south stone perimeter wall anywhere, because
+   settlement collision only knew building bases. Cliff polygon and
+   wall centreline traced on the Ironhollow plate itself (overlay
+   checked against the plate); only visible cliff rock and the
+   visible stone wall band are solid, the south gate opening, gate
+   road, spawn, centre fire, doors and NPC posts stay free, no
+   invisible wall. */
+(function(){
+  const IW=2550,IH=1913;
+  const CLIFF1919=[[0,0],[1,0],[1,.365],[.970,.395],[.945,.330],
+    [.920,.255],[.895,.300],[.870,.235],[.800,.140],[.700,.095],
+    [.645,.150],[.575,.205],[.520,.175],[.465,.205],[.420,.165],
+    [.385,.100],[.350,.060],[.210,.015],[.160,.085],[.095,.145],
+    [0,.205]];
+  const WALL1919=[[[.012,.818],[.070,.863],[.150,.903],[.250,.923],
+     [.350,.913],[.420,.878],[.448,.846]],
+    [[.532,.846],[.590,.883],[.690,.903],[.790,.918],[.865,.928]]];
+  function inCliff1919(px,py){
+    const nx=px/IW,ny=py/IH;let inside=false;
+    for(let i=0,j=CLIFF1919.length-1;i<CLIFF1919.length;j=i++){
+      const xi=CLIFF1919[i][0],yi=CLIFF1919[i][1],
+            xj=CLIFF1919[j][0],yj=CLIFF1919[j][1];
+      if(((yi>ny)!==(yj>ny))&&
+         nx<(xj-xi)*(ny-yi)/(yj-yi)+xi)inside=!inside;
+    }
+    return inside;
+  }
+  function segDist1919(px,py,ax,ay,bx,by){
+    const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1;
+    let t=((px-ax)*dx+(py-ay)*dy)/L;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(ax+dx*t),py-(ay+dy*t));
+  }
+  function onWall1919(px,py){
+    for(const seg of WALL1919)
+      for(let i=1;i<seg.length;i++)
+        if(segDist1919(px,py,seg[i-1][0]*IW,seg[i-1][1]*IH,
+           seg[i][0]*IW,seg[i][1]*IH)<=30)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1919=solidAt;
+    solidAt=function(px,py){
+      if(scene==='ironhollow'&&(inCliff1919(px,py)||onWall1919(px,py)))
+        return true;
+      return prevSolid1919(px,py);
+    };
+  }
+  window.__ironhollowCliffWall1919={cliffSolid:true,wallSolid:true,
+    gateOpen:true,roadsFree:true,doorsFree:true};
+})();

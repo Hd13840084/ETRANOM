@@ -57,9 +57,9 @@
       const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));
       r.retryAt=Date.now()+wait;
       setTimeout(()=>{if(VIDS1916[d]!==r)return;r.failed=false;
-        v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1918r'+r.retries;v.load()},wait);
+        v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1919r'+r.retries;v.load()},wait);
     });
-    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1918';
+    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1919';
     v.load();v.play().catch(()=>{});
     return r;
   }
