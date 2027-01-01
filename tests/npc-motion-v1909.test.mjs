@@ -1,9 +1,9 @@
 import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1908.json','utf8'));
-ok(idx.includes('v1908')&&main.includes("BUILD='2027-01-01-etranom-v1908'")&&sw.includes('v1908'),'version stamps');
-ok(man.version==='v1908'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1909.json','utf8'));
+ok(idx.includes('v1909')&&main.includes("BUILD='2027-01-01-etranom-v1909'")&&sw.includes('v1909'),'version stamps');
+ok(man.version==='v1909'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 ok(src.includes('650, 1960')&&src.includes('2300, 760')&&src.includes('1650, 1660'),'ground routes liora sena ella');
 ok(src.includes('drawClipBlend1880(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
@@ -12,7 +12,7 @@ ok(ash.includes('py>o[2]+4')&&ash.includes('wallDist1750(px,py)<60')&&ash.includ
 ok(main.includes('x1=3560;y1=2660'),'click grid full city');
 let clock=0;const ctx={console,performance:{now:()=>clock*1000},document:{createElement:()=>({canPlayType:()=>'',getContext:()=>({})})},x:{save(){},restore(){},beginPath(){},ellipse(){},fill(){},translate(){},scale(){},drawImage(){},measureText:()=>({width:10}),roundRect(){},rect(){},stroke(){},moveTo(){},lineTo(){},closePath(){},fillText(){}},hero:{x:2750,y:780},dist:(a,b,c,d)=>Math.hypot(a-c,b-d),label:()=>true,npcState:n=>({mode:'idle',x:0,y:0,dir:1}),drawNpc:()=>{},findNear:()=>null,scene:'city',curB:{id:'temple',npc:'سنا'},S:{quests:{}}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
-const api=ctx.__npcMotion1809;for(const n in api.clips)for(const st in api.clips[n])api.clips[n][st].src=api.clips[n][st].src.split('?')[0];ok(api&&api.npcs.length===24,'twenty-four npcs');
+const api=ctx.__npcMotion1809;for(const n in api.clips)for(const st in api.clips[n])api.clips[n][st].src=api.clips[n][st].src.split('?')[0];ok(api&&api.npcs.length===25,'twenty-five npcs');
 for(const[role,def]of Object.entries(api.defs)){const modes=new Set();for(let t=0;t<40;t+=.25)modes.add(api.outsideAt(def,t).mode);ok(def.single?(modes.has('idle')&&modes.has('talk')&&!modes.has('walk')):(modes.has('idle')&&modes.has('walk')&&modes.has('talk')),'outside '+role);const im=new Set();for(let t=0;t<40;t+=.25)im.add(api.insideAt(def,t).mode);ok(def.single?(im.has('idle')&&im.has('work')):(im.has('idle')&&im.has('walk')&&im.has('work')),'inside '+role)}
 ok(main.includes('no auto-entry')&&main.includes('exit front of same door')&&main.includes('talk/go only near'),'no auto entry, exit door, near only');
 ok(main.includes('per-body position key')&&main.includes('body plate never stack-shifted'),'label identity attached');
@@ -113,12 +113,12 @@ ok(api.defs['outside-stall-2']&&api.defs['outside-stall-2'].npc==='fabric'&&api.
 ok(Object.keys(api.clips.fabric).length===1&&api.clips.fabric.idle.h===320&&api.clips.fabric.idle.w===211&&api.clips.fabric.idle.cx===105&&api.clips.fabric.idle.foot===311&&api.clips.fabric.idle.body===305,'fabric one combined clip only');
 ok(fs.statSync(api.clips.fabric.idle.src).size===144795,'fabric exact clip size 144795');
 ok(src.includes('[10240, 4518], [10240, 4518]')&&api.defs['outside-stall-2'].phase===14.5,'fabric stall post keeper home no glide');
-const appliedSet1908=stat1880.slice(stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set'),stat1880.indexOf(']);',stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set')));
+const appliedSet1909=stat1880.slice(stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set'),stat1880.indexOf(']);',stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set')));
 ok(api.defs['outside-stall-3']&&api.defs['outside-stall-3'].npc==='tools'&&api.defs['outside-stall-3'].scene==='outside'&&api.defs['outside-stall-3'].single===true&&api.clips.tools,'tools single def+clip');
 ok(Object.keys(api.clips.tools).length===1&&api.clips.tools.idle.h===320&&api.clips.tools.idle.w===202&&api.clips.tools.idle.cx===101&&api.clips.tools.idle.foot===311&&api.clips.tools.idle.body===305,'tools one combined clip only');
 ok(fs.statSync(api.clips.tools.idle.src).size===94145,'tools exact clip size 94145');
 ok(src.includes('[9766, 4382], [9766, 4382]')&&api.defs['outside-stall-3'].phase===17.5,'tools stall post keeper home no glide');
-ok(appliedSet1908.includes("'stall-bread'")&&appliedSet1908.includes("'stall-fruit'")&&appliedSet1908.includes("'stall-cloth'")&&appliedSet1908.includes("'stall-tools'")&&appliedSet1908.includes("'stall-flower'")&&appliedSet1908.includes("'stall-honey'")&&!appliedSet1908.includes("'stall-stone'"),'bread+fruit+cloth+tools+flower+honey static photo deleted video-only, stone still static');
+ok(appliedSet1909.includes("'stall-bread'")&&appliedSet1909.includes("'stall-fruit'")&&appliedSet1909.includes("'stall-cloth'")&&appliedSet1909.includes("'stall-tools'")&&appliedSet1909.includes("'stall-flower'")&&appliedSet1909.includes("'stall-honey'")&&appliedSet1909.includes("'stall-stone'")&&!appliedSet1909.includes("'stall-book'"),'bread+fruit+cloth+tools+flower+honey+stone static photo deleted video-only, book still static');
 ok(api.defs['outside-stall-4']&&api.defs['outside-stall-4'].npc==='flower'&&api.defs['outside-stall-4'].scene==='outside'&&api.defs['outside-stall-4'].single===true&&api.clips.flower,'flower single def+clip');
 ok(Object.keys(api.clips.flower).length===1&&api.clips.flower.idle.h===320&&api.clips.flower.idle.w===248&&api.clips.flower.idle.cx===124&&api.clips.flower.idle.foot===311&&api.clips.flower.idle.body===305,'flower one combined clip only');
 ok(fs.statSync(api.clips.flower.idle.src).size===258168,'flower exact clip size 258168');
@@ -127,5 +127,9 @@ ok(api.defs['outside-stall-5']&&api.defs['outside-stall-5'].npc==='honey'&&api.d
 ok(Object.keys(api.clips.honey).length===1&&api.clips.honey.idle.h===320&&api.clips.honey.idle.w===220&&api.clips.honey.idle.cx===110&&api.clips.honey.idle.foot===311&&api.clips.honey.idle.body===305,'honey one combined clip only');
 ok(fs.statSync(api.clips.honey.idle.src).size===145204,'honey exact clip size 145204');
 ok(src.includes('[9766, 3726], [9766, 3726]')&&api.defs['outside-stall-5'].phase===23.5,'honey stall post keeper home no glide');
-ok(Object.values(api.clips).reduce((a,c)=>a+Object.keys(c).length,0)===72,'seventy-two applied clips total');
+ok(api.defs['outside-stall-6']&&api.defs['outside-stall-6'].npc==='stone'&&api.defs['outside-stall-6'].scene==='outside'&&api.defs['outside-stall-6'].single===true&&api.clips.stone,'stone single def+clip');
+ok(Object.keys(api.clips.stone).length===1&&api.clips.stone.idle.h===320&&api.clips.stone.idle.w===240&&api.clips.stone.idle.cx===120&&api.clips.stone.idle.foot===311&&api.clips.stone.idle.body===305,'stone one combined clip only');
+ok(fs.statSync(api.clips.stone.idle.src).size===138352,'stone exact clip size 138352');
+ok(src.includes('[10240, 3590], [10240, 3590]')&&api.defs['outside-stall-6'].phase===26.5,'stone stall post keeper home no glide');
+ok(Object.values(api.clips).reduce((a,c)=>a+Object.keys(c).length,0)===73,'seventy-three applied clips total');
 console.log(total-fail+'/'+total);process.exit(fail?1:0);
