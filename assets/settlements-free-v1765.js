@@ -49,3 +49,48 @@
     band:18,centre:[54,26],npcRadius:14,edge:24,oldInvisibleWallsDeleted:true,everythingFree:true,passable:true,
     noInvisibleWall:true,depth:'exact alpha building body only'};
 })();
+
+/* v1918 same live fault as Rootwood v1917, in Grainfield: hero
+   could walk on the east stream because settlement collision only
+   knew building bases. Stream polygon measured from the Grainfield
+   plate itself (OpenCV blue-water segmentation, west/east bank per
+   row checked against the plate); only visible water is solid, the
+   three wooden fishing docks stay passable, banks/roads/doors/
+   spawn/gate/well/NPC posts free, no invisible wall. */
+(function(){
+  const GW=2550,GH=1913;
+  const STREAM1918=[[.952,.325],[.949,.333],[.949,.358],[.945,.383],
+    [.897,.407],[.894,.432],[.884,.457],[.871,.481],[.856,.506],
+    [.858,.531],[.863,.556],[.873,.580],[.869,.605],[.873,.630],
+    [.873,.654],[.895,.679],[.898,.704],[.896,.728],[.894,.753],
+    [.866,.778],[.839,.802],[.819,.827],[.812,.852],[.812,.877],
+    [.820,.888],[.837,.877],[.855,.852],[.891,.827],[.904,.802],
+    [.913,.778],[.926,.753],[.945,.728],[.946,.704],[.935,.679],
+    [.933,.654],[.914,.630],[.912,.605],[.893,.580],[.887,.556],
+    [.890,.531],[.890,.506],[.919,.481],[.937,.457],[.942,.432],
+    [.968,.407],[.969,.383],[.964,.358],[.958,.333],[.955,.325]];
+  const DOCKS1918=[[.890,.586,.027,.021],[.912,.680,.027,.020],
+    [.881,.760,.026,.020]];
+  function inStream1918(px,py){
+    const nx=px/GW,ny=py/GH;let inside=false;
+    for(let i=0,j=STREAM1918.length-1;i<STREAM1918.length;j=i++){
+      const xi=STREAM1918[i][0],yi=STREAM1918[i][1],
+            xj=STREAM1918[j][0],yj=STREAM1918[j][1];
+      if(((yi>ny)!==(yj>ny))&&
+         nx<(xj-xi)*(ny-yi)/(yj-yi)+xi)inside=!inside;
+    }
+    if(!inside)return false;
+    for(const d of DOCKS1918)
+      if(((nx-d[0])/d[2])**2+((ny-d[1])/d[3])**2<1)return false;
+    return true;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1918=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&inStream1918(px,py))return true;
+      return prevSolid1918(px,py);
+    };
+  }
+  window.__grainfieldStream1918={streamSolid:true,docksPassable:true,
+    banksFree:true,roadsFree:true};
+})();
