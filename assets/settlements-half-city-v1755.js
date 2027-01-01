@@ -15,12 +15,12 @@
      'grain-farmhouse':[.035,.270,.175,.470,.145],
      'grain-herbhouse':[.145,.520,.315,.750,.255],
      'grain-barn':[.630,.480,.845,.710,.665]}},
-   rootwood:{center:[.500,.410],buildings:{
-     'root-hunters':[.155,.040,.340,.300,.285],
-     'root-sawmill':[.615,.050,.865,.270,.765],
-     'root-carpenter':[.020,.270,.205,.500,.145],
-     'root-apiary':[.155,.560,.335,.840,.285],
-     'root-herbalist':[.675,.500,.885,.740,.725]}},
+   rootwood:{center:[.445,.575],buildings:{ /* v1916 re-measured from the living Rootwood video frame itself: well centre .445/.575, doors on the visible entrances */
+     'root-hunters':[.095,.030,.355,.235,.235],
+     'root-sawmill':[.500,.085,.775,.300,.565],
+     'root-carpenter':[.025,.300,.420,.505,.200],
+     'root-apiary':[.075,.595,.295,.845,.255],
+     'root-herbalist':[.715,.330,.955,.565,.775]}},
    ironhollow:{center:[.500,.450],buildings:{
      'iron-smelter':[.155,.045,.375,.300,.305],
      'iron-mine':[.645,.070,.865,.300,.745],
