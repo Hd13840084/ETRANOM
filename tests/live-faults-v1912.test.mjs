@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1911')&&main.includes("BUILD='2027-01-01-etranom-v1911'"),'version v1885');
+ok(idx.includes('etranom-v1912')&&main.includes("BUILD='2027-01-01-etranom-v1912'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1911'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1912'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -244,4 +244,7 @@ ok(main.includes('_zEff1899')&&main.includes('view<=1788'),'v1899 interior zoom 
 ok(hyb.includes('Math.ceil(Math.min(W*DPR,_cw1898)/64)*64')&&hyb.includes('__bg1899')&&hyb.includes('dead 2208-low duplicates deleted')&&!fs.existsSync('assets/ash-hybrid-v1864/city-day-low.mp4'),'v1899 bg ceil quantize, no low rendition');
 ok(hyb.includes('_pool1899')&&hyb.includes('landing[0]')&&hyb.includes('roads carry warm pools'),'v1899 lamp pools landings/gates/bridges/fountain');
 ok(hyb.includes('createImageBitmap')&&hyb.includes('_miniBmp1899')&&hyb.includes('6.8MP'),'v1899 minimap async thumbnail, worst-gap stall removed');
+ok(idx.includes('_hasSes1912&&!_form1912')&&idx.includes('visitor with no saved session simply waiting at the login form'),'v1912 no-session visitor sees clean login form, no AUTO-LOGIN-STUCK');
+ok(!idx.includes("fpsEl.id='bootFps1666'")&&idx.includes('exactly one FPS badge')&&idx.includes('body.boot1666 #fps{z-index:401'),'v1912 exactly one FPS badge, no overlapping boot badge');
+ok(idx.includes('stone-seamless-v1912.webp')&&idx.includes('dark-metal-seamless-v1912.webp')&&!idx.includes('--uiStone:url(assets/ui/stone-v1260.webp'),'v1912 login card/fields seamless textures, no black vertical bands');
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

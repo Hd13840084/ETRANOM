@@ -1,9 +1,9 @@
 import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1911.json','utf8'));
-ok(idx.includes('v1911')&&main.includes("BUILD='2027-01-01-etranom-v1911'")&&sw.includes('v1911'),'version stamps');
-ok(man.version==='v1911'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1912.json','utf8'));
+ok(idx.includes('v1912')&&main.includes("BUILD='2027-01-01-etranom-v1912'")&&sw.includes('v1912'),'version stamps');
+ok(man.version==='v1912'&&man.count===man.files.length&&!man.files.some(f=>f.u.endsWith('.webm')),'manifest');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 ok(src.includes('650, 1960')&&src.includes('2300, 760')&&src.includes('1650, 1660'),'ground routes liora sena ella');
 ok(src.includes('drawClipBlend1880(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');
@@ -113,12 +113,12 @@ ok(api.defs['outside-stall-2']&&api.defs['outside-stall-2'].npc==='fabric'&&api.
 ok(Object.keys(api.clips.fabric).length===1&&api.clips.fabric.idle.h===320&&api.clips.fabric.idle.w===211&&api.clips.fabric.idle.cx===105&&api.clips.fabric.idle.foot===311&&api.clips.fabric.idle.body===305,'fabric one combined clip only');
 ok(fs.statSync(api.clips.fabric.idle.src).size===144795,'fabric exact clip size 144795');
 ok(src.includes('[10240, 4518], [10240, 4518]')&&api.defs['outside-stall-2'].phase===14.5,'fabric stall post keeper home no glide');
-const appliedSet1911=stat1880.slice(stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set'),stat1880.indexOf(']);',stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set')));
+const appliedSet1912=stat1880.slice(stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set'),stat1880.indexOf(']);',stat1880.indexOf('APPLIED_VIDEO_ONLY=new Set')));
 ok(api.defs['outside-stall-3']&&api.defs['outside-stall-3'].npc==='tools'&&api.defs['outside-stall-3'].scene==='outside'&&api.defs['outside-stall-3'].single===true&&api.clips.tools,'tools single def+clip');
 ok(Object.keys(api.clips.tools).length===1&&api.clips.tools.idle.h===320&&api.clips.tools.idle.w===202&&api.clips.tools.idle.cx===101&&api.clips.tools.idle.foot===311&&api.clips.tools.idle.body===305,'tools one combined clip only');
 ok(fs.statSync(api.clips.tools.idle.src).size===94145,'tools exact clip size 94145');
 ok(src.includes('[9766, 4382], [9766, 4382]')&&api.defs['outside-stall-3'].phase===17.5,'tools stall post keeper home no glide');
-ok(appliedSet1911.includes("'stall-bread'")&&appliedSet1911.includes("'stall-fruit'")&&appliedSet1911.includes("'stall-cloth'")&&appliedSet1911.includes("'stall-tools'")&&appliedSet1911.includes("'stall-flower'")&&appliedSet1911.includes("'stall-honey'")&&appliedSet1911.includes("'stall-stone'")&&appliedSet1911.includes("'stall-book'"),'bread+fruit+cloth+tools+flower+honey+stone+book static photo deleted video-only');
+ok(appliedSet1912.includes("'stall-bread'")&&appliedSet1912.includes("'stall-fruit'")&&appliedSet1912.includes("'stall-cloth'")&&appliedSet1912.includes("'stall-tools'")&&appliedSet1912.includes("'stall-flower'")&&appliedSet1912.includes("'stall-honey'")&&appliedSet1912.includes("'stall-stone'")&&appliedSet1912.includes("'stall-book'"),'bread+fruit+cloth+tools+flower+honey+stone+book static photo deleted video-only');
 ok(api.defs['outside-stall-4']&&api.defs['outside-stall-4'].npc==='flower'&&api.defs['outside-stall-4'].scene==='outside'&&api.defs['outside-stall-4'].single===true&&api.clips.flower,'flower single def+clip');
 ok(Object.keys(api.clips.flower).length===1&&api.clips.flower.idle.h===320&&api.clips.flower.idle.w===248&&api.clips.flower.idle.cx===124&&api.clips.flower.idle.foot===311&&api.clips.flower.idle.body===305,'flower one combined clip only');
 ok(fs.statSync(api.clips.flower.idle.src).size===258168,'flower exact clip size 258168');
@@ -141,5 +141,5 @@ ok([1,2,3,4,5,6,7,8,9,10].every(i=>api.defs['region-guard-'+i]&&api.defs['region
 ok(Object.keys(api.clips.regionguard).length===1&&api.clips.regionguard.idle.h===380&&api.clips.regionguard.idle.w===252&&api.clips.regionguard.idle.cx===97&&api.clips.regionguard.idle.foot===371&&api.clips.regionguard.idle.body===305,'region guard one combined clip only');
 ok(fs.statSync(api.clips.regionguard.idle.src).size===122926,'region guard exact clip size 122926');
 ok(src.includes('[850, 1660], [850, 1660]')&&src.includes("return [['regionguard','idle']]"),'region guard hub post no glide + region reveal decode');
-ok(appliedSet1911.includes("'region-guard'"),'region guard static photo deleted video-only');
+ok(appliedSet1912.includes("'region-guard'"),'region guard static photo deleted video-only');
 console.log(total-fail+'/'+total);process.exit(fail?1:0);
