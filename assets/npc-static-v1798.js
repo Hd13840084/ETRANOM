@@ -73,7 +73,7 @@ const STALL=['stall-bread','stall-fruit','stall-cloth','stall-tools',
 const APPLIED_VIDEO_ONLY=new Set(['guild','pvp','stable','smith','inn',
  'alch','clinic','ench','temple','guard','market','grain-mill',
  'grain-bakery','grain-granary','grain-farmhouse','grain-herbhouse',
- 'outside-carpenter','outside-architect','stall-bread','stall-fruit','stall-cloth','stall-tools','stall-flower','stall-honey','stall-stone','stall-book','region-guard','bossroom-guard']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller + v1905 fabric seller + v1906 tools seller + v1907 flower seller + v1908 honey seller + v1909 stone seller + v1910 book seller + v1911 region guard + v1913 boss-room guard video-only, no static photo */
+ 'outside-carpenter','outside-architect','stall-bread','stall-fruit','stall-cloth','stall-tools','stall-flower','stall-honey','stall-stone','stall-book','region-guard','bossroom-guard','guest']); /* v1901 Dara + v1902 Mehra + v1903 bread seller + v1904 fruit seller + v1905 fabric seller + v1906 tools seller + v1907 flower seller + v1908 honey seller + v1909 stone seller + v1910 book seller + v1911 region guard + v1913 boss-room guard + v1915 guest video-only, no static photo */
 function designFor(id,name){
  const key=String(id||'');
  if(BY_ID[key])return BY_ID[key];
@@ -336,7 +336,7 @@ if(typeof drawHero==='function'){
 }
 /* v1819: guest + city keeper bodies pre-decoded at idle so Sara/Bram
    are visible opaque on first interior frame, not label/shadow only */
-try{const _warm1819=()=>{for(const id of['guest']) /* v1879 applied keepers are video-only; only the unapplied guest design is warmed */{const im=imgFor(BY_ID[id]);if(im.decode)im.decode().catch(()=>{})}};
+try{const _warm1819=()=>{for(const id of[]) /* v1915 guest applied video-only; no static design warmed */{const im=imgFor(BY_ID[id]);if(im.decode)im.decode().catch(()=>{})}};
  if(window.requestIdleCallback)requestIdleCallback(_warm1819,{timeout:4000});else setTimeout(_warm1819,1500)}catch(e){}
 window.__npcStatic1798={version:'v1879',appliedVideoOnly:[...APPLIED_VIDEO_ONLY],designs:D.length,
  designFor,drawWhole,designsList:D,wholeSprite:true,static:true,
