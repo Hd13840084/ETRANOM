@@ -1,9 +1,9 @@
 import fs from 'node:fs';import vm from 'node:vm';import crypto from 'node:crypto';
 let fail=0,total=0;const ok=(c,m)=>{total++;if(!c){fail++;console.log('FAIL '+m)}};
 const src=fs.readFileSync('assets/npc-motion-v1809.js','utf8'),idx=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('assets/main.js','utf8'),sw=fs.readFileSync('sw.js','utf8'),ash=fs.readFileSync('assets/ash-city-native-v1739.js','utf8');
-const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1940.json','utf8'));
-ok(idx.includes('v1940')&&main.includes("BUILD='2027-01-02-etranom-v1940'")&&sw.includes('v1940'),'version stamps');
-ok(man.version==='v1940'&&man.count===man.files.length&&man.files.filter(f=>f.u.endsWith('.webm')).length===77,'manifest');
+const man=JSON.parse(fs.readFileSync('assets/preload-manifest-v1941.json','utf8'));
+ok(idx.includes('v1941')&&main.includes("BUILD='2027-01-02-etranom-v1941'")&&sw.includes('v1941'),'version stamps');
+ok(man.version==='v1941'&&man.count===man.files.length&&man.files.filter(f=>f.u.endsWith('.webm')).length===77,'manifest');
 for(const f of man.files){const d=fs.readFileSync(f.u);ok(d.length===f.s&&crypto.createHash('sha256').update(d).digest('hex').slice(0,16)===f.h,'hash '+f.u)}
 ok(src.includes('650, 1960')&&src.includes('2300, 760')&&src.includes('1650, 1660'),'ground routes liora sena ella');
 ok(src.includes('drawClipBlend1880(def.npc,state,n.x,n.y,108')&&src.includes('st.x,st.y,116'),'uniform scale');

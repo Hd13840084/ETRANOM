@@ -32,7 +32,7 @@ for(const b of B){const m=bmap[b.id]; if(!m)continue;
  b.npcAt=[X(m.landing[0]),X(m.landing[1])];}
 const gatePos={north:[920,110],west:[110,530],south:[920,1240],east:[1705,545]};
 for(const g of GATES){const p=gatePos[g.id]; if(p){g.x=X(p[0]);g.y=X(p[1])}}
-FOUNTAIN.x=X(624); FOUNTAIN.y=X(531); FOUNTAIN.r=X(105);
+FOUNTAIN.x=X(500); FOUNTAIN.y=X(520); FOUNTAIN.r=X(85); /* v1941 FOUNTAIN1941 visible basin centre plate 500,520, not model 624,531 east on open plaza */
 const _prevEntranceX=entranceX,_prevEntranceY=entranceY;
 entranceX=function(b){const m=b&&bmap[b.id];return m?X(m.door[0]):_prevEntranceX(b)};
 entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY(b)};
@@ -97,7 +97,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  D.solid.trees1932=[[252, 272, 16, 11], [140, 400, 16, 11], [258, 500, 16, 11], [838, 158, 20, 13], [1038, 180, 18, 12], [970, 370, 17, 12], [918, 320, 16, 11], [1695, 405, 17, 12], [642, 1102, 17, 12], [765, 1155, 17, 12], [1335, 1200, 17, 12], [1655, 935, 17, 12], [1048, 362, 20, 13], [1140, 375, 20, 13], [1515, 295, 18, 12]].map(p=>ell(p[0],p[1],p[2],p[3]));
  /* v1933 LAMP1933 Ash City lamp posts: hero could walk through the visible lamp/lantern posts round the fountain plaza, on the guild road, at the temple plaza, both north-bridge ends, south of the stable, north-west and west of the market, inside the east gate, at the south-bridge east end and the red urn west of the guard road because city collision only knew building bodies, fountain, perimeter/low walls, water, benches, trunks, paddock fence, barrels and crystals; footprints traced on the living day video frame (overlay checked), only the visible lamp base footprint is solid, all 11 doors/landings, plaza, roads, bridges and gates stay free, no invisible wall, depth unchanged. */
  D.solid.lamps1933=[[363, 478, 12, 9], [625, 482, 12, 9], [652, 455, 12, 9], [632, 408, 12, 9], [572, 402, 12, 9], [465, 592, 12, 9], [545, 578, 12, 9], [1358, 448, 12, 9], [1292, 552, 12, 9], [1478, 578, 12, 9], [718, 1068, 12, 9], [1162, 945, 12, 9], [1000, 1182, 12, 9], [1492, 1112, 12, 9], [1508, 800, 12, 9], [1048, 888, 12, 9]].map(p=>ell(p[0],p[1],p[2],p[3])); /* v1940 PROP1940 Ash City visible west bodies + remaining outside props: hero could walk through the visible west wall of the guild, the west half of the fountain basin, the visible smith forge and alchemist dome west of their model bodies (west-quadrant offset noted v1933), the clinic east tree trunk, the south-road post and lamp outside the wall and the bench outside the south-east gate because city collision only knew the model building bodies, model fountain, perimeter/low walls, water, benches, trunks, paddock fence, barrels, crystals and lamps; footprints traced on the living day video frame (overlay checked, first trace corrected: empty-plaza candidates dropped), only the visible footprint is solid, all 11 doors/landings, NPC routes, fountain ring, plaza, roads and gates stay free, no invisible wall, depth unchanged. */
- D.solid.props1940=[[295, 330, 35, 60], [500, 525, 85, 28], [265, 625, 80, 55], [385, 775, 55, 50], [1600, 435, 17, 12], [355, 1195, 12, 9], [225, 1255, 12, 9], [1650, 1222, 26, 11]].map(p=>ell(p[0],p[1],p[2],p[3]));
+ D.solid.props1940=[[295, 330, 35, 60], [265, 625, 80, 55], [385, 775, 55, 50], [1600, 435, 17, 12], [355, 1195, 12, 9], [225, 1255, 12, 9], [1650, 1222, 26, 11]].map(p=>ell(p[0],p[1],p[2],p[3]));
+ /* v1941 FOUNTAIN1941 Ash City fountain realignment: visible basin sits plate x415-585 y465-575 (centre 500,520) but model fountain solid x511-737 y470-592 and depth layer x510-738 stood east on open plaza, so hero hit an invisible wall and vanished on the east ring while the west basin needed the v1940 patch ellipse; basin solid is now the one visible footprint ellipse, depth layer is the visible crystal column only, guild route moved west onto the north ring clear of basin and crystal, east/west/north/south ring and plaza free, drink point at the visible south rim. */
+ D.solid.fountain=[ell(500,520,85,55)]; D.layers.fountain=[455,400,545,575];
 })();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
@@ -147,7 +149,7 @@ const OLDOUT={ench:[[2025,806],[2269,806]],stable:[[1200,1900],[1450,1900]],
    DEFS.out itself to measured hybrid door-front routes (foot-free
    segment + talk side, geometry-tested), placeNpcs passes through
    idempotently, body/label/collision/click all read the same x/y. */
-const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
+const ROUTES1867={guild:[[743,861],[880,861]] /* v1941 Toren route west on the fountain north ring, clear of visible basin and crystal depth column */,pvp:[[1258,745],[1438,745]],
  ench:[[2052,862],[2232,862]],temple:[[2580,784],[2760,784]],
  clinic:[[2786,1029],[2966,1029]],inn:[[1681,1488],[1861,1488]],
  smith:[[558,1399],[734,1399]] /* v1940 smith route on the forge plaza north of the visible alchemist dome, talk from route/north side */,alch:[[841,1683],[988,1683]], /* v1868 live v1867 Liora on stable roof: alch route plate x515-607 y870 lay inside stable bbox x510-800 y790-980; route now west of stable, south of alch door */
@@ -188,7 +190,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1940';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1941';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
@@ -311,7 +313,7 @@ drawCity=function(cam){
     _g1895.globalCompositeOperation='screen';_g1895.globalAlpha=.95; /* v1899 live v1898 only guardhouse pool seen, roads dark: pools sat on door leaves (building face) radius .06; now on road landings in front of every door + 4 gates + both bridge decks + fountain, radius .085, so roads carry warm pools */
     const _pool1899=(px,py,r)=>{const gx=(px*K-vx0)/cam.viewW*_bw1895,gy=(py*K-vy0)/cam.viewH*_bh1895,gr=_bw1895*r;if(gx>-gr&&gx<_bw1895+gr&&gy>-gr&&gy<_bh1895+gr)_g1895.drawImage(window.__lampGlow1897,gx-gr,gy-gr,gr*2,gr*2)};
     for(const _bid1897 in bmap)_pool1899(bmap[_bid1897].landing[0],bmap[_bid1897].landing[1],.085);
-    for(const _g1899 of[[920,110],[110,530],[920,1240],[1705,545],[1470,560],[1345,832],[624,531]])_pool1899(_g1899[0],_g1899[1],.085);
+    for(const _g1899 of[[920,110],[110,530],[920,1240],[1705,545],[1470,560],[1345,832],[500,520]])_pool1899(_g1899[0],_g1899[1],.085);
     _g1895.globalAlpha=1;_g1895.globalCompositeOperation='source-over'}
    if(!window.__cityFirstFrame1895){window.__cityFirstFrame1895=performance.now();
     const _bc1895=document.getElementById('bootCover1569');if(_bc1895&&window.__entered1272)_bc1895.style.display='none'} /* v1895 no white/empty seconds: dark boot cover stays until first sharp city frame actually painted */ }
