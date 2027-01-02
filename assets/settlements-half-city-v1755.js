@@ -15,12 +15,12 @@
      'grain-farmhouse':[.045,.285,.175,.460,.140],
      'grain-herbhouse':[.155,.535,.305,.725,.260],
      'grain-barn':[.625,.500,.825,.700,.655]}},
-   rootwood:{center:[.445,.575],buildings:{ /* v1916 re-measured from the living Rootwood video frame itself: well centre .445/.575, doors on the visible entrances */
-     'root-hunters':[.095,.030,.355,.235,.235],
-     'root-sawmill':[.500,.085,.775,.300,.565],
-     'root-carpenter':[.025,.300,.420,.505,.200],
-     'root-apiary':[.075,.595,.295,.845,.255],
-     'root-herbalist':[.715,.330,.955,.565,.775]}},
+   rootwood:{center:[.445,.575],buildings:{ /* v1950 BOX1950 re-measured from the living Rootwood frame itself (overlay rootwood-box-v1950/overlay.jpg checked): model boxes/doors stood off the visible bodies, so entrance prompt/landing and keeper home sat on open dirt, cobble, log pile, crate and pond (sawmill door 1441,574 on dirt 114 south of its arch, keeper 1536,659 on the log pile; carpenter door 510,966 on the cobble south of the yard, not the lit door; apiary keeper 745,1701 on the beehive crate; herbalist keeper 2071,1166 in the pond; hunters keeper override 694,610 in the hedge north of the carpenter roof); box and door now on the visible bodies and door arches, FOOT1949 base contour and collision unchanged, keeper homes south of the visible base band (KEEP1950 overrides in settlements-free where door+95 lands on a prop) */
+     'root-hunters':[.100,.025,.345,.230,.245],
+     'root-sawmill':[.505,.090,.770,.243,.533],
+     'root-carpenter':[.035,.305,.408,.463,.259],
+     'root-apiary':[.085,.605,.310,.834,.243],
+     'root-herbalist':[.720,.335,.950,.557,.773]}},
    ironhollow:{center:[.500,.450],buildings:{ /* v1947 BOX1947 re-measured from the Ironhollow plate itself (overlay checked): model boxes stood south/east on path, rails, pillar, grass and logs, so entrance prompt/landing and keeper home sat off the visible doors (mine door on the rails, stonecutter door on the broken pillar, hall door far south on the grass by the lamp, cartwright door on the log pile); box and door now on the visible bodies and door arches, FOOT base contour and cartwright keeper override unchanged */
      'iron-smelter':[.150,.050,.360,.295,.285],
      'iron-mine':[.665,.085,.845,.290,.740],

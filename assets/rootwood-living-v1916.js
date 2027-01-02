@@ -23,12 +23,12 @@
   if(typeof drawSettlement!=='function')return;
   const prevDrawSettlement1916=drawSettlement;
   const RW=2550,RH=1913,VW=1664,VH=1246,KX=VW/RW,KY=VH/RH;
-  const BOX1916={
-    'root-hunters':[.095,.030,.355,.235],
-    'root-sawmill':[.500,.085,.775,.300],
-    'root-carpenter':[.025,.300,.420,.505],
-    'root-apiary':[.075,.595,.295,.845],
-    'root-herbalist':[.715,.330,.955,.565]};
+  const BOX1916={ /* v1950 synced to BOX1950 visible bodies; FOOT1949 depth unchanged */
+    'root-hunters':[.100,.025,.345,.230],
+    'root-sawmill':[.505,.090,.770,.243],
+    'root-carpenter':[.035,.305,.408,.463],
+    'root-apiary':[.085,.605,.310,.834],
+    'root-herbalist':[.720,.335,.950,.557]};
   const q1916=new URLSearchParams(location.search);
   const on1916=k=>q1916.has(k)&&!['0','false','no',''].includes(String(q1916.get(k)).toLowerCase());
   function dn1916(){
@@ -59,7 +59,7 @@
       setTimeout(()=>{if(VIDS1916[d]!==r)return;r.failed=false;
         v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load()},wait);
     });
-    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1949';
+    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1950';
     v.load();v.play().catch(()=>{});
     return r;
   }

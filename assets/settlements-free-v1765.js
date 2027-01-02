@@ -224,10 +224,6 @@
       return prevSolid1922(px,py);
     };
   }
-  if(typeof npcs!=='undefined')
-    for(const n of npcs)
-      if(n.scene==='rootwood'&&n.b&&n.b.id==='root-hunters'){
-        n.home=694;n.homeY=610;n.x=n.px=694;n.y=n.py=610;}
   window.__rootwoodFence1922={fenceSolid:true,gatesOpen:true,
     roadsFree:true,doorsFree:true};
 })();
@@ -629,4 +625,27 @@
   window.__rootwoodProp1939={wellSolid:true,logsSolid:true,
     barrelsSolid:true,bedsSolid:true,pondSolid:true,roadsFree:true,
     doorsFree:true,wellRingFree:true};
+})();
+
+/* v1950 KEEP1950 Rootwood keeper homes on open ground south of the
+   visible FOOT base band, measured on the living frame (overlay
+   checked): formula door+95/box-bottom+85 put the sawmill keeper on
+   the log pile (fixed by BOX1950 door move, formula now 1454,550 on
+   open dirt), the apiary keeper on the beehive crate, the herbalist
+   keeper in the pond, the carpenter keeper on the work table, and
+   the old hunters override in the hedge north of the carpenter roof.
+   Homes now: hunters cobble yard south-east of his door, carpenter
+   open cobble south-west of the work table, apiary grass south of
+   the porch steps, herbalist cobble path south-west of her steps.
+   Collision, FOOT1949 depth, roads, bridge lane and spawn unchanged. */
+(function(){
+  const KEEP1950={'root-hunters':[705,488],'root-carpenter':[605,1051],
+    'root-apiary':[585,1685],'root-herbalist':[1870,1150]};
+  if(typeof npcs!=='undefined')
+    for(const n of npcs){
+      const k=n.scene==='rootwood'&&n.b&&KEEP1950[n.b.id];
+      if(k){n.home=k[0];n.homeY=k[1];n.x=n.px=k[0];n.y=n.py=k[1];}
+    }
+  window.__rootwoodKeep1950={keepers:Object.keys(KEEP1950).length,
+    offProps:true,southOfBase:true,roadsFree:true,bridgeFree:true};
 })();
