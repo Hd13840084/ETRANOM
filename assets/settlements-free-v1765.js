@@ -522,3 +522,40 @@
   window.__ironhollowProp1936={lampsSolid:true,trunksSolid:true,
     roadsFree:true,doorsFree:true,fireFree:true};
 })();
+
+/* v1937 same live fault class as Ironhollow v1936, remaining
+   ground props: hero could walk through the visible purple
+   crystal clusters with a ground base (west edge, stonecutter
+   east pair, centre-north cliff foot, smelter north-west, west
+   cliff foot, mine east, hall west, south-wall inside east,
+   both outside the south wall), the coal piles (smelter south,
+   mine west and east), the centre log pile, the cartwright
+   lumber stacks and log pile, the east boulder, the statue
+   south rocks and the barrel groups (centre fire east, smelter
+   east, mine west and east) because settlement collision only
+   knew building bases, cliff, walls, fences and earlier props.
+   Base footprints traced on the Ironhollow plate itself
+   (overlay checked and corrected, cliff-embedded crystals
+   dropped); only the visible prop footprint is solid, roads,
+   spawn, centre fire ring, doors and NPC posts stay free, no
+   invisible wall, depth unchanged. */
+(function(){
+  const IW9=2550,IH9=1913;
+  const PROP1937=[[0.012, 0.535, 0.014, 0.022], [0.255, 0.455, 0.01, 0.014], [0.272, 0.472, 0.008, 0.012], [0.515, 0.205, 0.018, 0.02], [0.135, 0.175, 0.014, 0.018], [0.07, 0.27, 0.016, 0.022], [0.845, 0.375, 0.022, 0.028], [0.09, 0.715, 0.012, 0.018], [0.72, 0.885, 0.016, 0.018], [0.355, 0.925, 0.014, 0.018], [0.66, 0.94, 0.014, 0.018], [0.248, 0.385, 0.016, 0.012], [0.63, 0.27, 0.018, 0.014], [0.812, 0.35, 0.016, 0.012], [0.492, 0.408, 0.02, 0.013], [0.792, 0.712, 0.02, 0.014], [0.908, 0.688, 0.022, 0.016], [0.715, 0.775, 0.018, 0.016], [0.725, 0.835, 0.02, 0.014], [0.8, 0.445, 0.014, 0.012], [0.165, 0.615, 0.02, 0.014], [0.61, 0.515, 0.018, 0.012], [0.39, 0.27, 0.012, 0.012], [0.685, 0.275, 0.01, 0.012], [0.782, 0.318, 0.01, 0.012]];
+  function onProp1937(px,py){
+    for(const p of PROP1937)
+      if(((px-p[0]*IW9)/(p[2]*IW9))**2+
+         ((py-p[1]*IH9)/(p[3]*IH9))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1937=solidAt;
+    solidAt=function(px,py){
+      if(scene==='ironhollow'&&onProp1937(px,py))return true;
+      return prevSolid1937(px,py);
+    };
+  }
+  window.__ironhollowProp1937={crystalsSolid:true,coalSolid:true,
+    lumberSolid:true,barrelsSolid:true,roadsFree:true,doorsFree:true,
+    fireFree:true};
+})();
