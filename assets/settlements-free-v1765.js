@@ -451,3 +451,37 @@
   window.__grainfieldProp1934={lampsSolid:true,signsSolid:true,
     trunksSolid:true,roadsFree:true,doorsFree:true,wellFree:true};
 })();
+
+/* v1935 same live fault class as Grainfield v1934, in Rootwood:
+   hero could walk through the visible lamp posts (hunters west
+   torch, hunters east lantern, both sawmill-road lamps, apiary
+   north lamp, south-road lamp, both east bridge-end lamps, both
+   west bridge-end lamps) and the tree trunks with a visible base
+   (west pine, pine east of hunters, light tree east of the falls,
+   blossom tree west of apiary, pine east of the bridge) because
+   settlement collision only knew building bases, river, fences
+   and the v1927 large props. Base footprints traced on the
+   living-video day frame itself (overlay checked, roof-hidden
+   bases dropped); only the visible lamp/trunk footprint is
+   solid, roads, spawn, well ring, doors, bridge lane and NPC
+   posts stay free, no invisible wall, depth unchanged so hero
+   still goes behind canopies. */
+(function(){
+  const RW8=2550,RH8=1913;
+  const PROP1935=[[0.102, 0.232, 0.007, 0.005], [0.325, 0.235, 0.007, 0.005], [0.447, 0.442, 0.007, 0.005], [0.532, 0.432, 0.007, 0.005], [0.33, 0.58, 0.007, 0.005], [0.355, 0.912, 0.007, 0.005], [0.688, 0.64, 0.007, 0.005], [0.738, 0.66, 0.007, 0.005], [0.575, 0.728, 0.007, 0.005], [0.595, 0.778, 0.007, 0.005], [0.055, 0.22, 0.01, 0.007], [0.408, 0.175, 0.01, 0.007], [0.865, 0.26, 0.01, 0.007], [0.065, 0.73, 0.01, 0.007], [0.985, 0.69, 0.01, 0.007]];
+  function onProp1935(px,py){
+    for(const p of PROP1935)
+      if(((px-p[0]*RW8)/(p[2]*RW8))**2+
+         ((py-p[1]*RH8)/(p[3]*RH8))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1935=solidAt;
+    solidAt=function(px,py){
+      if(scene==='rootwood'&&onProp1935(px,py))return true;
+      return prevSolid1935(px,py);
+    };
+  }
+  window.__rootwoodProp1935={lampsSolid:true,trunksSolid:true,
+    roadsFree:true,doorsFree:true,wellFree:true};
+})();
