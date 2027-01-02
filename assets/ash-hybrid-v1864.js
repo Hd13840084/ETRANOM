@@ -34,6 +34,11 @@ Object.assign(bmap.temple,{bbox:[1310,45,1570,302],door:[1440,285],landing:[1440
 Object.assign(bmap.clinic,{bbox:[1500,295,1645,412],door:[1535,400],landing:[1535,460]});
 D.layers.temple=[1395,45,1570,300]; D.layers.templewest1944=[1310,140,1405,282];
 D.layers.clinic=[1500,295,1565,410]; D.layers.cliniceast1944=[1560,300,1645,392];
+/* v1945 TOWER1945 Ash City PvP hall + guardhouse realignment: visible PvP hall body plate x575-800 (west tower base y~265, door arch centre x715 base y~255, east tower base y~250) and visible guardhouse body x1145-1255 (west pillar base y~855, door arch centre x1185 base y~850, east wall base y~845), but model pvp bbox x590-830 door 735,275 bottom y320 and guard bbox x1110-1210 door 1135,800 stood south/north-west on open grass and path, so hero walked through the visible east wall of the guardhouse, vanished on the grass south of the PvP hall and north-west of the guardhouse (depth layers bottom y329 and x1214/bottom y839) and hit invisible walls there; bbox, door and landing now sit on the visible bodies, depth split on the visible tower/pillar bases so the surrounding grass and paths stay visible, solid is the traced visible silhouette (replacing model polygons + bbox rectangles below), Arden route south of the visible guardhouse door, grass, paths, door corridors and landings free. */
+Object.assign(bmap.pvp,{bbox:[575,95,800,265],door:[715,250],landing:[715,310]});
+Object.assign(bmap.guard,{bbox:[1145,720,1255,862],door:[1185,845],landing:[1185,900]});
+D.layers.pvp=[660,95,800,255]; D.layers.pvpwest1945=[575,110,665,265];
+D.layers.guard=[1165,720,1255,848]; D.layers.guardwest1945=[1145,735,1175,858];
 /* v1942 WEST1942 Ash City west-quadrant realignment: visible smith body plate x175-355, alchemist dome x305-470 and stable thatch x470-712, but model bbox/solid/depth stood east to x440/570/800 on open cobbles and grass (west-quadrant offset noted v1933), so hero hit invisible walls east of all three and vanished there, smith/alchemist doors and landings sat on open cobbles east of the buildings and the v1940 patch ellipses were needed west; bbox, solid base, depth layer, door and landing now sit on the visible bodies, duplicate v1940 smith/alchemist ellipses deleted, Bram route moved south of the visible forge clear of the dome, Liora route moved south-west clear of the visible stable west wall, east cobbles and grass free. */
 Object.assign(bmap.smith,{bbox:[175,545,355,718],door:[322,690],landing:[295,762]});
 Object.assign(bmap.alch,{bbox:[305,695,470,850],door:[438,828],landing:[438,880]});
@@ -120,6 +125,8 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  D.solid.fountain=[ell(500,520,85,55)]; D.layers.fountain=[455,400,545,575];
  D.solid.guild=[[[235,285],[275,255],[360,225],[450,190],[540,168],[575,190],[578,270],[575,340],[520,352],[500,340],[495,365],[435,365],[430,345],[400,395],[310,400],[265,385],[240,360]]]; /* v1943 GUILD1943 traced visible silhouette replaces model polygon + bbox rectangle: west wing and east wing solid, south-east grass and south path free, door corridor opening subtracted by the openings pass */
  D.solid.temple=[[[1322,272],[1332,195],[1365,162],[1405,138],[1450,118],[1505,132],[1548,172],[1566,222],[1560,286],[1512,298],[1488,284],[1478,300],[1402,300],[1392,280],[1358,282],[1336,278]]]; /* v1944 EAST1944 traced visible temple silhouette replaces model polygon + bbox rectangle: west wing, steps and east pillar solid, plaza south-west free, door corridor opening subtracted by the openings pass */
+ D.solid.pvp=[[[582,260],[588,180],[620,148],[700,135],[765,150],[795,195],[790,250],[745,258],[738,240],[680,240],[668,262],[610,264]]]; /* v1945 TOWER1945 traced visible PvP hall silhouette replaces model polygon + bbox rectangle: west tower, door wall and east tower solid, south grass free, door corridor opening subtracted by the openings pass */
+ D.solid.guard=[[[1152,850],[1155,772],[1178,738],[1225,732],[1250,762],[1248,844],[1218,854],[1212,834],[1168,834],[1162,858]]]; /* v1945 TOWER1945 traced visible guardhouse silhouette replaces model polygon + bbox rectangle: west pillar, door wall and east wall solid, north-west grass free, door corridor opening subtracted by the openings pass */
  D.solid.clinic=[[[1508,398],[1512,345],[1540,318],[1585,305],[1628,318],[1642,355],[1632,390],[1595,398],[1565,392],[1558,408],[1518,408]]]; /* v1944 EAST1944 traced visible clinic silhouette replaces model polygon + bbox rectangle: west gable and east wall solid, plaza west/south free, door corridor opening subtracted by the openings pass */
 })();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -170,11 +177,11 @@ const OLDOUT={ench:[[2025,806],[2269,806]],stable:[[1200,1900],[1450,1900]],
    DEFS.out itself to measured hybrid door-front routes (foot-free
    segment + talk side, geometry-tested), placeNpcs passes through
    idempotently, body/label/collision/click all read the same x/y. */
-const ROUTES1867={guild:[[743,861],[880,861]] /* v1941 Toren route west on the fountain north ring, clear of visible basin and crystal depth column */,pvp:[[1258,745],[1438,745]],
+const ROUTES1867={guild:[[743,861],[880,861]] /* v1941 Toren route west on the fountain north ring, clear of visible basin and crystal depth column */,pvp:[[1291,626],[1487,626]] /* v1945 PvP route on the path south of the visible door */,
  ench:[[2052,862],[2232,862]],temple:[[2641,675],[2822,675]] /* v1944 Sena route on the plaza south of the visible temple steps */,
  clinic:[[2837,920],[3013,920]] /* v1944 Nara route on the plaza south of the visible clinic door */,inn:[[1681,1488],[1861,1488]],
  smith:[[470,1458],[626,1458]] /* v1942 Bram route south of the visible forge, west of the alchemist dome, talk from route/north side */,alch:[[773,1742],[910,1742]], /* v1942 Liora route south of the visible alchemist door, west of the visible stable west wall (v1868 route east end lay on the stable thatch once the stable model moved west onto its body) */
- stable:[[1438,2020],[1618,2020]] /* v1933 Mira route east of the stable-south lamp base, south of the solid fence, talk side free (v1930 route talk side crossed the lamp) */,guard:[[2141,1753],[2321,1753]],
+ stable:[[1438,2020],[1618,2020]] /* v1933 Mira route east of the stable-south lamp base, south of the solid fence, talk side free (v1930 route talk side crossed the lamp) */,guard:[[2211,1761],[2397,1761]] /* v1945 Arden route on the path south of the visible guardhouse door */,
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
@@ -211,7 +218,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1944';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1945';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;

@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1944')&&main.includes("BUILD='2027-01-02-etranom-v1944'"),'version v1885');
+ok(idx.includes('etranom-v1945')&&main.includes("BUILD='2027-01-02-etranom-v1945'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1944'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1945'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -192,7 +192,7 @@ ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
 ok(hyb.includes('one hi source'),'v1897 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1944"),'v1897 night URL authority, versioned exact night video');
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1945"),'v1897 night URL authority, versioned exact night video');
 {const sw1893=fs.readFileSync('sw.js','utf8');ok(!sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back')&&sw1893.includes('stored video range slice'),'v1925 SW stored exact-hash video, range slice, no stale fallback')}
 ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1897 spawn centre hero');
 ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1897 seam/FPS compositor video');
@@ -217,7 +217,7 @@ ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.m
 ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1897 one-time saved zoom reset flag kept local+cloud');
 ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1897')&&main.includes('pw.isConnected')&&main.includes('gateDom detaches hidden panelWrap'),'v1897 wheel detached panelWrap root fixed');
 ok(main.includes("scene==='city'?(W<H?920:2240)")&&main.includes('crop1971 downscales'),'v1897 city camera base 2240 landscape crop downscales like map');
-ok(hyb.includes("city-'+key+'.mp4?v=1944")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
+ok(hyb.includes("city-'+key+'.mp4?v=1945")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
 ok(!hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("imageSmoothingQuality='high'")&&hyb.includes('_sx1898=Math.round(_sx1885)')&&!hyb.includes('contrast(1.07)'),'v1898 bg integer-snapped crop high smoothing, filter deleted');
 ok(hyb.includes("rgba(2,4,16,.72)")&&hyb.includes('__lampGlow1897')&&hyb.includes('grade:.72')&&!hyb.includes('rgba(3,6,24,.62)'),'v1899 night dark grade .72 measured lum90.5->~29');
 ok(hyb.includes('qy>=L[3]-2')&&!hyb.includes('L[3]+36')&&hyb.includes('hero vanishes at door fronts'),'v1897 hero occlusion base line door landings visible');
@@ -252,7 +252,7 @@ const rw1917=fs.readFileSync('assets/rootwood-living-v1916.js','utf8');
 const half1917=fs.readFileSync('assets/settlements-half-city-v1755.js','utf8');
 const free1917=fs.readFileSync('assets/settlements-free-v1765.js','utf8');
 ok(rw1917.includes('videoOnly:true')&&rw1917.includes('photoFallback:false')&&rw1917.includes("scene!=='rootwood'"),'v1919 Rootwood video-only, photo never drawn, other settlements untouched');
-ok(rw1917.includes(".mp4?v=1944")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
+ok(rw1917.includes(".mp4?v=1945")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
 ok(fs.statSync('assets/rootwood-living-v1916/rootwood-day.mp4').size===6503309&&fs.statSync('assets/rootwood-living-v1916/rootwood-night.mp4').size===4452311,'v1919 Rootwood day/night video bytes exact, under Pages limit');
 ok(half1917.includes("rootwood:{center:[.445,.575]")&&half1917.includes("'root-herbalist':[.715,.330,.955,.565,.775]"),'v1919 Rootwood centre/doors re-measured from video frame');
 ok(free1917.includes('"root-hunters":[[255,392]')&&free1917.includes('"root-herbalist":[[1836,995]'),'v1919 Rootwood collision base contours re-measured, base band only');
@@ -718,6 +718,25 @@ ok(hyb.includes('temple:[[2641,675],[2822,675]]')&&hyb.includes('clinic:[[2837,9
   ok(!S(1460,440)&&!S(1500,450)&&!S(1660,450),'v1944 clinic plaza west south and east ground free');
   ok(!S(1440,340)&&!S(1440,320)&&!S(1535,460)&&!S(1535,430),'v1944 temple/clinic landings and door corridors free');
   ok(!S(1395,345)&&!S(1495,470),'v1944 Sena/Nara route ground free');
+}
+
+/* v1945 TOWER1945 Ash City PvP hall + guardhouse realignment: visible towers/pillars solid, south grass and north-west grass free */
+ok(hyb.includes('TOWER1945')&&hyb.includes('bmap.pvp,{bbox:[575,95,800,265],door:[715,250],landing:[715,310]}'),'v1945 pvp bbox/door/landing on visible hall body');
+ok(hyb.includes('bmap.guard,{bbox:[1145,720,1255,862],door:[1185,845],landing:[1185,900]}'),'v1945 guard bbox/door/landing on visible guardhouse body');
+ok(hyb.includes('D.layers.pvp=[660,95,800,255]')&&hyb.includes('D.layers.pvpwest1945=[575,110,665,265]')&&hyb.includes('D.layers.guard=[1165,720,1255,848]')&&hyb.includes('D.layers.guardwest1945=[1145,735,1175,858]'),'v1945 depth layers on visible tower/pillar bases, no grass vanishing');
+ok(hyb.includes('pvp:[[1291,626],[1487,626]]')&&hyb.includes('guard:[[2211,1761],[2397,1761]]'),'v1945 PvP/Arden routes south of visible doors');
+{
+  const g6={window:null,location:{search:''},document:{createElement:()=>({style:{},setAttribute(){},addEventListener(){},getContext:()=>({})}),getElementById:()=>({classList:{contains:()=>false},getContext:()=>({fillRect(){},drawImage(){},strokeRect(){},beginPath(){},arc(){},fill(){},stroke(){},fillText(){},measureText:()=>({width:10})})}),body:{classList:{contains:()=>false}}},Image:class{},WORLD:{w:3600,h:2700},B:['guild','pvp','ench','temple','clinic','inn','smith','alch','stable','guard','market'].map(id=>({id,x:0,y:0,fp:[0,0,0],npcAt:[0,0]})),GATES:['north','west','south','east'].map(id=>({id,x:0,y:0})),FOUNTAIN:{},entranceX:b=>b.x,entranceY:b=>b.y,scene:'city',solidAt:()=>false,placeNpcs:()=>[],drawCity:()=>{},drawMini:()=>{},hero:{x:0,y:0},near:null,CATS:[],remotePlayers:new Map(),compPos:null,performance,setInterval:()=>0,URLSearchParams};
+  g6.window=g6;g6.$=id=>g6.document.getElementById(id);
+  g6.__npcMotion1809={defs:{}};for(const b of g6.B)g6.__npcMotion1809.defs[b.id]={out:[[0,0],[1,0]]};
+  new Function('g','with(g){'+hyb+'}')(g6);
+  const solid=g6.__ashHybrid1864.solid,K=3600/1840,S=(px,py)=>solid(px*K,py*K);
+  ok(S(615,230)&&S(715,225)&&S(770,225),'v1945 visible PvP west tower door wall east tower solid');
+  ok(S(1165,810)&&S(1215,810),'v1945 visible guardhouse west pillar east wall solid');
+  ok(!S(715,300)&&!S(650,300)&&!S(820,260),'v1945 PvP south grass and east grass free, no invisible wall');
+  ok(!S(1120,780)&&!S(1100,850)&&!S(1280,850),'v1945 guardhouse north-west west and east ground free');
+  ok(!S(715,310)&&!S(715,285)&&!S(1185,900)&&!S(1185,875),'v1945 PvP/guard landings and door corridors free');
+  ok(!S(710,320)&&!S(1180,900),'v1945 PvP/Arden route ground free');
 }
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
 
