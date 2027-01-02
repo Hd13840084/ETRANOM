@@ -39,6 +39,13 @@ Object.assign(bmap.pvp,{bbox:[575,95,800,265],door:[715,250],landing:[715,310]})
 Object.assign(bmap.guard,{bbox:[1145,720,1255,862],door:[1185,845],landing:[1185,900]});
 D.layers.pvp=[660,95,800,255]; D.layers.pvpwest1945=[575,110,665,265];
 D.layers.guard=[1165,720,1255,848]; D.layers.guardwest1945=[1145,735,1175,858];
+/* v1946 CENTRE1946 Ash City enchanter + inn + market realignment: visible enchanter tower plate x1020-1180 (west crystal cluster x1015-1060 base y~385, door arch centre x1100 base y~358, steps to y~392, east crystals x1145-1185 base y~380), visible inn body x760-980 (west roof tip x~760, south wall base y~688, east annex x940-980 base y~660, door under the red awning centre x905) and visible market x875-1235 (west striped awning x875-1015 base y~1125, hall roof peak 1025,945, east awning x1125-1235, south stall/barrel row base y~1188, centre entrance x1070), but model ench bbox x1030-1170 bottom y360, inn bbox x800-1020 bottom y700 and market bbox x920-1230 y910-1130 stood east/north/south on open grass, cobbles and path, so hero walked through the visible enchanter crystals, inn west roof and market west awning and south stalls, vanished on the grass east of the inn and the path north of the market and hit invisible walls there, and the market landing sat among the south barrels north of the south wall; bbox, door and landing now sit on the visible bodies, depth split on the visible crystal/annex/awning bases, solid is the traced visible silhouette (replacing model polygons + bbox rectangles below), enchanter and market routes south of the visible doors, grass, cobbles, paths, door corridors and landings free. */
+Object.assign(bmap.ench,{bbox:[1020,30,1180,392],door:[1100,355],landing:[1065,430]});
+Object.assign(bmap.inn,{bbox:[760,445,980,688],door:[905,665],landing:[905,730]});
+Object.assign(bmap.market,{bbox:[875,945,1235,1188],door:[1070,1145],landing:[1070,1170]});
+D.layers.ench=[1040,30,1165,360]; D.layers.enchwest1946=[1015,300,1050,385]; D.layers.encheast1946=[1145,280,1185,380];
+D.layers.inn=[830,445,980,675]; D.layers.innwest1946=[760,500,840,688];
+D.layers.market=[1000,945,1235,1155]; D.layers.marketwest1946=[875,1020,1010,1130];
 /* v1942 WEST1942 Ash City west-quadrant realignment: visible smith body plate x175-355, alchemist dome x305-470 and stable thatch x470-712, but model bbox/solid/depth stood east to x440/570/800 on open cobbles and grass (west-quadrant offset noted v1933), so hero hit invisible walls east of all three and vanished there, smith/alchemist doors and landings sat on open cobbles east of the buildings and the v1940 patch ellipses were needed west; bbox, solid base, depth layer, door and landing now sit on the visible bodies, duplicate v1940 smith/alchemist ellipses deleted, Bram route moved south of the visible forge clear of the dome, Liora route moved south-west clear of the visible stable west wall, east cobbles and grass free. */
 Object.assign(bmap.smith,{bbox:[175,545,355,718],door:[322,690],landing:[295,762]});
 Object.assign(bmap.alch,{bbox:[305,695,470,850],door:[438,828],landing:[438,880]});
@@ -128,6 +135,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  D.solid.pvp=[[[582,260],[588,180],[620,148],[700,135],[765,150],[795,195],[790,250],[745,258],[738,240],[680,240],[668,262],[610,264]]]; /* v1945 TOWER1945 traced visible PvP hall silhouette replaces model polygon + bbox rectangle: west tower, door wall and east tower solid, south grass free, door corridor opening subtracted by the openings pass */
  D.solid.guard=[[[1152,850],[1155,772],[1178,738],[1225,732],[1250,762],[1248,844],[1218,854],[1212,834],[1168,834],[1162,858]]]; /* v1945 TOWER1945 traced visible guardhouse silhouette replaces model polygon + bbox rectangle: west pillar, door wall and east wall solid, north-west grass free, door corridor opening subtracted by the openings pass */
  D.solid.clinic=[[[1508,398],[1512,345],[1540,318],[1585,305],[1628,318],[1642,355],[1632,390],[1595,398],[1565,392],[1558,408],[1518,408]]]; /* v1944 EAST1944 traced visible clinic silhouette replaces model polygon + bbox rectangle: west gable and east wall solid, plaza west/south free, door corridor opening subtracted by the openings pass */
+ D.solid.ench=[[[1025,380],[1035,330],[1055,300],[1065,180],[1100,120],[1140,150],[1155,260],[1178,320],[1175,375],[1145,385],[1135,360],[1070,360],[1060,388]]]; /* v1946 CENTRE1946 traced visible enchanter silhouette replaces model polygon + bbox rectangle: west crystals, tower and east crystals solid, west path and south grass free, door corridor opening subtracted by the openings pass */
+ D.solid.inn=[[[785,555],[800,500],[880,470],[950,520],[978,575],[972,655],[940,672],[935,650],[875,650],[868,682],[810,685],[795,640]]]; /* v1946 CENTRE1946 traced visible inn silhouette replaces model polygon + bbox rectangle: west roof, south wall and east annex solid, east grass and south cobbles free, door corridor opening subtracted by the openings pass */
+ D.solid.market=[[[885,1100],[900,1055],[970,1035],[1015,960],[1080,975],[1170,1010],[1225,1060],[1230,1135],[1190,1155],[1105,1160],[1095,1150],[1045,1150],[1035,1160],[960,1155],[905,1140]]]; /* v1946 CENTRE1946 traced visible market silhouette replaces model polygon + bbox rectangle: west awning, hall and east awning and south stalls solid, north path and south cobbles free, door corridor opening subtracted by the openings pass */
 })();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
@@ -178,11 +188,11 @@ const OLDOUT={ench:[[2025,806],[2269,806]],stable:[[1200,1900],[1450,1900]],
    segment + talk side, geometry-tested), placeNpcs passes through
    idempotently, body/label/collision/click all read the same x/y. */
 const ROUTES1867={guild:[[743,861],[880,861]] /* v1941 Toren route west on the fountain north ring, clear of visible basin and crystal depth column */,pvp:[[1291,626],[1487,626]] /* v1945 PvP route on the path south of the visible door */,
- ench:[[2052,862],[2232,862]],temple:[[2641,675],[2822,675]] /* v1944 Sena route on the plaza south of the visible temple steps */,
+ ench:[[2035,929],[2211,929]] /* v1946 enchanter route on the grass south of the visible steps, clear of the benches */,temple:[[2641,675],[2822,675]] /* v1944 Sena route on the plaza south of the visible temple steps */,
  clinic:[[2837,920],[3013,920]] /* v1944 Nara route on the plaza south of the visible clinic door */,inn:[[1681,1488],[1861,1488]],
  smith:[[470,1458],[626,1458]] /* v1942 Bram route south of the visible forge, west of the alchemist dome, talk from route/north side */,alch:[[773,1742],[910,1742]], /* v1942 Liora route south of the visible alchemist door, west of the visible stable west wall (v1868 route east end lay on the stable thatch once the stable model moved west onto its body) */
  stable:[[1438,2020],[1618,2020]] /* v1933 Mira route east of the stable-south lamp base, south of the solid fence, talk side free (v1930 route talk side crossed the lamp) */,guard:[[2211,1761],[2397,1761]] /* v1945 Arden route on the path south of the visible guardhouse door */,
- market:[[1780,2290],[1960,2290]]};
+ market:[[1780,2290],[1960,2290]] /* v1946 market route on the cobbles west of the visible stall/barrel row, north of the south wall */};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
 window.__cityGeo1867='hybrid1872'; /* v1870 outward wall band + deck channels + pond cover: cached grids rebuild */ /* v1868 solids changed: cached path grids from v1867 geometry must not survive */
@@ -218,7 +228,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1945';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1946';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
