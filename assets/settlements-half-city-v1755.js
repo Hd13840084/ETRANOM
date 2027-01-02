@@ -8,25 +8,25 @@
 (function(){
   const W1755=2550,H1755=1913,PW=2160,PH=1620,K=W1755/PW;
   const BOX={
-   grainfield:{center:[.500,.400],buildings:{
-     'grain-mill':[.245,.030,.365,.270,.325],
-     'grain-bakery':[.430,.035,.575,.225,.485],
-     'grain-granary':[.645,.060,.790,.270,.695],
-     'grain-farmhouse':[.035,.270,.175,.470,.145],
-     'grain-herbhouse':[.145,.520,.315,.750,.255],
-     'grain-barn':[.630,.480,.845,.710,.665]}},
+   grainfield:{center:[.500,.400],buildings:{ /* v1947 BOX1947 re-measured from the Grainfield plate itself (overlay checked): model boxes stood south/east on wheat, grass, sacks and path, so entrance prompt/landing and keeper home sat off the visible doors (mill door in the wheat field, bakery door on south grass, granary door on the sack row, herbhouse door south-east on the path); box and door now on the visible bodies and door arches, FOOT base contour unchanged */
+     'grain-mill':[.255,.015,.355,.230,.305],
+     'grain-bakery':[.415,.030,.555,.205,.460],
+     'grain-granary':[.640,.065,.775,.260,.675],
+     'grain-farmhouse':[.045,.285,.175,.460,.140],
+     'grain-herbhouse':[.155,.535,.305,.725,.260],
+     'grain-barn':[.625,.500,.825,.700,.655]}},
    rootwood:{center:[.445,.575],buildings:{ /* v1916 re-measured from the living Rootwood video frame itself: well centre .445/.575, doors on the visible entrances */
      'root-hunters':[.095,.030,.355,.235,.235],
      'root-sawmill':[.500,.085,.775,.300,.565],
      'root-carpenter':[.025,.300,.420,.505,.200],
      'root-apiary':[.075,.595,.295,.845,.255],
      'root-herbalist':[.715,.330,.955,.565,.775]}},
-   ironhollow:{center:[.500,.450],buildings:{
-     'iron-smelter':[.155,.045,.375,.300,.305],
-     'iron-mine':[.645,.070,.865,.300,.745],
-     'iron-stonecutter':[.030,.300,.225,.550,.165],
-     'iron-hall':[.125,.570,.375,.850,.305],
-     'iron-cartwright':[.685,.470,.905,.730,.765]}}};
+   ironhollow:{center:[.500,.450],buildings:{ /* v1947 BOX1947 re-measured from the Ironhollow plate itself (overlay checked): model boxes stood south/east on path, rails, pillar, grass and logs, so entrance prompt/landing and keeper home sat off the visible doors (mine door on the rails, stonecutter door on the broken pillar, hall door far south on the grass by the lamp, cartwright door on the log pile); box and door now on the visible bodies and door arches, FOOT base contour and cartwright keeper override unchanged */
+     'iron-smelter':[.150,.050,.360,.295,.285],
+     'iron-mine':[.665,.085,.845,.290,.740],
+     'iron-stonecutter':[.040,.315,.225,.530,.175],
+     'iron-hall':[.130,.575,.365,.775,.305],
+     'iron-cartwright':[.695,.475,.905,.715,.745]}}};
   const door1755={};
   for(const sid in BOX){
     const st=SETTLEMENTS[sid];if(!st)continue;
