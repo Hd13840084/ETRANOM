@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1937')&&main.includes("BUILD='2027-01-02-etranom-v1937'"),'version v1885');
+ok(idx.includes('etranom-v1938')&&main.includes("BUILD='2027-01-02-etranom-v1938'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1937'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1938'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -192,7 +192,7 @@ ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
 ok(hyb.includes('one hi source'),'v1897 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1937"),'v1897 night URL authority, versioned exact night video');
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1938"),'v1897 night URL authority, versioned exact night video');
 {const sw1893=fs.readFileSync('sw.js','utf8');ok(!sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back')&&sw1893.includes('stored video range slice'),'v1925 SW stored exact-hash video, range slice, no stale fallback')}
 ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1897 spawn centre hero');
 ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1897 seam/FPS compositor video');
@@ -217,7 +217,7 @@ ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.m
 ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1897 one-time saved zoom reset flag kept local+cloud');
 ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1897')&&main.includes('pw.isConnected')&&main.includes('gateDom detaches hidden panelWrap'),'v1897 wheel detached panelWrap root fixed');
 ok(main.includes("scene==='city'?(W<H?920:2240)")&&main.includes('crop1971 downscales'),'v1897 city camera base 2240 landscape crop downscales like map');
-ok(hyb.includes("city-'+key+'.mp4?v=1937")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
+ok(hyb.includes("city-'+key+'.mp4?v=1938")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
 ok(!hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("imageSmoothingQuality='high'")&&hyb.includes('_sx1898=Math.round(_sx1885)')&&!hyb.includes('contrast(1.07)'),'v1898 bg integer-snapped crop high smoothing, filter deleted');
 ok(hyb.includes("rgba(2,4,16,.72)")&&hyb.includes('__lampGlow1897')&&hyb.includes('grade:.72')&&!hyb.includes('rgba(3,6,24,.62)'),'v1899 night dark grade .72 measured lum90.5->~29');
 ok(hyb.includes('qy>=L[3]-2')&&!hyb.includes('L[3]+36')&&hyb.includes('hero vanishes at door fronts'),'v1897 hero occlusion base line door landings visible');
@@ -252,11 +252,11 @@ const rw1917=fs.readFileSync('assets/rootwood-living-v1916.js','utf8');
 const half1917=fs.readFileSync('assets/settlements-half-city-v1755.js','utf8');
 const free1917=fs.readFileSync('assets/settlements-free-v1765.js','utf8');
 ok(rw1917.includes('videoOnly:true')&&rw1917.includes('photoFallback:false')&&rw1917.includes("scene!=='rootwood'"),'v1919 Rootwood video-only, photo never drawn, other settlements untouched');
-ok(rw1917.includes(".mp4?v=1937")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
+ok(rw1917.includes(".mp4?v=1938")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
 ok(fs.statSync('assets/rootwood-living-v1916/rootwood-day.mp4').size===6503309&&fs.statSync('assets/rootwood-living-v1916/rootwood-night.mp4').size===4452311,'v1919 Rootwood day/night video bytes exact, under Pages limit');
 ok(half1917.includes("rootwood:{center:[.445,.575]")&&half1917.includes("'root-herbalist':[.715,.330,.955,.565,.775]"),'v1919 Rootwood centre/doors re-measured from video frame');
 ok(free1917.includes('"root-hunters":[[255,392]')&&free1917.includes('"root-herbalist":[[1836,995]'),'v1919 Rootwood collision base contours re-measured, base band only');
-ok(idx.includes('assets/rootwood-living-v1916.js?v=1937'),'v1919 Rootwood module loaded after ash hybrid');
+ok(idx.includes('assets/rootwood-living-v1916.js?v=1938'),'v1919 Rootwood module loaded after ash hybrid');
 /* v1919 Rootwood water: river/pond solid, bridge deck + roads free */
 ok(rw1917.includes('WATER1917')&&rw1917.includes('__rootwoodWater1917')&&rw1917.includes("scene==='rootwood'&&inWater1917"),'v1919 Rootwood river collision wired into solidAt, Rootwood only');
 {
@@ -607,5 +607,21 @@ ok(free1917.includes('PROP1937')&&free1917.includes('__ironhollowProp1937')&&fre
   ok(!onP(778,574)&&!onP(1900,574)&&!onP(421,1052)&&!onP(778,1626)&&!onP(1951,1396),'v1937 all five doors free');
   ok(!onP(873,659)&&!onP(1995,659)&&!onP(516,1137)&&!onP(873,1711)&&!onP(1887,1473),'v1937 NPC posts free');
   ok(!onP(1275,1300)&&!onP(1530,1148)&&!onP(1100,1000),'v1937 plaza roads free');
+}
+
+/* v1938 Grainfield well + sacks + hay + barrels: base footprint solid, doors/roads free */
+ok(free1917.includes('PROP1938')&&free1917.includes('__grainfieldProp1938')&&free1917.includes("scene==='grainfield'&&onProp1938"),'v1938 Grainfield well/sack/hay/barrel collision wired into solidAt, Grainfield only');
+{
+  const prop=Function('return '+free1917.match(/const PROP1938=(\[[\s\S]*?\]);/)[1])();
+  const onP=(px,py)=>prop.some(p=>((px-p[0]*2550)/(p[2]*2550))**2+((py-p[1]*1913)/(p[3]*1913))**2<1);
+  ok(prop.length===15,'v1938 fifteen well/sack/hay/barrel footprints measured');
+  ok(onP(1267,851),'v1938 plaza well basin solid');
+  ok(onP(1976,411)&&onP(1925,488)&&onP(1849,545)&&onP(1772,551),'v1938 granary sack stacks and south barrel solid');
+  ok(onP(1318,396)&&onP(1148,363)&&onP(1390,354),'v1938 bakery barrels west sacks oven logs solid');
+  ok(onP(1586,1278)&&onP(1645,1320)&&onP(1856,1354)&&onP(1790,1381),'v1938 barn hay bales crate south hay and barrels solid');
+  ok(onP(612,1454)&&onP(752,1349)&&onP(428,1004),'v1938 herbhouse and farmhouse barrels solid');
+  ok(!onP(1024,1180)&&!onP(1275,1745)&&!onP(1034,981),'v1938 spawn + gate lane + well ring free');
+  ok(!onP(772,458)&&!onP(1275,427)&&!onP(1827,515)&&!onP(264,898)&&!onP(580,1434)&&!onP(1760,1357),'v1938 all six doors free');
+  ok(!onP(1275,1300)&&!onP(1275,800)&&!onP(800,1100)&&!onP(1275,1550),'v1938 plaza roads south road free');
 }
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);

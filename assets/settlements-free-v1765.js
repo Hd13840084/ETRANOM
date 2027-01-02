@@ -559,3 +559,38 @@
     lumberSolid:true,barrelsSolid:true,roadsFree:true,doorsFree:true,
     fireFree:true};
 })();
+
+/* v1938 same live fault class as Ironhollow v1937, remaining
+   Grainfield ground props: hero could walk through the stone
+   well basin in the plaza centre, the granary sack stacks
+   (east wall upper and lower, south wall, south barrel and
+   sack), the bakery barrels, west sacks and oven log pile,
+   the barn west hay bales and crate, south hay stack and
+   south barrels, the herbhouse south and east barrels and
+   the farmhouse east barrel because settlement collision only
+   knew building bases, stream, wall, fences and earlier props.
+   Base footprints traced on the Grainfield plate itself
+   (overlay checked and corrected); only the visible prop
+   footprint is solid, roads, spawn, well ring round the basin,
+   doors and gate lane stay free, no invisible wall, depth
+   unchanged. */
+(function(){
+  const GW9=2550,GH9=1913;
+  const PROP1938=[[0.497, 0.445, 0.023, 0.019], [0.775, 0.215, 0.02, 0.022], [0.755, 0.255, 0.018, 0.016], [0.725, 0.285, 0.015, 0.013], [0.695, 0.288, 0.011, 0.011], [0.517, 0.207, 0.014, 0.011], [0.45, 0.19, 0.009, 0.008], [0.545, 0.185, 0.01, 0.01], [0.622, 0.668, 0.016, 0.018], [0.645, 0.69, 0.01, 0.009], [0.728, 0.708, 0.018, 0.018], [0.702, 0.722, 0.014, 0.011], [0.24, 0.76, 0.011, 0.01], [0.295, 0.705, 0.009, 0.01], [0.168, 0.525, 0.007, 0.008]];
+  function onProp1938(px,py){
+    for(const p of PROP1938)
+      if(((px-p[0]*GW9)/(p[2]*GW9))**2+
+         ((py-p[1]*GH9)/(p[3]*GH9))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1938=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&onProp1938(px,py))return true;
+      return prevSolid1938(px,py);
+    };
+  }
+  window.__grainfieldProp1938={wellSolid:true,sacksSolid:true,
+    haySolid:true,barrelsSolid:true,roadsFree:true,doorsFree:true,
+    wellRingFree:true};
+})();
