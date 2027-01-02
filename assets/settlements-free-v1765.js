@@ -594,3 +594,39 @@
     haySolid:true,barrelsSolid:true,roadsFree:true,doorsFree:true,
     wellRingFree:true};
 })();
+
+/* v1939 same live fault class as Grainfield v1938, remaining
+   Rootwood ground props: hero could walk through the stone well
+   basin in the centre, the hunters east barrel and south crate,
+   the sawmill north log pile, stump with split logs, east log
+   pile by the wheel and south log pile, the beached boat on the
+   east bank, the carpenter west firewood stack and south-east
+   barrel, the apiary north and south barrels and pots east of
+   the steps, and the greenhouse north-west and west garden beds,
+   west basin, south jars, east planters and lily pond because
+   settlement collision only knew building bases, river, fences
+   and earlier props. Base footprints traced on the living-video
+   day frame itself (overlay checked and corrected); only the
+   visible prop footprint is solid, roads, spawn, well ring round
+   the basin, doors, bridge lane and NPC posts stay free, no
+   invisible wall, depth unchanged. */
+(function(){
+  const RW9=2550,RH9=1913;
+  const PROP1939=[[0.447, 0.58, 0.016, 0.013], [0.358, 0.222, 0.008, 0.007], [0.25, 0.253, 0.009, 0.008], [0.445, 0.252, 0.017, 0.012], [0.54, 0.29, 0.016, 0.012], [0.6, 0.342, 0.022, 0.016], [0.575, 0.388, 0.022, 0.016], [0.63, 0.402, 0.02, 0.01], [0.097, 0.522, 0.014, 0.012], [0.322, 0.528, 0.009, 0.008], [0.367, 0.633, 0.009, 0.009], [0.215, 0.862, 0.009, 0.008], [0.288, 0.808, 0.012, 0.01], [0.657, 0.478, 0.026, 0.019], [0.65, 0.535, 0.026, 0.019], [0.612, 0.575, 0.012, 0.01], [0.802, 0.57, 0.013, 0.01], [0.915, 0.548, 0.02, 0.014], [0.832, 0.638, 0.038, 0.021]];
+  function onProp1939(px,py){
+    for(const p of PROP1939)
+      if(((px-p[0]*RW9)/(p[2]*RW9))**2+
+         ((py-p[1]*RH9)/(p[3]*RH9))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1939=solidAt;
+    solidAt=function(px,py){
+      if(scene==='rootwood'&&onProp1939(px,py))return true;
+      return prevSolid1939(px,py);
+    };
+  }
+  window.__rootwoodProp1939={wellSolid:true,logsSolid:true,
+    barrelsSolid:true,bedsSolid:true,pondSolid:true,roadsFree:true,
+    doorsFree:true,wellRingFree:true};
+})();
