@@ -94,7 +94,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  /* v1931 BARREL1931 Ash City market + inn barrel stacks: hero could walk through the visible barrel/sack row south of the market stalls and the barrel stacks east and west of the inn because city collision only knew building bodies (market/inn bbox), fountain, perimeter/low walls, water, benches, trunks and paddock fence; footprints traced on the living day video frame (overlay checked, first trace corrected south so the market landing stays on open cobbles), only the visible barrel footprint is solid, market door/landing, Ren route west of the row, inn door/landing, plaza, roads and gates stay free, no invisible wall, depth unchanged. */
  D.solid.barrels1931=[[1062, 1180, 18, 11], [1112, 1178, 24, 14], [1158, 1168, 22, 14], [1196, 1152, 20, 13], [1230, 1138, 18, 12], [1028, 665, 26, 16], [812, 645, 18, 13]].map(p=>ell(p[0],p[1],p[2],p[3]));
  /* v1932 TREE1932 Ash City remaining tree trunks + crystal clusters: hero could walk through the visible pine west of the guild, west-gate and fountain-path trees, purple tree east of the PvP hall, trees west/south-west of the enchanter tower, pine east of the clinic, trees south of the stable and west/south-east of the market, pond-east tree and the purple crystal clusters at the enchanter door and west of the clinic because city collision only knew building bodies, fountain, perimeter/low walls, water, benches, 7 earlier trunks, paddock fence and barrels; footprints traced on the living day video frame (overlay checked, two roof-hidden bases dropped), only the visible trunk/crystal footprint is solid, all 11 doors/landings, plaza, roads and gates stay free, no invisible wall, depth unchanged so hero still goes behind canopies. */
- D.solid.trees1932=[[252, 272, 16, 11], [140, 400, 16, 11], [258, 500, 16, 11], [838, 158, 20, 13], [1038, 180, 18, 12], [970, 370, 17, 12], [918, 320, 16, 11], [1695, 405, 17, 12], [642, 1102, 17, 12], [765, 1155, 17, 12], [1335, 1200, 17, 12], [1655, 935, 17, 12], [1048, 362, 20, 13], [1140, 375, 20, 13], [1515, 295, 18, 12]].map(p=>ell(p[0],p[1],p[2],p[3]));})();
+ D.solid.trees1932=[[252, 272, 16, 11], [140, 400, 16, 11], [258, 500, 16, 11], [838, 158, 20, 13], [1038, 180, 18, 12], [970, 370, 17, 12], [918, 320, 16, 11], [1695, 405, 17, 12], [642, 1102, 17, 12], [765, 1155, 17, 12], [1335, 1200, 17, 12], [1655, 935, 17, 12], [1048, 362, 20, 13], [1140, 375, 20, 13], [1515, 295, 18, 12]].map(p=>ell(p[0],p[1],p[2],p[3]));
+ /* v1933 LAMP1933 Ash City lamp posts: hero could walk through the visible lamp/lantern posts round the fountain plaza, on the guild road, at the temple plaza, both north-bridge ends, south of the stable, north-west and west of the market, inside the east gate, at the south-bridge east end and the red urn west of the guard road because city collision only knew building bodies, fountain, perimeter/low walls, water, benches, trunks, paddock fence, barrels and crystals; footprints traced on the living day video frame (overlay checked), only the visible lamp base footprint is solid, all 11 doors/landings, plaza, roads, bridges and gates stay free, no invisible wall, depth unchanged. */
+ D.solid.lamps1933=[[363, 478, 12, 9], [625, 482, 12, 9], [652, 455, 12, 9], [632, 408, 12, 9], [572, 402, 12, 9], [465, 592, 12, 9], [545, 578, 12, 9], [1358, 448, 12, 9], [1292, 552, 12, 9], [1478, 578, 12, 9], [718, 1068, 12, 9], [1162, 945, 12, 9], [1000, 1182, 12, 9], [1492, 1112, 12, 9], [1508, 800, 12, 9], [1048, 888, 12, 9]].map(p=>ell(p[0],p[1],p[2],p[3]));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  return{p,x0,y0,x1,y1}})}
@@ -147,7 +149,7 @@ const ROUTES1867={guild:[[810,960],[990,960]],pvp:[[1258,745],[1438,745]],
  ench:[[2052,862],[2232,862]],temple:[[2580,784],[2760,784]],
  clinic:[[2786,1029],[2966,1029]],inn:[[1681,1488],[1861,1488]],
  smith:[[587,1489],[767,1489]],alch:[[841,1683],[988,1683]], /* v1868 live v1867 Liora on stable roof: alch route plate x515-607 y870 lay inside stable bbox x510-800 y790-980; route now west of stable, south of alch door */
- stable:[[1330,2020],[1510,2020]] /* v1930 Mira route east off the paddock corner post, south of the solid fence, talk side free */,guard:[[2141,1753],[2321,1753]],
+ stable:[[1438,2020],[1618,2020]] /* v1933 Mira route east of the stable-south lamp base, south of the solid fence, talk side free (v1930 route talk side crossed the lamp) */,guard:[[2141,1753],[2321,1753]],
  market:[[1780,2290],[1960,2290]]};
 try{const defs=window.__npcMotion1809&&window.__npcMotion1809.defs;
  if(defs)for(const id in ROUTES1867)if(defs[id])defs[id].out=ROUTES1867[id]}catch(e){}
@@ -184,7 +186,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1932';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1933';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
