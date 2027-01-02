@@ -90,7 +90,9 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  /* v1929 WALL1929 Ash City low stone plot walls: hero could walk through the visible low stone walls north and west of the inn and west of the guard post because city collision only knew building bases, fountain, perimeter wall, water, benches and trunks; centrelines traced on the living day video frame (overlay checked), only the visible wall band (18 plate px) is solid, inn/guard doors and landings, plaza, roads and gates stay free, no invisible wall. */
  D.solid.walls1929=line([[850,425],[900,435],[950,455],[975,490],[985,530],[1005,560]],9).concat(line([[700,625],[725,660],[760,690]],9),line([[1100,760],[1125,715],[1150,675],[1175,645]],9));
  /* v1930 FENCE1930 Ash City stable paddock fence: hero could walk through the visible wooden paddock fence south-west and south of the stable (into the hay/horses) because city collision only knew building bases, fountain, perimeter/low walls, water, benches and trunks; post-base centrelines traced on the living day video frame (overlay checked, first trace corrected), only the visible fence band (16 plate px) is solid, the one gate bay between the south corner post and the next south post stays open so the stable door/landing route is never blocked, Mira route moved east off the corner post, roads and gates stay free, no invisible wall, depth unchanged. */
- D.solid.fence1930=line([[545,955],[585,985],[610,1005],[650,1038]],8).concat(line([[690,1015],[728,990],[765,965],[805,945]],8),line([[805,945],[785,925],[755,905],[728,890],[695,875],[670,860]],8));})();
+ D.solid.fence1930=line([[545,955],[585,985],[610,1005],[650,1038]],8).concat(line([[690,1015],[728,990],[765,965],[805,945]],8),line([[805,945],[785,925],[755,905],[728,890],[695,875],[670,860]],8));
+ /* v1931 BARREL1931 Ash City market + inn barrel stacks: hero could walk through the visible barrel/sack row south of the market stalls and the barrel stacks east and west of the inn because city collision only knew building bodies (market/inn bbox), fountain, perimeter/low walls, water, benches, trunks and paddock fence; footprints traced on the living day video frame (overlay checked, first trace corrected south so the market landing stays on open cobbles), only the visible barrel footprint is solid, market door/landing, Ren route west of the row, inn door/landing, plaza, roads and gates stay free, no invisible wall, depth unchanged. */
+ D.solid.barrels1931=[[1062, 1180, 18, 11], [1112, 1178, 24, 14], [1158, 1168, 22, 14], [1196, 1152, 20, 13], [1230, 1138, 18, 12], [1028, 665, 26, 16], [812, 645, 18, 13]].map(p=>ell(p[0],p[1],p[2],p[3]));})();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
  return{p,x0,y0,x1,y1}})}
@@ -180,7 +182,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1930';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1931';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
