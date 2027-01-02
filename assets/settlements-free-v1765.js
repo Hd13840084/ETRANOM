@@ -417,3 +417,37 @@
   window.__rootwoodProp1927={propsSolid:true,roadsFree:true,
     doorsFree:true,wellFree:true};
 })();
+
+/* v1934 same live fault class as the Ash City lamp stage v1933, in
+   Grainfield: hero could walk through the visible lamp posts (well
+   plaza, granary lane, east wheat lane, both south-road lamps), the
+   wooden signposts (south road, barn path, both outside the gate)
+   and the tree trunks inside the walls (granary-lane round tree,
+   south-east wheat tree, stream willow, north-west pine, farmhouse
+   west tree, herbhouse west tree, barn-path tree, herb-garden bush,
+   south-east willow, north-east tree, north-west tree) because
+   settlement collision only knew building bases, stream, wall,
+   fences and the v1926 large props. Base footprints traced on the
+   Grainfield plate itself (overlay checked); only the visible
+   lamp/sign/trunk footprint is solid, roads, spawn, well ring,
+   doors and gate lane stay free, no invisible wall, depth unchanged
+   so hero still goes behind canopies. */
+(function(){
+  const GW8=2550,GH8=1913;
+  const PROP1934=[[0.458, 0.425, 0.007, 0.005], [0.605, 0.358, 0.007, 0.005], [0.713, 0.43, 0.007, 0.005], [0.458, 0.735, 0.007, 0.005], [0.547, 0.715, 0.007, 0.005], [0.565, 0.665, 0.007, 0.005], [0.575, 0.745, 0.007, 0.005], [0.395, 0.975, 0.007, 0.005], [0.59, 0.955, 0.007, 0.005], [0.685, 0.37, 0.01, 0.007], [0.805, 0.48, 0.01, 0.007], [0.9, 0.385, 0.01, 0.007], [0.13, 0.15, 0.01, 0.007], [0.045, 0.285, 0.01, 0.007], [0.095, 0.69, 0.01, 0.007], [0.66, 0.845, 0.01, 0.007], [0.275, 0.795, 0.01, 0.007], [0.885, 0.855, 0.01, 0.007], [0.855, 0.115, 0.01, 0.007], [0.09, 0.22, 0.01, 0.007]];
+  function onProp1934(px,py){
+    for(const p of PROP1934)
+      if(((px-p[0]*GW8)/(p[2]*GW8))**2+
+         ((py-p[1]*GH8)/(p[3]*GH8))**2<1)return true;
+    return false;
+  }
+  if(typeof solidAt==='function'){
+    const prevSolid1934=solidAt;
+    solidAt=function(px,py){
+      if(scene==='grainfield'&&onProp1934(px,py))return true;
+      return prevSolid1934(px,py);
+    };
+  }
+  window.__grainfieldProp1934={lampsSolid:true,signsSolid:true,
+    trunksSolid:true,roadsFree:true,doorsFree:true,wellFree:true};
+})();
