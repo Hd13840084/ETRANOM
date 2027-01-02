@@ -59,7 +59,7 @@
       setTimeout(()=>{if(VIDS1916[d]!==r)return;r.failed=false;
         v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load()},wait);
     });
-    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1948';
+    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1949';
     v.load();v.play().catch(()=>{});
     return r;
   }
@@ -110,13 +110,43 @@
   }
   window.__rootwoodWater1917={riverSolid:true,bridgePassable:true,
     pondSolid:true,roadsFree:true};
+  /* v1949 FOOT1949 Rootwood depth realignment: occlusion used the
+     model box bottom, not the visible FOOT base contour measured
+     on the living frame (overlay checked), so a hero south of the
+     visible base but north of the box bottom vanished on open
+     ground (sawmill south yard strip up to 115 world px deep,
+     apiary/herbalist west corners 86, hunters 58, carpenter 57),
+     and at the sawmill waterwheel, whose visible base reaches
+     y641 south of the box bottom 574, a hero on the wheel base
+     strip was drawn over the visible wheel. Occlusion now ends
+     exactly on the interpolated visible FOOT base per building;
+     box top still bounds the hidden region. Collision, doors,
+     keeper homes and the video itself unchanged. */
+  const FOOT1949={
+    'root-hunters':[[255,392],[382,430],[510,450],[663,450],[790,430],[892,402]],
+    'root-sawmill':[[1288,459],[1428,478],[1556,469],[1658,574],[1759,641],[1836,612],[1964,555]],
+    'root-carpenter':[[76,909],[230,947],[408,956],[612,947],[816,956],[1046,937]],
+    'root-apiary':[[204,1530],[357,1597],[510,1616],[663,1616],[752,1569]],
+    'root-herbalist':[[1836,995],[1964,1062],[2116,1081],[2295,1071],[2422,1033]]};
+  function footBase1949(pts,px){
+    if(px<pts[0][0]||px>pts[pts.length-1][0])return null;
+    for(let i=1;i<pts.length;i++){
+      if(px<=pts[i][0]){
+        const a=pts[i-1],b=pts[i],t=(px-a[0])/Math.max(1,b[0]-a[0]);
+        return a[1]+(b[1]-a[1])*t;
+      }
+    }
+    return pts[pts.length-1][1];
+  }
   function occluded1916(e){
     for(const id in BOX1916){
-      const b=BOX1916[id];
-      if(e.x>b[0]*RW+6&&e.x<b[2]*RW-6&&e.y>b[1]*RH-20&&e.y<b[3]*RH-2)return true;
+      const b=BOX1916[id],base=footBase1949(FOOT1949[id],e.x);
+      if(base!==null&&e.y>b[1]*RH-20&&e.y<base-2)return true;
     }
     return false;
   }
+  window.__rootwoodDepth1949={buildings:Object.keys(FOOT1949).length,
+    footBase:true,boxBottomOcclusionDeleted:true};
   drawSettlement=function(cam){
     if(scene!=='rootwood'){prevDrawSettlement1916(cam);return}
     const st=SETTLEMENTS.rootwood,d=dn1916();
