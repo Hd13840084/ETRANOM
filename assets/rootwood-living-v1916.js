@@ -59,7 +59,7 @@
       setTimeout(()=>{if(VIDS1916[d]!==r)return;r.failed=false;
         v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load()},wait);
     });
-    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1935';
+    v.src='assets/rootwood-living-v1916/rootwood-'+d+'.mp4?v=1936';
     v.load();v.play().catch(()=>{});
     return r;
   }
