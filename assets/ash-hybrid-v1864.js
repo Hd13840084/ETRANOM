@@ -29,6 +29,11 @@ const bmap={}; for(const b of D.buildings)bmap[b.id]=b;
 /* v1943 GUILD1943 Ash City guild realignment: visible guild body plate x230-580 (west wing x230-400 base y~400, door arch centre x465 base y~365, east wing x500-580 base y~345), but model bbox x320-590, solid/depth x321-586 bottom y420-425 stood east and south on open grass and path, so hero walked through the visible west wing x230-260 (v1940 patch ellipse only covered x260-330), vanished on the south path in front of the building and hit an invisible wall on the south-east grass; bbox, door and landing now sit on the visible body, depth is two visible-base layers (west wing bottom y402, east wing bottom y365) so the south path and south-east grass stay visible, solid is the traced visible silhouette (replacing model polygon + bbox rectangle below), duplicate v1940 guild ellipse deleted, west road, south path, door corridor and landing free. */
 Object.assign(bmap.guild,{bbox:[230,165,580,402],door:[465,365],landing:[470,435]});
 D.layers.guild=[400,165,580,365]; D.layers.guildwest1943=[275,240,410,402]; D.layers.guildwest1943b=[230,240,285,365];
+/* v1944 EAST1944 Ash City temple+clinic realignment: visible temple body plate x1310-1570 (west wing base y~282, door arch centre x1440, steps base y~300, east pillar base y~298) and visible clinic body x1500-1645 (west gable door arch centre x1535 base y~408, east wall base y~392), but model temple bbox x1290-1470 door 1385,305 and clinic bbox x1430-1580 door 1465,435 stood west and south on the open plaza, so hero walked through the visible east wings of both, vanished on the plaza south-west of both (depth layers bottom y334/y468) and hit invisible walls on the plaza; bbox, door and landing now sit on the visible bodies, depth split on the visible wing/wall bases so the plaza stays visible, solid is the traced visible silhouette (replacing model polygons + bbox rectangles below), Sena route south of the temple steps and Nara route south of the clinic door, plaza, door corridors and landings free. */
+Object.assign(bmap.temple,{bbox:[1310,45,1570,302],door:[1440,285],landing:[1440,340]});
+Object.assign(bmap.clinic,{bbox:[1500,295,1645,412],door:[1535,400],landing:[1535,460]});
+D.layers.temple=[1395,45,1570,300]; D.layers.templewest1944=[1310,140,1405,282];
+D.layers.clinic=[1500,295,1565,410]; D.layers.cliniceast1944=[1560,300,1645,392];
 /* v1942 WEST1942 Ash City west-quadrant realignment: visible smith body plate x175-355, alchemist dome x305-470 and stable thatch x470-712, but model bbox/solid/depth stood east to x440/570/800 on open cobbles and grass (west-quadrant offset noted v1933), so hero hit invisible walls east of all three and vanished there, smith/alchemist doors and landings sat on open cobbles east of the buildings and the v1940 patch ellipses were needed west; bbox, solid base, depth layer, door and landing now sit on the visible bodies, duplicate v1940 smith/alchemist ellipses deleted, Bram route moved south of the visible forge clear of the dome, Liora route moved south-west clear of the visible stable west wall, east cobbles and grass free. */
 Object.assign(bmap.smith,{bbox:[175,545,355,718],door:[322,690],landing:[295,762]});
 Object.assign(bmap.alch,{bbox:[305,695,470,850],door:[438,828],landing:[438,880]});
@@ -114,6 +119,8 @@ entranceY=function(b){const m=b&&bmap[b.id];return m?X(m.door[1]):_prevEntranceY
  /* v1941 FOUNTAIN1941 Ash City fountain realignment: visible basin sits plate x415-585 y465-575 (centre 500,520) but model fountain solid x511-737 y470-592 and depth layer x510-738 stood east on open plaza, so hero hit an invisible wall and vanished on the east ring while the west basin needed the v1940 patch ellipse; basin solid is now the one visible footprint ellipse, depth layer is the visible crystal column only, guild route moved west onto the north ring clear of basin and crystal, east/west/north/south ring and plaza free, drink point at the visible south rim. */
  D.solid.fountain=[ell(500,520,85,55)]; D.layers.fountain=[455,400,545,575];
  D.solid.guild=[[[235,285],[275,255],[360,225],[450,190],[540,168],[575,190],[578,270],[575,340],[520,352],[500,340],[495,365],[435,365],[430,345],[400,395],[310,400],[265,385],[240,360]]]; /* v1943 GUILD1943 traced visible silhouette replaces model polygon + bbox rectangle: west wing and east wing solid, south-east grass and south path free, door corridor opening subtracted by the openings pass */
+ D.solid.temple=[[[1322,272],[1332,195],[1365,162],[1405,138],[1450,118],[1505,132],[1548,172],[1566,222],[1560,286],[1512,298],[1488,284],[1478,300],[1402,300],[1392,280],[1358,282],[1336,278]]]; /* v1944 EAST1944 traced visible temple silhouette replaces model polygon + bbox rectangle: west wing, steps and east pillar solid, plaza south-west free, door corridor opening subtracted by the openings pass */
+ D.solid.clinic=[[[1508,398],[1512,345],[1540,318],[1585,305],[1628,318],[1642,355],[1632,390],[1595,398],[1565,392],[1558,408],[1518,408]]]; /* v1944 EAST1944 traced visible clinic silhouette replaces model polygon + bbox rectangle: west gable and east wall solid, plaza west/south free, door corridor opening subtracted by the openings pass */
 })();
 function prep(polys){return polys.map(p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
@@ -164,8 +171,8 @@ const OLDOUT={ench:[[2025,806],[2269,806]],stable:[[1200,1900],[1450,1900]],
    segment + talk side, geometry-tested), placeNpcs passes through
    idempotently, body/label/collision/click all read the same x/y. */
 const ROUTES1867={guild:[[743,861],[880,861]] /* v1941 Toren route west on the fountain north ring, clear of visible basin and crystal depth column */,pvp:[[1258,745],[1438,745]],
- ench:[[2052,862],[2232,862]],temple:[[2580,784],[2760,784]],
- clinic:[[2786,1029],[2966,1029]],inn:[[1681,1488],[1861,1488]],
+ ench:[[2052,862],[2232,862]],temple:[[2641,675],[2822,675]] /* v1944 Sena route on the plaza south of the visible temple steps */,
+ clinic:[[2837,920],[3013,920]] /* v1944 Nara route on the plaza south of the visible clinic door */,inn:[[1681,1488],[1861,1488]],
  smith:[[470,1458],[626,1458]] /* v1942 Bram route south of the visible forge, west of the alchemist dome, talk from route/north side */,alch:[[773,1742],[910,1742]], /* v1942 Liora route south of the visible alchemist door, west of the visible stable west wall (v1868 route east end lay on the stable thatch once the stable model moved west onto its body) */
  stable:[[1438,2020],[1618,2020]] /* v1933 Mira route east of the stable-south lamp base, south of the solid fence, talk side free (v1930 route talk side crossed the lamp) */,guard:[[2141,1753],[2321,1753]],
  market:[[1780,2290],[1960,2290]]};
@@ -204,7 +211,7 @@ function videoFor(d,hi){hi=true;const key=d;let r=VIDS[key];if(r)return r; /* v1
    const wait=Math.min(15000,1000*Math.pow(2,Math.min(4,r.retries-1)));r.retryAt=Date.now()+wait;
    setTimeout(()=>{if(VIDS[key]!==r)return;r.failed=false;
     v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4' /* v1920 retry serves stored copy, no lazy network */;v.load();v.play().catch(()=>{})},wait)});
- v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1943';v.load();v.play().catch(()=>{});
+ v.src='assets/ash-hybrid-v1864/city-'+key+'.mp4?v=1944';v.load();v.play().catch(()=>{});
  return r} /* v1887 stale day video can never serve night: SW bypass + versioned src */
 window.__ashVideoReady1876=new Promise(res=>{const r=videoFor(dn());const t=setInterval(()=>{if(r.ready){clearInterval(t);res(r)}},50)}); /* v1880 resolves only on real video, failure keeps retrying */
 setInterval(()=>{for(const k in VIDS){const v=VIDS[k].v;
@@ -441,7 +448,7 @@ drawMini=function(){const now=performance.now();const bigEl=document.getElementB
  m.fillStyle='rgba(20,28,38,.96)';m.fillRect(0,0,tw,head);
  m.fillStyle='#ffe9a8';m.font='900 '+(big?24*scale:14)+'px Vazirmatn,Tahoma';m.textAlign='center';m.textBaseline='middle';
  m.fillText(big?'شهر خاکستر — چرخ/انگشت: زوم نرم • کشیدن: جابه‌جایی • کلیک: بستن':'شهر خاکستر ↑',tw/2,head/2);
- /* v1891 Nara absent map: explicit green marker + name at clinic route */m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2876/K),MY(1029/K),big?9*scale:6,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(big?16*scale:11)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-(big?18*scale:12));m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),big?11*scale:7,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
+ /* v1891 Nara absent map: explicit green marker + name at clinic route */m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2925/K),MY(920/K),big?9*scale:6,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(big?16*scale:11)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-(big?18*scale:12));m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),big?11*scale:7,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
  if(big&&animating)requestAnimationFrame(drawMini);
 };
 /* v1889 actual living large map: map button opens exact-video overlay, smooth wheel/pinch/drag/double-click/buttons, labels clamped; node diagram only outside city */
@@ -488,7 +495,7 @@ window.showMap=function(){if(scene!=='city'){if(_prevShowMap1889)return _prevSho
    if(!done)continue;placed.push(done.rr);m.fillStyle='rgba(13,10,24,.82)';m.beginPath();if(m.roundRect)m.roundRect(done.rr.x,done.rr.y,w,h,9*scale);else m.rect(done.rr.x,done.rr.y,w,h);m.fill();m.strokeStyle='rgba(255,215,94,.8)';m.lineWidth=scale;m.stroke();m.fillStyle='#ffe9a8';m.fillText(L.b.id==='clinic'?'درمانگاه نارا':L.b.name,done.lx,done.ly) /* v1891 Nara named on map */}
   m.fillStyle='rgba(20,28,38,.96)';m.fillRect(0,0,tw,head);m.fillStyle='#ffe9a8';m.font='900 '+(23*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.textBaseline='middle';
   m.fillText('شهر خاکستر — چرخ/انگشت: زوم نرم • کشیدن: جابه‌جایی',tw/2,head/2);
-  m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2876/K),MY(1029/K),9*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(16*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-18*scale); /* v1891 Nara map marker overlay */m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),11*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
+  m.fillStyle='#37d67a';m.beginPath();m.arc(MX(2925/K),MY(920/K),9*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2*scale;m.stroke();m.fillStyle='#eafff1';m.font='900 '+(16*scale)+'px Vazirmatn,Tahoma';m.textAlign='center';m.fillText('💚 نارا',MX(2876/K),MY(1029/K)-18*scale); /* v1891 Nara map marker overlay */m.fillStyle='#ff5a5a';m.beginPath();m.arc(MX(hero.x/K),MY(hero.y/K),11*scale,0,7);m.fill();m.strokeStyle='#fff';m.lineWidth=2.5*scale;m.stroke();
   setTimeout(()=>requestAnimationFrame(draw),33)}; /* v1891 map overlay capped 30fps, game FPS not starved */
  requestAnimationFrame(draw)};
 

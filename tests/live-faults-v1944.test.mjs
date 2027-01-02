@@ -12,7 +12,7 @@ ok(main.includes('direction+align set before both passes')&&main.includes('direc
 ok(main.includes('input sign owns dir')&&main.includes('horizontal-dominant input reads side'),'west direction');
 ok(main.includes('grass strokes removed, dust ellipse only'),'green dashes removed entirely');
 ok(ash.includes('tiles build only with real headroom'),'fps outdoor tile gate');
-ok(idx.includes('etranom-v1943')&&main.includes("BUILD='2027-01-02-etranom-v1943'"),'version v1885');
+ok(idx.includes('etranom-v1944')&&main.includes("BUILD='2027-01-02-etranom-v1944'"),'version v1885');
 ok(main.includes('let placeNpcs=')&&!main.includes('const placeNpcs='),'v1866 placeNpcs reassignable for hybrid routes');
 ok(idx.includes("['assets/ash-hybrid-v1864.js'"),'v1885 city pack verifies video-only hybrid module, no photo');
 ok(motion.includes("version:'v1891'")&&motion.includes('varo-home')&&motion.includes('vesa')&&motion.includes('dara')&&motion.includes('mehra')&&motion.includes('bread')&&motion.includes('fruit')&&motion.includes('fabric'),'twenty-one npc preserved');
@@ -144,7 +144,7 @@ ok(main.includes('[0,8,16,24]')&&main.includes('retry after 4s'),'v1869 click ro
     if(a<0||b<0||a>=nx||b>=ny)continue;const kk=b*nx+a;if(S[kk]||seen[kk])continue;seen[kk]=1;q.push(kk)}}
   return false};
  ok(reach(920*K,110*K)&&reach(920*K,1240*K)&&reach(1705*K,545*K)&&reach(110*K,530*K),'v1869 geometry click routes centre to all 4 gates');
- ok(reach(1385*K,365*K)&&reach(1465*K,490*K)&&reach(640*K,1015*K)&&reach(1070*K,1160*K),'v1869 geometry click routes to temple/clinic/stable/market landings');
+ ok(reach(1440*K,340*K)&&reach(1535*K,460*K)&&reach(640*K,1015*K)&&reach(1070*K,1160*K),'v1869 geometry click routes to temple/clinic/stable/market landings');
 }
 
 ok(hyb.includes('nx*58')&&hyb.includes('visible walkway lies outward'),'v1885 wall band extends outward over walkway');
@@ -180,7 +180,7 @@ ok(!hyb.includes('_drawVideoTiles')&&!hyb.includes('scale(-1,1)'),'v1885 no mirr
 ok(main.includes('Layout viewport is the one authority')&&main.includes("W=Math.round(innerWidth")&&main.includes("cv.style.width=_sw1704")&&main.includes("'100vw'")&&main.includes("'100dvh'"),'v1885 canvas CSS/layout viewport authority, no 1280x800 stale');
 ok(main.includes('frame watchdog: canvas/HUD/camera/input dimensions')&&main.includes('resize sync next frame, never 250ms'),'v1885 resize immediate + frame watchdog');
 ok(main.includes('click mapping rect->W/H exact'),'v1885 click input mapping exact');
-ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1943'),'v1885 loading text clears, boot version current');
+ok(main.includes('stuck loading text: entered+painted scene always hides boot cover')&&idx.includes('نسخه v1944'),'v1885 loading text clears, boot version current');
 ok(idx.includes('width:100vw;height:100dvh'),'v1885 canvas CSS fills viewport');
 ok(hyb.includes('always hi'),'v1897 exact centre');
 ok(motion.includes('off-camera NPC decode pauses sooner'),'v1885 FPS off-camera NPC pause sooner');
@@ -192,7 +192,7 @@ ok(main.includes('smooth zoom interpolation')&&main.includes('zoomStep1889'),'v1
 ok(motion.includes('qm was undefined in motion drawNpc')&&motion.includes('const _q1886='),'v1886 Nara/clinic label qm defined');
 ok(hyb.includes('one hi source'),'v1897 night same shape');
 
-ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1943"),'v1897 night URL authority, versioned exact night video');
+ok(hyb.includes('night=1 precedence over day/local clock/cache')&&hyb.includes('__ashDn1893')||hyb.includes('__ashDn1890')&&hyb.includes("city-'+key+'.mp4?v=1944"),'v1897 night URL authority, versioned exact night video');
 {const sw1893=fs.readFileSync('sw.js','utf8');ok(!sw1893.includes('city-(day|night)')&&sw1893.includes('versioned module/video never falls back')&&sw1893.includes('stored video range slice'),'v1925 SW stored exact-hash video, range slice, no stale fallback')}
 ok(hyb.includes('hero.x=1800;hero.y=1350')&&hyb.includes('central plaza, camera centres hero feet exactly'),'v1897 spawn centre hero');
 ok(hyb.includes('no adaptive low')&&hyb.includes('map-sharp-canvas1895'),'v1897 seam/FPS compositor video');
@@ -217,7 +217,7 @@ ok(main.includes('Math.max(.5,Math.min(1.6')&&!main.includes('Math.max(.8,Math.m
 ok(main.includes('if(!o.zoom1896)S.zoom=1;S.zoom1896=1')&&main.includes('zoom:1,zoom1896:1'),'v1897 one-time saved zoom reset flag kept local+cloud');
 ok(main.includes('e.deltaMode===1?e.deltaY*33')&&main.includes('window.__wheelZoom1897')&&main.includes('pw.isConnected')&&main.includes('gateDom detaches hidden panelWrap'),'v1897 wheel detached panelWrap root fixed');
 ok(main.includes("scene==='city'?(W<H?920:2240)")&&main.includes('crop1971 downscales'),'v1897 city camera base 2240 landscape crop downscales like map');
-ok(hyb.includes("city-'+key+'.mp4?v=1943")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
+ok(hyb.includes("city-'+key+'.mp4?v=1944")&&hyb.includes('__heroScreen1897'),'v1897 video src + hero centre diag');
 ok(!hyb.includes('Math.round(_sx1885/3)')&&hyb.includes("imageSmoothingQuality='high'")&&hyb.includes('_sx1898=Math.round(_sx1885)')&&!hyb.includes('contrast(1.07)'),'v1898 bg integer-snapped crop high smoothing, filter deleted');
 ok(hyb.includes("rgba(2,4,16,.72)")&&hyb.includes('__lampGlow1897')&&hyb.includes('grade:.72')&&!hyb.includes('rgba(3,6,24,.62)'),'v1899 night dark grade .72 measured lum90.5->~29');
 ok(hyb.includes('qy>=L[3]-2')&&!hyb.includes('L[3]+36')&&hyb.includes('hero vanishes at door fronts'),'v1897 hero occlusion base line door landings visible');
@@ -252,7 +252,7 @@ const rw1917=fs.readFileSync('assets/rootwood-living-v1916.js','utf8');
 const half1917=fs.readFileSync('assets/settlements-half-city-v1755.js','utf8');
 const free1917=fs.readFileSync('assets/settlements-free-v1765.js','utf8');
 ok(rw1917.includes('videoOnly:true')&&rw1917.includes('photoFallback:false')&&rw1917.includes("scene!=='rootwood'"),'v1919 Rootwood video-only, photo never drawn, other settlements untouched');
-ok(rw1917.includes(".mp4?v=1943")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
+ok(rw1917.includes(".mp4?v=1944")&&rw1917.includes('native:[VW,VH]')&&rw1917.includes('loopSeconds:10'),'v1919 Rootwood day/night living videos in unified preload, native 1664x1246, 10s ping-pong loop');
 ok(fs.statSync('assets/rootwood-living-v1916/rootwood-day.mp4').size===6503309&&fs.statSync('assets/rootwood-living-v1916/rootwood-night.mp4').size===4452311,'v1919 Rootwood day/night video bytes exact, under Pages limit');
 ok(half1917.includes("rootwood:{center:[.445,.575]")&&half1917.includes("'root-herbalist':[.715,.330,.955,.565,.775]"),'v1919 Rootwood centre/doors re-measured from video frame');
 ok(free1917.includes('"root-hunters":[[255,392]')&&free1917.includes('"root-herbalist":[[1836,995]'),'v1919 Rootwood collision base contours re-measured, base band only');
@@ -453,7 +453,7 @@ ok(hyb.includes('PROP1928')&&hyb.includes('D.solid.props1928='),'v1928 Ash City 
   ok(onP(1188,472)&&onP(1683,528)&&onP(964,286),'v1928 waterfall clinic-east ench-west tree trunks solid');
   ok(!onP(624,600)&&!onP(500,600)&&!onP(760,530),'v1928 fountain ring free');
   ok(!onP(920,110)&&!onP(120,530)&&!onP(920,1240)&&!onP(1705,545),'v1928 four gates free');
-  ok(!onP(455,455)&&!onP(735,345)&&!onP(1100,405)&&!onP(1385,365)&&!onP(1465,490)&&!onP(900,725),'v1928 guild pvp ench temple clinic inn landings free');
+  ok(!onP(455,455)&&!onP(735,345)&&!onP(1100,405)&&!onP(1440,340)&&!onP(1535,460)&&!onP(900,725),'v1928 guild pvp ench temple clinic inn landings free');
   ok(!onP(400,725)&&!onP(535,855)&&!onP(640,1015)&&!onP(1135,860)&&!onP(1070,1160),'v1928 smith alch stable guard market landings free');
   ok(!onP(920,800)&&!onP(700,900)&&!onP(1400,600),'v1928 plaza roads free');
 }
@@ -515,7 +515,7 @@ ok(hyb.includes('TREE1932')&&hyb.includes('D.solid.trees1932='),'v1932 tree/crys
   ok(onP(1695,405)&&onP(1655,935),'v1932 clinic-east pine pond-east tree solid');
   ok(onP(642,1102)&&onP(765,1155)&&onP(1335,1200),'v1932 stable-south market-west/south-east trees solid');
   ok(onP(1048,362)&&onP(1140,375)&&onP(1515,295),'v1932 enchanter-door + clinic-west crystal clusters solid');
-  ok(!onP(1100,340)&&!onP(1100,405)&&!onP(1385,365)&&!onP(1465,490),'v1932 ench door/landing temple clinic landings free');
+  ok(!onP(1100,340)&&!onP(1100,405)&&!onP(1440,340)&&!onP(1535,460),'v1932 ench door/landing temple clinic landings free');
   ok(!onP(455,455)&&!onP(735,345)&&!onP(900,725)&&!onP(640,1015)&&!onP(1070,1160),'v1932 guild pvp inn stable market landings free');
   ok(!onP(920,110)&&!onP(120,530)&&!onP(920,1240)&&!onP(1705,545),'v1932 four gates free');
   ok(!onP(920,800)&&!onP(624,600)&&!onP(1400,600),'v1932 plaza fountain ring roads free');
@@ -532,7 +532,7 @@ ok(hyb.includes('LAMP1933')&&hyb.includes('D.solid.lamps1933='),'v1933 lamp coll
   ok(onP(1358,448)&&onP(1292,552)&&onP(1478,578),'v1933 temple plaza + north bridge end lamps solid');
   ok(onP(718,1068)&&onP(1162,945)&&onP(1000,1182),'v1933 stable-south + market lamps solid');
   ok(onP(1492,1112)&&onP(1508,800)&&onP(1048,888),'v1933 east gate + south bridge east + guard urn solid');
-  ok(!onP(455,455)&&!onP(735,345)&&!onP(1100,405)&&!onP(1385,365)&&!onP(1465,490)&&!onP(900,725),'v1933 guild pvp ench temple clinic inn landings free');
+  ok(!onP(455,455)&&!onP(735,345)&&!onP(1100,405)&&!onP(1440,340)&&!onP(1535,460)&&!onP(900,725),'v1933 guild pvp ench temple clinic inn landings free');
   ok(!onP(400,725)&&!onP(535,855)&&!onP(640,1015)&&!onP(1135,860)&&!onP(1070,1160),'v1933 smith alch stable guard market landings free');
   ok(!onP(920,110)&&!onP(120,530)&&!onP(920,1240)&&!onP(1705,545),'v1933 four gates free');
   ok(!onP(920,800)&&!onP(624,600)&&!onP(1360,582)&&!onP(1360,816),'v1933 plaza fountain ring bridge decks free');
@@ -652,7 +652,7 @@ ok(hyb.includes('PROP1940')&&hyb.includes('D.solid.props1940'),'v1940 Ash City v
   ok(prop.length===4,'v1940 four remaining outside prop footprints measured (fountain superseded v1941, smith/alchemist superseded v1942, guild superseded v1943)');
   ok(onP(1600,435)&&onP(355,1195)&&onP(225,1255)&&onP(1650,1222),'v1940 clinic east trunk south-road post/lamp and outside bench solid');
   ok(!onP(465,365)&&!onP(470,435)&&!onP(322,690)&&!onP(295,762),'v1940 guild and v1942 smith doors/landings free of props');
-  ok(!onP(438,828)&&!onP(438,880)&&!onP(1465,435)&&!onP(1465,490),'v1942 alchemist and clinic doors/landings free of props');
+  ok(!onP(438,828)&&!onP(438,880)&&!onP(1535,460)&&!onP(1460,440),'v1942 alchemist and clinic doors/landings free of props');
   ok(!onP(240,360),'v1940 west road free');
   ok(!onP(320,1240)&&!onP(920,690)&&!onP(920,1240),'v1940 south road plaza spawn and south gate free');
 }
@@ -699,6 +699,25 @@ ok(hyb.includes('D.layers.guild=[400,165,580,365]')&&hyb.includes('D.layers.guil
   ok(!S(540,385)&&!S(455,420)&&!S(215,420)&&!S(600,320),'v1943 south-east grass, south path, west road and east grass free, no invisible wall');
   ok(!S(470,435)&&!S(465,400),'v1943 guild landing and door corridor free');
   ok(!S(380,440)&&!S(450,440),'v1943 Toren route free south of guild');
+}
+
+/* v1944 EAST1944 Ash City temple+clinic realignment: visible east wings solid, plaza free */
+ok(hyb.includes('EAST1944')&&hyb.includes('bmap.temple,{bbox:[1310,45,1570,302],door:[1440,285],landing:[1440,340]}'),'v1944 temple bbox/door/landing on visible body');
+ok(hyb.includes('bmap.clinic,{bbox:[1500,295,1645,412],door:[1535,400],landing:[1535,460]}'),'v1944 clinic bbox/door/landing on visible body');
+ok(hyb.includes('D.layers.temple=[1395,45,1570,300]')&&hyb.includes('D.layers.templewest1944=[1310,140,1405,282]')&&hyb.includes('D.layers.clinic=[1500,295,1565,410]')&&hyb.includes('D.layers.cliniceast1944=[1560,300,1645,392]'),'v1944 depth layers on visible wing/wall bases, no plaza vanishing');
+ok(hyb.includes('temple:[[2641,675],[2822,675]]')&&hyb.includes('clinic:[[2837,920],[3013,920]]'),'v1944 Sena/Nara routes south of visible temple steps/clinic door');
+{
+  const g5={window:null,location:{search:''},document:{createElement:()=>({style:{},setAttribute(){},addEventListener(){},getContext:()=>({})}),getElementById:()=>({classList:{contains:()=>false},getContext:()=>({fillRect(){},drawImage(){},strokeRect(){},beginPath(){},arc(){},fill(){},stroke(){},fillText(){},measureText:()=>({width:10})})}),body:{classList:{contains:()=>false}}},Image:class{},WORLD:{w:3600,h:2700},B:['guild','pvp','ench','temple','clinic','inn','smith','alch','stable','guard','market'].map(id=>({id,x:0,y:0,fp:[0,0,0],npcAt:[0,0]})),GATES:['north','west','south','east'].map(id=>({id,x:0,y:0})),FOUNTAIN:{},entranceX:b=>b.x,entranceY:b=>b.y,scene:'city',solidAt:()=>false,placeNpcs:()=>[],drawCity:()=>{},drawMini:()=>{},hero:{x:0,y:0},near:null,CATS:[],remotePlayers:new Map(),compPos:null,performance,setInterval:()=>0,URLSearchParams};
+  g5.window=g5;g5.$=id=>g5.document.getElementById(id);
+  g5.__npcMotion1809={defs:{}};for(const b of g5.B)g5.__npcMotion1809.defs[b.id]={out:[[0,0],[1,0]]};
+  new Function('g','with(g){'+hyb+'}')(g5);
+  const solid=g5.__ashHybrid1864.solid,K=3600/1840,S=(px,py)=>solid(px*K,py*K);
+  ok(S(1350,260)&&S(1440,270)&&S(1540,260),'v1944 visible temple west wing steps east pillar solid');
+  ok(S(1530,360)&&S(1610,360),'v1944 visible clinic west gable east wall solid');
+  ok(!S(1380,320)&&!S(1340,330)&&!S(1490,340),'v1944 temple plaza south-west and south free, no invisible wall');
+  ok(!S(1460,440)&&!S(1500,450)&&!S(1660,450),'v1944 clinic plaza west south and east ground free');
+  ok(!S(1440,340)&&!S(1440,320)&&!S(1535,460)&&!S(1535,430),'v1944 temple/clinic landings and door corridors free');
+  ok(!S(1395,345)&&!S(1495,470),'v1944 Sena/Nara route ground free');
 }
 console.log(pass+'/'+(pass+fail));process.exit(fail?1:0);
 
